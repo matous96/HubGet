@@ -28,6 +28,52 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.3.6",
+    date: "2026-12-09",
+    highlights: [
+      {
+        cs: "Víc aktualizací najednou: souběžně až 4 operace (výchozí 3, v Nastavení → Aktualizace balíčků). Instalace MSI se samy vystřídají, Chocolatey a Scoop běží po jedné, dialogy se nepřekrývají.",
+        en: "Several updates at once: up to 4 operations in parallel (3 by default, in Settings → Package updates). MSI installs take turns on their own, Chocolatey and Scoop run one at a time, dialogs don’t overlap.",
+      },
+      {
+        cs: "Aktualizace ze spánku: Plánovač úloh Windows počítač v noci probudí, HubGet aktualizuje a zase ho uspí – jen počítač, který spal, a na baterii ho nebudí.",
+        en: "Updates from sleep: Windows Task Scheduler wakes the PC at night, HubGet updates and puts it back to sleep – only a PC that was asleep, and never on battery.",
+      },
+      {
+        cs: "Aplikace v češtině: Firefox, Firefox ESR a Thunderbird se nainstalují rovnou v jazyce HubGetu.",
+        en: "Apps in your language: Firefox, Firefox ESR and Thunderbird install right away in HubGet’s language.",
+      },
+      {
+        cs: "Oznámení na telefon přes ntfy (open source, zdarma, bez účtu) – chyby, dokončené aktualizace a nalezené aktualizace.",
+        en: "Phone notifications via ntfy (open source, free, no account) – failures, finished updates and updates found.",
+      },
+      {
+        cs: "Přehled počítače: aktualizace Windows s instalací jedním kliknutím a nevyžádané programy (předinstalované zkušební antiviry, reklamní lišty, pochybné optimalizátory).",
+        en: "PC overview: Windows updates installed in one click, and unwanted programs (preinstalled trial antiviruses, ad toolbars, dubious optimizers).",
+      },
+      {
+        cs: "Rodičovský zámek: instalace a odinstalace jen s PINem, schválené aplikace bez něj – pro dětský nebo sdílený počítač.",
+        en: "Parental lock: installs and uninstalls only with a PIN, approved apps without it – for a child’s or shared PC.",
+      },
+    ],
+    featured: [
+      {
+        title: { cs: "Víc aktualizací najednou", en: "Several updates at once" },
+        text: {
+          cs: "Až čtyři instalace a aktualizace souběžně – dávka doběhne rychleji.",
+          en: "Up to four installs and updates in parallel – a batch finishes sooner.",
+        },
+      },
+      {
+        title: { cs: "Aktualizace v noci", en: "Updates at night" },
+        text: {
+          cs: "HubGet počítač probudí, aktualizuje a zase uspí.",
+          en: "HubGet wakes the PC, updates and puts it back to sleep.",
+        },
+      },
+    ],
+  },
+  {
     version: "0.3.5",
     date: "2026-11-24",
     highlights: [
