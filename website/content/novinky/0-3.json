@@ -1,10 +1,10 @@
 {
   "version": "0.3",
-  "date": "2026-11-24",
-  "releases": 6,
+  "date": "2026-12-09",
+  "releases": 7,
   "cs": {
     "title": "Přehled počítače, hry ze všech obchodů a bezpečnostní aktualizace napřed",
-    "lead": "Verze 0.3.0 až 0.3.5 (19.–24. 11. 2026).",
+    "lead": "Verze 0.3.0 až 0.3.6 (19. 11. – 9. 12. 2026).",
     "highlights": [
       {
         "title": "Přehled počítače",
@@ -20,6 +20,12 @@
       }
     ],
     "new": [
+      "**Víc aktualizací najednou** (0.3.6) – souběžně až 4 operace (výchozí 3); instalace MSI se samy vystřídají, Chocolatey a Scoop běží po jedné.",
+      "**Aktualizace ze spánku** (0.3.6) – Plánovač úloh Windows počítač v noci probudí, HubGet aktualizuje a zase ho uspí; na baterii ho nebudí.",
+      "**Aplikace v češtině** (0.3.6) – Firefox, Firefox ESR a Thunderbird se nainstalují rovnou v jazyce HubGetu.",
+      "**Oznámení na telefon** (0.3.6) – přes ntfy (open source, zdarma, bez účtu): chyby, dokončené a nalezené aktualizace.",
+      "**Aktualizace Windows a nevyžádané programy** v Přehledu počítače (0.3.6) – instalace aktualizací Windows jedním kliknutím; předinstalované zkušební antiviry, reklamní lišty a pochybné optimalizátory s odinstalací.",
+      "**Rodičovský zámek** (0.3.6) – instalace a odinstalace jen s PINem, schválené aplikace bez něj.",
       "**Aktualizovat jde každá aplikace** (0.3.4) – programy a služby, které drží soubory aplikace (virtuální kamera, grafické doplňky, nástroje výrobce počítače), HubGet během aktualizace zavře a hlídá, aby se nespustily znovu.",
       "**Proč aktualizace selhala?** (0.3.4) – průvodce najde příčinu a jedním kliknutím ji opraví; k tomu Zkusit neúspěšné znovu, Po dokončení uspat nebo vypnout a Dokončit při příštím přihlášení.",
       "**Aktualizace pod kontrolou** (0.3.4) – pozastavení automatických aktualizací na 1–7 dní, velké verze jen ručně, přehled před Aktualizovat vše, stahování předem, kontrola po aktualizaci a limit rychlosti stahování.",
@@ -86,7 +92,7 @@
   },
   "en": {
     "title": "PC overview, games from every store and security updates first",
-    "lead": "Versions 0.3.0 to 0.3.5 (Nov 19–24, 2026).",
+    "lead": "Versions 0.3.0 to 0.3.6 (Nov 19 – Dec 9, 2026).",
     "highlights": [
       {
         "title": "PC overview",
@@ -102,6 +108,12 @@
       }
     ],
     "new": [
+      "**Several updates at once** (0.3.6) – up to 4 operations in parallel (3 by default); MSI installs take turns on their own, Chocolatey and Scoop run one at a time.",
+      "**Updates from sleep** (0.3.6) – Windows Task Scheduler wakes the PC at night, HubGet updates and puts it back to sleep; never on battery.",
+      "**Apps in your language** (0.3.6) – Firefox, Firefox ESR and Thunderbird install right away in HubGet’s language.",
+      "**Phone notifications** (0.3.6) – via ntfy (open source, free, no account): failures, finished updates and updates found.",
+      "**Windows updates and unwanted programs** in the PC overview (0.3.6) – install Windows updates in one click; preinstalled trial antiviruses, ad toolbars and dubious optimizers with uninstall.",
+      "**Parental lock** (0.3.6) – installs and uninstalls only with a PIN, approved apps without it.",
       "**Every app can be updated** (0.3.4) – programs and services holding the app’s files (virtual camera, graphics overlays, PC maker tools) are closed during the update and kept from starting again.",
       "**Why did the update fail?** (0.3.4) – a guide finds the cause and fixes it in one click; plus Retry failed, Sleep or shut down when done and Finish at next sign-in.",
       "**Updates under control** (0.3.4) – pause automatic updates for 1–7 days, major versions manually only, an overview before Update all, downloading ahead, a post-update check and a download speed limit.",
