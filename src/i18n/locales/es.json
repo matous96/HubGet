@@ -649,7 +649,8 @@
       "needsAdmin": "{{name}} necesita derechos de administrador para actualizarse: esperará a una actualización manual.",
       "settingsBackupFailed": "No se pudo hacer copia de la configuración de {{name}} antes de actualizar: {{error}}",
       "repairDone": "Reparada correctamente ({{seconds}} s).",
-      "paused": "{{name}}: descarga en pausa; el instalador parcial se conserva y se reanudará al continuar."
+      "paused": "{{name}}: descarga en pausa; el instalador parcial se conserva y se reanudará al continuar.",
+      "busyRetrySolo": "{{name}}: había otra instalación en curso a la vez (Windows Installer solo permite una); se repetirá por separado cuando terminen las demás."
     },
     "notice": {
       "prefetchFailed": "No se pudo descargar el instalador por adelantado ({{detail}}): lo descargará WinGet.",
@@ -2108,7 +2109,8 @@
     "listFailed": "{{name}} no devolvió su lista de aplicaciones instaladas: por ahora sus aplicaciones faltan en HubGet. Lo intentaremos de nuevo en la próxima actualización. ({{error}})",
     "searchFailed": "No se pudo buscar en: {{names}}. Abajo están los resultados de los demás gestores de paquetes.",
     "requiresAdmin": "{{name}}: la operación necesita derechos de administrador (módulo para todos los usuarios), pero la elevación está desactivada en Configuración → Permisos de administrador ({{code}}).",
-    "needsAdmin": "{{name}}: la operación necesita derechos de administrador; no se ejecuta en segundo plano, iníciala manualmente."
+    "needsAdmin": "{{name}}: la operación necesita derechos de administrador; no se ejecuta en segundo plano, iníciala manualmente.",
+    "busy": "{{name}}: hay otra instalación en curso (Windows Installer solo permite una); inténtelo de nuevo en un momento ({{code}})."
   },
   "common": {
     "loading": "Cargando…",
@@ -3265,5 +3267,114 @@
   "installerScan": {
     "label": "Analizar los instaladores con Microsoft Defender",
     "hint": "Defender analiza por completo los instaladores que descarga HubGet antes de ejecutarlos (en el PC, gratis); si encuentra algo, la instalación no empieza. Con instaladores grandes tarda varios minutos; Defender revisa el instalador al ejecutarse incluso sin esta opción."
+  },
+  "parallelJobs": {
+    "label": "Operaciones simultáneas",
+    "hint": "Cuántas instalaciones y actualizaciones se ejecutan a la vez. Los paquetes de WinGet van en paralelo; Chocolatey, Scoop y las herramientas para desarrolladores de una en una, y las instalaciones supervisadas e interactivas por separado. El límite de velocidad de descarga se reparte entre ellas."
+  },
+  "installerLanguage": {
+    "label": "Idioma de las aplicaciones instaladas",
+    "hint": "Las aplicaciones con versiones de idioma en el catálogo (Firefox, Firefox ESR, Thunderbird…) se instalan directamente en este idioma. Las demás siguen a Windows o su propia configuración. Las actualizaciones no cambian el idioma.",
+    "app": "Como HubGet ({{language}})",
+    "default": "Predeterminado del paquete"
+  },
+  "wake": {
+    "label": "Actualizaciones desde la suspensión",
+    "hint": "El Programador de tareas de Windows despierta el PC cada día a la hora fijada, HubGet instala las actualizaciones según las reglas de arriba y vuelve a suspender el PC. Con batería no lo despierta.",
+    "timersOff": "Los temporizadores de reactivación están desactivados en las Opciones de energía: el PC no se despertará solo. Actívelos (Suspender → Permitir temporizadores de reactivación).",
+    "time": "Hora de activación",
+    "sleepAfter": "Volver a suspender el PC",
+    "sleepAfterHint": "Solo si nadie lo está usando, con una cuenta atrás que se puede cancelar.",
+    "failed": "No se pudo configurar la tarea de actualizaciones desde la suspensión ({{error}}).",
+    "started": "El PC se ha despertado para actualizar: HubGet busca e instala actualizaciones."
+  },
+  "phone": {
+    "title": "Notificaciones en el móvil",
+    "enabled": "Enviar notificaciones al móvil (ntfy)",
+    "hint": "Mediante ntfy: de código abierto, gratis y sin cuenta. En la aplicación ntfy (Android, iOS) suscríbase al tema de abajo. Los mensajes incluyen nombres de aplicaciones; solo quien conozca el nombre del tema puede leerlo.",
+    "topic": "Tema",
+    "topicHint": "El nombre aleatorio funciona como una contraseña: no lo comparta.",
+    "newTopic": "Nuevo tema aleatorio",
+    "server": "Servidor ntfy",
+    "serverHint": "Por defecto ntfy.sh; también sirve un servidor propio (https).",
+    "failures": "Operaciones fallidas",
+    "finished": "Instalaciones y actualizaciones terminadas",
+    "finishedHint": "Un resumen por lote.",
+    "updates": "Actualizaciones encontradas",
+    "subscribe": "Suscribirse en el móvil",
+    "invalid": "Escriba un servidor https y un tema (al menos 6 caracteres: letras, números, - y _).",
+    "open": "Abrir el tema",
+    "test": "Enviar prueba",
+    "testMessage": "Notificación de prueba de HubGet: funciona.",
+    "testSent": "Notificación de prueba enviada: debería llegar al móvil.",
+    "testFailed": "No se pudo enviar la notificación: revise el servidor y la conexión."
+  },
+  "bloat": {
+    "title_one": "{{count}} programa no deseado",
+    "title_many": "{{count}} programas no deseados",
+    "title_other": "{{count}} programas no deseados",
+    "intro": "Versiones de prueba del fabricante del PC, barras de publicidad y «optimizadores» dudosos. Desinstalarlos es seguro; conserve lo que quiera.",
+    "keep": "Conservar",
+    "kind": {
+      "trial": "Programa preinstalado por el fabricante del PC o versión de prueba: si no lo usa, puede desinstalarlo",
+      "adware": "Barra de publicidad: cambia la búsqueda y muestra anuncios",
+      "pup": "Optimizador o navegador dudoso: suele venir incluido con otros instaladores",
+      "antivirus": "Antivirus que los fabricantes de PC preinstalan como prueba: si no lo ha pagado, Microsoft Defender le protege gratis"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Actualizaciones de Windows",
+    "hint": "Actualizaciones acumulativas y de seguridad, .NET y Defender que ofrece Windows Update. La instalación requiere permisos de administrador; el reinicio lo hace usted.",
+    "check": "Comprobar",
+    "searching": "Buscando…",
+    "none": "Windows está al día.",
+    "install_one": "Instalar {{count}}",
+    "install_many": "Instalar {{count}}",
+    "install_other": "Instalar {{count}}",
+    "installing": "Instalando…",
+    "size": "hasta {{size}}",
+    "needsReboot": "requiere reiniciar",
+    "open": "Abrir Windows Update",
+    "reboot": "Reinicie el PC para terminar.",
+    "error": "No se pudieron instalar las actualizaciones de Windows ({{error}}).",
+    "done": "Las actualizaciones de Windows están instaladas.",
+    "partial": "Las actualizaciones de Windows están instaladas, algunas con errores; detalles en Windows Update.",
+    "failed": "No se pudieron instalar las actualizaciones de Windows; detalles en Windows Update.",
+    "severity": {
+      "critical": "Crítica",
+      "important": "Importante",
+      "moderate": "Moderada",
+      "low": "Baja"
+    }
+  },
+  "parental": {
+    "title": "Control parental",
+    "label": "Instalar y desinstalar solo con PIN",
+    "hint": "Para el PC de un niño o compartido. Las actualizaciones siguen. Protege de instalaciones no deseadas en HubGet, no por otras vías de Windows.",
+    "enable": "Activar…",
+    "change": "Cambiar PIN",
+    "disable": "Desactivar",
+    "approved_one": "{{count}} aplicación sin PIN",
+    "approved_many": "{{count}} aplicaciones sin PIN",
+    "approved_other": "{{count}} aplicaciones sin PIN",
+    "approvedHint": "Las aplicaciones aprobadas se pueden instalar sin PIN.",
+    "clearApproved": "Quitar aprobaciones",
+    "setTitle": "PIN del control parental",
+    "setHint": "De 4 a 8 dígitos. Tras introducir el PIN, HubGet queda desbloqueado 10 minutos.",
+    "newPin": "PIN nuevo",
+    "repeatPin": "Repetir PIN",
+    "save": "Guardar",
+    "invalid": "El PIN debe tener de 4 a 8 dígitos.",
+    "mismatch": "Los PIN no coinciden.",
+    "askTitle": "Introduzca el PIN",
+    "ask_install": "La instalación de {{name}} está protegida por el control parental.",
+    "ask_uninstall": "La desinstalación de {{name}} está protegida por el control parental.",
+    "ask_settings": "Confirme el cambio del control parental con el PIN.",
+    "pin": "PIN",
+    "unlock": "Desbloquear",
+    "remember": "Instalar esta aplicación sin PIN la próxima vez",
+    "wrong": "PIN incorrecto.",
+    "wait": "Demasiados intentos: vuelva a intentarlo en 30 segundos.",
+    "skipped": "{{name}}: control parental; se omitió la operación en segundo plano."
   }
 }

@@ -649,7 +649,8 @@
       "needsAdmin": "{{name}} nécessite des droits d’administrateur pour la mise à jour – elle attendra une mise à jour manuelle.",
       "settingsBackupFailed": "Impossible de sauvegarder les paramètres de {{name}} avant la mise à jour : {{error}}",
       "repairDone": "Réparation réussie ({{seconds}} s).",
-      "paused": "{{name}} : téléchargement suspendu – le programme d’installation partiel est conservé et reprendra."
+      "paused": "{{name}} : téléchargement suspendu – le programme d’installation partiel est conservé et reprendra.",
+      "busyRetrySolo": "{{name}} : une autre installation tournait en même temps (Windows Installer n’en autorise qu’une) – elle sera relancée seule une fois les autres terminées."
     },
     "notice": {
       "prefetchFailed": "Impossible de télécharger le programme d’installation à l’avance ({{detail}}) – WinGet le téléchargera.",
@@ -2108,7 +2109,8 @@
     "listFailed": "{{name}} n’a pas renvoyé sa liste d’applications installées – ses applications manquent pour l’instant dans HubGet. Nous réessaierons à la prochaine actualisation. ({{error}})",
     "searchFailed": "Recherche impossible : {{names}}. Les résultats des autres gestionnaires de paquets sont ci-dessous.",
     "requiresAdmin": "{{name}} : l’opération nécessite des droits d’administrateur (module pour tous les utilisateurs), mais l’élévation est désactivée dans Paramètres → Droits d’administrateur ({{code}}).",
-    "needsAdmin": "{{name}} : l’opération nécessite des droits d’administrateur – elle ne s’exécute pas en arrière-plan, lancez-la manuellement."
+    "needsAdmin": "{{name}} : l’opération nécessite des droits d’administrateur – elle ne s’exécute pas en arrière-plan, lancez-la manuellement.",
+    "busy": "{{name}} : une autre installation est en cours (Windows Installer n’en autorise qu’une) – réessayez dans un instant ({{code}})."
   },
   "common": {
     "loading": "Chargement…",
@@ -3265,5 +3267,114 @@
   "installerScan": {
     "label": "Analyser les installateurs avec Microsoft Defender",
     "hint": "Defender analyse entièrement les installateurs téléchargés par HubGet avant leur lancement (localement, gratuitement) ; s’il trouve quelque chose, l’installation ne démarre pas. Les gros installateurs prennent plusieurs minutes – Defender vérifie l’installateur à son lancement même sans cette option."
+  },
+  "parallelJobs": {
+    "label": "Opérations simultanées",
+    "hint": "Combien d’installations et de mises à jour s’exécutent en même temps. Les paquets WinGet tournent en parallèle ; Chocolatey, Scoop et les outils de développement un par un, les installations suivies et interactives seules. La limite de vitesse de téléchargement est partagée entre elles."
+  },
+  "installerLanguage": {
+    "label": "Langue des applications installées",
+    "hint": "Les applications avec des versions linguistiques dans le catalogue (Firefox, Firefox ESR, Thunderbird…) s’installent directement dans cette langue. Les autres suivent Windows ou leurs propres réglages. Les mises à jour ne changent pas la langue.",
+    "app": "Comme HubGet ({{language}})",
+    "default": "Langue par défaut du paquet"
+  },
+  "wake": {
+    "label": "Mises à jour depuis la veille",
+    "hint": "Le Planificateur de tâches réveille le PC chaque jour à l’heure choisie, HubGet installe les mises à jour selon les règles ci-dessus et remet le PC en veille. Il ne le réveille pas sur batterie.",
+    "timersOff": "Les minuteurs de réveil sont désactivés dans les Options d’alimentation – le PC ne se réveillera pas seul. Autorisez-les (Veille → Autoriser les minuteurs de réveil).",
+    "time": "Heure de réveil",
+    "sleepAfter": "Remettre ensuite le PC en veille",
+    "sleepAfterHint": "Seulement si personne ne l’utilise – avec un compte à rebours annulable.",
+    "failed": "Impossible de configurer la tâche de mises à jour depuis la veille ({{error}}).",
+    "started": "Le PC s’est réveillé pour les mises à jour – HubGet les recherche et les installe."
+  },
+  "phone": {
+    "title": "Notifications sur le téléphone",
+    "enabled": "Envoyer les notifications sur le téléphone (ntfy)",
+    "hint": "Via ntfy – open source, gratuit et sans compte. Dans l’application ntfy (Android, iOS), abonnez-vous au sujet ci-dessous. Les messages contiennent des noms d’applications ; seul qui connaît le nom du sujet peut les lire.",
+    "topic": "Sujet",
+    "topicHint": "Le nom aléatoire sert de mot de passe – ne le partagez pas.",
+    "newTopic": "Nouveau sujet aléatoire",
+    "server": "Serveur ntfy",
+    "serverHint": "ntfy.sh par défaut ; un serveur personnel fonctionne aussi (https).",
+    "failures": "Opérations échouées",
+    "finished": "Installations et mises à jour terminées",
+    "finishedHint": "Un résumé par lot.",
+    "updates": "Mises à jour trouvées",
+    "subscribe": "S’abonner sur le téléphone",
+    "invalid": "Saisissez un serveur https et un sujet (au moins 6 caractères : lettres, chiffres, - et _).",
+    "open": "Ouvrir le sujet",
+    "test": "Envoyer un test",
+    "testMessage": "Notification de test de HubGet – ça marche.",
+    "testSent": "Notification de test envoyée – elle devrait arriver sur le téléphone.",
+    "testFailed": "Impossible d’envoyer la notification – vérifiez le serveur et la connexion."
+  },
+  "bloat": {
+    "title_one": "{{count}} programme indésirable",
+    "title_many": "{{count}} programmes indésirables",
+    "title_other": "{{count}} programmes indésirables",
+    "intro": "Versions d’essai du fabricant du PC, barres publicitaires et « optimiseurs » douteux. Les désinstaller est sans risque ; gardez ce que vous voulez.",
+    "keep": "Garder",
+    "kind": {
+      "trial": "Programme préinstallé par le fabricant du PC ou version d’essai – si vous ne l’utilisez pas, vous pouvez le désinstaller",
+      "adware": "Barre publicitaire – modifie la recherche et affiche des publicités",
+      "pup": "Optimiseur ou navigateur douteux – souvent fourni avec d’autres installateurs",
+      "antivirus": "Antivirus que les fabricants de PC préinstallent à l’essai – si vous ne l’avez pas payé, Microsoft Defender vous protège gratuitement"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Mises à jour Windows",
+    "hint": "Mises à jour cumulatives et de sécurité, .NET et Defender proposées par Windows Update. L’installation demande les droits d’administrateur ; vous redémarrez quand vous voulez.",
+    "check": "Vérifier",
+    "searching": "Recherche…",
+    "none": "Windows est à jour.",
+    "install_one": "Installer {{count}}",
+    "install_many": "Installer {{count}}",
+    "install_other": "Installer {{count}}",
+    "installing": "Installation…",
+    "size": "jusqu’à {{size}}",
+    "needsReboot": "redémarrage requis",
+    "open": "Ouvrir Windows Update",
+    "reboot": "Redémarrez le PC pour terminer.",
+    "error": "Impossible d’installer les mises à jour Windows ({{error}}).",
+    "done": "Les mises à jour Windows sont installées.",
+    "partial": "Les mises à jour Windows sont installées, certaines avec des erreurs – détails dans Windows Update.",
+    "failed": "Impossible d’installer les mises à jour Windows – détails dans Windows Update.",
+    "severity": {
+      "critical": "Critique",
+      "important": "Importante",
+      "moderate": "Modérée",
+      "low": "Faible"
+    }
+  },
+  "parental": {
+    "title": "Contrôle parental",
+    "label": "Installer et désinstaller seulement avec un code PIN",
+    "hint": "Pour le PC d’un enfant ou partagé. Les mises à jour continuent. Protège des installations non voulues dans HubGet, pas par d’autres moyens dans Windows.",
+    "enable": "Activer…",
+    "change": "Changer le code PIN",
+    "disable": "Désactiver",
+    "approved_one": "{{count}} application sans code PIN",
+    "approved_many": "{{count}} applications sans code PIN",
+    "approved_other": "{{count}} applications sans code PIN",
+    "approvedHint": "Les applications approuvées s’installent sans code PIN.",
+    "clearApproved": "Retirer les approbations",
+    "setTitle": "Code PIN du contrôle parental",
+    "setHint": "4 à 8 chiffres. Après le code PIN, HubGet reste déverrouillé 10 minutes.",
+    "newPin": "Nouveau code PIN",
+    "repeatPin": "Répéter le code PIN",
+    "save": "Enregistrer",
+    "invalid": "Le code PIN doit avoir 4 à 8 chiffres.",
+    "mismatch": "Les codes PIN ne correspondent pas.",
+    "askTitle": "Saisissez le code PIN",
+    "ask_install": "L’installation de {{name}} est protégée par le contrôle parental.",
+    "ask_uninstall": "La désinstallation de {{name}} est protégée par le contrôle parental.",
+    "ask_settings": "Confirmez la modification du contrôle parental avec le code PIN.",
+    "pin": "Code PIN",
+    "unlock": "Déverrouiller",
+    "remember": "Installer cette application sans code PIN la prochaine fois",
+    "wrong": "Code PIN incorrect.",
+    "wait": "Trop de tentatives – réessayez dans 30 secondes.",
+    "skipped": "{{name}} : contrôle parental – l’opération en arrière-plan a été ignorée."
   }
 }

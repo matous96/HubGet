@@ -10,7 +10,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{LazyLock, Mutex, RwLock};
 use tauri::ipc::Channel;
 
 use crate::download::{self, Fetch};
@@ -31,7 +31,7 @@ pub enum Kind {
 }
 
 /// Volby instalace z frontendu (InstallOptions); neznámé položky se ignorují.
-#[derive(Deserialize, Default)]
+#[derive(Deserialize, Default, Clone)]
 #[serde(rename_all = "camelCase", default)]
 pub struct InstallOptions {
     pub as_admin: bool,
@@ -58,6 +58,7 @@ pub struct InstallOptions {
 }
 
 impl InstallOptions {
+
     /// Parametry instalátoru pro správce: vlastní (jen s povolením) a z voleb HubGetu.
     pub fn combined_args(&self) -> Option<String> {
         let allow_custom = security::policy().allow_custom_args;
@@ -71,7 +72,7 @@ impl InstallOptions {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct OperationRequest {
     pub kind: Kind,
@@ -253,8 +254,10 @@ pub struct Prefetch {
 
 /// Běžící a čekající operace podle id (kvůli zrušení).
 static OPERATIONS: LazyLock<Mutex<HashMap<String, CancelToken>>> = LazyLock::new(Default::default);
-/// Drží ho právě běžící operace – další čekají.
-static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+/// Běžící operace drží sdílený zámek – může jich běžet víc najednou (kolik a které spolu, určuje
+/// fronta ve frontendu: store/jobs.ts → lib/jobConcurrency.ts). Konec dávky s jediným dialogem UAC
+/// bere výhradní zámek, takže počká, až doběhnou všechny.
+static RUNNING: RwLock<()> = RwLock::new(());
 
 /// Začátek dávky s jediným dialogem UAC („Čeká na potvrzení“ → Aktualizovat jako správce).
 #[tauri::command]
@@ -262,11 +265,11 @@ pub fn elevated_batch_begin() {
     elevation::begin_batch();
 }
 
-/// Konec dávky – až po právě běžící operaci, která může pomocníka relace používat.
+/// Konec dávky – až po všech právě běžících operacích, které můžou pomocníka relace používat.
 #[tauri::command]
 pub async fn elevated_batch_end() -> Result<(), String> {
     process::background(|| {
-        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        let _all = RUNNING.write().unwrap_or_else(|e| e.into_inner());
         elevation::end_batch();
         Ok(())
     })
@@ -319,7 +322,7 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
             spec.pre_command = None;
             spec.post_command = None;
         }
-        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        let _running = RUNNING.read().unwrap_or_else(|e| e.into_inner());
         let cancelled = |spec: &Spec| Ok(finish(spec, Exit { code: 0, cancelled: true }, None, None));
         if token.is_cancelled() {
             return cancelled(&spec);

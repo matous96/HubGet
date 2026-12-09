@@ -374,20 +374,37 @@ mod health_tests {
 }
 
 /// Vlákno, které drží počítač vzhůru (naplánované instalace) – jeho odesílač; zahození vlákno ukončí.
-static AWAKE: std::sync::Mutex<Option<std::sync::mpsc::Sender<()>>> = std::sync::Mutex::new(None);
+/// Kdo počítač drží vzhůru (důvody) a odesílač vlákna, které stav drží.
+struct Awake {
+    reasons: std::collections::BTreeSet<String>,
+    sender: Option<std::sync::mpsc::Sender<()>>,
+}
 
-/// Naplánované instalace (Nainstalovat později…): dokud nějaká čeká, počítač neusne sám od sebe
-/// (uspání ručně nebo zavřením víka zůstává na uživateli). SetThreadExecutionState s ES_CONTINUOUS
-/// platí, dokud běží vlákno, které ho nastavilo – proto vlastní vlákno, které čeká na vypnutí.
+static AWAKE: std::sync::Mutex<Awake> = std::sync::Mutex::new(Awake { reasons: std::collections::BTreeSet::new(), sender: None });
+
+/// Drží počítač vzhůru, dokud to potřebuje aspoň jeden důvod: „scheduled“ – čekají naplánované
+/// instalace (Nainstalovat později…), „wake“ – aktualizace po probuzení časovačem (jinak by Windows
+/// počítač za pár minut zase uspaly). Uspání ručně nebo zavřením víka zůstává na uživateli.
+/// SetThreadExecutionState s ES_CONTINUOUS platí, dokud běží vlákno, které ho nastavilo – proto
+/// vlastní vlákno, které čeká na vypnutí.
 #[tauri::command]
-pub fn keep_awake(on: bool) {
-    let mut guard = AWAKE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    if on == guard.is_some() {
+pub fn keep_awake(reason: String, on: bool) {
+    if reason.is_empty() || reason.len() > 32 || !reason.chars().all(|c| c.is_ascii_alphanumeric()) {
         return;
     }
-    if !on {
+    let mut guard = AWAKE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if on {
+        guard.reasons.insert(reason);
+    } else {
+        guard.reasons.remove(&reason);
+    }
+    let wanted = !guard.reasons.is_empty();
+    if wanted == guard.sender.is_some() {
+        return;
+    }
+    if !wanted {
         // Zahozený odesílač ukončí čekání vlákna – to stav vrátí
-        guard.take();
+        guard.sender.take();
         return;
     }
     let (sender, receiver) = std::sync::mpsc::channel::<()>();
@@ -407,5 +424,5 @@ pub fn keep_awake(on: bool) {
             SetThreadExecutionState(ES_CONTINUOUS);
         }
     });
-    *guard = Some(sender);
+    guard.sender = Some(sender);
 }

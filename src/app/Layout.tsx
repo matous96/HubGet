@@ -23,12 +23,13 @@ import { AppInUseDialog, AppRunningDialog } from "@/components/package/AppInUseD
 import { RollbackDialog } from "@/components/package/RollbackDialog";
 import { WatchlistWatcher } from "@/components/package/WatchlistWatcher";
 import { DeviceAutoInstaller, DeviceCommandRunner, DeviceReporter } from "@/components/settings/DevicesSection";
-import { DownloadLimitSync } from "@/components/settings/PackageUpdatesSection";
+import { DownloadLimitSync, WakeTaskSync } from "@/components/settings/PackageUpdatesSection";
 import { UpdateDoctorDialog } from "@/components/package/UpdateDoctorDialog";
 import { UpdatesOverviewDialog } from "@/components/package/UpdatesOverviewDialog";
 import { ScheduledInstallsRunner, ScheduleInstallDialog } from "@/components/package/ScheduleInstall";
 import { SendToDeviceDialog } from "@/components/package/SendToDeviceDialog";
 import { TrialWatcher } from "@/components/home/TrialPrompt";
+import { ParentalPinDialog } from "@/components/layout/ParentalPinDialog";
 import { DeferredUpdatesRunner, PowerCountdownDialog, UpdatePrefetcher } from "@/components/package/UpdateFixes";
 import { WeeklySummary } from "@/components/layout/WeeklySummary";
 import { CliCommands } from "@/components/layout/CliCommands";
@@ -251,6 +252,7 @@ const OVERLAYS: [string, ComponentType][] = [
   ["UpdateDoctorDialog", UpdateDoctorDialog],
   ["UpdatesOverviewDialog", UpdatesOverviewDialog],
   ["SendToDeviceDialog", SendToDeviceDialog],
+  ["ParentalPinDialog", ParentalPinDialog],
   ["ScheduleInstallDialog", ScheduleInstallDialog],
   ["ScheduledInstallsRunner", ScheduledInstallsRunner],
   ["TrialWatcher", TrialWatcher],
@@ -265,6 +267,7 @@ const OVERLAYS: [string, ComponentType][] = [
   ["DeviceAutoInstaller", DeviceAutoInstaller],
   ["DeviceCommandRunner", DeviceCommandRunner],
   ["DownloadLimitSync", DownloadLimitSync],
+  ["WakeTaskSync", WakeTaskSync],
   ["WeeklySummary", WeeklySummary],
   ["AppRunningDialog", AppRunningDialog],
   ["FallbackOfferDialog", FallbackOfferDialog],

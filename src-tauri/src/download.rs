@@ -32,6 +32,29 @@ pub fn discard_partial(target: &Path) {
 /// Omezení rychlosti stahování instalátorů v kB/s (0 = bez omezení) – Nastavení → Aktualizace
 /// balíčků; frontend ho nastaví po spuštění a při změně (`set_download_limit`).
 static LIMIT_KBPS: AtomicU32 = AtomicU32::new(0);
+/// Právě běžící stahování (souběžné operace) – limit rychlosti se mezi ně rozdělí.
+static ACTIVE_FETCHES: AtomicU32 = AtomicU32::new(0);
+
+/// Počítá běžící stahování po dobu jednoho spuštění curl.
+struct FetchSlot;
+
+impl FetchSlot {
+    /// Zabere místo a vrátí, kolik stahování teď běží (i s tímto).
+    fn take() -> (Self, u32) {
+        (FetchSlot, ACTIVE_FETCHES.fetch_add(1, Ordering::SeqCst) + 1)
+    }
+}
+
+impl Drop for FetchSlot {
+    fn drop(&mut self) {
+        ACTIVE_FETCHES.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Limit pro jedno stahování: celkový limit rozdělený mezi souběžná stahování (aspoň 1 kB/s).
+fn limit_share(limit_kbps: u32, active: u32) -> u32 {
+    (limit_kbps / active.max(1)).max(1)
+}
 
 #[tauri::command]
 pub fn set_download_limit(kbps: u32) {
@@ -97,9 +120,11 @@ fn run_curl(url: &str, part: &Path, resumed: u64, cancel: &CancelToken, on_perce
     if resumed > 0 {
         command.args(["--continue-at", "-"]);
     }
+    // Limit rychlosti platí pro všechna stahování dohromady – každé dostane svůj díl
+    let (_slot, active) = FetchSlot::take();
     let limit = LIMIT_KBPS.load(Ordering::Relaxed);
     if limit > 0 {
-        command.arg("--limit-rate").arg(format!("{limit}k"));
+        command.arg("--limit-rate").arg(format!("{}k", limit_share(limit, active)));
     }
     command.arg("--output").arg(part).arg(url);
 
@@ -256,6 +281,19 @@ mod tests {
         assert!(reuse_renamed(&target, &real));
         assert!(target.exists() && !dir.join("Setup-1.0.exe").exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn limit_rozdeleny_mezi_stahovani() {
+        assert_eq!(limit_share(3000, 1), 3000);
+        assert_eq!(limit_share(3000, 3), 1000);
+        assert_eq!(limit_share(3000, 0), 3000);
+        assert_eq!(limit_share(2, 8), 1);
+        let (first, one) = FetchSlot::take();
+        let (second, two) = FetchSlot::take();
+        assert_eq!(two, one + 1);
+        drop(second);
+        drop(first);
     }
 
     #[test]

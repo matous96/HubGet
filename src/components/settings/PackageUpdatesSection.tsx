@@ -12,6 +12,7 @@
 import { ChevronDown, Play, X } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/CollectionToolbar";
@@ -50,6 +51,29 @@ import { ratingsEnabled } from "@/components/package/RatingsSection";
 const DOWNLOAD_LIMITS = [0, 256, 512, 1024, 2048, 5120, 10240];
 
 /** Předá omezení rychlosti stahování backendu (po spuštění a při změně). */
+/**
+ * Úloha Plánovače úloh pro aktualizace ze spánku (wake.rs): po zapnutí a změně času ji vytvoří
+ * (při startu HubGetu i s aktuální cestou k němu), po vypnutí nebo vypnutí automatické instalace smaže.
+ */
+export function WakeTaskSync() {
+  const { t } = useTranslation();
+  const enabled = useAutoUpdates((s) => s.wakeEnabled && s.autoInstall !== "off");
+  const time = useAutoUpdates((s) => s.wakeTime);
+  useEffect(() => {
+    if (!isTauri()) return;
+    const { wakeRegistered, set } = useAutoUpdates.getState();
+    if (!enabled && !wakeRegistered) return;
+    // Až uživatel dopíše čas (každá změna políčka by jinak nastavovala úlohu znovu)
+    const timer = setTimeout(() => {
+      invoke("set_wake_task", { enabled, time })
+        .then(() => set({ wakeRegistered: enabled }))
+        .catch((error) => useToasts.getState().push("error", t("wake.failed", { error: String(error) })));
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [enabled, time, t]);
+  return null;
+}
+
 export function DownloadLimitSync() {
   const limit = useAutoUpdates((s) => s.downloadLimit);
   const scan = useAutoUpdates((s) => s.installerScan);
@@ -72,10 +96,19 @@ function BackupSettingsRow() {
   );
 }
 
+/** Název jazyka v tom jazyce („čeština“, „Deutsch“) – Jazyk instalovaných aplikací. */
+function languageName(language: string) {
+  try {
+    return new Intl.DisplayNames([language], { type: "language" }).of(language) ?? language;
+  } catch {
+    return language;
+  }
+}
+
 const select = "h-9 cursor-pointer rounded-lg border border-line bg-surface-2 px-3 text-sm outline-none focus:border-accent/50";
 
 export function PackageUpdatesSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = useSettings((s) => s.language);
   const toast = useToasts((s) => s.push);
   const auto = useAutoUpdates();
@@ -260,6 +293,8 @@ export function PackageUpdatesSection() {
             onDays={(installDays) => auto.set({ installDays })}
           />
         )}
+        {/* Aktualizace ze spánku – úloha Plánovače úloh probudí počítač (wake.rs) */}
+        <WakeRows disabled={auto.autoInstall === "off"} />
         <SwitchRow
           label={t("autoUpdates.skipOnBattery")}
           hint={t("autoUpdates.skipOnBatteryHint")}
@@ -281,6 +316,26 @@ export function PackageUpdatesSection() {
           onChange={(skipOnMetered) => auto.set({ skipOnMetered })}
           disabled={auto.autoInstall === "off"}
         />
+        {/* Kolik instalací a aktualizací běží najednou (store/jobs.ts, lib/jobConcurrency.ts) – i u ručních */}
+        <Row label={t("parallelJobs.label")} hint={t("parallelJobs.hint")}>
+          <Segmented<string>
+            value={String(auto.parallelJobs)}
+            onChange={(n) => auto.set({ parallelJobs: Number(n) })}
+            options={["1", "2", "3", "4"].map((n) => ({ value: n, label: n }))}
+          />
+        </Row>
+        {/* Aplikace v jazyce HubGetu: jazyková varianta a jazyk instalátoru wingetu (lib/installerLanguage.ts) */}
+        <Row label={t("installerLanguage.label")} hint={t("installerLanguage.hint")}>
+          <select
+            value={auto.installerLanguage}
+            onChange={(e) => auto.set({ installerLanguage: e.target.value as "app" | "default" })}
+            aria-label={t("installerLanguage.label")}
+            className={select}
+          >
+            <option value="app">{t("installerLanguage.app", { language: languageName(i18n.language) })}</option>
+            <option value="default">{t("installerLanguage.default")}</option>
+          </select>
+        </Row>
         {/* Rychlost stahování instalátorů, které stahuje HubGet sám (předstažení wingetu) – i u ruční instalace */}
         <Row label={t("downloadLimit.label")} hint={t("downloadLimit.hint")}>
           <select value={auto.downloadLimit} onChange={(e) => auto.set({ downloadLimit: Number(e.target.value) })} aria-label={t("downloadLimit.label")} className={select}>
@@ -343,6 +398,51 @@ export function PackageUpdatesSection() {
 }
 
 /** Čas a (u „ve vybrané dny“) dny v týdnu. */
+/** Aktualizace ze spánku: zapnout, čas a uspání potom; varování, když Windows časovače probuzení nepovolují. */
+function WakeRows({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation();
+  const auto = useAutoUpdates();
+  const { data: timers } = useQuery({
+    queryKey: ["wake-timers"],
+    queryFn: () => invoke<{ ac: number | null }>("wake_timers"),
+    enabled: isTauri() && auto.wakeEnabled,
+    staleTime: 60_000,
+  });
+  if (!isTauri()) return null;
+  return (
+    <>
+      <SwitchRow
+        label={t("wake.label")}
+        hint={timers?.ac === 0 || timers?.ac === 2 ? t("wake.timersOff") : t("wake.hint")}
+        checked={auto.wakeEnabled}
+        onChange={(wakeEnabled) => auto.set({ wakeEnabled })}
+        disabled={disabled}
+      />
+      {auto.wakeEnabled && (
+        <>
+          <Row label={t("autoUpdates.time")} disabled={disabled}>
+            <input
+              type="time"
+              value={auto.wakeTime}
+              onChange={(e) => e.target.value && auto.set({ wakeTime: e.target.value })}
+              disabled={disabled}
+              aria-label={t("wake.time")}
+              className="h-9 rounded-lg border border-line bg-surface-2 px-3 text-sm outline-none focus:border-accent/50"
+            />
+          </Row>
+          <SwitchRow
+            label={t("wake.sleepAfter")}
+            hint={t("wake.sleepAfterHint")}
+            checked={auto.wakeSleepAfter}
+            onChange={(wakeSleepAfter) => auto.set({ wakeSleepAfter })}
+            disabled={disabled}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 function TimeRows({
   time,
   days,

@@ -37,6 +37,7 @@ import { isSecurityUpdate } from "./useSecurityUpdates";
 import { holdByCommunity } from "@/store/reliability";
 import { isMajorUpdate } from "@/lib/majorUpdate";
 import { writeLog } from "@/store/logs";
+import { useAfterBatch } from "@/store/updateFixes";
 import type { InstalledPackage } from "@/types";
 import { isUnmanagedOrigin, useInstalledItems, type InstalledItem } from "./useInstalledItems";
 import { withAdoptedPackages } from "./usePackages";
@@ -108,6 +109,62 @@ async function refreshInstalled() {
 }
 
 /** Zkontroluje aktualizace hned (tlačítko „Spustit tuto úlohu nyní“ i plánovač). */
+/** Po probuzení: tak dlouho bez vstupu = u počítače nikdo nesedí, probudil ho HubGet (s). */
+const WAKE_IDLE_SECONDS = 5 * 60;
+/** Jak dlouho po probuzení se počítá s tím, že ho probudil HubGet. */
+const RESUME_WINDOW_MS = 15 * 60_000;
+/** Nejdéle držet počítač vzhůru po probuzení (zaseknutá fronta). */
+const WAKE_HOLD_MS = 3 * 60 * 60_000;
+
+/**
+ * Probudil se počítač před chvílí ze spánku (nebo HubGet právě spustila úloha)? Plánovač níže
+ * po mezeře mezi tiky (spánek) posune aliveSince; časovač od probuzení ještě nemusel tiknout.
+ */
+const recentlyResumed = (now = Date.now()) => now - lastTick > 3 * 60_000 || now - aliveSince < RESUME_WINDOW_MS;
+
+/** Po aktualizacích ze spánku pustit počítač (keep_awake „wake“), až fronta doběhne – nejdéle WAKE_HOLD_MS. */
+function releaseWakeWhenDone() {
+  let unsubscribe = () => undefined as void;
+  let cap: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    unsubscribe();
+    if (cap) clearTimeout(cap);
+    void invoke("keep_awake", { reason: "wake", on: false }).catch(() => undefined);
+  };
+  const idle = () => !Object.keys(useJobs.getState().jobs).length;
+  if (idle()) return release();
+  unsubscribe = useJobs.subscribe(() => {
+    if (idle()) release();
+  });
+  cap = setTimeout(release, WAKE_HOLD_MS);
+}
+
+/**
+ * Aktualizace ze spánku (úloha Plánovače úloh probudí počítač – wake.rs → `hubget --cli wake`):
+ * čerstvý seznam aktualizací, instalace podle pravidel automatických aktualizací a potom – když
+ * u počítače nikdo nepracuje – uspání (odpočet, který jde zrušit; po prázdné dávce hned).
+ */
+export async function runWakeUpdates() {
+  if (!isTauri()) return;
+  const { wakeEnabled, wakeSleepAfter, autoInstall } = useAutoUpdates.getState();
+  // Jen se zapnutou volbou – zbylá úloha v Plánovači ani ručně zadané „hubget wake“ nic nespustí
+  if (!wakeEnabled || autoInstall === "off") return;
+  const resumed = recentlyResumed();
+  // Počítač probuzený časovačem by Windows za pár minut zase uspaly – držet ho vzhůru, dokud fronta běží
+  await invoke("keep_awake", { reason: "wake", on: true }).catch(() => undefined);
+  // Čas od posledního vstupu se počítá i přes spánek – po probuzení úlohou je dlouhý
+  const status = await invoke<{ idleSeconds: number; busy: boolean }>("power_network_status").catch(() => null);
+  // Uspat jen počítač, který opravdu spal a u kterého nikdo nepracuje (ne noční render nebo stahování)
+  const nobody = resumed && !!status && status.idleSeconds >= WAKE_IDLE_SECONDS && !status.busy;
+  writeLog("winget", "info", i18n.t("wake.started"));
+  await refreshInstalled();
+  const { queued } = await installUpdates(currentUpdatable());
+  releaseWakeWhenDone();
+  if (!wakeSleepAfter || !nobody) return;
+  useAfterBatch.getState().setAction("sleep");
+  if (!queued && !Object.keys(useJobs.getState().jobs).length) useAfterBatch.getState().batchEnded();
+}
+
 export async function runUpdateCheck(): Promise<CheckResult> {
   const state = useAutoUpdates.getState();
   if (state.checking) return { available: 0, queued: 0 };

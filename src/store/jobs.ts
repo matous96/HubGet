@@ -1,8 +1,12 @@
 /**
  * Fronta operací nad balíčky.
  *
- * Operace běží postupně (správci balíčků spolehlivě zvládají jen jednu
- * instalaci najednou). Každá aplikace může mít v jednu chvíli nejvýš jednu
+ * Operace běží souběžně – kolik najednou, určuje Nastavení → Aktualizace balíčků → Souběžné
+ * operace; které spolu smí běžet, lib/jobConcurrency.ts (souběžně jen winget, sledovaná
+ * a interaktivní instalace samy). Příprava úlohy (místo na disku, chybějící správce, zavření
+ * běžící aplikace – s dialogy) probíhá u úloh postupně, dialogy se tak nepřekrývají. Instalace
+ * MSI, která narazí na souběžnou instalaci, se zopakuje sama, až ostatní doběhnou.
+ * Každá aplikace může mít v jednu chvíli nejvýš jednu
  * úlohu, klíčem je kanonické id aplikace – karta tak snadno najde svůj
  * průběh bez ohledu na to, ze kterého zdroje se instaluje.
  *
@@ -45,6 +49,8 @@ import {
   type RunningProcess,
 } from "@/services/processes";
 import { traceBegin, traceDiscard, traceEnd, traceKey } from "@/services/tracker";
+import { languageVariant } from "@/lib/installerLanguage";
+import { jobsToStart } from "@/lib/jobConcurrency";
 import { recordPhaseDuration } from "@/lib/phaseEstimate";
 import { isTauri } from "@/lib/tauri";
 import type { InstalledPackage, InstallOptions, Job, OperationKind, OperationOutcome, OperationPhase, PackageSource, SourceId } from "@/types";
@@ -59,6 +65,8 @@ import { useLeftovers } from "./leftovers";
 import { useOffloaded } from "./offloaded";
 import { usePausedJobs } from "./pausedJobs";
 import { useAfterBatch, useFailedBatch } from "./updateFixes";
+import { useAutoUpdates } from "./autoUpdates";
+import { needsPin, usePinPrompt } from "./parentalLock";
 import { skipBadVersion } from "./rollback";
 import { writeLog } from "./logs";
 import { diskShortage } from "@/lib/diskSpace";
@@ -96,6 +104,10 @@ export interface EnqueueRequest {
   targetVersion?: string;
   /** Uvolnit aplikaci – odinstalovat a nechat nastavení (Job.offload). */
   offload?: boolean;
+  /** Běžet samostatně (Job.solo). */
+  solo?: boolean;
+  /** Opakování už schválené operace (po zavření aplikace, souběhu MSI, pozastavení) – rodičovský zámek se znovu neptá. */
+  confirmed?: boolean;
 }
 
 interface JobsState {
@@ -114,11 +126,29 @@ interface JobsState {
 // Mimo React stav – nemusí vyvolávat překreslení.
 const queue: string[] = [];
 const handles = new Map<string, OperationHandle>();
-let running = false;
+/**
+ * Právě běžící úlohy: číslo běhu → id aplikace (souběžných může být víc – lib/jobConcurrency.ts).
+ * Podle čísla běhu, ne aplikace: opakování (po zavření aplikace, po souběhu MSI) zařadí úlohu
+ * stejné aplikace ještě předtím, než ta původní doběhne.
+ */
+const active = new Map<number, { appId: string; jobId: string }>();
+let lastRun = 0;
+/** Plánovač fronty (nastaví ho store) – po změně počtu souběžných operací spustit další úlohy. */
+let pumpQueue: () => void = () => undefined;
+/**
+ * Příprava úloh jedna po druhé: místo na disku, chybějící správce a zavření běžící aplikace se
+ * můžou ptát dialogem – souběžné úlohy by dialogy otevřely přes sebe.
+ */
+let preparing: Promise<unknown> = Promise.resolve();
+function oneByOne<T>(work: () => Promise<T>): Promise<T> {
+  const turn = preparing.then(work, work);
+  preparing = turn.catch(() => undefined);
+  return turn;
+}
 /** Výsledky právě probíhající dávky operací (do vyprázdnění fronty) – pro souhrnné oznámení. */
 let batch: Record<OperationOutcome, number> = { success: 0, error: 0, cancelled: 0 };
 /**
- * Stahování dopředu (winget.rs → prefetch_ahead): zatímco běží jedna úloha, další dvě ve frontě si
+ * Stahování dopředu (winget.rs → prefetch_ahead): zatímco běží úlohy, další dvě ve frontě si
  * stáhnou instalátor – postupně, jedna za druhou (souběžně s právě běžící operací). Úloha, která na
  * instalátor narazí během stahování, počká, až doběhne (operations.rs → IN_FLIGHT).
  */
@@ -135,6 +165,21 @@ function prefetchQueued() {
     const request = adoptedRequest(job, { kind: job.kind, packageId: job.packageId, version: job.version, options: applySecurityPolicy(job.options), name: job.appName });
     aheadChain = aheadChain.then(() => (useJobs.getState().jobs[appId] ? invoke("prefetch_ahead", { request }).catch(() => false) : false));
   }
+}
+
+/**
+ * Aplikace v jazyce HubGetu (lib/installerLanguage.ts): u instalace a stažení z wingetu jazyková
+ * varianta balíčku z katalogu („Mozilla.Firefox.cs“) – jen povolená firemními zásadami. Konkrétní
+ * verze a výslovně zvolená varianta (jiné id než základní balíček) zůstanou, jak jsou.
+ */
+function localizeInstall(request: EnqueueRequest): Pick<EnqueueRequest, "packageId" | "options"> {
+  const { appId, source, packageId, kind, options, version } = request;
+  if (source !== "winget" || (kind !== "install" && kind !== "download") || useAutoUpdates.getState().installerLanguage !== "app") return { packageId, options };
+  const language = useSettings.getState().language;
+  const pkg = usePackageIndex.getState().catalog.get(appId)?.sources.find((s) => s.source === "winget" && s.packageId === packageId);
+  const found = version ? null : languageVariant(pkg?.variants, language);
+  const variant = found && appAllowed(source, found) ? found : null;
+  return { packageId: variant ?? packageId, options };
 }
 
 /** Neúspěšné operace spuštěné uživatelem v této dávce – na konci do „Zkusit neúspěšné znovu“. */
@@ -456,7 +501,7 @@ async function retryAfterClosing(job: Job, result: OperationResult, enqueue: (re
   // Pomocné procesy (služba kamery v Edgi / Claude) se po ukončení do pár sekund spustí znovu –
   // při opakování je backend ukončuje po celou dobu operace (running::HolderWatch)
   const retryOptions = otherApps ? { ...options, closeFileUsers: true } : options;
-  enqueue({ appId, appName, source, packageId, kind, version, options: retryOptions, track, targetVersion, background });
+  enqueue({ appId, appName, source, packageId, kind, version, options: retryOptions, track, targetVersion, background, confirmed: true });
   return true;
 }
 
@@ -625,42 +670,89 @@ export const useJobs = create<JobsState>()((set, get) => {
     return result;
   };
 
+  /** Úloha běží sama – sledovaná instalace (snímek systému), interaktivní, opakování po souběhu MSI. */
+  const runsAlone = (job: Job) => shouldTrack(job) || !!job.options?.interactive || !!job.solo;
+
   /**
-   * Vezme další úlohu z fronty a spustí ji. Nečekaná chyba (dialog, oznámení…) frontu
-   * nezastaví: úloha se vyřadí a pokračuje se další – jinak by zůstalo `running` a žádná
-   * další instalace by do restartu HubGetu neproběhla.
+   * Spustí z fronty tolik úloh, kolik dovolí Nastavení a pravidla souběhu (lib/jobConcurrency.ts);
+   * volá se po zařazení úlohy a po skončení každé běžící.
    */
-  const processNext = async () => {
-    if (running) return;
-    const appId = queue[0];
-    try {
-      await runNext();
-    } catch (error) {
-      console.error("Fronta operací:", error);
-      if (appId) {
-        handles.delete(appId);
-        remove(appId);
-      }
-      running = false;
-      void processNext();
+  const pump = () => {
+    pumpQueue = pump;
+    for (const appId of [...queue]) if (!get().jobs[appId]) queue.splice(queue.indexOf(appId), 1);
+    // Běžící = úloha, která pořád patří svému běhu (zrušená a znovu zařazená aplikace je nová úloha)
+    const running: Job[] = [];
+    for (const { appId, jobId } of active.values()) {
+      const job = get().jobs[appId];
+      if (job && job.id === jobId && !running.includes(job)) running.push(job);
+    }
+    const queued = queue.map((id) => get().jobs[id]).filter((j): j is Job => !!j);
+    for (const job of jobsToStart(queued, running, useAutoUpdates.getState().parallelJobs, runsAlone)) {
+      queue.splice(queue.indexOf(job.appId), 1);
+      const run = ++lastRun;
+      active.set(run, { appId: job.appId, jobId: job.id });
+      void startJob(run, job.appId);
     }
   };
 
-  const runNext = async () => {
-    const appId = queue.shift();
-    if (!appId) return;
-    let job = get().jobs[appId];
-    if (!job) return processNext();
+  /**
+   * Spustí úlohu. Nečekaná chyba (dialog, oznámení…) frontu nezastaví: úloha se vyřadí
+   * a pokračuje se dalšími – jinak by zůstala „běžící“ a zabírala místo ve frontě.
+   */
+  const startJob = async (run: number, appId: string) => {
+    try {
+      await runJob(run, appId);
+    } catch (error) {
+      console.error("Fronta operací:", error);
+      // Jen vlastní úlohu – ne novou úlohu téže aplikace, zařazenou po zrušení této
+      if (get().jobs[appId]?.id === active.get(run)?.jobId) {
+        handles.delete(appId);
+        remove(appId);
+      }
+    } finally {
+      active.delete(run);
+      if (!queue.length && !active.size) endBatch();
+      pump();
+    }
+  };
 
-    running = true;
+  /**
+   * Konec dávky (fronta prázdná, nic neběží – i když poslední úloha skončila dřív, přeskočením nebo
+   * zrušením): souhrnné oznámení, nabídka Zkusit neúspěšné znovu, Po dokončení uspat / vypnout.
+   */
+  const endBatch = () => {
+    const total = batch.success + batch.error + batch.cancelled;
+    if (useNotificationPrefs.getState().batchSummary && total > 1) {
+      notifyEvent({
+        type: "summary",
+        tone: batch.error ? "error" : "success",
+        title: null,
+        message: i18n.t("notifications.summary", { success: batch.success, failed: batch.error, cancelled: batch.cancelled }),
+      });
+    }
+    batch = { success: 0, error: 0, cancelled: 0 };
+    if (batchFailed.length) useFailedBatch.getState().set(batchFailed);
+    batchFailed = [];
+    useAfterBatch.getState().batchEnded();
+  };
+
+  const runJob = async (run: number, appId: string) => {
+    let job = get().jobs[appId];
+    if (!job) return;
+    /** Úloha pořád patří tomuto běhu (nezrušil ji uživatel a nezařadil znovu)? */
+    const mine = () => get().jobs[appId]?.id === job.id;
+    /** Běží teď jiná úloha než tahle? */
+    const othersRunning = () => [...active.keys()].some((other) => other !== run);
+    // Souběžně běží jiná úloha – výsledek „probíhá jiná instalace“ (MSI) se pak zopakuje samostatně
+    let alongside = othersRunning();
+
     // Další úlohy ve frontě si zatím stáhnou instalátor (winget) – pak se jen ověří a nainstalují
     prefetchQueued();
     // Automatická aktualizace běžící aplikace počká na příští kontrolu – bez oznámení
     if (job.background && job.kind === "update" && !(await backgroundReady(job))) {
       writeLog(job.source, "info", i18n.t("logs.msg.skippedRunning", { name: job.appName }));
-      remove(appId);
-      running = false;
-      return processNext();
+      if (mine()) remove(appId);
+      return;
     }
     const first = job;
     // Verze, na kterou se aktualizuje – pro hlášení spolehlivosti verzí (store/reliability.ts)
@@ -676,8 +768,14 @@ export const useJobs = create<JobsState>()((set, get) => {
     let trace: number | null = null;
     // Čekání, až uživatel uloží práci a zavře běžící aplikaci – fáze na kartě (zrušit jde křížkem)
     const waitingForApp = () => patch(appId, { progress: { phase: "closingApp", percent: null, since: Date.now() } });
-    // Málo místa na disku: operaci nespustit (instalátor by spadl v polovině) a poradit úklid
-    const shortage = await diskShortage(job);
+    // Málo místa na disku: operaci nespustit (instalátor by spadl v polovině) a poradit úklid;
+    // chybějící správce a běžící aplikace – dialogy, proto příprava úloh jedna po druhé
+    const prepared = job;
+    const [shortage, ready] = await oneByOne(async () => {
+      const lack = await diskShortage(prepared);
+      if (lack) return [lack, false] as const;
+      return [null, (await managerReady(prepared.source, prepared.background)) && (await prepareProcesses(prepared, waitingForApp))] as const;
+    });
     if (shortage) {
       const size = (bytes: number) => formatSizeText(bytes, i18n.language);
       result = {
@@ -686,16 +784,15 @@ export const useJobs = create<JobsState>()((set, get) => {
         error: i18n.t("disk.shortage", { drive: shortage.drive, free: size(shortage.free), needed: size(shortage.needed) }),
       };
       writeLog(job.source, "warning", `${job.appName}: ${result.error}`);
-    } else if ((await managerReady(job.source, job.background)) && (await prepareProcesses(job, waitingForApp))) {
+    } else if (ready) {
       // Aplikace je zavřená – do hlášení průběhu od správce zase „ve frontě“
-      if (get().jobs[appId]?.progress.phase === "closingApp") patch(appId, { progress: { phase: "queued", percent: null } });
+      if (mine() && get().jobs[appId]?.progress.phase === "closingApp") patch(appId, { progress: { phase: "queued", percent: null } });
       if (shouldTrack(job)) trace = await traceBegin().catch(() => null);
       // Uživatel úlohu zrušil během přípravy (snímek systému, zjišťování běžících procesů) – úloha
       // z karty zmizela, operace se tedy nespustí (jinak by proběhla bez průběhu na kartě)
-      if (!get().jobs[appId]) {
+      if (!mine()) {
         if (trace !== null) await traceDiscard(trace).catch(() => undefined);
-        running = false;
-        return processNext();
+        return;
       }
       if (job.replaceInstalled && job.kind === "install") {
         // Starší verze místo novější: správce downgrade odmítá – nejdřív odinstalovat (nastavení
@@ -703,12 +800,12 @@ export const useJobs = create<JobsState>()((set, get) => {
         const removed = await attempt({ ...job, id: crypto.randomUUID(), kind: "uninstall", version: undefined, options: undefined });
         if (removed.outcome !== "success") result = removed;
         // Zrušeno po odinstalaci – ohlásit zrušení, ne úspěch odinstalace jako instalaci
-        else if (!get().jobs[appId]) result = { outcome: "cancelled" };
+        else if (!mine()) result = { outcome: "cancelled" };
         else {
           result = await attempt(job);
           // Zvolená verze nejde nainstalovat (už není ke stažení…) – aplikace by zůstala
           // odinstalovaná: vrátit aspoň nejnovější verzi (chyba vrácení se ohlásí i tak)
-          if (result.outcome === "error" && get().jobs[appId]) {
+          if (result.outcome === "error" && mine()) {
             await attempt({ ...job, id: crypto.randomUUID(), version: undefined, replaceInstalled: undefined, skipVersion: undefined });
           }
         }
@@ -721,6 +818,8 @@ export const useJobs = create<JobsState>()((set, get) => {
         if (job.kind === "update") await backupSettings(job);
         if (job.kind === "update") beforeSignature = await mainProgram(job);
         if (job.kind === "uninstall" && job.offload) offloadInfo = await offloadBackup(job);
+        // Zrušeno během zálohy – nic nespouštět (aplikace mohla mezitím dostat novou úlohu)
+        if (!mine()) return;
         result = await attempt(job);
       }
     }
@@ -736,7 +835,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     if (job.background && job.kind === "install" && result.outcome === "error" && UNAVAILABLE_INSTALLER.has(result.errorKey ?? "")) {
       for (const next of await fallbackSources(job)) {
         // Uživatel úlohu mezitím zrušil (mezi pokusy žádný proces neběží)
-        if (!get().jobs[appId]) {
+        if (!mine()) {
           result = { outcome: "cancelled" };
           break;
         }
@@ -763,6 +862,7 @@ export const useJobs = create<JobsState>()((set, get) => {
           progress: { phase: "queued", percent: null },
         };
         patch(appId, job);
+        active.set(run, { appId, jobId: job.id });
         fallbacks.push(next.source);
         result = await attempt(job);
         if (result.outcome !== "error") break;
@@ -772,23 +872,34 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Druhý snímek a uložení rozdílu (zdroj a id podle toho, přes kterého správce se instalovalo)
     if (trace !== null) await finishTrace(trace, job, result.outcome === "success");
 
-    const lastProgress = get().jobs[appId]?.progress;
-    remove(appId);
-    running = false;
+    const lastProgress = mine() ? get().jobs[appId]?.progress : undefined;
+    // Souběžně běžela jiná úloha – i taková, která začala a skončila během této
+    alongside ||= othersRunning() || lastRun > run;
+    if (mine()) remove(appId);
 
     // Pozastavené stahování: úloha čeká mimo frontu na Pokračovat (rozstažený instalátor zůstal).
     // Starší verze místo novější už je po odinstalaci – pokračuje se jen instalací.
     if (result.paused) {
       const { appName, source, packageId, kind, version, options, track, targetVersion } = job;
-      const request: EnqueueRequest = { appId, appName, source, packageId, kind, version, options, track, targetVersion };
+      const request: EnqueueRequest = { appId, appName, source, packageId, kind, version, options, track, targetVersion, confirmed: true };
       usePausedJobs.getState().add(appId, { request, percent: lastProgress?.percent ?? null, at: Date.now() });
       writeLog(job.source, "info", i18n.t("logs.msg.paused", { name: job.appName }));
-      return processNext();
+      return;
     }
 
     // Aplikace naběhla během operace (nebo ji předem nešlo najít) a instalátor ji nemohl přepsat –
     // se zavíráním bez dotazu ji zavřít a operaci jednou zopakovat, bez dialogu
-    if (await retryAfterClosing(job, result, get().enqueue)) return processNext();
+    if (await retryAfterClosing(job, result, get().enqueue)) return;
+
+    // Instalace MSI narazila na jinou souběžnou instalaci (Windows Installer dovolí jen jednu) –
+    // zopakovat samostatně, až ostatní doběhnou; jen jednou a jen když opravdu něco běželo souběžně
+    if (result.outcome === "error" && result.errorKey === "busy" && alongside && !job.solo) {
+      useHistory.getState().remove(job.id);
+      writeLog(job.source, "info", i18n.t("logs.msg.busyRetrySolo", { name: job.appName }));
+      const { appName, source, packageId, kind, version, options, track, targetVersion, background, offload } = job;
+      get().enqueue({ appId, appName, source, packageId, kind, version, options, track, targetVersion, background, offload, solo: true, confirmed: true });
+      return;
+    }
 
     // Automatická aktualizace, která potřebuje práva správce: na pozadí bez dialogu UAC – verze
     // počká na ruční aktualizaci (Dostupné aktualizace) a jednou se to klidně oznámí do zvonečku
@@ -804,7 +915,7 @@ export const useJobs = create<JobsState>()((set, get) => {
           popup: false,
         });
       }
-      return processNext();
+      return;
     }
 
     // Oznámení výsledku (včetně zdroje, přes který se instalovalo) podle Nastavení → Oznámení:
@@ -852,7 +963,8 @@ export const useJobs = create<JobsState>()((set, get) => {
       batchFailed.push({ appId, appName, source, packageId, kind, version, options });
     }
     const batchTotal = batch.success + batch.error + batch.cancelled;
-    const more = queue.length > 0;
+    // Dávka pokračuje: něco čeká ve frontě, nebo ještě běží jiná souběžná úloha
+    const more = queue.length > 0 || othersRunning();
     // Během dávky víc operací jednotlivé úspěchy jen do historie – na konci přijde souhrn
     const summarize = useNotificationPrefs.getState().batchSummary && (more || batchTotal > 1);
     // Instalace v popředí selhala, ale aplikace je i u jiných správců → nabídnout je
@@ -875,22 +987,6 @@ export const useJobs = create<JobsState>()((set, get) => {
       appId,
     });
     if (alternatives.length) void offerFallback(job, error ?? "", alternatives);
-    if (!more) {
-      if (summarize) {
-        notifyEvent({
-          type: "summary",
-          tone: batch.error ? "error" : "success",
-          title: null,
-          message: i18n.t("notifications.summary", { success: batch.success, failed: batch.error, cancelled: batch.cancelled }),
-        });
-      }
-      batch = { success: 0, error: 0, cancelled: 0 };
-      // Zkusit neúspěšné znovu (s hlídáním programů, které drží soubory) – nabídka nad aktualizacemi
-      if (batchFailed.length) useFailedBatch.getState().set(batchFailed);
-      batchFailed = [];
-      // Po dokončení uspat / vypnout počítač (Aktualizovat vše → Po dokončení)
-      useAfterBatch.getState().batchEnded();
-    }
 
     // Přes kterého správce je aplikace nainstalovaná (štítek a správa i po restartu)
     if (outcome === "success" && job.kind === "install") useInstalledVia.getState().installed(job.source, job.packageId);
@@ -918,14 +1014,21 @@ export const useJobs = create<JobsState>()((set, get) => {
         if (!job.offload) return useLeftovers.getState().check(job.appName, job.packageId, job.source);
       });
     }
-    void processNext();
   };
 
   return {
     jobs: {},
 
-    enqueue: ({ appId, appName, source, packageId, kind, version, replaceInstalled, skipVersion, options, background, track, targetVersion, offload }) => {
+    enqueue: (request) => {
+      const { appId, appName, source, kind, version, replaceInstalled, skipVersion, background, track, targetVersion, offload, solo } = request;
       if (get().jobs[appId]) return; // už ve frontě nebo běží
+      // Rodičovský zámek: instalace a odinstalace jen s PINem; na pozadí (bez uživatele) se vynechá
+      if (!request.confirmed && needsPin(kind, appId)) {
+        if (background) writeLog(source, "info", i18n.t("parental.skipped", { name: appName }));
+        else void usePinPrompt.getState().ask(kind, { appId, appName }).then((ok) => ok && get().enqueue(request));
+        return;
+      }
+      const { packageId, options } = localizeInstall(request);
       // Firemní zásady: neschválená aplikace / zakázaný správce (backend ji odmítne i sám)
       if ((kind === "install" || kind === "update") && (!sourceAllowed(source) || (kind === "install" && !appAllowed(source, packageId)))) {
         useToasts.getState().push("error", i18n.t(sourceAllowed(source) ? "orgPolicy.appBlocked" : "orgPolicy.sourceBlocked", { name: appName, source: getSource(source).label }));
@@ -949,6 +1052,7 @@ export const useJobs = create<JobsState>()((set, get) => {
             track,
             targetVersion,
             offload,
+            solo,
             progress: { phase: "queued", percent: null },
           },
         },
@@ -956,7 +1060,7 @@ export const useJobs = create<JobsState>()((set, get) => {
       // Pozastavené stahování téže aplikace: nová úloha na rozstažený instalátor naváže sama
       usePausedJobs.getState().remove(appId);
       queue.push(appId);
-      void processNext();
+      pump();
     },
 
     pause: (appId) => {
@@ -975,7 +1079,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     cancel: (appId) => {
       const handle = handles.get(appId);
       if (handle) {
-        handle.cancel(); // běžící úloha – výsledek dořeší processNext
+        handle.cancel(); // běžící úloha – výsledek dořeší runJob
         return;
       }
       // Čekající úloha – jen ji vyřadíme z fronty (a zastavíme stahování dopředu)
@@ -986,6 +1090,11 @@ export const useJobs = create<JobsState>()((set, get) => {
       remove(appId);
     },
   };
+});
+
+// Víc souběžných operací v Nastavení – hned spustit další čekající úlohy
+useAutoUpdates.subscribe((state, prev) => {
+  if (state.parallelJobs !== prev.parallelJobs) pumpQueue();
 });
 
 /** Id aplikací s úlohou jako jeden řetězec – při změně průběhu (procent) zůstane stejný. */

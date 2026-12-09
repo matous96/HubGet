@@ -80,10 +80,15 @@ export function PowerCountdownDialog() {
   const { action, countdown, reset } = useAfterBatch();
   const [left, setLeft] = useState(COUNTDOWN);
 
+  // Podle konečného času, ne odčítáním: skryté okno (v noci u hodin) časovače zpomaluje
   useEffect(() => {
-    if (!countdown) return;
+    if (!countdown) {
+      setLeft(COUNTDOWN);
+      return;
+    }
+    const deadline = Date.now() + COUNTDOWN * 1000;
     setLeft(COUNTDOWN);
-    const timer = setInterval(() => setLeft((s) => s - 1), 1000);
+    const timer = setInterval(() => setLeft(Math.ceil((deadline - Date.now()) / 1000)), 1000);
     return () => clearInterval(timer);
   }, [countdown]);
 

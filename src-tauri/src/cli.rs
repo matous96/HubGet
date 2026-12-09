@@ -26,7 +26,7 @@ const EVENT: &str = "hubget-cli";
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct CliCommand {
-    /// install | update | search | show | updates | installed | overview | open
+    /// install | update | search | show | updates | installed | overview | open | wake
     pub command: String,
     pub args: Vec<String>,
 }
@@ -71,6 +71,8 @@ fn parse(args: &[String]) -> Parsed {
         },
         "updates" | "outdated" | "list" => forward("updates", vec![]),
         "installed" | "apps" => forward("installed", vec![]),
+        // Aktualizace ze spánku – spouští ji úloha Plánovače úloh (wake.rs)
+        "wake" => forward("wake", vec![]),
         "overview" | "pc" => forward("overview", vec![]),
         other => Parsed::Error(other.to_string()),
     }
@@ -133,6 +135,7 @@ impl Texts {
             "search" if command.args.is_empty() => self.pick("HubGet otevírá hledání.", "HubGet is opening search.").into(),
             "search" => format!("{} {list}", self.pick("HubGet hledá:", "HubGet is searching for:")),
             "installed" => self.pick("HubGet ukazuje nainstalované aplikace.", "HubGet is showing installed apps.").into(),
+            "wake" => self.pick("HubGet instaluje aktualizace po probuzení.", "HubGet is installing updates after waking up.").into(),
             "show" => format!("{} {list}", self.pick("HubGet otevírá:", "HubGet is opening:")),
             "updates" => self.pick("HubGet ukazuje dostupné aktualizace.", "HubGet is showing available updates.").into(),
             "overview" => self.pick("HubGet ukazuje Přehled počítače.", "HubGet is showing the PC overview.").into(),

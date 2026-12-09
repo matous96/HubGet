@@ -631,7 +631,8 @@
       "needsAdmin": "{{name}} 需要管理员权限才能更新——将等待手动更新。",
       "settingsBackupFailed": "更新前无法备份 {{name}} 的设置：{{error}}",
       "repairDone": "修复成功（{{seconds}} 秒）。",
-      "paused": "{{name}}：下载已暂停——已保留部分下载的安装程序，继续时会接着下载。"
+      "paused": "{{name}}：下载已暂停——已保留部分下载的安装程序，继续时会接着下载。",
+      "busyRetrySolo": "{{name}}：同时有另一个安装在进行（Windows Installer 只允许一个）——其他操作完成后将单独重试。"
     },
     "notice": {
       "prefetchFailed": "无法提前下载安装程序（{{detail}}）——将由 WinGet 下载。",
@@ -2032,7 +2033,8 @@
     "listFailed": "{{name}} 没有返回已安装应用列表——它的应用暂时不会显示在 HubGet 中。下次刷新时会重试。（{{error}}）",
     "searchFailed": "无法搜索：{{names}}。下方是其他包管理器的结果。",
     "requiresAdmin": "{{name}}：此操作需要管理员权限（为所有用户安装的模块），但已在“设置 → 管理员权限”中禁止提升（{{code}}）。",
-    "needsAdmin": "{{name}}：此操作需要管理员权限——不会在后台运行，请手动启动。"
+    "needsAdmin": "{{name}}：此操作需要管理员权限——不会在后台运行，请手动启动。",
+    "busy": "{{name}}：另一个安装正在进行（Windows Installer 只允许一个）——请稍后再试（{{code}}）。"
   },
   "common": {
     "loading": "正在加载…",
@@ -3028,5 +3030,108 @@
   "installerScan": {
     "label": "使用 Microsoft Defender 扫描安装程序",
     "hint": "HubGet 下载的安装程序在运行前由 Defender 完整扫描（本地、免费）；发现问题时不会开始安装。大型安装程序可能需要几分钟——即使不开启此选项，Defender 也会在安装程序运行时检查它。"
+  },
+  "parallelJobs": {
+    "label": "同时进行的操作",
+    "hint": "同时运行多少个安装和更新。WinGet 软件包并行运行；Chocolatey、Scoop 和开发者工具逐个进行，受监视和交互式安装单独进行。下载限速在它们之间分配。"
+  },
+  "installerLanguage": {
+    "label": "已安装应用的语言",
+    "hint": "目录中提供多语言版本的应用（Firefox、Firefox ESR、Thunderbird…）会直接以此语言安装。其他应用遵循 Windows 或其自身设置。更新不会更改语言。",
+    "app": "与 HubGet 相同（{{language}}）",
+    "default": "软件包默认语言"
+  },
+  "wake": {
+    "label": "从睡眠中更新",
+    "hint": "Windows 任务计划程序每天在设定时间唤醒电脑，HubGet 按上述规则安装更新后让电脑重新睡眠。使用电池时不会唤醒。",
+    "timersOff": "电源选项中的唤醒定时器已关闭——电脑不会自行唤醒。请启用它（睡眠 → 允许使用唤醒定时器）。",
+    "time": "唤醒时间",
+    "sleepAfter": "之后让电脑重新睡眠",
+    "sleepAfterHint": "仅在无人使用电脑时——带可取消的倒计时。",
+    "failed": "无法设置从睡眠中更新的任务（{{error}}）。",
+    "started": "电脑已唤醒以进行更新——HubGet 正在查找并安装更新。"
+  },
+  "phone": {
+    "title": "手机通知",
+    "enabled": "向手机发送通知（ntfy）",
+    "hint": "通过 ntfy——开源、免费、无需账户。在 ntfy 应用（Android、iOS）中订阅下方主题。消息包含应用名称；只有知道主题名称的人才能读取。",
+    "topic": "主题",
+    "topicHint": "随机名称相当于密码——请勿分享。",
+    "newTopic": "新的随机主题",
+    "server": "ntfy 服务器",
+    "serverHint": "默认为 ntfy.sh，也可使用自己的服务器（https）。",
+    "failures": "失败的操作",
+    "finished": "完成的安装和更新",
+    "finishedHint": "批量操作只发一条摘要。",
+    "updates": "发现的更新",
+    "subscribe": "在手机上订阅",
+    "invalid": "请输入 https 服务器和主题（至少 6 个字符：字母、数字、- 和 _）。",
+    "open": "打开主题",
+    "test": "发送测试",
+    "testMessage": "来自 HubGet 的测试通知——一切正常。",
+    "testSent": "测试通知已发送——应会到达手机。",
+    "testFailed": "无法发送通知——请检查服务器和网络连接。"
+  },
+  "bloat": {
+    "title_other": "{{count}} 个不需要的程序",
+    "intro": "电脑厂商的试用版、广告工具栏和可疑的“优化器”。卸载它们是安全的；想保留的请保留。",
+    "keep": "保留",
+    "kind": {
+      "trial": "电脑厂商预装的程序或试用版——如果你不使用，可以卸载",
+      "adware": "广告工具栏——更改搜索并显示广告",
+      "pup": "可疑的优化器或浏览器——常与其他安装程序捆绑",
+      "antivirus": "电脑厂商预装的试用版杀毒软件——如果你没有付费购买，Microsoft Defender 可免费提供保护"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Windows 更新",
+    "hint": "Windows 更新提供的累积更新、安全更新、.NET 和 Defender 更新。安装需要管理员权限；何时重启由你决定。",
+    "check": "检查",
+    "searching": "正在查找…",
+    "none": "Windows 已是最新。",
+    "install_other": "安装 {{count}} 个",
+    "installing": "正在安装…",
+    "size": "最多 {{size}}",
+    "needsReboot": "需要重启",
+    "open": "打开 Windows 更新",
+    "reboot": "请重启电脑以完成。",
+    "error": "无法安装 Windows 更新（{{error}}）。",
+    "done": "Windows 更新已安装。",
+    "partial": "Windows 更新已安装，部分有错误——详情见 Windows 更新。",
+    "failed": "无法安装 Windows 更新——详情见 Windows 更新。",
+    "severity": {
+      "critical": "严重",
+      "important": "重要",
+      "moderate": "中等",
+      "low": "低"
+    }
+  },
+  "parental": {
+    "title": "家长锁",
+    "label": "安装和卸载需要 PIN",
+    "hint": "适用于儿童或共用电脑。更新照常进行。可防止在 HubGet 中意外安装，但不能阻止通过 Windows 其他途径安装。",
+    "enable": "开启…",
+    "change": "更改 PIN",
+    "disable": "关闭",
+    "approved_other": "{{count}} 个应用无需 PIN",
+    "approvedHint": "已批准的应用无需 PIN 即可安装。",
+    "clearApproved": "取消批准",
+    "setTitle": "家长锁 PIN",
+    "setHint": "4 到 8 位数字。输入 PIN 后，HubGet 保持解锁 10 分钟。",
+    "newPin": "新 PIN",
+    "repeatPin": "再次输入 PIN",
+    "save": "保存",
+    "invalid": "PIN 必须为 4 到 8 位数字。",
+    "mismatch": "两次输入的 PIN 不一致。",
+    "askTitle": "输入 PIN",
+    "ask_install": "安装 {{name}} 受家长锁保护。",
+    "ask_uninstall": "卸载 {{name}} 受家长锁保护。",
+    "ask_settings": "请用 PIN 确认更改家长锁。",
+    "pin": "PIN",
+    "unlock": "解锁",
+    "remember": "下次安装此应用无需 PIN",
+    "wrong": "PIN 错误。",
+    "wait": "尝试次数过多——请 30 秒后再试。",
+    "skipped": "{{name}}：家长锁——已跳过后台操作。"
   }
 }

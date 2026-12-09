@@ -634,7 +634,8 @@
       "needsAdmin": "{{name}} needs administrator rights to update – it will wait for a manual update.",
       "settingsBackupFailed": "Couldn’t back up the settings of {{name}} before the update: {{error}}",
       "repairDone": "Repaired successfully ({{seconds}} s).",
-      "paused": "{{name}}: download paused – the partial installer was kept and resumes when you continue."
+      "paused": "{{name}}: download paused – the partial installer was kept and resumes when you continue.",
+      "busyRetrySolo": "{{name}}: another installation was running at the same time (Windows Installer allows only one) – it will be retried on its own once the others finish."
     },
     "notice": {
       "prefetchFailed": "Couldn't download the installer in advance ({{detail}}) – WinGet will download it.",
@@ -2047,7 +2048,8 @@
     "listFailed": "{{name}} didn't return its list of installed apps – its apps are missing in HubGet for now. We'll try again on the next refresh. ({{error}})",
     "searchFailed": "Couldn't search: {{names}}. Results from the other package managers are below.",
     "requiresAdmin": "{{name}}: the operation needs administrator rights (module for all users), but elevation is turned off in Settings → Administrator rights ({{code}}).",
-    "needsAdmin": "{{name}}: the operation needs administrator rights – it doesn’t run in the background, start it manually."
+    "needsAdmin": "{{name}}: the operation needs administrator rights – it doesn’t run in the background, start it manually.",
+    "busy": "{{name}}: another installation is in progress (Windows Installer allows only one) – try again in a moment ({{code}})."
   },
   "common": {
     "loading": "Loading…",
@@ -3118,5 +3120,111 @@
   "installerScan": {
     "label": "Scan installers with Microsoft Defender",
     "hint": "Installers downloaded by HubGet are fully scanned by Defender before they run (locally, free); if it finds something, the install doesn’t start. Large installers can take several minutes – Defender checks the installer when it runs even without this option."
+  },
+  "parallelJobs": {
+    "label": "Simultaneous operations",
+    "hint": "How many installs and updates run at once. WinGet packages run in parallel; Chocolatey, Scoop and developer tools one at a time, tracked and interactive installs on their own. The download speed limit is shared between them."
+  },
+  "installerLanguage": {
+    "label": "Language of installed apps",
+    "hint": "Apps with language editions in the catalog (Firefox, Firefox ESR, Thunderbird…) install right away in this language. Other apps follow Windows or their own settings. Updates don’t change the language.",
+    "app": "Same as HubGet ({{language}})",
+    "default": "Package default"
+  },
+  "wake": {
+    "label": "Updates from sleep",
+    "hint": "Windows Task Scheduler wakes the PC every day at the set time, HubGet installs updates by the rules above and puts the PC back to sleep. It doesn’t wake it on battery.",
+    "timersOff": "Wake timers are turned off in Windows Power Options – the PC won’t wake on its own. Allow them (Sleep → Allow wake timers).",
+    "time": "Wake-up time",
+    "sleepAfter": "Put the PC back to sleep",
+    "sleepAfterHint": "Only when nobody is using it – with a countdown you can cancel.",
+    "failed": "Couldn’t set up the task for updates from sleep ({{error}}).",
+    "started": "The PC woke up for updates – HubGet is checking and installing updates."
+  },
+  "phone": {
+    "title": "Phone notifications",
+    "enabled": "Send notifications to your phone (ntfy)",
+    "hint": "Via ntfy – open source, free and no account. In the ntfy app (Android, iOS), subscribe to the topic below. Messages include app names; only someone who knows the topic name can read it.",
+    "topic": "Topic",
+    "topicHint": "The random name works like a password – don’t share it.",
+    "newTopic": "New random topic",
+    "server": "ntfy server",
+    "serverHint": "ntfy.sh by default; your own server works too (https).",
+    "failures": "Failed operations",
+    "finished": "Finished installs and updates",
+    "finishedHint": "One summary for a batch.",
+    "updates": "Updates found",
+    "subscribe": "Subscribe on your phone",
+    "invalid": "Enter an https server and a topic (at least 6 characters: letters, digits, - and _).",
+    "open": "Open topic",
+    "test": "Send a test",
+    "testMessage": "Test notification from HubGet – it works.",
+    "testSent": "Test notification sent – it should arrive on your phone.",
+    "testFailed": "Couldn’t send the notification – check the server and your connection."
+  },
+  "bloat": {
+    "title_one": "{{count}} unwanted program",
+    "title_other": "{{count}} unwanted programs",
+    "intro": "Trial versions from your PC maker, ad toolbars and dubious “optimizers”. Uninstalling them is safe; keep what you want.",
+    "keep": "Keep",
+    "kind": {
+      "trial": "Program preinstalled by your PC maker or a trial – if you don’t use it, you can uninstall it",
+      "adware": "Ad toolbar – changes your search and shows ads",
+      "pup": "Dubious optimizer or browser – often bundled with other installers",
+      "antivirus": "Antivirus PC makers preinstall as a trial – if you haven’t paid for it, Microsoft Defender protects you for free"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Windows updates",
+    "hint": "Cumulative and security updates, .NET and Defender offered by Windows Update. Installing needs administrator rights; you restart when you want.",
+    "check": "Check",
+    "searching": "Searching…",
+    "none": "Windows is up to date.",
+    "install_one": "Install {{count}}",
+    "install_other": "Install {{count}}",
+    "installing": "Installing…",
+    "size": "up to {{size}}",
+    "needsReboot": "needs a restart",
+    "open": "Open Windows Update",
+    "reboot": "Restart the PC to finish.",
+    "error": "Couldn’t install Windows updates ({{error}}).",
+    "done": "Windows updates are installed.",
+    "partial": "Windows updates are installed, some with errors – details in Windows Update.",
+    "failed": "Couldn’t install Windows updates – details in Windows Update.",
+    "severity": {
+      "critical": "Critical",
+      "important": "Important",
+      "moderate": "Moderate",
+      "low": "Low"
+    }
+  },
+  "parental": {
+    "title": "Parental lock",
+    "label": "Installs and uninstalls only with a PIN",
+    "hint": "For a child’s or shared PC. Updates keep running. Protects against unwanted installs in HubGet, not other ways in Windows.",
+    "enable": "Turn on…",
+    "change": "Change PIN",
+    "disable": "Turn off",
+    "approved_one": "{{count}} app without a PIN",
+    "approved_other": "{{count}} apps without a PIN",
+    "approvedHint": "Approved apps can be installed without a PIN.",
+    "clearApproved": "Clear approvals",
+    "setTitle": "Parental lock PIN",
+    "setHint": "4 to 8 digits. After entering the PIN, HubGet stays unlocked for 10 minutes.",
+    "newPin": "New PIN",
+    "repeatPin": "Repeat PIN",
+    "save": "Save",
+    "invalid": "The PIN must have 4 to 8 digits.",
+    "mismatch": "The PINs don’t match.",
+    "askTitle": "Enter PIN",
+    "ask_install": "Installing {{name}} is protected by the parental lock.",
+    "ask_uninstall": "Uninstalling {{name}} is protected by the parental lock.",
+    "ask_settings": "Confirm the parental lock change with the PIN.",
+    "pin": "PIN",
+    "unlock": "Unlock",
+    "remember": "Install this app without a PIN next time",
+    "wrong": "Wrong PIN.",
+    "wait": "Too many attempts – try again in 30 seconds.",
+    "skipped": "{{name}}: parental lock – the background operation was skipped."
   }
 }

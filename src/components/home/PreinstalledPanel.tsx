@@ -20,6 +20,7 @@ import { appIconSrc } from "@/lib/iconSrc";
 import { useStartApps } from "@/lib/launch";
 import { cn } from "@/lib/utils";
 import { useHistory } from "@/store/history";
+import { needsPin, usePinPrompt } from "@/store/parentalLock";
 import { usePreinstalled } from "@/store/preinstalled";
 import { useToasts } from "@/store/toasts";
 
@@ -262,7 +263,12 @@ function PreinstalledDialog({ open, onClose }: { open: boolean; onClose: () => v
         confirmLabel={t("preinstalled.remove", { count: selectedNames.length })}
         onConfirm={() => {
           setConfirming(false);
-          remove.mutate(selected);
+          // Rodičovský zámek: odebrání aplikací jen s PINem
+          const names = selectedNames.join(", ");
+          void (async () => {
+            if (needsPin("uninstall", "preinstalled") && !(await usePinPrompt.getState().ask("uninstall", { appId: "preinstalled", appName: names }))) return;
+            remove.mutate(selected);
+          })();
         }}
         onClose={() => setConfirming(false)}
       />

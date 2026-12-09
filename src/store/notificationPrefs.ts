@@ -29,6 +29,15 @@ export interface NotificationPrefs {
   weeklySummary: boolean;
   /** Kdy přišel poslední týdenní souhrn (ISO); null = ještě nikdy (první za týden). */
   lastWeeklySummary: string | null;
+  /** Oznámení na telefon přes ntfy (services/phoneNotify.ts) – výchozí vypnuto. */
+  phone: boolean;
+  /** Server ntfy (https) a kanál, který telefon odebírá. */
+  phoneServer: string;
+  phoneTopic: string;
+  /** Co poslat na telefon: chyby, dokončené operace (u dávky souhrn), nalezené aktualizace. */
+  phoneFailures: boolean;
+  phoneFinished: boolean;
+  phoneUpdates: boolean;
 }
 
 interface NotificationPrefsState extends NotificationPrefs {
@@ -47,6 +56,12 @@ export const useNotificationPrefs = create<NotificationPrefsState>()(
       success: true,
       weeklySummary: true,
       lastWeeklySummary: null,
+      phone: false,
+      phoneServer: "https://ntfy.sh",
+      phoneTopic: "",
+      phoneFailures: true,
+      phoneFinished: true,
+      phoneUpdates: false,
       set: (changes) => set(changes),
     }),
     { name: "unibox-notification-prefs" },

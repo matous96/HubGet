@@ -664,7 +664,8 @@
       "needsAdmin": "{{name}} potřebuje k aktualizaci práva správce – počká na ruční aktualizaci.",
       "settingsBackupFailed": "Nastavení aplikace {{name}} se před aktualizací nepodařilo zálohovat: {{error}}",
       "repairDone": "Úspěšně opraveno ({{seconds}} s).",
-      "paused": "{{name}}: stahování pozastaveno – rozstažený instalátor zůstal, po Pokračovat se naváže."
+      "paused": "{{name}}: stahování pozastaveno – rozstažený instalátor zůstal, po Pokračovat se naváže.",
+      "busyRetrySolo": "{{name}}: souběžně běžela jiná instalace (Windows Installer dovolí jen jednu) – zopakuje se samostatně, až ostatní doběhnou."
     },
     "notice": {
       "prefetchFailed": "Instalátor se nepodařilo stáhnout předem ({{detail}}) – stáhne ho WinGet.",
@@ -2169,7 +2170,8 @@
     "listFailed": "{{name}} nevrátil seznam nainstalovaných aplikací – jeho aplikace teď v HubGetu chybí. Zkusíme to znovu při dalším načtení. ({{error}})",
     "searchFailed": "Nepodařilo se prohledat: {{names}}. Výsledky od ostatních správců jsou níže.",
     "requiresAdmin": "{{name}}: operace potřebuje práva správce (modul pro všechny uživatele), ale povýšení je v Nastavení → Oprávnění správce zakázané ({{code}}).",
-    "needsAdmin": "{{name}}: operace potřebuje práva správce – na pozadí se nespouští, spusťte ji ručně."
+    "needsAdmin": "{{name}}: operace potřebuje práva správce – na pozadí se nespouští, spusťte ji ručně.",
+    "busy": "{{name}}: právě probíhá jiná instalace (Windows Installer dovolí jen jednu) – zkuste to za chvíli ({{code}})."
   },
   "common": {
     "loading": "Načítám…",
@@ -3412,5 +3414,117 @@
   "installerScan": {
     "label": "Prověřit instalátory Microsoft Defenderem",
     "hint": "Instalátor, který HubGet stáhne, před spuštěním celý prověří Defender (v počítači, zdarma); když něco najde, instalace se nespustí. U velkých instalátorů to trvá i několik minut – při spuštění instalátor Defender prověřuje i bez této volby."
+  },
+  "parallelJobs": {
+    "label": "Souběžné operace",
+    "hint": "Kolik instalací a aktualizací běží najednou. Souběžně běží balíčky z WinGetu; Chocolatey, Scoop a nástroje pro vývojáře po jednom, sledované a interaktivní instalace samostatně. Limit rychlosti stahování se mezi ně dělí."
+  },
+  "installerLanguage": {
+    "label": "Jazyk instalovaných aplikací",
+    "hint": "Aplikace s jazykovými verzemi v katalogu (Firefox, Firefox ESR, Thunderbird…) se nainstalují rovnou v tomto jazyce. Ostatní mají jazyk podle Windows nebo vlastního nastavení. Aktualizace jazyk nemění.",
+    "app": "Podle jazyka HubGetu ({{language}})",
+    "default": "Výchozí jazyk balíčku"
+  },
+  "wake": {
+    "label": "Aktualizace ze spánku",
+    "hint": "Plánovač úloh Windows počítač každý den v nastavený čas probudí, HubGet nainstaluje aktualizace podle pravidel výše a počítač zase uspí. Na baterii ho nebudí.",
+    "timersOff": "Windows mají v Možnostech napájení vypnuté časovače probuzení – počítač se sám neprobudí. Povolte je (Spánek → Povolit časovače probuzení).",
+    "time": "Čas probuzení",
+    "sleepAfter": "Pak počítač zase uspat",
+    "sleepAfterHint": "Jen když u počítače nikdo nepracuje – s odpočtem, který jde zrušit.",
+    "failed": "Úlohu pro aktualizace ze spánku se nepodařilo nastavit ({{error}}).",
+    "started": "Počítač se probudil k aktualizacím – HubGet hledá a instaluje aktualizace."
+  },
+  "phone": {
+    "title": "Oznámení na telefon",
+    "enabled": "Posílat oznámení na telefon (ntfy)",
+    "hint": "Přes ntfy – open source, zdarma a bez účtu. V aplikaci ntfy (Android, iOS) přidejte odběr kanálu níže. Zprávy obsahují názvy aplikací; kanál zná jen ten, kdo zná jeho název.",
+    "topic": "Kanál",
+    "topicHint": "Náhodný název funguje jako heslo – nesdílejte ho.",
+    "newTopic": "Nový náhodný kanál",
+    "server": "Server ntfy",
+    "serverHint": "Výchozí je ntfy.sh, jde i vlastní server (https).",
+    "failures": "Chyby operací",
+    "finished": "Dokončené instalace a aktualizace",
+    "finishedHint": "U dávky jedno souhrnné oznámení.",
+    "updates": "Nalezené aktualizace",
+    "subscribe": "Odběr na telefonu",
+    "invalid": "Zadejte server https a kanál (aspoň 6 znaků: písmena, číslice, - a _).",
+    "open": "Otevřít kanál",
+    "test": "Poslat zkoušku",
+    "testMessage": "Zkušební oznámení z HubGetu – funguje to.",
+    "testSent": "Zkušební oznámení odesláno – mělo by přijít na telefon.",
+    "testFailed": "Oznámení se nepodařilo odeslat – zkontrolujte server a připojení."
+  },
+  "bloat": {
+    "title_one": "{{count}} nevyžádaný program",
+    "title_few": "{{count}} nevyžádané programy",
+    "title_many": "{{count}} nevyžádaného programu",
+    "title_other": "{{count}} nevyžádaných programů",
+    "intro": "Zkušební verze od výrobce počítače, reklamní lišty a pochybné „optimalizátory“. Odinstalace je bezpečná; co chcete mít, nechte.",
+    "keep": "Ponechat",
+    "kind": {
+      "trial": "Předinstalovaný program výrobce počítače nebo zkušební verze – pokud ho nepoužíváte, můžete ho odinstalovat",
+      "adware": "Reklamní lišta – mění vyhledávání a zobrazuje reklamy",
+      "pup": "Pochybný optimalizátor nebo prohlížeč – často přibalený k jiným instalátorům",
+      "antivirus": "Antivirus, který výrobci počítačů předinstalují na zkoušku – pokud ho nemáte zaplacený, Microsoft Defender chrání zdarma"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Aktualizace Windows",
+    "hint": "Kumulativní a bezpečnostní aktualizace, .NET a Defender, které Windows Update nabízí. Instalace potřebuje práva správce; restart spustíte sami.",
+    "check": "Zkontrolovat",
+    "searching": "Hledám…",
+    "none": "Windows jsou aktuální.",
+    "install_one": "Nainstalovat {{count}}",
+    "install_few": "Nainstalovat {{count}}",
+    "install_many": "Nainstalovat {{count}}",
+    "install_other": "Nainstalovat {{count}}",
+    "installing": "Instaluji…",
+    "size": "až {{size}}",
+    "needsReboot": "vyžaduje restart",
+    "open": "Otevřít Windows Update",
+    "reboot": "Dokončete je restartem počítače.",
+    "error": "Aktualizace Windows se nepodařilo nainstalovat ({{error}}).",
+    "done": "Aktualizace Windows jsou nainstalované.",
+    "partial": "Aktualizace Windows jsou nainstalované, některé s chybou – podrobnosti ve Windows Update.",
+    "failed": "Aktualizace Windows se nepodařilo nainstalovat – podrobnosti ve Windows Update.",
+    "severity": {
+      "critical": "Kritická",
+      "important": "Důležitá",
+      "moderate": "Střední",
+      "low": "Nízká"
+    }
+  },
+  "parental": {
+    "title": "Rodičovský zámek",
+    "label": "Instalace a odinstalace jen s PINem",
+    "hint": "Pro dětský nebo sdílený počítač. Aktualizace běží dál. Chrání před nechtěnou instalací v HubGetu, ne jinými cestami ve Windows.",
+    "enable": "Zapnout…",
+    "change": "Změnit PIN",
+    "disable": "Vypnout",
+    "approved_one": "{{count}} aplikace bez PINu",
+    "approved_few": "{{count}} aplikace bez PINu",
+    "approved_many": "{{count}} aplikace bez PINu",
+    "approved_other": "{{count}} aplikací bez PINu",
+    "approvedHint": "Schválené aplikace jde instalovat bez PINu.",
+    "clearApproved": "Zrušit schválení",
+    "setTitle": "PIN rodičovského zámku",
+    "setHint": "4 až 8 číslic. Po zadání PINu zůstane HubGet 10 minut odemčený.",
+    "newPin": "Nový PIN",
+    "repeatPin": "PIN znovu",
+    "save": "Uložit",
+    "invalid": "PIN musí mít 4 až 8 číslic.",
+    "mismatch": "PINy se neshodují.",
+    "askTitle": "Zadejte PIN",
+    "ask_install": "Instalaci aplikace {{name}} chrání rodičovský zámek.",
+    "ask_uninstall": "Odinstalaci aplikace {{name}} chrání rodičovský zámek.",
+    "ask_settings": "Změnu rodičovského zámku potvrďte PINem.",
+    "pin": "PIN",
+    "unlock": "Odemknout",
+    "remember": "Příště tuhle aplikaci instalovat bez PINu",
+    "wrong": "Špatný PIN.",
+    "wait": "Příliš mnoho pokusů – zkuste to za 30 sekund.",
+    "skipped": "{{name}}: rodičovský zámek – operace na pozadí se vynechala."
   }
 }

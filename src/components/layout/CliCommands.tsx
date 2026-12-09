@@ -23,6 +23,7 @@ import {
 } from "@/hooks/usePackages";
 import { isTauri } from "@/lib/tauri";
 import { getSource } from "@/services/managers";
+import { runWakeUpdates } from "@/hooks/useAutoUpdates";
 import { updateOptionsFor } from "@/store/installOptions";
 import { useBusyAppIds, useJobs } from "@/store/jobs";
 import { useSourceScope } from "@/store/sourceLock";
@@ -30,7 +31,7 @@ import { useToasts } from "@/store/toasts";
 import type { CatalogEntry } from "@/types";
 
 export interface CliCommand {
-  command: "install" | "update" | "search" | "show" | "updates" | "installed" | "overview" | "open";
+  command: "install" | "update" | "search" | "show" | "updates" | "installed" | "overview" | "open" | "wake";
   args: string[];
 }
 
@@ -217,6 +218,10 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
         break;
       case "overview":
         navigate("/overview");
+        break;
+      // Aktualizace ze spánku – úloha Plánovače úloh probudila počítač (wake.rs)
+      case "wake":
+        void runWakeUpdates();
         break;
       // „open“: okno už ukázal backend
     }

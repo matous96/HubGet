@@ -4,13 +4,17 @@
  * services/notify.ts – vyskakovací oznámení ve Windows i v okně a záznamy
  * v historii oznámení (zvoneček).
  */
-import { BellRing } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { BellRing, ExternalLink, RefreshCw, Smartphone } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { isTauri } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { SOURCES } from "@/services/managers";
 import { notifyEvent } from "@/services/notify";
+import { newPhoneTopic, phoneMessage, phoneTopicUrl, postToPhone, validPhoneServer, validPhoneTopic } from "@/services/phoneNotify";
+import { useToasts } from "@/store/toasts";
 import { useNotificationPrefs } from "@/store/notificationPrefs";
 import { activeSources, useSettings } from "@/store/settings";
 import { Card, Row, SwitchRow } from "./SettingsUi";
@@ -104,6 +108,8 @@ export function NotificationsSection() {
         <p className="px-4 py-3 text-xs text-muted">{t("notifPrefs.historyNote")}</p>
       </Card>
 
+      <PhoneCard />
+
       {isTauri() && (
         <Card>
           <Row label={t("notifPrefs.test")} hint={t("notifPrefs.testHint")}>
@@ -120,5 +126,66 @@ export function NotificationsSection() {
         </Card>
       )}
     </>
+  );
+}
+
+const field = "h-9 min-w-0 rounded-lg border border-line bg-surface-2 px-3 text-sm outline-none focus:border-accent/50";
+
+/** Oznámení na telefon přes ntfy (services/phoneNotify.ts): kanál, server, co posílat, zkouška. */
+function PhoneCard() {
+  const { t } = useTranslation();
+  const prefs = useNotificationPrefs();
+  const [sending, setSending] = useState(false);
+  const ready = validPhoneServer(prefs.phoneServer) && validPhoneTopic(prefs.phoneTopic);
+  const url = phoneTopicUrl(prefs.phoneServer, prefs.phoneTopic);
+
+  const test = async () => {
+    setSending(true);
+    const message = phoneMessage({ type: "test", tone: "info", title: "HubGet", message: t("phone.testMessage") }, prefs.phoneTopic);
+    const ok = await postToPhone(prefs.phoneServer, message);
+    setSending(false);
+    useToasts.getState().push(ok ? "success" : "error", t(ok ? "phone.testSent" : "phone.testFailed"));
+  };
+
+  return (
+    <Card title={t("phone.title")}>
+      <SwitchRow
+        label={t("phone.enabled")}
+        hint={t("phone.hint")}
+        checked={prefs.phone}
+        // Při zapnutí náhodný kanál (název funguje jako heslo)
+        onChange={(phone) => prefs.set({ phone, ...(phone && !prefs.phoneTopic && { phoneTopic: newPhoneTopic() }) })}
+      />
+      {prefs.phone && (
+        <>
+          <Row label={t("phone.topic")} hint={t("phone.topicHint")}>
+            <div className="flex items-center gap-2">
+              <input value={prefs.phoneTopic} onChange={(e) => prefs.set({ phoneTopic: e.target.value.trim() })} aria-label={t("phone.topic")} className={cn(field, "w-56")} />
+              <Button variant="secondary" size="sm" onClick={() => prefs.set({ phoneTopic: newPhoneTopic() })} title={t("phone.newTopic")} aria-label={t("phone.newTopic")}>
+                <RefreshCw className="size-3.5" />
+              </Button>
+            </div>
+          </Row>
+          <Row label={t("phone.server")} hint={t("phone.serverHint")}>
+            <input value={prefs.phoneServer} onChange={(e) => prefs.set({ phoneServer: e.target.value })} aria-label={t("phone.server")} className={cn(field, "w-56")} />
+          </Row>
+          <SwitchRow label={t("phone.failures")} checked={prefs.phoneFailures} onChange={(phoneFailures) => prefs.set({ phoneFailures })} />
+          <SwitchRow label={t("phone.finished")} hint={t("phone.finishedHint")} checked={prefs.phoneFinished} onChange={(phoneFinished) => prefs.set({ phoneFinished })} />
+          <SwitchRow label={t("phone.updates")} checked={prefs.phoneUpdates} onChange={(phoneUpdates) => prefs.set({ phoneUpdates })} />
+          <Row label={t("phone.subscribe")} hint={ready ? url : t("phone.invalid")}>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="secondary" size="sm" disabled={!ready} onClick={() => void (isTauri() ? openUrl(url) : window.open(url, "_blank"))}>
+                <ExternalLink className="size-3.5" />
+                {t("phone.open")}
+              </Button>
+              <Button size="sm" disabled={!ready || sending} onClick={() => void test()}>
+                <Smartphone className="size-3.5" />
+                {t("phone.test")}
+              </Button>
+            </div>
+          </Row>
+        </>
+      )}
+    </Card>
   );
 }

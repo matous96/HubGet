@@ -634,7 +634,8 @@
       "needsAdmin": "{{name}} benötigt für das Update Administratorrechte – es wartet auf ein manuelles Update.",
       "settingsBackupFailed": "Die Einstellungen von {{name}} konnten vor dem Update nicht gesichert werden: {{error}}",
       "repairDone": "Erfolgreich repariert ({{seconds}} s).",
-      "paused": "{{name}}: Download angehalten – das teilweise geladene Installationsprogramm bleibt erhalten und wird beim Fortsetzen weitergeladen."
+      "paused": "{{name}}: Download angehalten – das teilweise geladene Installationsprogramm bleibt erhalten und wird beim Fortsetzen weitergeladen.",
+      "busyRetrySolo": "{{name}}: Gleichzeitig lief eine andere Installation (Windows Installer erlaubt nur eine) – sie wird allein wiederholt, sobald die anderen fertig sind."
     },
     "notice": {
       "prefetchFailed": "Das Installationsprogramm konnte nicht vorab heruntergeladen werden ({{detail}}) – WinGet lädt es herunter.",
@@ -2047,7 +2048,8 @@
     "listFailed": "{{name}} hat seine Liste installierter Apps nicht geliefert – seine Apps fehlen vorerst in HubGet. Beim nächsten Aktualisieren versuchen wir es erneut. ({{error}})",
     "searchFailed": "Suche nicht möglich: {{names}}. Ergebnisse der anderen Paketmanager stehen unten.",
     "requiresAdmin": "{{name}}: Der Vorgang benötigt Administratorrechte (Modul für alle Benutzer), aber die Rechteerhöhung ist unter Einstellungen → Administratorrechte deaktiviert ({{code}}).",
-    "needsAdmin": "{{name}}: Der Vorgang benötigt Administratorrechte – er wird nicht im Hintergrund ausgeführt, starten Sie ihn manuell."
+    "needsAdmin": "{{name}}: Der Vorgang benötigt Administratorrechte – er wird nicht im Hintergrund ausgeführt, starten Sie ihn manuell.",
+    "busy": "{{name}}: Gerade läuft eine andere Installation (Windows Installer erlaubt nur eine) – versuchen Sie es gleich noch einmal ({{code}})."
   },
   "common": {
     "loading": "Wird geladen…",
@@ -3118,5 +3120,111 @@
   "installerScan": {
     "label": "Installer mit Microsoft Defender prüfen",
     "hint": "Von HubGet heruntergeladene Installer prüft Defender vor dem Start vollständig (lokal, kostenlos); findet er etwas, startet die Installation nicht. Große Installer brauchen dafür mehrere Minuten – beim Start prüft Defender den Installer auch ohne diese Option."
+  },
+  "parallelJobs": {
+    "label": "Gleichzeitige Vorgänge",
+    "hint": "Wie viele Installationen und Updates gleichzeitig laufen. WinGet-Pakete laufen parallel; Chocolatey, Scoop und Entwicklertools einzeln, überwachte und interaktive Installationen für sich allein. Das Download-Limit wird zwischen ihnen aufgeteilt."
+  },
+  "installerLanguage": {
+    "label": "Sprache installierter Apps",
+    "hint": "Apps mit Sprachversionen im Katalog (Firefox, Firefox ESR, Thunderbird…) werden gleich in dieser Sprache installiert. Andere Apps richten sich nach Windows oder ihren eigenen Einstellungen. Updates ändern die Sprache nicht.",
+    "app": "Wie HubGet ({{language}})",
+    "default": "Standard des Pakets"
+  },
+  "wake": {
+    "label": "Updates aus dem Energiesparmodus",
+    "hint": "Die Windows-Aufgabenplanung weckt den PC täglich zur eingestellten Zeit, HubGet installiert Updates nach den Regeln oben und versetzt den PC wieder in den Energiesparmodus. Im Akkubetrieb wird er nicht geweckt.",
+    "timersOff": "Reaktivierungszeitgeber sind in den Energieoptionen ausgeschaltet – der PC wacht nicht von selbst auf. Erlauben Sie sie (Energie sparen → Zeitgeber zur Aktivierung zulassen).",
+    "time": "Weckzeit",
+    "sleepAfter": "PC danach wieder schlafen legen",
+    "sleepAfterHint": "Nur wenn niemand am PC arbeitet – mit einem Countdown, der sich abbrechen lässt.",
+    "failed": "Die Aufgabe für Updates aus dem Energiesparmodus ließ sich nicht einrichten ({{error}}).",
+    "started": "Der PC wurde für Updates geweckt – HubGet sucht und installiert Updates."
+  },
+  "phone": {
+    "title": "Benachrichtigungen aufs Handy",
+    "enabled": "Benachrichtigungen aufs Handy senden (ntfy)",
+    "hint": "Über ntfy – Open Source, kostenlos und ohne Konto. Abonnieren Sie in der ntfy-App (Android, iOS) das Thema unten. Nachrichten enthalten App-Namen; lesen kann sie nur, wer den Namen des Themas kennt.",
+    "topic": "Thema",
+    "topicHint": "Der zufällige Name wirkt wie ein Passwort – geben Sie ihn nicht weiter.",
+    "newTopic": "Neues zufälliges Thema",
+    "server": "ntfy-Server",
+    "serverHint": "Standard ist ntfy.sh, ein eigener Server geht auch (https).",
+    "failures": "Fehlgeschlagene Vorgänge",
+    "finished": "Abgeschlossene Installationen und Updates",
+    "finishedHint": "Bei mehreren eine Zusammenfassung.",
+    "updates": "Gefundene Updates",
+    "subscribe": "Auf dem Handy abonnieren",
+    "invalid": "Geben Sie einen https-Server und ein Thema ein (mindestens 6 Zeichen: Buchstaben, Ziffern, - und _).",
+    "open": "Thema öffnen",
+    "test": "Test senden",
+    "testMessage": "Testbenachrichtigung von HubGet – es funktioniert.",
+    "testSent": "Testbenachrichtigung gesendet – sie sollte auf dem Handy ankommen.",
+    "testFailed": "Die Benachrichtigung ließ sich nicht senden – prüfen Sie Server und Verbindung."
+  },
+  "bloat": {
+    "title_one": "{{count}} unerwünschtes Programm",
+    "title_other": "{{count}} unerwünschte Programme",
+    "intro": "Testversionen des PC-Herstellers, Werbe-Toolbars und zweifelhafte „Optimierer“. Die Deinstallation ist sicher; behalten Sie, was Sie möchten.",
+    "keep": "Behalten",
+    "kind": {
+      "trial": "Vom PC-Hersteller vorinstalliertes Programm oder Testversion – wenn Sie es nicht nutzen, können Sie es deinstallieren",
+      "adware": "Werbe-Toolbar – ändert die Suche und zeigt Werbung",
+      "pup": "Zweifelhafter Optimierer oder Browser – oft mit anderen Installern gebündelt",
+      "antivirus": "Virenschutz, den PC-Hersteller als Testversion vorinstallieren – wenn Sie ihn nicht bezahlt haben, schützt Microsoft Defender kostenlos"
+    }
+  },
+  "windowsUpdate": {
+    "title": "Windows-Updates",
+    "hint": "Kumulative und Sicherheitsupdates, .NET und Defender, die Windows Update anbietet. Die Installation braucht Administratorrechte; neu starten Sie selbst.",
+    "check": "Prüfen",
+    "searching": "Suche…",
+    "none": "Windows ist aktuell.",
+    "install_one": "{{count}} installieren",
+    "install_other": "{{count}} installieren",
+    "installing": "Installiere…",
+    "size": "bis {{size}}",
+    "needsReboot": "Neustart nötig",
+    "open": "Windows Update öffnen",
+    "reboot": "Starten Sie den PC neu, um abzuschließen.",
+    "error": "Windows-Updates ließen sich nicht installieren ({{error}}).",
+    "done": "Windows-Updates sind installiert.",
+    "partial": "Windows-Updates sind installiert, einige mit Fehlern – Details in Windows Update.",
+    "failed": "Windows-Updates ließen sich nicht installieren – Details in Windows Update.",
+    "severity": {
+      "critical": "Kritisch",
+      "important": "Wichtig",
+      "moderate": "Mittel",
+      "low": "Niedrig"
+    }
+  },
+  "parental": {
+    "title": "Kindersicherung",
+    "label": "Installation und Deinstallation nur mit PIN",
+    "hint": "Für einen Kinder- oder gemeinsamen PC. Updates laufen weiter. Schützt vor ungewollten Installationen in HubGet, nicht auf anderen Wegen in Windows.",
+    "enable": "Einschalten…",
+    "change": "PIN ändern",
+    "disable": "Ausschalten",
+    "approved_one": "{{count}} App ohne PIN",
+    "approved_other": "{{count}} Apps ohne PIN",
+    "approvedHint": "Freigegebene Apps lassen sich ohne PIN installieren.",
+    "clearApproved": "Freigaben aufheben",
+    "setTitle": "PIN der Kindersicherung",
+    "setHint": "4 bis 8 Ziffern. Nach Eingabe der PIN bleibt HubGet 10 Minuten entsperrt.",
+    "newPin": "Neue PIN",
+    "repeatPin": "PIN wiederholen",
+    "save": "Speichern",
+    "invalid": "Die PIN muss 4 bis 8 Ziffern haben.",
+    "mismatch": "Die PINs stimmen nicht überein.",
+    "askTitle": "PIN eingeben",
+    "ask_install": "Die Installation von {{name}} ist durch die Kindersicherung geschützt.",
+    "ask_uninstall": "Die Deinstallation von {{name}} ist durch die Kindersicherung geschützt.",
+    "ask_settings": "Bestätigen Sie die Änderung der Kindersicherung mit der PIN.",
+    "pin": "PIN",
+    "unlock": "Entsperren",
+    "remember": "Diese App nächstes Mal ohne PIN installieren",
+    "wrong": "Falsche PIN.",
+    "wait": "Zu viele Versuche – versuchen Sie es in 30 Sekunden erneut.",
+    "skipped": "{{name}}: Kindersicherung – der Vorgang im Hintergrund wurde übersprungen."
   }
 }

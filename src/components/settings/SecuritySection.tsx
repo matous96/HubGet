@@ -14,6 +14,7 @@ import { isTauri } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { getSource } from "@/services/managers";
 import { useSecurity, type PathManager } from "@/store/security";
+import { ParentalLockCard } from "./ParentalLockCard";
 import { Card, SwitchRow } from "./SettingsUi";
 
 export function SecuritySection() {
@@ -29,6 +30,9 @@ export function SecuritySection() {
           <strong>{t("security.warningTitle")}</strong> {t("security.warning")}
         </p>
       </div>
+
+      {/* Rodičovský zámek – instalace a odinstalace jen s PINem */}
+      <ParentalLockCard />
 
       <Card title={t("security.elevationTitle")}>
         <SwitchRow

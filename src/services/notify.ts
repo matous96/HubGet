@@ -13,6 +13,7 @@ import { isTauri } from "@/lib/tauri";
 import { useNotificationPrefs, type NotificationPrefs } from "@/store/notificationPrefs";
 import { useNotifications, type AppNotification } from "@/store/notifications";
 import { useToasts, type ToastTone } from "@/store/toasts";
+import { sendToPhone } from "./phoneNotify";
 
 /** Druh události – podle něj se rozhoduje o předvolbách. */
 export type NotifyEventType = "success" | "failure" | "progress" | "updates" | "summary" | "info" | "test";
@@ -55,6 +56,8 @@ export function notifyEvent(event: NotifyEvent) {
   const pref = TYPE_PREF[event.type];
   const allowed = pref ? prefs[pref] : true;
   if (!allowed) return;
+  // Na telefon (ntfy) podle vlastních voleb – i s vypnutými vyskakovacími oznámeními (typy oznámení platí i tady)
+  sendToPhone(event);
 
   if (event.record) {
     const details = event.record === true ? {} : event.record;

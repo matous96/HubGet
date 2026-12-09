@@ -329,6 +329,9 @@ fn interpret(_kind: Kind, code: i32) -> Verdict {
         1223 => Verdict::cancelled(),
         // Čeká se na restart z dřívější instalace – nic se neprovedlo
         350 => Verdict::error("restartFirst"),
+        // Instalátor MSI: probíhá jiná instalace (Windows Installer dovolí jen jednu) – fronta
+        // operaci po souběžné instalaci zopakuje samostatně (store/jobs.ts)
+        1618 => Verdict::error("busy"),
         _ => Verdict::error("failed"),
     }
 }

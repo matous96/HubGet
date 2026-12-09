@@ -168,6 +168,18 @@ retries it with administrator rights by itself.
 - 🧪 **Try for a week** – if you don’t open the app once within a week, HubGet offers to uninstall it.
 - 🕵️ **App privacy** – turn off telemetry in Firefox, Chrome, Edge, VS Code, Office, .NET and more
   using their official policies (PC overview and app details).
+- ⏩ **Several updates at once** – up to 4 operations in parallel (3 by default); MSI installs take
+  turns on their own, Chocolatey and Scoop one at a time.
+- 🇨🇿 **Apps in your language** – apps with language editions in the catalog (Firefox, Firefox ESR,
+  Thunderbird…) install right away in HubGet’s language.
+- ⏰ **Updates from sleep** – Windows Task Scheduler wakes the PC at night, HubGet updates and puts it
+  back to sleep.
+- 📱 **Phone notifications** via ntfy (open source, free, no account) – failures, finished updates,
+  updates found.
+- 🧹 **Unwanted programs** – PC maker trial antiviruses, ad toolbars and dubious “optimizers” in the PC
+  overview, with uninstall.
+- 🪟 **Windows updates** in the PC overview – what Windows Update offers, installed in one click.
+- 🔒 **Parental lock** – installs and uninstalls only with a PIN (approved apps without it).
 - 🛡️ **Defender installer scan** (optional) – Microsoft Defender fully scans a downloaded installer before it runs;
   if it finds something, the install doesn’t start.
 - 🌙 **A modern window** in the Windows 11 style, light and dark theme, seven languages (English, Czech, German, Spanish, French, Portuguese, Chinese);

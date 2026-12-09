@@ -104,6 +104,17 @@ export interface AutoUpdatesSettings {
    * Výchozí vypnuto – u velkých instalátorů sken trvá minuty.
    */
   installerScan: boolean;
+  /** Kolik operací ve frontě běží najednou (store/jobs.ts, lib/jobConcurrency.ts). */
+  parallelJobs: number;
+  /** Jazyk instalovaných aplikací: „app“ = podle jazyka HubGetu (lib/installerLanguage.ts), „default“ = výchozí balíček. */
+  installerLanguage: "app" | "default";
+  /** Aktualizace ze spánku: úloha Plánovače úloh probudí počítač (wake.rs) v `wakeTime` („HH:MM“). */
+  wakeEnabled: boolean;
+  wakeTime: string;
+  /** Po aktualizacích ze spánku počítač zase uspat (jen když u něj nikdo nepracuje). */
+  wakeSleepAfter: boolean;
+  /** Úloha Plánovače úloh je vytvořená (po vypnutí ji WakeTaskSync smaže i po restartu). */
+  wakeRegistered: boolean;
   /** Varovat, když se mezi nainstalovanou a novou verzí změní server instalátoru (winget); automaticky takovou aktualizaci neinstalovat. */
   warnHostChange: boolean;
   /** Na stránce aktualizací předem zaškrtnout všechny aktualizace. */
@@ -167,6 +178,12 @@ export const useAutoUpdates = create<AutoUpdatesState>()(
       overviewBeforeUpdateAll: true,
       prefetchUpdates: true,
       installerScan: false,
+      parallelJobs: 3,
+      installerLanguage: "app",
+      wakeEnabled: false,
+      wakeTime: "03:00",
+      wakeSleepAfter: true,
+      wakeRegistered: false,
       warnHostChange: true,
       preselectUpdates: false,
       checking: false,

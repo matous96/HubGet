@@ -69,6 +69,7 @@ fn may_elevate(program: &str, args: &[String]) -> bool {
         || crate::dev::is_module_command(program, args)
         || crate::package_services::is_register_command(program, args)
         || crate::privacy::is_policy_command(program, args)
+        || crate::windows_update::is_install_command(program, args)
 }
 
 /// Je program na seznamu povolených („C:\…\winget.exe“ → „winget“)?
@@ -76,6 +77,10 @@ pub fn is_allowed(program: &str) -> bool {
     let stem = Path::new(program).file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
     ALLOWED_PROGRAMS.contains(&stem.as_str())
 }
+
+/// Dialogy UAC jeden po druhém – souběžné operace ve frontě by jinak vyvolaly víc dialogů naráz.
+/// Drží se jen do potvrzení nebo odmítnutí dialogu, ne po celou dobu povýšeného programu.
+static ELEVATED_TURN: Mutex<()> = Mutex::new(());
 
 /// Spustí program s právy správce a průběžně předává jeho výstup.
 /// Odmítnutí dialogu UAC se hlásí jako zrušení.
@@ -97,6 +102,11 @@ pub fn run_elevated(
 
     if !may_elevate(program, args) {
         return Err(format!("{program} nelze spustit jako správce"));
+    }
+    let turn = ELEVATED_TURN.lock().unwrap_or_else(|e| e.into_inner());
+    // Zrušeno, zatímco čekala na svůj dialog UAC – nic nespouštět
+    if cancel.is_cancelled() {
+        return Ok(Exit { code: 0, cancelled: true });
     }
 
     // Soubor s výstupem založí běžný proces; povýšený do něj jen připisuje
@@ -134,7 +144,10 @@ pub fn run_elevated(
         let _ = fs::remove_file(&log);
         let _ = fs::remove_file(&cancel_file);
     };
-    if unsafe { ShellExecuteExW(&mut info) } == 0 {
+    let started = unsafe { ShellExecuteExW(&mut info) };
+    // Dialog UAC je vyřízený – další operace smí ukázat svůj
+    drop(turn);
+    if started == 0 {
         let error = unsafe { GetLastError() };
         cleanup();
         if error == ERROR_CANCELLED {
@@ -455,6 +468,7 @@ fn session_safe(program: &str, args: &[String]) -> bool {
         || crate::dev::is_module_command(program, args)
         || crate::package_services::is_register_command(program, args)
         || crate::privacy::is_policy_command(program, args)
+        || crate::windows_update::is_install_command(program, args)
 }
 
 /// Proběhne povýšení bez dialogu UAC? Jen s volbou „Požádat … pouze jednou“, už běžícím

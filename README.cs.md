@@ -194,6 +194,18 @@ s právy správce.
   odinstalovat.
 - 🕵️ **Soukromí aplikací** – vypnutí telemetrie Firefoxu, Chromu, Edge, VS Code, Office, .NET
   a dalších jejich oficiálními zásadami (Přehled počítače i detail aplikace).
+- ⏩ **Víc aktualizací najednou** – souběžně až 4 operace (výchozí 3); instalace MSI se samy
+  vystřídají, Chocolatey a Scoop po jedné.
+- 🇨🇿 **Aplikace v češtině** – aplikace s jazykovými verzemi v katalogu (Firefox, Firefox ESR,
+  Thunderbird…) se nainstalují rovnou v jazyce HubGetu.
+- ⏰ **Aktualizace ze spánku** – Plánovač úloh Windows počítač v noci probudí, HubGet aktualizuje
+  a zase ho uspí.
+- 📱 **Oznámení na telefon** přes ntfy (open source, zdarma, bez účtu) – chyby, dokončené
+  aktualizace, nalezené aktualizace.
+- 🧹 **Nevyžádané programy** – zkušební antiviry od výrobce, reklamní lišty a pochybné
+  „optimalizátory“ v Přehledu počítače, s odinstalací (co chcete, jde ponechat).
+- 🪟 **Aktualizace Windows** v Přehledu počítače – co Windows Update nabízí, instalace jedním kliknutím.
+- 🔒 **Rodičovský zámek** – instalace a odinstalace jen s PINem (schválené aplikace bez něj).
 - 🛡️ **Kontrola instalátoru Defenderem** (volitelná) – stažený instalátor před spuštěním celý prověří
   Microsoft Defender; když něco najde, instalace se nespustí.
 - ⌨️ **Win+Shift+H** otevře HubGet odkudkoli s kurzorem ve vyhledávání; jednou týdně
@@ -423,7 +435,7 @@ uživatel dostane srozumitelnou hlášku s doporučením jiného zdroje.
 | `process.rs` | CLI motor: spouštění bez okna konzole, výstup po řádcích (UTF-8, `\r` průběhu, točítko, escape sekvence), zrušení celého stromu procesů |
 | `elevation.rs` | „Jako správce“: HubGet spustí sám sebe s `--unibox-elevated` přes UAC; povýšený proces spustí správce balíčků (jen povolené programy) a výstup zapisuje do dočasného souboru, který aplikace průběžně čte |
 | `powershell.rs` | Trvale běžící PowerShell pro modul Microsoft.WinGet.Client – výpis nainstalovaných ~0,6 s, hledání ~0,2–1 s (první volání po startu déle) |
-| `operations.rs` | Fronta operací (vždy jen jedna instalace najednou), předstažení instalátoru, opakování jako správce, zrušení podle id |
+| `operations.rs` | Běh operací (souběžně – kolik a které, určuje fronta ve frontendu), předstažení instalátoru, opakování jako správce, zrušení podle id |
 | `download.rs` | Stažení instalátoru přes `curl.exe` s průběhem v procentech a ověřením SHA-256 |
 | `progress.rs` | Fáze a procenta operace pro kartu aplikace (posílá je frontendu kanálem) |
 | `winget.rs` | Stav, nainstalované, hledání, verze, mezipaměť (`%TEMP%\WinGet`) přes PowerShell modul; instalace / aktualizace / odinstalace / stažení přes winget CLI |
@@ -1550,6 +1562,40 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   a `POWERSHELL_TELEMETRY_OPTOUT`. Uživatelské zapíše HubGet sám (proměnné rozešle `WM_SETTINGCHANGE`),
   zásady v HKLM přes PowerShell jako správce – povýšit jde jen skript přesně podle seznamu
   (`is_policy_command`). Vrácení smaže jen hodnoty HubGetu, ne celý klíč.
+- **Jazyk instalovaných aplikací** (`installerLanguage`, `lib/installerLanguage.ts`, `localizeInstall`
+  v `store/jobs.ts`): u instalace a stažení z wingetu jazyková varianta z katalogu (`Mozilla.Firefox.cs`
+  podle `PackageSource.variants`), jen povolená firemními zásadami. `winget --locale` se nepoužívá: jako
+  požadavek odmítne každý instalátor, který jazyk v manifestu neuvádí („No applicable installer“ i u 7-Zipu
+  s `en-US`). Aktualizace jazyk nemění; konkrétní verze se instaluje bez varianty.
+- **Aktualizace ze spánku** (`src-tauri/src/wake.rs`, `WakeTaskSync`, `runWakeUpdates`): úloha
+  „HubGet WakeForUpdates <uživatel>“ v Plánovači úloh (XML přes `schtasks /Create /XML`, `WakeToRun`, denně,
+  ne na baterii, pod přihlášeným uživatelem bez správce) spustí `HubGet --cli wake`; HubGet (jen se zapnutou
+  volbou) drží počítač vzhůru (`keep_awake` „wake“ – jinak by ho Windows po probuzení časovačem za pár minut
+  zase uspaly), nainstaluje aktualizace podle pravidel automatických aktualizací a uspí ho jen tehdy, když
+  opravdu spal (mezera v plánovači) a 5 minut nikdo nesáhl na klávesnici ani myš (odpočet podle konečného času).
+  `wake_timers` čte z aktivního schématu napájení „Povolit časovače probuzení“ (PowerReadACValueIndex).
+- **Oznámení na telefon** (`services/phoneNotify.ts`, Nastavení → Oznámení): ntfy, výchozí vypnuto,
+  náhodný kanál; JSON na kořen serveru (https). Chyby (ne tichá selhání na pozadí), dokončené operace
+  (u dávky souhrn), nalezené aktualizace. Kanál se nesynchronizuje mezi počítači.
+- **Nevyžádané programy** (`data/bloatware.ts`, `components/home/BloatwarePanel.tsx`): pravidla podle
+  názvu ve Windows – zkušební verze od výrobce, reklamní lišty, pochybné optimalizátory a prohlížeče;
+  odinstalace s potvrzením, „Ponechat“ se pamatuje.
+- **Aktualizace Windows** (`src-tauri/src/windows_update.rs`, `WindowsUpdatePanel`): hledání bez
+  správce (`Type='Software'`), instalace vybraných přes PowerShell jako správce – povýšit jde jen skript
+  `install_script` s platnými GUID (`is_install_command`); výsledek `RESULT kód REBOOT`, restart na uživateli.
+- **Rodičovský zámek** (`store/parentalLock.ts`, `ParentalPinDialog`, `ParentalLockCard`): PIN 4–8 číslic
+  jako SHA-256 se solí; `enqueue` u instalace a odinstalace bez PINu nepustí (na pozadí operaci vynechá),
+  jeden PIN pustí všechny čekající operace, odemčení na 10 minut, po 5 chybách 30 s pauza; schválené
+  aplikace se instalují bez PINu. Změnu i vypnutí zámku chrání PIN.
+- **Souběžné operace** (Nastavení → Aktualizace balíčků; `parallelJobs`, `lib/jobConcurrency.ts`,
+  `store/jobs.ts`): fronta spustí najednou až nastavený počet úloh. Souběžně jen winget – Chocolatey,
+  Scoop a správci pro vývojáře mají vlastní zámek (jedna operace od každého, úloha za nimi je smí
+  předběhnout); sledovaná instalace (snímek systému), interaktivní instalace a opakování po souběhu
+  běží samy a nic je nepředběhne. Příprava úloh (místo, chybějící správce, zavření běžící aplikace –
+  dialogy) jde jedna po druhé. Chyba „busy“ (winget 0x8A150102, MSI 1618 u Chocolatey) při souběhu
+  → opakování samostatně (`solo`). V backendu operace drží sdílený zámek (`RUNNING`, konec dávky UAC
+  počká na všechny), povýšené programy se střídají (`ELEVATED_TURN` – dialogy UAC jeden po druhém)
+  a limit rychlosti stahování se dělí mezi běžící stahování (`limit_share`).
 - **Kontrola instalátoru Defenderem** (`src-tauri/src/defender.rs`, Nastavení → Aktualizace balíčků,
   výchozí vypnuto – vlastní sken rozbalí celý archiv, 774MB MSIX trvá asi 2,5 min; jde zrušit):
   po stažení a ověření podpisu `MpCmdRun -Scan -ScanType 3 -File … -DisableRemediation` (bez práv

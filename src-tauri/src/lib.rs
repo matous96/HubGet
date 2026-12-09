@@ -53,6 +53,8 @@ mod powershell;
 mod package_services;
 mod privacy;
 mod defender;
+mod wake;
+mod windows_update;
 mod preinstalled;
 mod process;
 mod progress;
@@ -245,6 +247,11 @@ pub fn run() {
             privacy::privacy_status,
             privacy::privacy_set,
             defender::set_installer_scan,
+            wake::set_wake_task,
+            wake::wake_timers,
+            windows_update::windows_updates,
+            windows_update::install_windows_updates,
+            windows_update::open_windows_update,
             running::close_processes,
             running::close_app,
             running::app_close_state,

@@ -131,7 +131,7 @@ export function ScheduledInstallsRunner() {
 
   useEffect(() => {
     if (!isTauri()) return;
-    void invoke("keep_awake", { on: waiting }).catch(() => undefined);
+    void invoke("keep_awake", { reason: "scheduled", on: waiting }).catch(() => undefined);
   }, [waiting]);
 
   useEffect(() => {

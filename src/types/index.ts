@@ -482,6 +482,11 @@ export interface Job {
   targetVersion?: string;
   /** Uvolnit aplikaci: odinstalace se zálohou nastavení, bez úklidu zbytků (store/offloaded). */
   offload?: boolean;
+  /**
+   * Běžet samostatně: opakování po chybě „probíhá jiná instalace“, když souběžně běžela jiná
+   * operace (MSI dovolí jen jednu instalaci najednou) – lib/jobConcurrency.ts.
+   */
+  solo?: boolean;
   progress: OperationProgress;
   error?: string;
 }

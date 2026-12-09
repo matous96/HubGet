@@ -38,6 +38,8 @@ import { isGameStore } from "@/services/managers";
 import { PreinstalledPanel } from "@/components/home/PreinstalledPanel";
 import { DriversPanel } from "@/components/home/DriversPanel";
 import { PrivacyPanel } from "@/components/home/PrivacyPanel";
+import { BloatwarePanel } from "@/components/home/BloatwarePanel";
+import { WindowsUpdatePanel } from "@/components/home/WindowsUpdatePanel";
 import { isClosed, openSourceAlternatives } from "@/lib/alternatives";
 import { isTauri } from "@/lib/tauri";
 import { cn, formatRelative, formatSizeText } from "@/lib/utils";
@@ -185,11 +187,13 @@ export function OverviewPage() {
                   </ul>
                 </Panel>
               )}
+              <BloatwarePanel items={items} />
               <IdleAutostart apps={usage.idleAutostart} />
               <OpenSourcePanel items={items} />
             </div>
             <div>
               <PreinstalledPanel />
+              <WindowsUpdatePanel />
               <DriversPanel />
               <PrivacyPanel />
               <CachesPanel busy={busy} />
