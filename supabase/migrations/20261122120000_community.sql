@@ -1,6 +1,7 @@
 -- Komunita v HubGetu:
 --  1. Navrhnout aplikaci – když hledání nic nenajde, přihlášený uživatel aplikaci navrhne,
---     ostatní hlasují (Navržené aplikace); stav (přidáno / zamítnuto) mění správce HubGetu.
+--     ostatní hlasují (Navržené aplikace); návrh vidí ostatní až po zveřejnění správcem
+--     HubGetu (jinak by šlo do aplikace dostat cizí odkaz), stav mění taky správce.
 --  2. Odpovědi vývojářů na recenze – vývojář aplikace (schválený správcem HubGetu) odpoví
 --     pod recenzí, jako v App Storu.
 --  3. Počty instalací jedné aplikace pro vývojáře (Publikovat → Statistiky vaší aplikace)
@@ -12,7 +13,8 @@
 -- k repozitáři aplikace:
 --   update public.app_maintainers set approved = true where app_id = '<id aplikace>' and github_login = '<login>';
 -- Stav návrhu aplikace:
---   update public.app_requests set status = 'added' where id = '<id návrhu>';   -- nebo 'rejected'
+--   select id, name, url, note from public.app_requests where status = 'pending';   -- čekají na zveřejnění
+--   update public.app_requests set status = 'open' where id = '<id návrhu>';      -- zveřejnit; pak 'added' / 'rejected'
 --
 -- Spuštění: Supabase → SQL Editor → vložit celý soubor → Run (jednou).
 
@@ -21,10 +23,10 @@
 create table public.app_requests (
   id         uuid        primary key default gen_random_uuid(),
   name       text        not null check (char_length(btrim(name)) between 2 and 80),
-  url        text        check (url is null or url ~ '^https://[^[:space:]]{3,300}$'),
+  url        text        check (url is null or (char_length(url) between 11 and 300 and url ~ '^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[^[:space:]]*)?$')),
   note       text        check (note is null or char_length(note) <= 500),
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
-  status     text        not null default 'open' check (status in ('open', 'added', 'rejected')),
+  status     text        not null default 'pending' check (status in ('pending', 'open', 'added', 'rejected')),
   created_at timestamptz not null default now()
 );
 
@@ -57,8 +59,9 @@ begin
   if v_user is null then
     raise exception 'login required' using errcode = '28000';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended('request_app', 0));
   select r.id into v_id from public.app_requests r
-   where r.status = 'open' and lower(btrim(r.name)) = lower(btrim(p_name))
+   where (r.status = 'open' or (r.status = 'pending' and r.user_id = v_user)) and lower(btrim(r.name)) = lower(btrim(p_name))
    limit 1;
   if v_id is null then
     if (select count(*) from public.app_requests r where r.user_id = v_user and r.created_at > now() - interval '1 day') >= 5 then
@@ -91,7 +94,10 @@ begin
     delete from public.app_request_votes v where v.request_id = p_request_id and v.user_id = v_user;
     return false;
   end if;
-  insert into public.app_request_votes (request_id, user_id) values (p_request_id, v_user);
+  if not exists (select 1 from public.app_requests r where r.id = p_request_id and r.status = 'open') then
+    raise exception 'request not found' using errcode = 'P0002';
+  end if;
+  insert into public.app_request_votes (request_id, user_id) values (p_request_id, v_user) on conflict do nothing;
   return true;
 end;
 $$;
@@ -104,19 +110,19 @@ stable
 security definer
 set search_path = ''
 as $$
-  select r.id, r.name, r.url, r.note, r.status,
+  select r.id, r.name, r.url, r.note, case when r.status = 'pending' then 'open' else r.status end,
          (select count(*) from public.app_request_votes v where v.request_id = r.id)::integer as votes,
          exists (select 1 from public.app_request_votes v where v.request_id = r.id and v.user_id = auth.uid()),
          r.created_at
   from public.app_requests r
-  where r.status <> 'rejected'
-  order by (r.status = 'open') desc, votes desc, r.created_at desc
+  where r.status in ('open', 'added') or (r.status = 'pending' and r.user_id = auth.uid())
+  order by (r.status in ('open', 'pending')) desc, votes desc, r.created_at desc
   limit least(greatest(p_limit, 1), 100);
 $$;
 
-revoke execute on function public.request_app(text, text, text) from public;
-revoke execute on function public.toggle_app_request_vote(uuid) from public;
-revoke execute on function public.app_requests_top(integer) from public;
+revoke execute on function public.request_app(text, text, text) from public, anon, authenticated;
+revoke execute on function public.toggle_app_request_vote(uuid) from public, anon, authenticated;
+revoke execute on function public.app_requests_top(integer) from public, anon, authenticated;
 grant execute on function public.request_app(text, text, text) to authenticated;
 grant execute on function public.toggle_app_request_vote(uuid) to authenticated;
 grant execute on function public.app_requests_top(integer) to anon, authenticated;
@@ -178,9 +184,16 @@ begin
   if auth.uid() is null or v_login is null then
     raise exception 'github login required' using errcode = '28000';
   end if;
-  insert into public.app_maintainers (app_id, user_id, github_login, repo)
+  perform pg_advisory_xact_lock(hashtextextended('maintainer:' || auth.uid(), 0));
+  if (select count(*) from public.app_maintainers m where m.user_id = auth.uid() and not m.approved and m.app_id <> p_app_id) >= 5 then
+    raise exception 'too many requests' using errcode = 'P0001';
+  end if;
+  insert into public.app_maintainers as m (app_id, user_id, github_login, repo)
   values (p_app_id, auth.uid(), v_login, nullif(btrim(coalesce(p_repo, '')), ''))
-  on conflict (app_id, user_id) do update set repo = excluded.repo, github_login = excluded.github_login;
+  on conflict (app_id, user_id) do update set
+    repo = excluded.repo,
+    github_login = excluded.github_login,
+    approved = m.approved and m.github_login = excluded.github_login;
   return (select case when m.approved then 'approved' else 'pending' end
           from public.app_maintainers m where m.app_id = p_app_id and m.user_id = auth.uid());
 end;
@@ -240,14 +253,32 @@ as $$
          coalesce((select m.github_login from public.app_maintainers m where m.app_id = x.app_id and m.user_id = x.user_id), ''),
          x.updated_at
   from public.review_replies x
-  where x.app_id = p_app_id;
+  join public.ratings r on r.id = x.review_id
+  where x.app_id = p_app_id
+    and r.title is not null
+    and (r.user_id = auth.uid()
+      or (not r.hidden and (select count(*) from public.review_reports rr where rr.review_id = r.id) < public.review_report_limit()));
 $$;
 
-revoke execute on function public.my_github_login() from public;
-revoke execute on function public.request_maintainer(text, text) from public;
-revoke execute on function public.my_maintainer_status(text) from public;
-revoke execute on function public.reply_to_review(uuid, text) from public;
-revoke execute on function public.review_replies_of(text) from public;
+-- Smazaný text recenze = smazaná odpověď
+create function public.review_replies_reset()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  delete from public.review_replies x where x.review_id = new.id;
+  return null;
+end;
+$$;
+revoke execute on function public.review_replies_reset() from public, anon, authenticated;
+create trigger ratings_review_replies_reset after update of title on public.ratings
+  for each row when (old.title is not null and new.title is null)
+  execute function public.review_replies_reset();
+
+revoke execute on function public.my_github_login() from public, anon, authenticated;
+revoke execute on function public.request_maintainer(text, text) from public, anon, authenticated;
+revoke execute on function public.my_maintainer_status(text) from public, anon, authenticated;
+revoke execute on function public.reply_to_review(uuid, text) from public, anon, authenticated;
+revoke execute on function public.review_replies_of(text) from public, anon, authenticated;
 grant execute on function public.request_maintainer(text, text) to authenticated;
 grant execute on function public.my_maintainer_status(text) to authenticated;
 grant execute on function public.reply_to_review(uuid, text) to authenticated;
@@ -281,6 +312,6 @@ as $$
   from public.app_install_counts(p_app_id) c;
 $$;
 
-revoke execute on function public.app_install_counts(text) from public;
-revoke execute on function public.app_install_stats(text) from public;
+revoke execute on function public.app_install_counts(text) from public, anon, authenticated;
+revoke execute on function public.app_install_stats(text) from public, anon, authenticated;
 grant execute on function public.app_install_stats(text) to anon, authenticated;

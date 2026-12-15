@@ -7,7 +7,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ShieldAlert } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/ui/States";
 import { isTauri } from "@/lib/tauri";
@@ -150,20 +150,27 @@ function BrokerRow() {
   );
 }
 
-/** Vlastní cesta ke spustitelnému souboru správce (ověří ji backend). */
+/**
+ * Vlastní cesta ke spustitelnému souboru správce (ověří ji backend). Uloží se až po dopsání –
+ * změnu cesty backend potvrzuje dialogem Windows, při psaní by vyskočil s každým písmenem.
+ */
 function ManagerPathRow({ manager }: { manager: PathManager }) {
   const { t } = useTranslation();
   const value = useSecurity((s) => s.managerPaths[manager] ?? "");
   const set = useSecurity((s) => s.set);
   const paths = useSecurity((s) => s.managerPaths);
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState(value);
+  // Odmítnutá cesta se vrátí na platnou (useSecurityPolicySync)
+  useEffect(() => setDraft(value), [value]);
   const placeholder = { winget: "C:\\…\\winget.exe", chocolatey: "C:\\ProgramData\\chocolatey\\choco.exe", scoop: "C:\\Users\\…\\scoop\\shims\\scoop.ps1" }[manager];
 
-  const validate = async (path: string) => {
-    if (!path.trim() || !isTauri()) return setError(null);
+  const commit = async () => {
+    const path = draft.trim();
     try {
-      await invoke("check_manager_path", { manager, path });
+      if (path && isTauri()) await invoke("check_manager_path", { manager, path });
       setError(null);
+      if (path !== value) set({ managerPaths: { ...paths, [manager]: path || undefined } });
     } catch (e) {
       setError(String(e));
     }
@@ -173,9 +180,10 @@ function ManagerPathRow({ manager }: { manager: PathManager }) {
     <div className="px-4 py-3">
       <p className="mb-1.5 text-sm font-medium">{getSource(manager).label}</p>
       <input
-        value={value}
-        onChange={(e) => set({ managerPaths: { ...paths, [manager]: e.target.value || undefined } })}
-        onBlur={(e) => void validate(e.target.value)}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => void commit()}
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         placeholder={placeholder}
         spellCheck={false}
         className={cn(

@@ -14,8 +14,7 @@ import { PackageAction } from "./PackageAction";
 import { noteToneClass, type NoteTone } from "./PackageCard";
 import { PackageIcon } from "./PackageIcon";
 import { QuickActions } from "./QuickActions";
-import { CategoryBadge } from "./CategoryBadge";
-import { OriginBadge, SourceDots, WebBadge } from "./SourceBadge";
+import { OriginBadge, WebBadge } from "./SourceBadge";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { isVerified } from "@/lib/verified";
 import { isWebOnly } from "@/lib/webOnly";
@@ -24,7 +23,10 @@ import { UninstallButton } from "./UninstallButton";
 
 interface PackageRowProps {
   entry: CatalogEntry;
-  showUninstall?: boolean;
+  /** Koš vedle hlavní akce; „hover“ = až po najetí myší. */
+  showUninstall?: boolean | "hover";
+  /** Bez popisu aplikace – místo něj jen případná poznámka (Nainstalované). */
+  hideDescription?: boolean;
   /** Úzká varianta (např. dvousloupcový žebříček): bez odznaku zdroje a verzí, ať zůstane místo na název. */
   compact?: boolean;
   /** Poznámka místo popisu (Nepoužívané: „Naposledy spuštěno před 8 měsíci“). */
@@ -39,7 +41,7 @@ interface PackageRowProps {
  * Řádek balíčku pro zobrazení „seznam“. Memo: stránka se stovkami řádků
  * (Nainstalované) překreslí jen řádky, kterých se změna týká.
  */
-export const PackageRow = memo(function PackageRow({ entry, showUninstall, compact, note, noteTone = "warning", extra }: PackageRowProps) {
+export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideDescription, compact, note, noteTone = "warning", extra }: PackageRowProps) {
   const { t } = useTranslation();
   const { installed, job, paused } = usePackageState(entry.id);
   // Pozastavené stahování zabírá místo jako běžící úloha (pruh s Pokračovat)
@@ -86,10 +88,8 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, compa
           </h3>
           {/* Vydavatel se zkracuje dřív než název aplikace */}
           <span className="min-w-0 shrink-[10000] truncate text-xs text-muted">{entry.publisher}</span>
-          {!installed && entry.sources.length > 1 && <SourceDots sources={entry.sources.map((s) => s.source)} />}
           {/* Aplikace jen z webu výrobce; nainstalovaná ho má u verze (širší řádek) */}
           {isWebOnly(entry) && (!installed || compact) && <WebBadge className="shrink-0" />}
-          <CategoryBadge category={entry.categories[0]} className="shrink-0 @max-sm:hidden" />
         </div>
         {note ? (
           <p
@@ -99,14 +99,14 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, compa
             {note}
           </p>
         ) : (
-          <p className="truncate text-[13px] text-muted">{entry.description || entry.sources[0]?.packageId}</p>
+          !hideDescription && <p className="truncate text-[13px] text-muted">{entry.description || entry.sources[0]?.packageId}</p>
         )}
       </div>
 
       {/* Zdroj (u nainstalovaných) a verze: nainstalovaná → dostupná */}
       {installed && !compact && (
         <div className="hidden shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted md:flex">
-          <OriginBadge origin={installed.origin} className={isWebOnly(entry) ? undefined : "mr-2"} />
+          <OriginBadge origin={installed.origin} plain className={isWebOnly(entry) ? undefined : "mr-2"} />
           {isWebOnly(entry) && <WebBadge className="mr-2" />}
           <span>{installed.installedVersion}</span>
           {installed.availableVersion && (
@@ -152,7 +152,7 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, compa
       )}
 
       <div className={cn("flex shrink-0 items-center justify-end gap-1", busy ? "w-56" : "min-w-28")}>
-        {showUninstall && <UninstallButton entry={entry} />}
+        {showUninstall && <UninstallButton entry={entry} onHover={showUninstall === "hover"} />}
         {!busy && extra?.(entry)}
         <PackageAction entry={entry} className="relative z-10" />
       </div>

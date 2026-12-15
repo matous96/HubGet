@@ -1,24 +1,21 @@
-import { ArrowUpCircle, Heart, ShieldAlert, Star, TriangleAlert } from "lucide-react";
+import { Heart, ShieldAlert, Star, TriangleAlert } from "lucide-react";
 import { memo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { GitHubIcon } from "@/components/ui/BrandIcons";
 import { usePackageState } from "@/hooks/usePackages";
 import { useIsSecurityUpdate } from "@/hooks/useSecurityUpdates";
 import { cn } from "@/lib/utils";
-import { knownGithubStars } from "@/services/github";
 import { useFavorites } from "@/store/favorites";
 import { useInstallerHostChange } from "@/store/installerUrls";
 import { useSelection } from "@/store/selection";
 import type { CatalogEntry } from "@/types";
-import { CategoryBadge } from "./CategoryBadge";
 import { usePackageMenuHandlers } from "./InstallMenu";
 import { PackageAction } from "./PackageAction";
 import { PackageIcon } from "./PackageIcon";
 import { QuickActions } from "./QuickActions";
 import { useRatingFormat, useRatingSummaries } from "./RatingsSection";
 import { SelectCheckbox } from "./SelectCheckbox";
-import { OriginBadge, SourceBadge, SourceDots, WebBadge } from "./SourceBadge";
+import { OriginBadge, SourceBadge, WebBadge } from "./SourceBadge";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { isVerified } from "@/lib/verified";
 import { isWebOnly } from "@/lib/webOnly";
@@ -26,7 +23,10 @@ import { UninstallButton } from "./UninstallButton";
 
 interface PackageCardProps {
   entry: CatalogEntry;
-  showUninstall?: boolean;
+  /** Koš vedle hlavní akce; „hover“ = až po najetí myší. */
+  showUninstall?: boolean | "hover";
+  /** Bez popisu aplikace – místo něj jen případná poznámka (Nainstalované). */
+  hideDescription?: boolean;
   className?: string;
   /** Poznámka místo popisu (Nepoužívané: „Naposledy spuštěno před 8 měsíci“). */
   note?: string;
@@ -46,14 +46,16 @@ export const noteToneClass = (tone: NoteTone) =>
  * Karta balíčku pro mřížku a police. Celá karta je klikací (odkaz na detail
  * je „roztažený“ přes kartu), tlačítka akcí leží nad ním (z-10).
  *
+ * Karta ukazuje jen to, podle čeho se vybírá: ikonu, název, vydavatele (u aktualizace verze)
+ * a popis; kategorie, další zdroje a hvězdičky na GitHubu jsou v detailu.
  * Všechny karty mají stejnou stavbu a výšku: horní řádek s ikonou (vpravo
- * nahoře pevné místo pro odznak nové verze / rychlé akce), název a vydavatel
+ * nahoře jen důležité upozornění / rychlé akce), název a vydavatel
  * na jeden řádek, popis vždy na dva řádky a patička přišpendlená ke spodnímu
  * okraji. Obsah patičky se do karty vejde vždy – štítek zdroje se případně
  * zkrátí, tlačítka ne. Memo: při překreslení mřížky se překreslí jen karty,
  * kterých se změna týká (vlastní stav si každá karta sleduje sama).
  */
-export const PackageCard = memo(function PackageCard({ entry, showUninstall, className, note, noteTone = "warning", extra }: PackageCardProps) {
+export const PackageCard = memo(function PackageCard({ entry, showUninstall, hideDescription, className, note, noteTone = "warning", extra }: PackageCardProps) {
   const { t } = useTranslation();
   const { status, installed, job, paused } = usePackageState(entry.id);
   const hostChange = useInstallerHostChange(installed);
@@ -63,10 +65,9 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, cla
   const selected = useSelection((s) => !!s.items[entry.id]);
   // Pravé tlačítko = nabídka instalace, Ctrl+Enter / Alt+Enter = instalovat / možnosti
   const menuHandlers = usePackageMenuHandlers(entry);
-  const category = entry.categories[0];
+  const updatable = status === "updatable" && !!installed?.availableVersion;
   // Souhrny hodnocení přijdou jedním požadavkem pro všechny karty (jen se Supabase)
   const rating = useRatingSummaries().get(entry.id);
-  const githubStars = knownGithubStars(entry);
   const fmt = useRatingFormat();
 
   return (
@@ -94,30 +95,20 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, cla
         />
       </div>
 
-      {/* Pravý horní roh – vždy stejné místo: odznak nové verze a kategorie (ať je hned vidět,
-          k čemu aplikace slouží), po najetí je nahradí rychlé akce */}
-      <div className="absolute top-4 right-4 flex max-w-[55%] flex-col items-end gap-1.5 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
-        {status === "updatable" && installed?.availableVersion && (
-          <span
-            title={hostChange ? t("hostChange.title", { from: hostChange.from, to: hostChange.to }) : security ? t("security.badge") : undefined}
-            className={cn(
-              "inline-flex h-6 max-w-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold tabular-nums",
-              // Instalátor nové verze z jiného serveru (winget) – oranžově, bezpečnostní oprava červeně
-              hostChange ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : security ? "bg-danger/12 text-danger" : "bg-accent/12 text-accent",
-            )}
-          >
-            {hostChange ? (
-              <TriangleAlert className="size-3 shrink-0" />
-            ) : security ? (
-              <ShieldAlert aria-label={t("security.badge")} className="size-3 shrink-0" />
-            ) : (
-              <ArrowUpCircle className="size-3 shrink-0" />
-            )}
-            <span className="truncate">{installed.availableVersion}</span>
-          </span>
-        )}
-        <CategoryBadge category={category} />
-      </div>
+      {/* Pravý horní roh jen pro důležité: instalátor nové verze z jiného serveru (winget, oranžově),
+          bezpečnostní oprava (červeně); po najetí ho nahradí rychlé akce */}
+      {updatable && (hostChange || security) && (
+        <span
+          className={cn(
+            // Kliknutí propadne na kartu (odkaz na detail), i když odznak po najetí zmizí
+            "pointer-events-none absolute top-4 right-4 z-10 inline-flex h-6 max-w-[60%] items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-opacity group-hover:opacity-0 group-focus-within:opacity-0",
+            hostChange ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-danger/12 text-danger",
+          )}
+        >
+          {hostChange ? <TriangleAlert className="size-3 shrink-0" /> : <ShieldAlert className="size-3 shrink-0" />}
+          <span className="truncate">{t(hostChange ? "hostChange.badge" : "security.badge")}</span>
+        </span>
+      )}
       <QuickActions
         entry={entry}
         className="absolute top-3 right-3 rounded-full border border-line bg-surface/95 p-0.5 opacity-0 shadow-card backdrop-blur transition-opacity group-hover:opacity-100 focus-within:opacity-100"
@@ -134,40 +125,37 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, cla
         {isFavorite && <Heart aria-label={t("quick.isFavorite")} className="size-3.5 shrink-0 fill-rose-500 text-rose-500" />}
       </h3>
       <p className="flex h-4 min-w-0 items-center gap-2 text-xs text-muted">
-        <span className="truncate">{entry.publisher}</span>
-        {/* Tečky zdrojů – ve kterých správcích je aplikace dostupná */}
-        {entry.sources.length > 1 && <SourceDots sources={entry.sources.map((s) => s.source)} />}
-        {/* Vpravo hodnocení uživatelů a hvězdičky na GitHubu (vydavatel se případně zkrátí) */}
-        {(rating || githubStars) && (
-          <span className="ml-auto flex shrink-0 items-center gap-2 tabular-nums">
-            {rating && (
-              <span
-                title={t("reviews.cardTitle", { average: fmt.average(rating.average), formatted: fmt.count(rating.count) })}
-                className="inline-flex items-center gap-0.5 font-medium text-fg/75"
-              >
-                <Star className="size-3 fill-amber-400 text-amber-400" />
-                {fmt.average(rating.average)}
-              </span>
-            )}
-            {githubStars ? (
-              <span title={t("github.stars", { formatted: fmt.count(githubStars) })} className="inline-flex items-center gap-1">
-                <GitHubIcon className="size-3" />
-                {fmt.count(githubStars)}
-              </span>
-            ) : null}
+        {/* U aktualizace je důležitější, z jaké verze na jakou */}
+        {updatable ? (
+          <span className="truncate tabular-nums" title={`${installed?.installedVersion} → ${installed?.availableVersion}`}>
+            {installed?.installedVersion} → <span className="font-medium text-fg">{installed?.availableVersion}</span>
+          </span>
+        ) : (
+          <span className="truncate">{entry.publisher}</span>
+        )}
+        {/* Vpravo hodnocení uživatelů – pomáhá vybírat, u nainstalovaných už ne */}
+        {rating && !installed && (
+          <span
+            title={t("reviews.cardTitle", { average: fmt.average(rating.average), formatted: fmt.count(rating.count) })}
+            className="ml-auto inline-flex shrink-0 items-center gap-0.5 font-medium text-fg/75 tabular-nums"
+          >
+            <Star className="size-3 fill-amber-400 text-amber-400" />
+            {fmt.average(rating.average)}
           </span>
         )}
       </p>
       {/* Popis vždy na dva řádky (delší se zkrátí) – všechny karty mají stejnou výšku */}
-      <p
-        className={cn(
-          "mt-2 line-clamp-2 h-10 shrink-0 text-[13px] leading-5 break-words",
-          note ? noteToneClass(noteTone) : "text-muted",
-        )}
-        title={note ?? (entry.description || undefined)}
-      >
-        {note ?? (entry.description || entry.sources[0]?.packageId)}
-      </p>
+      {(note || !hideDescription) && (
+        <p
+          className={cn(
+            "mt-2 line-clamp-2 h-10 shrink-0 text-[13px] leading-5 break-words",
+            note ? noteToneClass(noteTone) : "text-muted",
+          )}
+          title={note ?? (entry.description || undefined)}
+        >
+          {note ?? (entry.description || entry.sources[0]?.packageId)}
+        </p>
+      )}
 
       {/* Patička u spodního okraje: zdroj + akce, nebo živý průběh přes celou šířku */}
       <div className="mt-auto pt-4">
@@ -181,17 +169,17 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, cla
                   // U nainstalované aplikace je důležitější, odkud je nainstalovaná;
                   // aplikace jen z webu výrobce (DaVinci Resolve) i s odznakem Web
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <OriginBadge origin={installed.origin} compact />
+                    <OriginBadge origin={installed.origin} compact plain />
                     {isWebOnly(entry) && <WebBadge className="shrink-0" />}
                   </span>
                 ) : entry.sources[0] ? (
-                  <SourceBadge source={entry.sources[0].source} />
+                  <SourceBadge source={entry.sources[0].source} plain />
                 ) : (
                   <WebBadge />
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                {showUninstall && <UninstallButton entry={entry} />}
+                {showUninstall && <UninstallButton entry={entry} onHover={showUninstall === "hover"} />}
                 {extra?.(entry)}
                 <PackageAction entry={entry} className="relative z-10" />
               </div>

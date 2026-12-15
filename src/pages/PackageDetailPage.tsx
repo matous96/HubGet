@@ -7,7 +7,7 @@
  * uživatel si vybere, odkud instalovat.
  */
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Info, UserSquare2 } from "lucide-react";
+import { Award, ExternalLink, Info, UserSquare2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
@@ -20,9 +20,12 @@ import { PackageIcon } from "@/components/package/PackageIcon";
 import { ArchitectureInfo } from "@/components/package/ArchitectureInfo";
 import { PrivacySection } from "@/components/package/PrivacySection";
 import { ChannelLinks } from "@/components/package/ChannelLinks";
+import { appsByPublisher, publisherKey, publisherUrl } from "@/lib/publisher";
+import { editorsChoiceWhy } from "@/lib/editorsChoice";
 import { FloatingJobProgress } from "@/components/package/FloatingJobProgress";
 import { FundingButton } from "@/components/package/FundingButton";
 import { PrivacySwitch } from "@/components/home/PrivacyPanel";
+import { SensorAccessNote } from "@/components/home/SensorAccessPanel";
 import { privacyIdFor } from "@/lib/privacy";
 import { InstallSplitMenu } from "@/components/package/InstallMenu";
 import { AdoptNote } from "@/components/package/AdoptPanel";
@@ -61,6 +64,7 @@ import {
   useEffectiveSource,
   useInstalled,
   usePackageState,
+  useModeFilter,
 } from "@/hooks/usePackages";
 import { useInstallActions } from "@/hooks/useInstallActions";
 import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
@@ -147,6 +151,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
   const enabledSources = useSettings((s) => s.enabledSources);
   const { data: catalogData } = useCatalog();
   const catalogIndex = useCatalogIndex();
+  const modeFilter = useModeFilter();
   const { installed, job, paused } = usePackageState(fullEntry.id);
   // Režim jednoho zdroje (levý panel): ostatní zdroje jako by u aplikace nebyly – výběr
   // zdroje, příkazy i technické údaje jen ze zamčeného. Aplikace, která v něm není,
@@ -197,27 +202,31 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
   }, [canInstall, actions, openOptions, entry, effective?.source]);
 
   // Pořadí v hlavní kategorii, alternativy a podobné aplikace (podle popularity).
-  const { rank, similar, alternatives, openSource } = useMemo(() => {
+  const { rank, similar, alternatives, openSource, fromPublisher } = useMemo(() => {
     const all = catalogData?.catalog.packages ?? [];
+    // Další aplikace od stejného vývojáře (lib/publisher – sjednocené názvy vydavatele)
+    const fromPublisher = inCatalog ? modeFilter(appsByPublisher(all, entry.publisher, entry.id)).slice(0, 10) : [];
     const alternatives = (entry.alternatives ?? [])
       .map((id) => catalogIndex.get(id))
       .filter((p): p is CatalogEntry => !!p);
     // U uzavřené aplikace open-source náhrady (bez těch, které už jsou mezi alternativami)
     const openSource = isClosed(entry) ? openSourceAlternatives(entry, all, catalogIndex).filter((p) => !alternatives.includes(p)) : [];
     const main = entry.categories[0];
-    if (!main) return { rank: null, similar: [] as CatalogEntry[], alternatives, openSource };
+    if (!main) return { rank: null, similar: [] as CatalogEntry[], alternatives, openSource, fromPublisher };
     const inCategory = all.filter((p) => p.categories.includes(main)).sort((a, b) => b.popularity - a.popularity);
     const position = inCategory.findIndex((p) => p.id === entry.id);
     return {
       rank: position >= 0 ? position + 1 : null,
       // Alternativy už mají vlastní polici – v „Mohlo by se vám také líbit“ je neopakovat
-      similar: inCategory.filter((p) => p.id !== entry.id && !alternatives.includes(p) && !openSource.includes(p)).slice(0, 10),
+      similar: inCategory.filter((p) => p.id !== entry.id && !alternatives.includes(p) && !openSource.includes(p) && !fromPublisher.includes(p)).slice(0, 10),
       alternatives,
       openSource,
+      fromPublisher,
     };
-  }, [catalogData, catalogIndex, entry]);
+  }, [catalogData, catalogIndex, entry, inCatalog, modeFilter]);
 
   const mainCategory = entry.categories[0];
+  const editorsWhy = editorsChoiceWhy(entry.id, language);
   const license = licenseKind(entry.license);
   const { data: ratingSummary } = useRatingSummary(entry);
   const ratingFormat = useRatingFormat();
@@ -259,6 +268,18 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
             <p className="mt-1 line-clamp-2 cursor-text text-xl text-muted select-text @6xl:line-clamp-3">
               {inCatalog ? entry.description : entry.publisher}
             </p>
+            {/* Výběr redakce (jako Editors' Choice v App Storu) – odkaz na celý výběr */}
+            {inCatalog && editorsWhy && (
+              <Link
+                to="/editors-choice"
+                title={editorsWhy}
+                className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-amber-500/12 px-3 py-1 text-sm text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
+              >
+                <Award className="size-4 shrink-0" />
+                <span className="font-semibold">{t("editorsChoice.badge")}</span>
+                <span className="hidden truncate @3xl:inline">· {editorsWhy}</span>
+              </Link>
+            )}
             {lockedOut && lock && (
               <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
                 <span className={cn("size-2 shrink-0 rounded-full", getSource(lock).dot)} />
@@ -407,6 +428,8 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
                 {!web && <AutoUpdateToggle installed={installed} />}
                 {/* Soukromí aplikací – Neodesílat telemetrii (Firefox, Chrome, VS Code…) */}
                 {privacyIdFor(installed.name) && <PrivacySwitch id={privacyIdFor(installed.name)!} />}
+                {/* Kdy naposledy použila kameru, mikrofon nebo polohu (Přehled počítače → Kamera, mikrofon a poloha) */}
+                <SensorAccessNote appId={entry.id} />
               </div>
             )}
             {/* Ujištění o bezpečné instalaci (ne u programů mimo správce a her ze Steamu) */}
@@ -435,9 +458,15 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           label={t("package.statPublisher")}
           sub={
             <>
-              <span className="min-w-0 truncate" title={entry.publisher}>
-                {entry.publisher}
-              </span>
+              {inCatalog && publisherKey(entry.publisher) ? (
+                <Link to={publisherUrl(entry.publisher)} className="min-w-0 truncate hover:text-accent hover:underline" title={t("publisher.open", { name: entry.publisher })}>
+                  {entry.publisher}
+                </Link>
+              ) : (
+                <span className="min-w-0 truncate" title={entry.publisher}>
+                  {entry.publisher}
+                </span>
+              )}
               {isVerified(entry) && <VerifiedBadge size={13} />}
             </>
           }
@@ -667,6 +696,17 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
       {openSource.length > 0 && (
         <Shelf title={t("package.openSourceAlternatives", { name: entry.name })} large>
           {openSource.map((p) => (
+            <ShelfItem key={p.id}>
+              <PackageCard entry={p} />
+            </ShelfItem>
+          ))}
+        </Shelf>
+      )}
+
+      {/* ── Další aplikace od stejného vývojáře (jako v App Storu) ── */}
+      {fromPublisher.length > 0 && (
+        <Shelf title={t("publisher.more", { name: entry.publisher })} large action={<Link to={publisherUrl(entry.publisher)} className="text-sm font-semibold text-accent hover:underline">{t("common.seeAll")}</Link>}>
+          {fromPublisher.map((p) => (
             <ShelfItem key={p.id}>
               <PackageCard entry={p} />
             </ShelfItem>

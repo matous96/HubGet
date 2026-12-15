@@ -22,7 +22,8 @@ import { JobProgress } from "@/components/package/JobProgress";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useDismiss } from "@/hooks/useDismiss";
-import { fallbackEntry, useCatalogIndex, useInstalledIndex } from "@/hooks/usePackages";
+import { useInstalledIndex } from "@/hooks/usePackages";
+import { useTrustedPackages } from "@/hooks/useTrustedPackages";
 import { bundleShareLink } from "@/config";
 import { buildBundleScript, bundleCommands } from "@/lib/bundleScript";
 import { buildWingetConfiguration } from "@/lib/profile";
@@ -51,6 +52,7 @@ export function BundlesPage() {
   const { name, items, selected, rename, remove, selectAll, reset, toFile } = useBundle();
   const enqueue = useJobs((s) => s.enqueue);
   const installedIndex = useInstalledIndex();
+  const trusted = useTrustedPackages();
   const fileInput = useRef<HTMLInputElement>(null);
   const saveFile = useSaveFile();
   const [confirmNew, setConfirmNew] = useState(false);
@@ -58,6 +60,8 @@ export function BundlesPage() {
   // Offline balíček – průběh stahování instalátorů (lib/offlineBundle.ts)
   const offline = useOfflineBundle();
 
+  // Skripty, odkazy a offline balíček se skutečnými názvy – sada mohla přijít ze souboru nebo z účtu
+  const exported = trusted.all(items);
   const selectedItems = items.filter((i) => selected.includes(i.appId));
   const allSelected = items.length > 0 && selected.length === items.length;
   const fileBase = safeFileName(name, t("bundles.defaultFileName"));
@@ -66,10 +70,8 @@ export function BundlesPage() {
   const install = (list: BundleItem[]) => {
     // Fronta až v okamžiku kliknutí – stránka se nemusí překreslovat při každé změně průběhu
     const { jobs } = useJobs.getState();
-    const todo = list.filter((i) => !installedIndex.has(i.appId) && !jobs[i.appId]);
-    for (const i of todo) {
-      enqueue({ appId: i.appId, appName: i.name, source: i.source, packageId: i.packageId, kind: "install", version: i.version, options: i.options });
-    }
+    const todo = list.map(trusted.request).filter((r) => !installedIndex.has(r.appId) && !jobs[r.appId]);
+    for (const request of todo) enqueue(request);
     toast(todo.length ? "success" : "info", todo.length ? t("bundles.queued", { count: todo.length }) : t("bundles.nothingToInstall"));
   };
 
@@ -78,7 +80,7 @@ export function BundlesPage() {
   const open = (file: File) => importFile(file, { navigate: false });
 
   const copyCommands = async () => {
-    const list = selectedItems.length ? selectedItems : items;
+    const list = selectedItems.length ? trusted.all(selectedItems) : exported;
     try {
       await navigator.clipboard.writeText(bundleCommands(list));
       toast("success", t("bundles.commandsCopied", { count: list.length }));
@@ -90,7 +92,7 @@ export function BundlesPage() {
   /** Zkopíruje odkaz, ve kterém je celá sada – přátelé ji otevřou v HubGetu. */
   const shareLink = async () => {
     try {
-      await navigator.clipboard.writeText(bundleShareLink(encodeBundle(name, items)));
+      await navigator.clipboard.writeText(bundleShareLink(encodeBundle(name, exported)));
       toast("success", t("bundles.linkCopied", { count: items.length }));
     } catch {
       toast("error", t("common.error"));
@@ -127,7 +129,8 @@ export function BundlesPage() {
       <div className="mb-4 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface p-1.5">
         <InstallSplitButton
           count={selectedItems.length}
-          disabled={empty}
+          // Bez katalogu nejde ověřit, co balíčky ve skutečnosti jsou
+          disabled={empty || !trusted.ready}
           onInstallSelected={() => install(selectedItems)}
           onInstallAll={() => install(items)}
         />
@@ -144,20 +147,20 @@ export function BundlesPage() {
           icon={FileTerminal}
           label={t("bundles.script")}
           disabled={empty}
-          onClick={() => void saveFile(`${fileBase}.ps1`, buildBundleScript(name, items, language, `${fileBase}.ps1`))}
+          onClick={() => void saveFile(`${fileBase}.ps1`, buildBundleScript(name, exported, language, `${fileBase}.ps1`))}
         />
         <ToolbarButton
           icon={FileCog}
           label={t("bundles.configuration")}
           disabled={!items.some((i) => i.source === "winget")}
-          onClick={() => void saveFile(`${fileBase}.winget`, buildWingetConfiguration(items, name || t("sharedBundle.untitled")).yaml, "text/yaml")}
+          onClick={() => void saveFile(`${fileBase}.winget`, buildWingetConfiguration(exported, name || t("sharedBundle.untitled")).yaml, "text/yaml")}
         />
         {isTauri() && (
           <ToolbarButton
             icon={HardDriveDownload}
             label={t("offline.button")}
             disabled={offline.running || !offlineCandidates(items).length}
-            onClick={() => void prepareOffline(items, name || t("sharedBundle.untitled"))}
+            onClick={() => void prepareOffline(exported, name || t("sharedBundle.untitled"))}
           />
         )}
         <ToolbarButton icon={ClipboardCopy} label={t("bundles.copyCommands")} disabled={empty} onClick={() => void copyCommands()} />
@@ -266,17 +269,18 @@ export function BundlesPage() {
 /** Jeden řádek sady: výběr, aplikace, zdroj, verze, stav, odebrání. */
 function BundleRow({ item }: { item: BundleItem }) {
   const { t } = useTranslation();
-  const catalogIndex = useCatalogIndex();
-  const installed = useInstalledIndex().get(item.appId);
-  const job = useJobs((s) => s.jobs[item.appId]);
+  // Sada mohla přijít ze souboru nebo z účtu – jméno a ikona jen podle skutečného balíčku
+  const trusted = useTrustedPackages();
+  const entry = trusted.entry(item);
+  const installed = useInstalledIndex().get(entry.id);
+  const job = useJobs((s) => s.jobs[entry.id]);
   const { selected, toggleSelected, update, remove } = useBundle();
-  const entry = catalogIndex.get(item.appId) ?? fallbackEntry(item.source, item.packageId, item.name, item.version ?? "");
   const current = entry.sources.find((s) => s.source === item.source);
 
   return (
     <div className="flex items-center gap-4 border-b border-line px-4 py-2.5 last:border-b-0 hover:bg-surface-2/50">
       <Checkbox checked={selected.includes(item.appId)} onChange={() => toggleSelected(item.appId)} label={item.name} />
-      <Link to={`/package/${encodeURIComponent(item.appId)}`} className="flex min-w-0 flex-1 items-center gap-3">
+      <Link to={`/package/${encodeURIComponent(entry.id)}`} className="flex min-w-0 flex-1 items-center gap-3">
         <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={36} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold hover:underline">{entry.name}</p>

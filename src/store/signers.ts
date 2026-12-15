@@ -5,6 +5,11 @@
  * (dříve podepsaný) se nespustí – podvržený balíček s jiným instalátorem by se tak neprosadil
  * (doplňuje kontrolu SHA-256 z manifestu a změny serveru instalátoru, store/installerUrls.ts).
  * Změnu jde přijmout v detailu aplikace („Důvěřovat novému vydavateli“).
+ *
+ * Když HubGet instalátor nestáhne sám (server ho odmítl), podpis ověřit nejde a operace se taky
+ * zastaví (`unverified`) – jinak by stačilo stažení HubGetu zablokovat a kontrola by se přeskočila.
+ * Povolení platí jen pro tu jednu verzi a jen pro neověřitelný podpis: známý vydavatel zůstane
+ * zapamatovaný a backend ho porovná, jakmile podpis přečíst jde (`allowUnverified`).
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -14,6 +19,8 @@ export interface SignerChange {
   from: string;
   /** Nový („“ = instalátor bez podpisu). */
   to: string;
+  /** Podpis se nepodařilo ověřit (instalátor nešel předem stáhnout nebo přečíst) – `to` je prázdné. */
+  unverified?: boolean;
   /** Verze, kterou HubGet kvůli změně nenainstaloval. */
   version?: string;
   at: string;
@@ -26,8 +33,12 @@ interface SignersState {
   changed: Record<string, SignerChange>;
   remember: (key: string, signer: string) => void;
   markChanged: (key: string, change: Omit<SignerChange, "at">) => void;
-  /** Přijmout nového vydavatele – příští instalace ho bude brát jako známého. */
+  /** Verze povolená uživatelem, i když její podpis nejde ověřit (klíč pinKey → verze). */
+  allowed: Record<string, string>;
+  /** Přijmout nového vydavatele – příští instalace ho bude brát jako známého; neověřený povolí jen jednou. */
   trust: (key: string) => void;
+  /** Smí se tato verze nainstalovat, i když podpis nejde ověřit? */
+  allowsUnverified: (key: string, version: string | undefined) => boolean;
 }
 
 export const useSigners = create<SignersState>()(
@@ -35,10 +46,13 @@ export const useSigners = create<SignersState>()(
     (set, get) => ({
       known: {},
       changed: {},
+      allowed: {},
       remember: (key, signer) => {
-        const changed = { ...get().changed };
-        delete changed[key];
-        set({ known: { ...get().known, [key]: signer }, changed });
+        const { [key]: _change, ...changed } = get().changed;
+        const { [key]: _allowed, ...allowed } = get().allowed;
+        void _change;
+        void _allowed;
+        set({ known: { ...get().known, [key]: signer }, changed, allowed });
       },
       markChanged: (key, change) => set({ changed: { ...get().changed, [key]: { ...change, at: new Date().toISOString() } } }),
       trust: (key) => {
@@ -46,8 +60,10 @@ export const useSigners = create<SignersState>()(
         if (!change) return;
         const changed = { ...get().changed };
         delete changed[key];
-        set({ known: { ...get().known, [key]: change.to }, changed });
+        if (change.unverified) set({ changed, allowed: { ...get().allowed, [key]: change.version ?? "" } });
+        else set({ known: { ...get().known, [key]: change.to }, changed });
       },
+      allowsUnverified: (key, version) => get().allowed[key] === (version ?? ""),
     }),
     { name: "unibox-signers" },
   ),

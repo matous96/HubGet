@@ -8,6 +8,9 @@ import { FavoritesPage } from "@/pages/FavoritesPage";
 import { CommandsPage } from "@/pages/CommandsPage";
 import { NewPage } from "@/pages/NewPage";
 import { PreviousPage } from "@/pages/PreviousPage";
+import { PublisherPage } from "@/pages/PublisherPage";
+import { EditorsChoicePage } from "@/pages/EditorsChoicePage";
+import { MyReviewsPage } from "@/pages/MyReviewsPage";
 import { NewPcPage } from "@/pages/NewPcPage";
 import { YearPage } from "@/pages/YearPage";
 import { RequestsPage } from "@/pages/RequestsPage";
@@ -55,6 +58,9 @@ export function App() {
             <Route path="top" element={<TopChartsPage />} />
             <Route path="new" element={<NewPage />} />
             <Route path="previous" element={<PreviousPage />} />
+            <Route path="publisher/:name" element={<PublisherPage />} />
+            <Route path="editors-choice" element={<EditorsChoicePage />} />
+            <Route path="my-reviews" element={<MyReviewsPage />} />
             <Route path="new-pc" element={<NewPcPage />} />
             <Route path="year" element={<YearPage />} />
             <Route path="requests" element={<RequestsPage />} />

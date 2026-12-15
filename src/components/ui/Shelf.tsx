@@ -9,6 +9,8 @@ interface ShelfProps {
   icon?: ReactNode;
   /** Větší nadpis (sekce v detailu balíčku). */
   large?: boolean;
+  /** Odkaz vedle šipek („Zobrazit vše“). */
+  action?: ReactNode;
   children: ReactNode;
 }
 
@@ -16,7 +18,7 @@ interface ShelfProps {
  * Horizontální „police“ karet s tlačítky pro posun.
  * Šipky se zneaktivní na začátku / konci police.
  */
-export function Shelf({ title, icon, large, children }: ShelfProps) {
+export function Shelf({ title, icon, large, action, children }: ShelfProps) {
   const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -48,7 +50,8 @@ export function Shelf({ title, icon, large, children }: ShelfProps) {
           {icon}
           {title}
         </h2>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
+          {action && <span className="mr-2">{action}</span>}
           <IconButton aria-label={t("home.scrollLeft")} disabled={edges.start} onClick={() => scrollBy(-1)}>
             <ChevronLeft className="size-5" />
           </IconButton>

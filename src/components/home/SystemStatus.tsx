@@ -1,25 +1,22 @@
-import { ArrowRight, Check, Download, Loader2, RefreshCw, ShieldCheck, Sparkles, Upload, type LucideIcon } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, Download, Loader2, RefreshCw, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PackageIcon } from "@/components/package/PackageIcon";
-import { isUnmanagedOrigin, useInstalledItems, useUpdates } from "@/hooks/useInstalledItems";
+import { useUpdates } from "@/hooks/useInstalledItems";
 import { PROFILE_ACCEPT, useProfileTransfer } from "@/hooks/useProfileTransfer";
 import { cn } from "@/lib/utils";
-import { ORIGINS } from "@/services/managers";
-import { useOriginLabel } from "@/components/package/SourceBadge";
 import { CleanupDialog } from "./CleanupDialog";
 
 /**
  * Rychlý přehled stavu počítače nahoře na domovské stránce: dostupné
- * aktualizace s „Aktualizovat vše“, kolik aplikací HubGet spravuje (podle
- * původu instalace) a rychlé akce – export / import profilu a vyčištění systému.
+ * aktualizace s „Aktualizovat vše“ a rychlé akce – export / import profilu a vyčištění
+ * systému (další formáty exportu jsou v Nastavení → Záloha a katalog).
  */
 export function SystemStatus() {
   return (
-    <div className="mb-8 grid gap-4 lg:grid-cols-[1.25fr_1.25fr_1fr]">
+    <div className="mb-8 grid gap-4 lg:grid-cols-2">
       <UpdatesCard />
-      <ManagementCard />
       <QuickActionsCard />
     </div>
   );
@@ -94,70 +91,10 @@ function UpdatesCard() {
   );
 }
 
-/** Kolik aplikací na PC spravuje HubGet – rozpis podle původu instalace. */
-function ManagementCard() {
-  const { t } = useTranslation();
-  const originLabel = useOriginLabel();
-  const { items, isLoading } = useInstalledItems();
-
-  const { total, managed, byOrigin } = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const i of items) counts.set(i.pkg.origin, (counts.get(i.pkg.origin) ?? 0) + 1);
-    return {
-      total: items.length,
-      managed: items.filter((i) => !isUnmanagedOrigin(i.pkg.origin)).length,
-      // V pořadí ORIGINS (WinGet, msstore, Chocolatey, Scoop, …, Steam, mimo správce)
-      byOrigin: ORIGINS.filter((o) => counts.has(o.id)).map((o) => ({ ...o, count: counts.get(o.id)! })),
-    };
-  }, [items]);
-
-  return (
-    <Card>
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
-        <ShieldCheck className="size-3.5" />
-        {t("status.management")}
-      </p>
-      {isLoading ? (
-        <div className="mt-3 h-14 animate-pulse rounded-xl bg-surface-2" />
-      ) : (
-        <>
-          <p className="mt-2 text-lg leading-snug font-semibold">
-            {t("status.managed", { managed, total })}
-          </p>
-          {/* Poměrný pruh podle původu instalace */}
-          <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-surface-3">
-            {byOrigin.map((o) => (
-              <div
-                key={o.id}
-                title={`${originLabel(o.id)}: ${o.count}`}
-                className={cn("h-full border-r border-surface last:border-r-0", o.dot)}
-                style={{ width: `${(o.count / Math.max(total, 1)) * 100}%` }}
-              />
-            ))}
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted">
-            {byOrigin.map((o) => (
-              <li key={o.id} className="flex items-center gap-1.5">
-                <span className={cn("size-2 rounded-full", o.dot)} />
-                {originLabel(o.id)}
-                <span className="font-semibold text-fg tabular-nums">{o.count}</span>
-              </li>
-            ))}
-          </ul>
-          <Link to="/installed" className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-muted hover:text-fg">
-            {t("status.showInstalled")}
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </>
-      )}
-    </Card>
-  );
-}
-
 /** Rychlé akce: export / import profilu (přenos na nový počítač) a vyčištění mezipamětí. */
 function QuickActionsCard() {
   const { t } = useTranslation();
-  const { portableCount, exportProfile, exportWinget, importFile } = useProfileTransfer();
+  const { portableCount, exportProfile, importFile } = useProfileTransfer();
   const fileInput = useRef<HTMLInputElement>(null);
   const [cleanupOpen, setCleanupOpen] = useState(false);
 
@@ -172,14 +109,6 @@ function QuickActionsCard() {
         <Action icon={Upload} title={t("profile.import")} hint={t("profile.importHint")} onClick={() => fileInput.current?.click()} />
         <Action icon={Sparkles} title={t("cleanup.title")} hint={t("cleanup.hint")} onClick={() => setCleanupOpen(true)} />
       </div>
-      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-        <button type="button" onClick={() => void exportProfile("html")} className="cursor-pointer underline-offset-2 hover:text-fg hover:underline">
-          {t("profile.exportHtml")}
-        </button>
-        <button type="button" onClick={() => void exportWinget()} className="cursor-pointer underline-offset-2 hover:text-fg hover:underline">
-          {t("profile.exportWinget")}
-        </button>
-      </p>
       <input
         ref={fileInput}
         type="file"

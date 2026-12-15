@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
+use crate::powershell::ADMIN_PRELUDE;
 use crate::process::{background, CancelToken};
 
 #[derive(Serialize, Deserialize)]
@@ -68,7 +69,7 @@ fn is_guid(id: &str) -> bool {
 fn install_script(ids: &[String]) -> String {
     let list = ids.iter().map(|id| format!("'{id}'")).collect::<Vec<_>>().join(",");
     format!(
-        "$ErrorActionPreference = 'Stop'; $ids = @({list}); \
+        "{ADMIN_PRELUDE}$ErrorActionPreference = 'Stop'; $ids = @({list}); \
          $session = New-Object -ComObject Microsoft.Update.Session; \
          $result = $session.CreateUpdateSearcher().Search(\"IsInstalled=0 and IsHidden=0\"); \
          $chosen = New-Object -ComObject Microsoft.Update.UpdateColl; \
@@ -99,7 +100,7 @@ pub(crate) fn is_install_command(program: &str, args: &[String]) -> bool {
     if no_profile != "-NoProfile" || non_interactive != "-NonInteractive" || command != "-Command" {
         return false;
     }
-    let Some(list) = script.strip_prefix("$ErrorActionPreference = 'Stop'; $ids = @(").and_then(|rest| rest.split_once(");")).map(|(list, _)| list) else {
+    let Some(list) = script.strip_prefix(ADMIN_PRELUDE).and_then(|rest| rest.strip_prefix("$ErrorActionPreference = 'Stop'; $ids = @(")).and_then(|rest| rest.split_once(");")).map(|(list, _)| list) else {
         return false;
     };
     let ids: Vec<String> = list.split(',').map(|id| id.trim_matches('\'').to_string()).collect();
@@ -176,6 +177,10 @@ mod tests {
         let ids = vec![ID.to_string(), "00000000-0000-0000-0000-000000000001".to_string()];
         let (_, args) = install_command(&ids);
         assert!(is_install_command(&program, &args));
+        assert!(args[3].starts_with("$env:PSModulePath = $PSHOME + "));
+        // Bez omezení složek modulů ne
+        let bare = args[3].strip_prefix(ADMIN_PRELUDE).unwrap().to_string();
+        assert!(!is_install_command(&program, &[args[0].clone(), args[1].clone(), args[2].clone(), bare]));
         let mut tampered = args.clone();
         tampered[3] = tampered[3].replace("[void]$downloader.Download()", "Remove-Item C:\\ -Recurse");
         assert!(!is_install_command(&program, &tampered));

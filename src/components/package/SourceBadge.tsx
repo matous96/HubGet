@@ -13,16 +13,17 @@ export function useOriginLabel() {
 /**
  * Odznak přesného původu instalace (u nainstalovaných aplikací).
  * `compact` = krátký popisek pro úzké karty („winget“ místo „WinGet: winget“),
- * plný je v nápovědě.
+ * plný je v nápovědě. `plain` = jen tečka a text bez podkladu (karty a řádky).
  */
-export function OriginBadge({ origin, compact, className }: { origin: InstallOrigin; compact?: boolean; className?: string }) {
+export function OriginBadge({ origin, compact, plain, className }: { origin: InstallOrigin; compact?: boolean; plain?: boolean; className?: string }) {
   const label = useOriginLabel();
   const full = label(origin);
   return (
     <span
       // Smí se zúžit (dlouhý název zdroje se zkrátí), tečka zůstane
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted",
+        "inline-flex max-w-full min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted",
+        !plain && "rounded-full bg-surface-2 px-2 py-0.5",
         className,
       )}
       title={full}
@@ -34,12 +35,13 @@ export function OriginBadge({ origin, compact, className }: { origin: InstallOri
 }
 
 /** Malý odznak zdroje (barevná tečka + název správce). */
-export function SourceBadge({ source, className }: { source: SourceId; className?: string }) {
+export function SourceBadge({ source, plain, className }: { source: SourceId; plain?: boolean; className?: string }) {
   const meta = getSource(source);
   return (
     <span
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted",
+        "inline-flex max-w-full min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted",
+        !plain && "rounded-full bg-surface-2 px-2 py-0.5",
         className,
       )}
       title={meta.label}
@@ -63,17 +65,6 @@ export function WebBadge({ className }: { className?: string }) {
     >
       <Globe className="size-3 shrink-0" />
       <span className="truncate">{t("package.webBadge")}</span>
-    </span>
-  );
-}
-
-/** Řada teček – ve kterých zdrojích je aplikace dostupná (kompaktní, pro karty). */
-export function SourceDots({ sources }: { sources: SourceId[] }) {
-  return (
-    <span className="inline-flex items-center gap-1" title={sources.map((s) => getSource(s).label).join(" · ")}>
-      {sources.map((s) => (
-        <span key={s} className={cn("size-1.5 rounded-full", getSource(s).dot)} />
-      ))}
     </span>
   );
 }

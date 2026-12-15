@@ -104,6 +104,8 @@ export interface EnqueueRequest {
   targetVersion?: string;
   /** Uvolnit aplikaci – odinstalovat a nechat nastavení (Job.offload). */
   offload?: boolean;
+  /** Jen s uloženou zálohou nastavení (Job.requireBackup). */
+  requireBackup?: boolean;
   /** Běžet samostatně (Job.solo). */
   solo?: boolean;
   /** Opakování už schválené operace (po zavření aplikace, souběhu MSI, pozastavení) – rodičovský zámek se znovu neptá. */
@@ -315,15 +317,23 @@ async function backupSettings(job: Job) {
  * Uvolnit aplikaci: nastavení zálohovat vždy (i s vypnutou zálohou před aktualizací) –
  * odinstalátor ho mohl smazat; po Nainstalovat znovu se vrátí (restoreOffloaded).
  */
-async function offloadBackup(job: Job): Promise<{ version: string; backup: boolean } | null> {
+async function offloadBackup(job: Job): Promise<OffloadInfo | null> {
   const version = installedPackageOf(job)?.installedVersion;
   if (!version) return null;
-  if (!isTauri()) return { version, backup: false };
+  if (!isTauri()) return { version, backup: false, safe: false };
   const result = await invoke<{ outcome: string }>("settings_backup", { appId: job.appId, name: job.appName, packageId: job.packageId, version }).catch((error) => {
     writeLog(job.source, "warning", i18n.t("logs.msg.settingsBackupFailed", { name: job.appName, error: String(error) }));
     return null;
   });
-  return { version, backup: result?.outcome === "saved" };
+  // „nothing“ = aplikace žádné nastavení v AppData nemá – není co ztratit
+  return { version, backup: result?.outcome === "saved", safe: result?.outcome === "saved" || result?.outcome === "nothing" };
+}
+
+/** Uvolnění: verze, uložená záloha nastavení a jestli je odinstalace bez ztráty nastavení. */
+interface OffloadInfo {
+  version: string;
+  backup: boolean;
+  safe: boolean;
 }
 
 /** Hlavní program aplikace a stav jeho podpisu (signatures.rs → check_signatures). */
@@ -361,12 +371,12 @@ async function checkAfterUpdate(job: Job, before: AppSignature) {
   notifyEvent({ type: "info", tone: "error", title: job.appName, message, toast: message, record: { kind: job.kind, source: job.source, appId: job.appId } });
 }
 
-/** Uvolněná aplikace: zapamatovat a oznámit, že nastavení zůstalo. */
-function reportOffloaded(job: Job, info: { version: string; backup: boolean }) {
-  useOffloaded.getState().add(job.appId, { ...info, at: Date.now() });
+/** Uvolněná aplikace: zapamatovat a oznámit, že nastavení zůstalo (na pozadí stačí běžné oznámení o odinstalaci). */
+function reportOffloaded(job: Job, info: OffloadInfo) {
+  useOffloaded.getState().add(job.appId, { version: info.version, backup: info.backup, at: Date.now() });
   const message = i18n.t("offload.done", { name: job.appName });
   writeLog(job.source, "info", message);
-  useToasts.getState().push("success", message);
+  if (!job.background) useToasts.getState().push("success", message);
 }
 
 /** Opětovná instalace uvolněné aplikace: nastavení ze zálohy zpět na místo. */
@@ -611,7 +621,10 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Vydavatel minulého instalátoru (store/signers.ts) – jiný nebo chybějící podpis backend zastaví
     const signerKey = `${job.source}:${job.packageId}`;
     const expectedSigner = checksSigner(job.source, job.kind) ? useSigners.getState().known[signerKey] : undefined;
-    const options = expectedSigner !== undefined ? { ...job.options, expectedSigner } : job.options;
+    // Uživatel povolil tuhle verzi, i když podpis nejde ověřit – jiného vydavatele backend zastaví dál
+    const signerVersion = job.version ?? job.targetVersion ?? before?.availableVersion ?? undefined;
+    const allowUnverified = !!expectedSigner && useSigners.getState().allowsUnverified(signerKey, signerVersion);
+    const options = expectedSigner !== undefined ? { ...job.options, expectedSigner, ...(allowUnverified && { allowUnverified }) } : job.options;
     const handle = managers[job.source].startOperation(
       // Vlastní argumenty, příkazy před / po instalaci a „jako správce“ jen podle Nastavení → Oprávnění správce
       adoptedRequest(job, {
@@ -642,6 +655,10 @@ export const useJobs = create<JobsState>()((set, get) => {
       else if (expectedSigner !== undefined && (result.errorKey === "signerChanged" || result.errorKey === "signatureMissing")) {
         useSigners.getState().markChanged(signerKey, { from: expectedSigner, to: result.signer, version: job.targetVersion ?? before?.availableVersion ?? undefined });
       }
+    }
+    // Podpis nešlo ověřit (instalátor nešel předem stáhnout) – v detailu aplikace jde jednou povolit
+    if (expectedSigner && result.errorKey === "signatureUnverified") {
+      useSigners.getState().markChanged(signerKey, { from: expectedSigner, to: "", unverified: true, version: signerVersion });
     }
     if (result.outcome === "success" && phase) recordPhaseDuration(job, phase, Date.now() - phaseSince);
     // Na pozadí přeskočeno kvůli právům správce – nic neproběhlo, do historie operací nepatří
@@ -761,7 +778,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     // běžící aplikaci zavřít (nebo se zeptat), ať ji instalátor může přepsat
     let result: OperationResult = { outcome: "cancelled" };
     // Uvolnění aplikace: verze a jestli se nastavení podařilo zálohovat (po úspěchu do store/offloaded)
-    let offloadInfo: { version: string; backup: boolean } | null = null;
+    let offloadInfo: OffloadInfo | null = null;
     // Kontrola po aktualizaci: hlavní program a jeho podpis před aktualizací (checkAfterUpdate)
     let beforeSignature: AppSignature | null = null;
     // Snímek systému před instalací (sledování instalace)
@@ -820,7 +837,13 @@ export const useJobs = create<JobsState>()((set, get) => {
         if (job.kind === "uninstall" && job.offload) offloadInfo = await offloadBackup(job);
         // Zrušeno během zálohy – nic nespouštět (aplikace mohla mezitím dostat novou úlohu)
         if (!mine()) return;
-        result = await attempt(job);
+        // Automatické uvolnění jen s uloženým nastavením (nebo když aplikace žádné nemá) –
+        // jinak by se po obnovení nevrátilo, co uvolnění slibuje
+        if (job.requireBackup && !offloadInfo?.safe) {
+          const message = i18n.t("autoOffload.noBackup", { name: job.appName });
+          writeLog(job.source, "warning", message);
+          result = { outcome: "error", error: message };
+        } else result = await attempt(job);
       }
     }
     // Spolehlivost verzí od komunity (jen se zapnutým sdílením): výsledek aktualizace, vrácená verze
@@ -896,8 +919,8 @@ export const useJobs = create<JobsState>()((set, get) => {
     if (result.outcome === "error" && result.errorKey === "busy" && alongside && !job.solo) {
       useHistory.getState().remove(job.id);
       writeLog(job.source, "info", i18n.t("logs.msg.busyRetrySolo", { name: job.appName }));
-      const { appName, source, packageId, kind, version, options, track, targetVersion, background, offload } = job;
-      get().enqueue({ appId, appName, source, packageId, kind, version, options, track, targetVersion, background, offload, solo: true, confirmed: true });
+      const { appName, source, packageId, kind, version, options, track, targetVersion, background, offload, requireBackup } = job;
+      get().enqueue({ appId, appName, source, packageId, kind, version, options, track, targetVersion, background, offload, requireBackup, solo: true, confirmed: true });
       return;
     }
 
@@ -1020,7 +1043,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     jobs: {},
 
     enqueue: (request) => {
-      const { appId, appName, source, kind, version, replaceInstalled, skipVersion, background, track, targetVersion, offload, solo } = request;
+      const { appId, appName, source, kind, version, replaceInstalled, skipVersion, background, track, targetVersion, offload, requireBackup, solo } = request;
       if (get().jobs[appId]) return; // už ve frontě nebo běží
       // Rodičovský zámek: instalace a odinstalace jen s PINem; na pozadí (bez uživatele) se vynechá
       if (!request.confirmed && needsPin(kind, appId)) {
@@ -1052,6 +1075,7 @@ export const useJobs = create<JobsState>()((set, get) => {
             track,
             targetVersion,
             offload,
+            requireBackup,
             solo,
             progress: { phase: "queued", percent: null },
           },

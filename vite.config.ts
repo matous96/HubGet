@@ -17,8 +17,7 @@ function productionCsp(): Plugin {
     .split(";")
     .map((d) => d.trim())
     .filter(Boolean)
-    .map((d) => (d.startsWith("connect-src ") ? `${d} ws://localhost:1420` : d))
-    .concat("script-src 'self' 'unsafe-inline'")
+    .map((d) => (d.startsWith("connect-src ") ? `${d} ws://localhost:1420` : d.startsWith("script-src ") ? `${d} 'unsafe-inline'` : d))
     .join("; ");
   return {
     name: "hubget-production-csp",

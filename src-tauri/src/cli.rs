@@ -79,16 +79,16 @@ fn parse(args: &[String]) -> Parsed {
 }
 
 /// Texty v jazyce Windows (čeština, jinak angličtina).
-struct Texts {
-    czech: bool,
+pub(crate) struct Texts {
+    pub(crate) czech: bool,
 }
 
 impl Texts {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Texts { czech: windows_language_is_czech() }
     }
 
-    fn pick<'a>(&self, cs: &'a str, en: &'a str) -> &'a str {
+    pub(crate) fn pick<'a>(&self, cs: &'a str, en: &'a str) -> &'a str {
         if self.czech {
             cs
         } else {
@@ -240,9 +240,13 @@ fn forward(command: &CliCommand) -> Result<(), String> {
     child.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// Příkaz z parametrů spuštění (`--hubget-cli=<JSON>`).
+/// Příkaz z parametrů spuštění (`HubGet.exe --hubget-cli=<JSON>`) – jen když je to jediný parametr,
+/// jak ho předá `forward`. Spuštění odkazem hubget:// či unibox:// má vlastní parametr s adresou
+/// z webu a příkaz za ní by mohla podstrčit stránka (single-instance parametry skládá a dělí podle
+/// „|“ – adresa se svislítkem přijde jako víc parametrů).
 fn command_from_args<S: AsRef<str>>(args: &[S]) -> Option<CliCommand> {
-    args.iter().find_map(|arg| arg.as_ref().strip_prefix(FORWARD_PREFIX)).and_then(|json| serde_json::from_str(json).ok())
+    let [_, arg] = args else { return None };
+    serde_json::from_str(arg.as_ref().strip_prefix(FORWARD_PREFIX)?).ok()
 }
 
 /// Parametry spuštění HubGetu (první spuštění i druhé přes single-instance) – příkaz z terminálu
@@ -351,7 +355,15 @@ mod tests {
     fn prikaz_z_parametru_spusteni() {
         let command = CliCommand { command: "install".into(), args: vec!["Notepad++.Notepad++".into()] };
         let arg = format!("{FORWARD_PREFIX}{}", serde_json::to_string(&command).unwrap());
-        assert_eq!(command_from_args(&["HubGet.exe".to_string(), arg]), Some(command));
+        assert_eq!(command_from_args(&["HubGet.exe".to_string(), arg.clone()]), Some(command));
+        // Jen jako jediný parametr – nikdy spolu s odkazem (ani před ním) nebo s něčím dalším
+        for link in ["hubget://a", "HUBGET:a", "unibox://import?apps=x", "--autostart", ""] {
+            assert_eq!(command_from_args(&["HubGet.exe", link, &arg]), None, "{link}");
+            assert_eq!(command_from_args(&["HubGet.exe", &arg, link]), None, "{link}");
+        }
+        assert_eq!(command_from_args(&["HubGet.exe", &format!("hubget://a {arg}")]), None);
+        assert_eq!(command_from_args(&[&arg]), None);
+        assert_eq!(command_from_args::<&str>(&[]), None);
         assert_eq!(command_from_args(&["HubGet.exe", "--autostart"]), None);
         assert_eq!(command_from_args(&["HubGet.exe", "--hubget-cli=nesmysl"]), None);
     }

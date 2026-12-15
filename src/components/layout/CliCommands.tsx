@@ -21,6 +21,7 @@ import {
   useCatalogIndex,
   useSourceIndex,
 } from "@/hooks/usePackages";
+import { validPackage } from "@/lib/packageTrust";
 import { isTauri } from "@/lib/tauri";
 import { getSource } from "@/services/managers";
 import { runWakeUpdates } from "@/hooks/useAutoUpdates";
@@ -123,15 +124,14 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
         const names: string[] = [];
         const already: string[] = [];
         const missing: string[] = [];
+        // Balíček mimo katalog se zdrojem („scoop:extras/neco“, „npm:neco“) – až po potvrzení v okně:
+        // příkaz mohl spustit i jiný program nebo odkaz
+        const confirm: string[] = [];
         for (const text of args) {
           const entry = findApp(text, catalog, byId, bySource);
           const key = parseSourceKey(text);
           if (!entry) {
-            // Balíček mimo katalog se zdrojem („scoop:extras/neco“) jde nainstalovat i tak
-            if (key) {
-              enqueue({ appId: text, appName: key.packageId, source: key.source, packageId: key.packageId, kind: "install" });
-              names.push(key.packageId);
-            } else missing.push(text);
+            (key && enabled.includes(key.source) && validPackage(key.source, key.packageId) ? confirm : missing).push(text);
             continue;
           }
           // Podle nainstalovaných z tohoto vykreslení (index pro karty se po startu doplní až o chvíli později)
@@ -153,8 +153,12 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
         if (names.length) toast("success", t("cli.installQueued", { names: names.join(", ") }));
         if (already.length) toast("info", t("cli.alreadyInstalled", { names: already.join(", ") }));
         if (missing.length) toast("info", t("cli.notFound", { names: missing.join(", ") }));
-        // Jedna aplikace → její detail s průběhem, víc → seznam; nic nalezeno → výsledky hledání
-        if (queued.length === 1) navigate(detailUrl(queued[0].id));
+        // K potvrzení → seznam s tlačítkem; jedna aplikace → její detail s průběhem, víc → seznam;
+        // nic nalezeno → výsledky hledání
+        if (confirm.length) {
+          toast("info", t("cli.confirmOutside", { names: confirm.join(", ") }));
+          navigate(`/bundles/shared?apps=${encodeURIComponent(confirm.join(","))}`);
+        } else if (queued.length === 1) navigate(detailUrl(queued[0].id));
         else if (queued.length > 1) navigate(`/bundles/shared?apps=${encodeURIComponent(queued.map((e) => e.id).join(","))}`);
         else if (missing.length && !names.length) navigate(searchUrl(missing[0]));
         break;

@@ -6,7 +6,6 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { isStoreId } from "@/lib/profile";
@@ -63,7 +62,7 @@ export async function prepareOffline(items: BundleItem[], title: string) {
     if (result.failed.length) push("error", i18n.t("offline.failed", { names: result.failed.map((f) => f.name).join(", ") }), { record: true });
     if (skipped) push("info", i18n.t("offline.skipped", { count: skipped }));
     // Skript rovnou ukázat v Průzkumníku
-    void revealItemInDir(`${result.folder}\\install.cmd`).catch(() => undefined);
+    void invoke("reveal_path", { path: `${result.folder}\\install.cmd` }).catch(() => undefined);
   } catch (error) {
     push("error", i18n.t("offline.error", { error: String(error) }));
   } finally {

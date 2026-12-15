@@ -1,6 +1,6 @@
 [package]
 name = "unibox"
-version = "0.3.6"
+version = "0.3.7"
 description = "HubGet – obchod s aplikacemi pro Windows nad správci balíčků"
 authors = ["HubGet"]
 license = "MIT"
@@ -70,6 +70,11 @@ windows-sys = { version = "0.61", features = [
   "Win32_Security_WinTrust",
   "Win32_Storage_FileSystem",
   "Win32_System_Diagnostics_ToolHelp",
+  # Pojmenovaná roura k pomocníkovi pro aktualizace s právy správce – admin_task.rs
+  "Win32_System_IO",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Pipes",
+  "Win32_System_ProcessStatus",
   "Win32_System_Power",
   "Win32_System_RestartManager",
   "Win32_System_Registry",

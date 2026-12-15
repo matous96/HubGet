@@ -29,6 +29,7 @@ import { UpdatesOverviewDialog } from "@/components/package/UpdatesOverviewDialo
 import { ScheduledInstallsRunner, ScheduleInstallDialog } from "@/components/package/ScheduleInstall";
 import { SendToDeviceDialog } from "@/components/package/SendToDeviceDialog";
 import { TrialWatcher } from "@/components/home/TrialPrompt";
+import { AutoOffloadWatcher } from "@/components/home/AutoOffload";
 import { ParentalPinDialog } from "@/components/layout/ParentalPinDialog";
 import { DeferredUpdatesRunner, PowerCountdownDialog, UpdatePrefetcher } from "@/components/package/UpdateFixes";
 import { WeeklySummary } from "@/components/layout/WeeklySummary";
@@ -256,6 +257,7 @@ const OVERLAYS: [string, ComponentType][] = [
   ["ScheduleInstallDialog", ScheduleInstallDialog],
   ["ScheduledInstallsRunner", ScheduledInstallsRunner],
   ["TrialWatcher", TrialWatcher],
+  ["AutoOffloadWatcher", AutoOffloadWatcher],
   ["PowerCountdownDialog", PowerCountdownDialog],
   ["DeferredUpdatesRunner", DeferredUpdatesRunner],
   ["UpdatePrefetcher", UpdatePrefetcher],

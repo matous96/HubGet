@@ -48,6 +48,10 @@ const APP_ICON_TTL: Duration = Duration::from_secs(7 * 24 * 3600);
 /// Velikost ikony z nabídky Start.
 const APP_ICON_SIZE: i32 = 256;
 
+/// Ikona je cizí soubor z internetu (i SVG) – otevřená přímo jako stránka nesmí spouštět skripty
+/// ani nic načítat.
+const CONTENT_POLICY: &str = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
 /// Obsluha protokolu – práce běží mimo vlákno WebView.
 pub fn handle<R: Runtime>(ctx: UriSchemeContext<'_, R>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
     let cache = cache_dir(ctx.app_handle());
@@ -58,22 +62,31 @@ pub fn handle<R: Runtime>(ctx: UriSchemeContext<'_, R>, request: Request<Vec<u8>
             .ok_or_else(|| "mezipaměť není dostupná".to_string())
             .and_then(|dir| serve(&dir, bundled.as_deref(), &uri));
         responder.respond(match result {
-            Ok((bytes, mime)) => Response::builder()
-                .status(StatusCode::OK)
-                .header(header::CONTENT_TYPE, mime)
-                .header(header::CACHE_CONTROL, "public, max-age=604800")
-                .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
-                .body(Cow::Owned(bytes))
-                .unwrap_or_else(|_| not_found()),
+            Ok((bytes, mime)) => found(bytes, mime),
             Err(_) => not_found(),
         });
     });
 }
 
+fn found(bytes: Vec<u8>, mime: &str) -> Response<Cow<'static, [u8]>> {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, mime)
+        .header(header::CACHE_CONTROL, "public, max-age=604800")
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(header::CONTENT_SECURITY_POLICY, CONTENT_POLICY)
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .body(Cow::Owned(bytes))
+        .unwrap_or_else(|_| not_found())
+}
+
 fn not_found() -> Response<Cow<'static, [u8]>> {
     let mut response = Response::new(Cow::Borrowed(&[][..]));
     *response.status_mut() = StatusCode::NOT_FOUND;
-    response.headers_mut().insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, header::HeaderValue::from_static("*"));
+    let headers = response.headers_mut();
+    headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, header::HeaderValue::from_static("*"));
+    headers.insert(header::CONTENT_SECURITY_POLICY, header::HeaderValue::from_static(CONTENT_POLICY));
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, header::HeaderValue::from_static("nosniff"));
     response
 }
 
@@ -686,6 +699,18 @@ fn trim_padding(width: u32, height: u32, rgba: Vec<u8>) -> (u32, u32, Vec<u8>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ikona otevřená jako stránka (SVG z internetu) nic nespustí ani nenačte – i odpověď 404.
+    #[test]
+    fn odpovedi_bez_skriptu() {
+        for response in [found(vec![1], "image/svg+xml"), not_found()] {
+            let get = |name: &str| response.headers().get(name).and_then(|v| v.to_str().ok());
+            assert_eq!(get("content-security-policy"), Some("default-src 'none'; style-src 'unsafe-inline'; sandbox"));
+            assert_eq!(get("x-content-type-options"), Some("nosniff"));
+            assert_eq!(get("access-control-allow-origin"), Some("*"));
+        }
+        assert_eq!((found(vec![1], "image/png").status(), not_found().status()), (StatusCode::OK, StatusCode::NOT_FOUND));
+    }
 
     /// ICO s jedním záznamem PNG (velikost v adresáři 256 = 0) z dodaného PNG.
     fn ico_with_png(png: &[u8]) -> Vec<u8> {

@@ -52,7 +52,7 @@ export function RatePrompt() {
   const submit = useMutation({
     mutationFn: (draft: ReviewDraft) => reviews.submit(entry!.id, draft),
     onSuccess: () => {
-      for (const key of [queryKeys.ratingSummary(entry!.id), queryKeys.ratingSummaries, ["my-review", entry!.id]]) void queryClient.invalidateQueries({ queryKey: key });
+      for (const key of [queryKeys.ratingSummary(entry!.id), queryKeys.ratingSummaries, ["my-review", entry!.id], ["my-reviews"]]) void queryClient.invalidateQueries({ queryKey: key });
       if (reviews.supportsText) setRated({ id: entry!.id, name: entry!.name });
       else toast("success", t("reviews.thanks"));
       finish(entry!.id);

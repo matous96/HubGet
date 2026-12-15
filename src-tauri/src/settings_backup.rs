@@ -61,7 +61,7 @@ pub(crate) fn skipped(dir: &Path) -> bool {
 }
 
 /// Složka s programem (aplikace nainstalovaná do AppData – Discord, Teams…) není nastavení.
-fn holds_program(dir: &Path) -> bool {
+pub(crate) fn holds_program(dir: &Path) -> bool {
     std::fs::read_dir(dir).is_ok_and(|entries| {
         entries.flatten().any(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("exe") || x.eq_ignore_ascii_case("dll")))
     })
@@ -69,24 +69,48 @@ fn holds_program(dir: &Path) -> bool {
 
 /// Složky nastavení aplikace v AppData (Roaming a Local, ne Local\Programs).
 pub(crate) fn settings_folders(name: &str, package_id: &str) -> Vec<PathBuf> {
-    let (apps, publisher) = leftovers::name_keys(name, package_id);
-    if apps.is_empty() {
-        return Vec::new();
-    }
     let mut found = Vec::new();
     for root in ["APPDATA", "LOCALAPPDATA"].iter().filter_map(|v| std::env::var_os(v).map(PathBuf::from)) {
         for dir in leftovers::subdirectories(&root) {
-            let key = leftovers::folder_key(&dir);
-            if apps.contains(&key) {
-                found.push(dir);
-            } else if publisher.as_deref() == Some(key.as_str()) {
+            match folder_match(name, package_id, &[&leftovers::folder_key(&dir)]) {
+                FolderMatch::App => found.push(dir),
                 // Podsložka vydavatele: Mozilla\Firefox, JetBrains\IntelliJ
-                found.extend(leftovers::subdirectories(&dir).into_iter().filter(|sub| apps.contains(&leftovers::folder_key(sub))));
+                FolderMatch::Publisher => {
+                    let publisher = leftovers::folder_key(&dir);
+                    found.extend(
+                        leftovers::subdirectories(&dir).into_iter().filter(|sub| folder_match(name, package_id, &[&publisher, &leftovers::folder_key(sub)]) == FolderMatch::App),
+                    );
+                }
+                FolderMatch::Other => {}
             }
         }
     }
     found.retain(|dir| !holds_program(dir));
     found
+}
+
+/// Čí je složka v AppData.
+#[derive(Debug, PartialEq)]
+pub(crate) enum FolderMatch {
+    /// Nastavení aplikace.
+    App,
+    /// Složka vydavatele – nastavení aplikace může být v její podsložce.
+    Publisher,
+    Other,
+}
+
+/// Patří složka aplikaci? `path` = klíče názvů složek (`leftovers::folder_key`) od %APPDATA% /
+/// %LOCALAPPDATA%: složka aplikace přímo, nebo ve složce vydavatele. Stejně se vybírá složka
+/// k záloze i k přenosu a ověřuje složka ze souboru přenosu (settings_transfer.rs).
+pub(crate) fn folder_match(name: &str, package_id: &str, path: &[&str]) -> FolderMatch {
+    let (apps, publisher) = leftovers::name_keys(name, package_id);
+    match path {
+        _ if apps.is_empty() => FolderMatch::Other,
+        [folder] if apps.contains(*folder) => FolderMatch::App,
+        [folder] if publisher.as_deref() == Some(*folder) => FolderMatch::Publisher,
+        [vendor, folder] if publisher.as_deref() == Some(*vendor) && !apps.contains(*vendor) && apps.contains(*folder) => FolderMatch::App,
+        _ => FolderMatch::Other,
+    }
 }
 
 /// Velikost bez vynechaných podsložek; zastaví se nad `limit`.
@@ -251,6 +275,19 @@ mod tests {
         assert!(base.join("copy").join("profile").join("prefs.ini").is_file());
         assert!(!base.join("copy").join("Cache").exists());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn slozky_aplikace_a_vydavatele() {
+        let of = |path: &[&str]| folder_match("Mozilla Firefox", "Mozilla.Firefox", path);
+        assert_eq!(of(&["mozilla"]), FolderMatch::Publisher);
+        assert_eq!(of(&["mozilla", "firefox"]), FolderMatch::App);
+        assert_eq!(of(&["firefox"]), FolderMatch::App);
+        for other in [&["mozilla", "thunderbird"][..], &["microsoft", "firefox"], &["mozilla", "firefox", "profiles"], &[], &["startup"]] {
+            assert_eq!(of(other), FolderMatch::Other, "{other:?}");
+        }
+        // Obecný název aplikace nevybere nic
+        assert_eq!(folder_match("App", "", &["app"]), FolderMatch::Other);
     }
 
     #[test]

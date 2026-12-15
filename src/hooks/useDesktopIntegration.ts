@@ -76,7 +76,9 @@ export function useDesktopIntegration() {
   useEffect(() => {
     if (!isTauri()) return;
     invoke("set_global_shortcut", { enabled: globalShortcut }).catch((error) => {
-      if (globalShortcut) useToasts.getState().push("info", t("settings.globalShortcutTaken", { error: String(error) }));
+      // Technický důvod (anglicky od Windows) jen do konzole
+      console.warn("Win+Shift+H:", error);
+      if (globalShortcut) useToasts.getState().push("info", t("settings.globalShortcutTaken"));
     });
   }, [globalShortcut, t]);
   // Příkaz hubget v terminálu: skript zapíše (i po přesunutí HubGetu) nebo smaže backend

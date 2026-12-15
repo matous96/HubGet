@@ -6,6 +6,8 @@
  * 1 recenze (nadpis a text) na aplikaci, průměr a počet vrací veřejná funkce
  * rating_summaries(), recenze bez user_id funkce app_reviews(). Jméno autora
  * doplní databáze z přihlášení. Recenzi se 3 nahlášeními databáze skryje.
+ * Hlasy „Užitečná recenze“ a řazení podle nich: migrace review_helpful (bez ní hlasování
+ * v UI není – dotaz na hlasy skončí chybou).
  * UI pracuje jen s rozhraním ReviewsService.
  *
  * Bez nastaveného Supabase zůstává ukázková implementace (deterministická
@@ -40,6 +42,33 @@ export interface RatingSummary {
   histogram: [number, number, number, number, number];
 }
 
+/** Hlasy „Užitečná“ u recenze. */
+export interface Helpful {
+  count: number;
+  /** Hlasoval přihlášený uživatel. */
+  voted: boolean;
+}
+
+/** Vlastní hodnocení (stránka Moje recenze). */
+export interface MyReview {
+  id: string;
+  appId: string;
+  rating: Review["rating"];
+  /** Prázdný = jen hvězdičky. */
+  title: string;
+  body: string;
+  date: string;
+  /** Skrytá správcem (sloupec hidden); skrytí po nahlášeních hlásí getMyStatus. */
+  hidden: boolean;
+}
+
+/** Stav vlastní recenze (migrace review_helpful). */
+export interface MyReviewStatus {
+  helpful: number;
+  /** Ostatní ji nevidí – skrytá správcem nebo po nahlášeních. */
+  hidden: boolean;
+}
+
 export interface ReviewDraft {
   rating: Review["rating"];
   title: string;
@@ -62,12 +91,25 @@ export interface ReviewsService {
   submit(packageId: string, draft: ReviewDraft): Promise<void>;
   /** Nahlásí cizí recenzi (opakované nahlášení nic nezmění). */
   report(reviewId: string, reason: ReportReason): Promise<void>;
+  /** Hlasy „Užitečná“ u recenzí aplikace (id recenze → hlasy). Chyba = služba je nemá. */
+  getHelpful(packageId: string): Promise<Map<string, Helpful>>;
+  /** Hlas „Užitečná“ / jeho zrušení; vrátí, jestli uživatel teď hlasuje. */
+  toggleHelpful(reviewId: string): Promise<boolean>;
+  /** Recenze od nejužitečnější (ze všech, ne jen z posledních). */
+  getHelpfulReviews(packageId: string): Promise<Review[]>;
+  /** Všechna hodnocení a recenze přihlášeného uživatele, od nejnovějšího. */
+  getAllMine(): Promise<MyReview[]>;
+  /** Hlasy a skrytí u vlastních recenzí (id recenze → stav). Chyba = služba je nemá. */
+  getMyStatus(): Promise<Map<string, MyReviewStatus>>;
+  /** Smaže hodnocení i recenzi uživatele u aplikace. */
+  remove(packageId: string): Promise<void>;
 }
 
 // ── Ukázková implementace ────────────────────────────────────────────────
 
 const STORAGE_KEY = "unibox-my-reviews";
 const REPORTED_KEY = "unibox-sample-reported-reviews";
+const HELPFUL_KEY = "unibox-sample-helpful-reviews";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function loadReported(): string[] {
@@ -76,6 +118,22 @@ function loadReported(): string[] {
   } catch {
     return [];
   }
+}
+
+function loadVoted(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(HELPFUL_KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+/** Ukázkové hlasy: cizí recenze 0–40 podle id, vlastní žádné; plus hlas uživatele. */
+function sampleHelpful(reviewId: string, voted: readonly string[]): Helpful {
+  const own = reviewId.endsWith("-mine");
+  const base = own ? 0 : Math.floor(seeded(hashString(reviewId) + 5)() * 41);
+  const mine = voted.includes(reviewId);
+  return { count: base + (mine ? 1 : 0), voted: mine };
 }
 
 type StoredReview = ReviewDraft & { date: string };
@@ -175,6 +233,43 @@ export const mockReviewsService: ReviewsService = {
     await sleep(200);
     localStorage.setItem(REPORTED_KEY, JSON.stringify([...new Set([...loadReported(), reviewId])]));
   },
+
+  async getHelpful(packageId) {
+    const voted = loadVoted();
+    const list = await mockReviewsService.getReviews(packageId);
+    return new Map(list.map((r) => [r.id, sampleHelpful(r.id, voted)]));
+  },
+
+  async toggleHelpful(reviewId) {
+    await sleep(150);
+    const voted = loadVoted();
+    const next = voted.includes(reviewId) ? voted.filter((id) => id !== reviewId) : [...voted, reviewId];
+    localStorage.setItem(HELPFUL_KEY, JSON.stringify(next));
+    return next.includes(reviewId);
+  },
+
+  async getHelpfulReviews(packageId) {
+    const voted = loadVoted();
+    const list = await mockReviewsService.getReviews(packageId);
+    return list.sort((a, b) => sampleHelpful(b.id, voted).count - sampleHelpful(a.id, voted).count);
+  },
+
+  async getAllMine() {
+    return Object.entries(loadMine())
+      .map(([appId, r]) => ({ id: `${appId}-mine`, appId, rating: r.rating, title: r.title, body: r.body, date: r.date, hidden: false }))
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  },
+
+  async getMyStatus() {
+    return new Map();
+  },
+
+  async remove(packageId) {
+    await sleep(200);
+    const all = loadMine();
+    delete all[packageId];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  },
 };
 
 // ── Supabase ─────────────────────────────────────────────────────────────
@@ -211,6 +306,29 @@ interface ReviewRow {
   reported: boolean;
 }
 
+const toReview = (row: ReviewRow): Review => ({
+  id: row.id,
+  rating: row.rating,
+  title: row.title,
+  body: row.body ?? "",
+  author: row.author,
+  date: row.updated_at,
+  mine: row.mine,
+  reported: row.reported,
+});
+
+/** Řádek tabulky ratings (vlastní hodnocení – RLS pustí jen vlastní). */
+interface OwnRow {
+  id: string;
+  app_id: string;
+  rating: Review["rating"];
+  title: string | null;
+  body: string | null;
+  text_updated_at: string | null;
+  updated_at: string;
+  hidden: boolean;
+}
+
 /** Kolik recenzí načíst (vlastní je vždy první). */
 const REVIEWS_LIMIT = 30;
 
@@ -241,16 +359,7 @@ export function supabaseReviewsService(client: SupabaseClient): ReviewsService {
     async getReviews(packageId) {
       const { data, error } = await client.rpc("app_reviews", { p_app_id: packageId, p_limit: REVIEWS_LIMIT });
       if (error) throw error;
-      return (data as ReviewRow[]).map((row) => ({
-        id: row.id,
-        rating: row.rating,
-        title: row.title,
-        body: row.body ?? "",
-        author: row.author,
-        date: row.updated_at,
-        mine: row.mine,
-        reported: row.reported,
-      }));
+      return (data as ReviewRow[]).map(toReview);
     },
 
     async getMine(packageId) {
@@ -285,6 +394,58 @@ export function supabaseReviewsService(client: SupabaseClient): ReviewsService {
       const { error } = await client.from("review_reports").insert({ review_id: reviewId, reason });
       // Už nahlášeno – stejný výsledek
       if (error && error.code !== UNIQUE_VIOLATION) throw error;
+    },
+
+    async getHelpful(packageId) {
+      const { data, error } = await client.rpc("review_helpful_of", { p_app_id: packageId });
+      if (error) throw error;
+      return new Map((data as { review_id: string; helpful: number; voted: boolean }[]).map((row) => [row.review_id, { count: row.helpful, voted: row.voted }]));
+    },
+
+    async toggleHelpful(reviewId) {
+      const { data, error } = await client.rpc("toggle_review_helpful", { p_review_id: reviewId });
+      if (error) throw error;
+      return data as boolean;
+    },
+
+    async getHelpfulReviews(packageId) {
+      const { data, error } = await client.rpc("app_reviews_helpful", { p_app_id: packageId, p_limit: REVIEWS_LIMIT });
+      if (error) throw error;
+      return (data as ReviewRow[]).map(toReview);
+    },
+
+    async getAllMine() {
+      const user = await userId();
+      if (!user) return [];
+      const { data, error } = await client
+        .from("ratings")
+        .select("id, app_id, rating, title, body, text_updated_at, updated_at, hidden")
+        .eq("user_id", user)
+        .order("updated_at", { ascending: false })
+        .returns<OwnRow[]>();
+      if (error) throw error;
+      return data.map((row) => ({
+        id: row.id,
+        appId: row.app_id,
+        rating: row.rating,
+        title: row.title ?? "",
+        body: row.body ?? "",
+        date: row.text_updated_at ?? row.updated_at,
+        hidden: row.hidden,
+      }));
+    },
+
+    async getMyStatus() {
+      const { data, error } = await client.rpc("my_review_status");
+      if (error) throw error;
+      return new Map((data as { review_id: string; helpful: number; hidden: boolean }[]).map((row) => [row.review_id, { helpful: row.helpful, hidden: row.hidden }]));
+    },
+
+    async remove(packageId) {
+      const user = await userId();
+      if (!user) throw new Error("Mazat může jen přihlášený uživatel");
+      const { error } = await client.from("ratings").delete().eq("app_id", packageId).eq("user_id", user);
+      if (error) throw error;
     },
   };
 }

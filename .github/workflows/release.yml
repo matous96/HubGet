@@ -11,9 +11,15 @@
 # Foundation) – workflow na schválení čeká. Podpis aktualizací (.sig, latest.json)
 # se počítá až z podepsaného instalátoru.
 #
+# Dvě úlohy kvůli bezpečnosti: „build“ spouští cizí kód (závislosti, sestavení), proto nemá klíč
+# aktualizací ani právo zapisovat do repozitáře. „publish“ hotové instalátory jen podepíše a nahraje –
+# závislosti se tam nainstalují bez skriptů a klíč dostane jediný krok. Běží v prostředí „release“
+# (Settings → Environments): tam patří tajné údaje, povinné schválení a omezení na značky v* a resign-v*
+# (ruční spuštění pak jen ze značky). SIGNPATH_API_TOKEN zůstává v repozitáři – „build“ prostředí nemá.
+#
 # Nastavení (README.cs.md → Podpis kódu → SignPath Foundation):
-#   tajné údaje (Settings → Secrets): SIGNPATH_API_TOKEN, TAURI_SIGNING_PRIVATE_KEY,
-#     TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+#   tajné údaje: SIGNPATH_API_TOKEN (Settings → Secrets), TAURI_SIGNING_PRIVATE_KEY a
+#     TAURI_SIGNING_PRIVATE_KEY_PASSWORD (nejlépe jen v prostředí release)
 #   proměnné (Settings → Variables): SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
 #     SIGNPATH_POLICY_SLUG, volitelně VITE_SUPABASE_URL, VITE_SUPABASE_KEY,
 #     VITE_AUTH_PROVIDERS, VITE_GITHUB_CLIENT_ID, VITE_GITHUB_URL, VITE_CATALOG_URL
@@ -31,21 +37,24 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # koncept GitHub Release
-  actions: read # SignPath čte nahrané artefakty
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    name: Sestavení
     runs-on: windows-latest
     timeout-minutes: 300
+    permissions:
+      contents: read
+      actions: read # SignPath čte nahrané artefakty
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      signed: ${{ steps.signpath.outputs.enabled }}
     env:
-      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
       # Výchozí jen GitHub (Google v Supabase zatím zapnutý není)
@@ -56,22 +65,30 @@ jobs:
       # (adresa …github.io/HubGet přesměrovává – Invoke-WebRequest ale z https na http nesměruje)
       VITE_CATALOG_URL: ${{ vars.VITE_CATALOG_URL || 'https://hubget.eu/catalog.json' }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          version: 10
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      # Jen jestli je token nastavený – samotný token dostanou jen kroky SignPathu
+      - name: Podpis kódu nastavený?
+        id: signpath
+        shell: pwsh
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: '"enabled=$([bool]$env:TOKEN)".ToLower() >> $env:GITHUB_OUTPUT'
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.34.7
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: pnpm
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: swatinem/rust-cache@v2
+      # Bez mezipaměti z jiných běhů – vydání se sestavuje vždy celé znovu
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          workspaces: src-tauri
+          toolchain: stable
 
       - run: pnpm install --frozen-lockfile
 
@@ -102,16 +119,16 @@ jobs:
 
       - name: Nahrát nepodepsaný unibox.exe
         id: unsigned-app
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: actions/upload-artifact@v4
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: unibox-app-unsigned
           path: src-tauri/target/release/unibox.exe
           if-no-files-found: error
 
       - name: Podpis unibox.exe (SignPath)
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: signpath/github-action-submit-signing-request@v3
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -127,22 +144,20 @@ jobs:
             version: ${{ toJSON(steps.version.outputs.version) }}
 
       - name: Podepsaný unibox.exe do sestavení
-        if: env.SIGNPATH_API_TOKEN != ''
+        if: steps.signpath.outputs.enabled == 'true'
         shell: pwsh
         run: Copy-Item signed/app/unibox.exe src-tauri/target/release/unibox.exe -Force
 
       # ── 2. Instalátory ─────────────────────────────────────────────────
       - name: Instalátory NSIS a MSI
-        # Bez podpisu aktualizací – .sig se počítá až z podepsaného instalátoru (krok 3)
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ""
+        # Bez podpisu aktualizací – .sig se počítá až z hotového instalátoru v úloze publish
         # Dva argumenty – „nsis,msi“ by PowerShell (výchozí shell na Windows) předal jako „nsis msi“
         run: pnpm tauri bundle --bundles nsis msi
 
       - name: Nahrát nepodepsané instalátory
         id: unsigned-installers
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: actions/upload-artifact@v4
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: unibox-installers-unsigned
           path: |
@@ -151,8 +166,8 @@ jobs:
           if-no-files-found: error
 
       - name: Podpis instalátorů (SignPath)
-        if: env.SIGNPATH_API_TOKEN != ''
-        uses: signpath/github-action-submit-signing-request@v3
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -167,7 +182,7 @@ jobs:
             version: ${{ toJSON(steps.version.outputs.version) }}
 
       - name: Podepsané instalátory do sestavení
-        if: env.SIGNPATH_API_TOKEN != ''
+        if: steps.signpath.outputs.enabled == 'true'
         shell: pwsh
         run: |
           # Artefakt obsahuje složky nsis/ a msi/ (společný předek nahraných cest)
@@ -176,22 +191,8 @@ jobs:
             Copy-Item $_.FullName "src-tauri/target/release/bundle/$target/$($_.Name)" -Force
           }
 
-      # ── 3. Aktualizace a vydání ────────────────────────────────────────
-      - name: Podpis aktualizací a latest.json
-        if: env.TAURI_SIGNING_PRIVATE_KEY != ''
-        shell: pwsh
-        run: |
-          $version = "${{ steps.version.outputs.version }}"
-          $installer = "src-tauri/target/release/bundle/nsis/HubGet_${version}_x64-setup.exe"
-          # Verze v podpisu – aplikace s requireSignedVersion podpis bez ní odmítne (tauri build ji doplní sám, ruční podpis ne)
-          pnpm tauri signer sign --app-version $version $installer
-          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizací se nepovedl" }
-          node scripts/check-updater-signature.mjs $installer $version
-          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizace by nainstalovaný HubGet odmítl" }
-          node scripts/updater-manifest.mjs
-
       - name: Ověření podpisu kódu
-        if: env.SIGNPATH_API_TOKEN != ''
+        if: steps.signpath.outputs.enabled == 'true'
         shell: pwsh
         run: |
           $files = @("src-tauri/target/release/unibox.exe") + (Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe, *.msi).FullName
@@ -201,12 +202,72 @@ jobs:
             if ($signature.Status -ne "Valid") { throw "Soubor není platně podepsaný: $file" }
           }
 
+      - name: Hotové instalátory pro úlohu publish
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hubget-installers
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 7
+
+  # ── 3. Aktualizace a vydání ──────────────────────────────────────────
+  publish:
+    name: Podpis a vydání
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write # koncept GitHub Release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.34.7
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      # Tauri CLI (podpis) ze závislostí projektu; žádný instalační skript se nespustí
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: hubget-installers
+          path: src-tauri/target/release/bundle
+
+      - name: Podpis aktualizací a latest.json
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "Chybí tajný údaj TAURI_SIGNING_PRIVATE_KEY – aktualizaci by nainstalovaný HubGet odmítl" }
+          $version = $env:VERSION
+          $installer = "src-tauri/target/release/bundle/nsis/HubGet_${version}_x64-setup.exe"
+          # Verze v podpisu – aplikace s requireSignedVersion podpis bez ní odmítne (tauri build ji doplní sám, ruční podpis ne)
+          node scripts/tauri.mjs signer sign --app-version $version $installer
+          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizací se nepovedl" }
+          node scripts/check-updater-signature.mjs $installer $version
+          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizace by nainstalovaný HubGet odmítl" }
+          node scripts/updater-manifest.mjs
+
       - name: Koncept GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SIGNED: ${{ needs.build.outputs.signed }}
         run: |
-          $version = "${{ steps.version.outputs.version }}"
+          $version = $env:VERSION
           $files = @(Get-ChildItem src-tauri/target/release/bundle -Recurse -Include *.exe, *.msi, *.sig, latest.json).FullName
-          $signed = if ($env:SIGNPATH_API_TOKEN) { "Podepsáno přes SignPath (certifikát SignPath Foundation)." } else { "Bez digitálního podpisu." }
+          $signed = if ($env:SIGNED -eq "true") { "Podepsáno přes SignPath (certifikát SignPath Foundation)." } else { "Bez digitálního podpisu." }
           gh release create "v$version" @files --draft --title "HubGet $version" --notes "HubGet $version – $signed"

@@ -21,18 +21,23 @@ import type { CatalogEntry, InstalledPackage } from "@/types";
 
 const detailUrl = (id: string) => `/package/${encodeURIComponent(id)}`;
 
-export function AdoptPanel({ items }: { items: InstalledItem[] }) {
-  const { t } = useTranslation();
-  const toast = useToasts((s) => s.push);
-  const adopt = useAdopted((s) => s.adopt);
-  const [open, setOpen] = useState(false);
-  const candidates = useMemo(
+/** Programy mimo správce, které jsou i ve WinGetu. */
+export function useAdoptable(items: InstalledItem[]) {
+  return useMemo(
     () => items.flatMap((item) => {
       const source = adoptionSource(item.pkg, item.entry);
       return source ? [{ item, source }] : [];
     }),
     [items],
   );
+}
+
+export function AdoptPanel({ items }: { items: InstalledItem[] }) {
+  const { t } = useTranslation();
+  const toast = useToasts((s) => s.push);
+  const adopt = useAdopted((s) => s.adopt);
+  const [open, setOpen] = useState(false);
+  const candidates = useAdoptable(items);
   if (!candidates.length) return null;
 
   const adoptAll = () => {

@@ -212,6 +212,12 @@ export function detectWingetOrigin(packageId: string, wingetSource: string | nul
   return "local";
 }
 
+/**
+ * Id balíčku nebo verze jako parametr příkazu: s neobvyklými znaky („AT&T.App“, mezera ve verzi)
+ * v uvozovkách, bez znaků, kterými by šlo z uvozovek ven (terminál i skript .ps1).
+ */
+const arg = (text: string) => (/^[\p{L}\p{N}._@/+:=~\\-]+$/u.test(text) ? text : `"${text.replace(/["`$%„“”\p{Cc}]/gu, "")}"`);
+
 /** Cesta v uvozovkách (kvůli mezerám, např. „C:\Program Files\…“). */
 const quote = (path: string) => `"${path.replace(/"/g, "")}"`;
 
@@ -232,8 +238,11 @@ export function sourceCommand(
   options: InstallOptions = {},
 ): string {
   const install = kind === "install";
+  const id = arg(packageId);
   const meta = getSource(source);
   const pinned = install && version && meta.supportsVersions ? version : undefined;
+  // Balíček s verzí v jednom parametru („foo@1.2“)
+  const at = (separator: string) => (pinned ? arg(`${packageId}${separator}${pinned}`) : id);
   // Jen podporované volby a jen u instalace
   const opt = (key: Exclude<keyof OptionSupport, "download" | "customArgs">) => (install && meta.options[key] ? options[key] : undefined);
   // Parametry instalátoru: vlastní (uživatel) a z voleb HubGetu (PATH, bez restartu…) dohromady
@@ -243,78 +252,78 @@ export function sourceCommand(
   switch (source) {
     case "winget": {
       const verb = { install: "install", update: "upgrade", uninstall: "uninstall" }[kind];
-      if (pinned) flags.push(`--version ${pinned}`);
+      if (pinned) flags.push(`--version ${arg(pinned)}`);
       if (opt("interactive")) flags.push("--interactive");
       if (opt("skipHash")) flags.push("--ignore-security-hash");
       if (opt("architecture")) flags.push(`--architecture ${options.architecture}`);
       if (opt("scope")) flags.push(`--scope ${options.scope}`);
       if (opt("location")) flags.push(`--location ${quote(options.location!)}`);
       if (installerArgs) flags.push(`--custom ${quote(installerArgs)}`);
-      return [`winget ${verb} -e --id ${packageId}`, ...flags].join(" ");
+      return [`winget ${verb} -e --id ${id}`, ...flags].join(" ");
     }
     case "chocolatey": {
       const verb = { install: "install", update: "upgrade", uninstall: "uninstall" }[kind];
-      if (pinned) flags.push(`--version ${pinned}`);
+      if (pinned) flags.push(`--version ${arg(pinned)}`);
       if (opt("interactive")) flags.push("--not-silent");
       if (opt("skipHash")) flags.push("--ignore-checksums");
       if (installerArgs) flags.push(`--install-arguments=${quote(installerArgs)}`);
-      return [`choco ${verb} ${packageId}`, ...flags, "-y"].join(" ");
+      return [`choco ${verb} ${id}`, ...flags, "-y"].join(" ");
     }
     case "scoop": {
       // Instalace potřebuje bucket ("extras/firefox"), ostatní operace jen název aplikace.
-      const app = packageId.split("/").pop()!;
+      const app = arg(packageId.split("/").pop()!);
       const verb = { install: "install", update: "update", uninstall: "uninstall" }[kind];
       if (opt("architecture")) flags.push(`--arch ${SCOOP_ARCH[options.architecture!]}`);
       if (opt("skipHash")) flags.push("--skip-hash");
-      return [`scoop ${verb} ${install ? packageId : app}${pinned ? `@${pinned}` : ""}`, ...flags].join(" ");
+      return [`scoop ${verb} ${install ? at("@") : app}`, ...flags].join(" ");
     }
     case "npm": {
       const verb = { install: "install", update: "update", uninstall: "uninstall" }[kind];
-      return `npm ${verb} -g ${packageId}${pinned ? `@${pinned}` : ""}`;
+      return `npm ${verb} -g ${at("@")}`;
     }
     case "bun": {
       // Bun nemá samostatnou aktualizaci globálního balíčku – znovu přidá nejnovější verzi
-      if (kind === "uninstall") return `bun remove -g ${packageId}`;
-      return `bun add -g ${packageId}@${pinned ?? "latest"}`;
+      if (kind === "uninstall") return `bun remove -g ${id}`;
+      return `bun add -g ${arg(`${packageId}@${pinned ?? "latest"}`)}`;
     }
     case "pip": {
-      if (kind === "uninstall") return `python -m pip uninstall -y ${packageId}`;
-      if (kind === "update") return `python -m pip install --upgrade ${packageId}`;
+      if (kind === "uninstall") return `python -m pip uninstall -y ${id}`;
+      if (kind === "update") return `python -m pip install --upgrade ${id}`;
       if (opt("scope") === "user") flags.push("--user");
       if (opt("location")) flags.push(`--target ${quote(options.location!)}`);
-      return [`python -m pip install ${packageId}${pinned ? `==${pinned}` : ""}`, ...flags].join(" ");
+      return [`python -m pip install ${at("==")}`, ...flags].join(" ");
     }
     case "cargo": {
       // `cargo install` nainstaluje novější verzi i přes už nainstalovanou
-      if (kind === "uninstall") return `cargo uninstall ${packageId}`;
-      if (pinned) flags.push(`--version ${pinned}`);
+      if (kind === "uninstall") return `cargo uninstall ${id}`;
+      if (pinned) flags.push(`--version ${arg(pinned)}`);
       if (opt("location")) flags.push(`--root ${quote(options.location!)}`);
-      return [`cargo install ${packageId}`, ...flags].join(" ");
+      return [`cargo install ${id}`, ...flags].join(" ");
     }
     case "vcpkg": {
       const verb = { install: "install", update: "upgrade", uninstall: "remove" }[kind];
       // Architektura se ve vcpkg zadává tripletem („fmt:x64-windows“)
       const triplet = opt("architecture") ? `:${options.architecture}-windows` : "";
-      return `vcpkg ${verb} ${packageId}${triplet}${kind === "update" ? " --no-dry-run" : ""}`;
+      return `vcpkg ${verb} ${id}${triplet}${kind === "update" ? " --no-dry-run" : ""}`;
     }
     case "dotnet": {
       // Vlastní složka nástroje místo globální instalace
       const target = opt("location") ? `--tool-path ${quote(options.location!)}` : "--global";
-      if (pinned) flags.push(`--version ${pinned}`);
+      if (pinned) flags.push(`--version ${arg(pinned)}`);
       if (opt("architecture")) flags.push(`--arch ${options.architecture}`);
-      return [`dotnet tool ${kind} ${target} ${packageId}`, ...flags].join(" ");
+      return [`dotnet tool ${kind} ${target} ${id}`, ...flags].join(" ");
     }
     case "pwsh": {
       const verb = { install: "Install", update: "Update", uninstall: "Uninstall" }[kind];
-      if (pinned) flags.push(`-Version ${pinned}`);
+      if (pinned) flags.push(`-Version ${arg(pinned)}`);
       if (opt("scope")) flags.push(`-Scope ${options.scope === "machine" ? "AllUsers" : "CurrentUser"}`);
-      return [`${verb}-PSResource -Name ${packageId}`, ...flags].join(" ");
+      return [`${verb}-PSResource -Name ${id}`, ...flags].join(" ");
     }
     case "powershell": {
       const verb = { install: "Install", update: "Update", uninstall: "Uninstall" }[kind];
-      if (pinned) flags.push(`-RequiredVersion ${pinned}`);
+      if (pinned) flags.push(`-RequiredVersion ${arg(pinned)}`);
       if (install) flags.push(`-Scope ${opt("scope") === "machine" ? "AllUsers" : "CurrentUser"}`);
-      return [`${verb}-Module -Name ${packageId}`, ...flags].join(" ");
+      return [`${verb}-Module -Name ${id}`, ...flags].join(" ");
     }
   }
 }
@@ -325,21 +334,23 @@ export function sourceCommand(
  */
 export function downloadCommand(source: SourceId, packageId: string, version?: string, options: InstallOptions = {}): string | null {
   const pinned = version && getSource(source).supportsVersions ? version : undefined;
+  const id = arg(packageId);
+  const at = (separator: string) => (pinned ? arg(`${packageId}${separator}${pinned}`) : id);
   switch (source) {
     case "winget": {
-      const flags = [pinned && `--version ${pinned}`, options.architecture && `--architecture ${options.architecture}`].filter(Boolean);
-      return [`winget download -e --id ${packageId}`, ...flags].join(" ");
+      const flags = [pinned && `--version ${arg(pinned)}`, options.architecture && `--architecture ${options.architecture}`].filter(Boolean);
+      return [`winget download -e --id ${id}`, ...flags].join(" ");
     }
     case "scoop":
-      return `scoop download ${packageId}${options.architecture ? ` --arch ${SCOOP_ARCH[options.architecture]}` : ""}`;
+      return `scoop download ${id}${options.architecture ? ` --arch ${SCOOP_ARCH[options.architecture]}` : ""}`;
     case "npm":
-      return `npm pack ${packageId}${pinned ? `@${pinned}` : ""}`;
+      return `npm pack ${at("@")}`;
     case "pip":
-      return `python -m pip download ${packageId}${pinned ? `==${pinned}` : ""} --no-deps`;
+      return `python -m pip download ${at("==")} --no-deps`;
     case "pwsh":
-      return `Save-PSResource -Name ${packageId}${pinned ? ` -Version ${pinned}` : ""} -Path .`;
+      return `Save-PSResource -Name ${id}${pinned ? ` -Version ${arg(pinned)}` : ""} -Path .`;
     case "powershell":
-      return `Save-Module -Name ${packageId}${pinned ? ` -RequiredVersion ${pinned}` : ""} -Path .`;
+      return `Save-Module -Name ${id}${pinned ? ` -RequiredVersion ${arg(pinned)}` : ""} -Path .`;
     default:
       return null;
   }

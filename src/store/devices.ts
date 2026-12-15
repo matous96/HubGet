@@ -83,14 +83,20 @@ interface DevicesState {
    */
   request: (target: string, kind?: DeviceCommandKind, app?: DeviceCommandApp) => void;
   markHandled: (id: string) => void;
+  /** Nabízet tady instalaci aplikací poslaných z jiných počítačů (jen tento počítač, nesynchronizuje se). */
+  acceptInstalls: boolean;
+  setAcceptInstalls: (accept: boolean) => void;
 }
+
+/** Žádosti, které tento počítač přijímá (do jeho záznamu – ostatní podle toho nabídnou odeslání). */
+export const acceptedKinds = (acceptInstalls: boolean) => DEVICE_COMMAND_KINDS.filter((kind) => kind !== "install" || acceptInstalls);
 
 export const useDevices = create<DevicesState>()(
   persist(
     (set, get) => ({
       deviceId: crypto.randomUUID(),
       devices: {},
-      setSelf: (record) => set({ devices: { ...get().devices, [get().deviceId]: { ...record, commands: freshCommands(get().commands), accepts: DEVICE_COMMAND_KINDS } } }),
+      setSelf: (record) => set({ devices: { ...get().devices, [get().deviceId]: { ...record, commands: freshCommands(get().commands), accepts: acceptedKinds(get().acceptInstalls) } } }),
       commands: [],
       handled: [],
       request: (target, kind = "updateAll", app) => {
@@ -101,6 +107,11 @@ export const useDevices = create<DevicesState>()(
         set({ commands, ...(self && { devices: { ...get().devices, [get().deviceId]: { ...self, commands } } }) });
       },
       markHandled: (id) => set({ handled: [...get().handled.slice(-200), id] }),
+      acceptInstalls: true,
+      setAcceptInstalls: (acceptInstalls) => {
+        const self = get().devices[get().deviceId];
+        set({ acceptInstalls, ...(self && { devices: { ...get().devices, [get().deviceId]: { ...self, accepts: acceptedKinds(acceptInstalls) } } }) });
+      },
     }),
     { name: "unibox-devices" },
   ),

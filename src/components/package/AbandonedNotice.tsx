@@ -57,18 +57,23 @@ function Replacements({ list }: { list: CatalogEntry[] }) {
   );
 }
 
-export function AbandonedPanel({ items }: { items: InstalledItem[] }) {
-  const { t } = useTranslation();
-  const reasonText = useReasonText();
-  const replacements = useReplacements();
-  const [open, setOpen] = useState(false);
-  const abandoned = useMemo(
+/** Nainstalované aplikace, které se nejspíš už nevyvíjejí. */
+export function useAbandonedItems(items: InstalledItem[]) {
+  return useMemo(
     () => items.flatMap((item) => {
       const reason = abandonedReason(item.entry);
       return reason ? [{ item, reason }] : [];
     }),
     [items],
   );
+}
+
+export function AbandonedPanel({ items }: { items: InstalledItem[] }) {
+  const { t } = useTranslation();
+  const reasonText = useReasonText();
+  const replacements = useReplacements();
+  const [open, setOpen] = useState(false);
+  const abandoned = useAbandonedItems(items);
   if (!abandoned.length) return null;
   return (
     <section aria-label={t("abandoned.title", { count: abandoned.length })} className="mb-5 flex gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/8 px-4 py-3">

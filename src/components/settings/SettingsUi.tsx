@@ -37,7 +37,7 @@ export function Row({
     <div data-settings-row className={cn("flex items-center justify-between gap-6 px-4 py-3.5", disabled && "opacity-50")}>
       <div className="min-w-0">
         {label && <p className="text-sm font-medium">{label}</p>}
-        {hint && <div className="mt-0.5 max-w-md text-xs text-muted">{hint}</div>}
+        {hint && <div className="mt-0.5 max-w-md text-xs text-muted 2xl:max-w-2xl">{hint}</div>}
       </div>
       {children}
     </div>

@@ -2,6 +2,8 @@ import { ExternalLink, Globe2, Heart, Layers, Lock, Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import pkgJson from "../../package.json";
+import { ValuePillars } from "@/components/home/ValuePillars";
+import { OpenSourceBadge } from "@/components/layout/OpenSourceBadge";
 import { SourceIcon } from "@/components/package/SourceIcon";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
 import { HubGetLogo } from "@/components/ui/Logo";
@@ -55,6 +57,12 @@ export function AboutPage() {
           </p>
         </div>
       </section>
+
+      {/* Bezpečné, jednoduché, vše pod kontrolou a open source – podrobnosti po kliknutí */}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <ValuePillars />
+        <OpenSourceBadge />
+      </div>
 
       {/* Hlavní body */}
       <div className="mb-10 grid gap-4 sm:grid-cols-2">

@@ -13,10 +13,10 @@
 //! - Instalace Chocolatey na jedno kliknutí: oficiální skript
 //!   community.chocolatey.org/install.ps1 s právy správce.
 //! - Instalace, aktualizace a odinstalace: `choco install|upgrade|uninstall --yes`.
-//!   Chocolatey ve složce, kam uživatel smí zapisovat (např. přenosná instalace
+//!   Chocolatey ve složce, kterou smí měnit i uživatel (např. přenosná instalace
 //!   z UniGetUI), běží bez povýšení – instalátory si o práva správce řeknou samy.
 //!   Klasická instalace v %ProgramData% potřebuje práva správce (UAC); spouští
-//!   se tak jen chráněný choco.exe, do kterého běžný proces nezapíše.
+//!   se tak jen choco ze složky, do které podle oprávnění běžný proces nezapíše.
 
 use serde::Serialize;
 use std::collections::HashSet;
@@ -35,17 +35,37 @@ fn root() -> Option<PathBuf> {
         std::env::var_os("ChocolateyInstall").map(PathBuf::from),
         // „…\Chocolatey\bin\choco.exe“ je jen zástupce – kořen je o složku výš
         process::find_in_path("choco.exe").and_then(|exe| Some(exe.parent()?.parent()?.to_path_buf())),
-        std::env::var_os("ProgramData").map(|data| PathBuf::from(data).join("chocolatey")),
+        Some(process::program_data().join("chocolatey")),
     ];
     candidates.into_iter().flatten().find(|root| root.join("choco.exe").is_file())
 }
 
-/// Smí aktuální uživatel zapisovat do složky balíčků (přenosná instalace)?
-fn user_writable(root: &Path) -> bool {
-    let probe = root.join("lib").join(format!(".unibox-{}", std::process::id()));
-    let writable = std::fs::write(&probe, b"").is_ok();
-    let _ = std::fs::remove_file(&probe);
-    writable
+/// Smí složku Chocolatey se vším, co choco s právy správce spouští a čte (choco.exe, pomocné
+/// skripty, skripty balíčků, nastavení zdrojů), měnit jen správci a systém? Rozhodují oprávnění –
+/// nepovedený pokusný zápis by mohl připravit i program, který chce chráněnou složku předstírat.
+/// Složka „logs“ se nepočítá: do protokolů smí podle instalace Chocolatey připisovat každý.
+pub(crate) fn protected(root: &Path) -> bool {
+    use crate::admin_task::acl;
+    acl::trusted_folder(root)
+        && std::fs::read_dir(root).is_ok_and(|mut entries| {
+            entries.all(|entry| {
+                let Ok(entry) = entry else { return false };
+                let folder = entry.file_type().is_ok_and(|kind| kind.is_dir() || kind.is_symlink());
+                !folder || entry.file_name().eq_ignore_ascii_case("logs") || acl::protected_tree(&entry.path())
+            })
+        })
+}
+
+/// Složka, kam Chocolatey nainstaloval správce: proměnná ChocolateyInstall celého počítače (HKLM –
+/// ne uživatele), jinak ProgramData.
+pub(crate) fn is_system_root(root: &Path) -> bool {
+    use winreg::{enums::HKEY_LOCAL_MACHINE, RegKey};
+    let machine = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")
+        .and_then(|key| key.get_value::<String, _>("ChocolateyInstall"))
+        .ok()
+        .map(PathBuf::from);
+    [machine, Some(process::program_data().join("chocolatey"))].into_iter().flatten().any(|dir| crate::admin_task::same_path(&dir, root))
 }
 
 #[derive(Serialize)]
@@ -247,12 +267,14 @@ fn compare_versions(a: &str, b: &str) -> std::cmp::Ordering {
 /// Nainstaluje Chocolatey oficiálním skriptem s právy správce (dialog UAC).
 #[tauri::command]
 pub async fn choco_setup() -> Result<(), String> {
+    // Firemní zásady: povolené zdroje (org_policy.rs)
+    crate::org_policy::check_setup("chocolatey")?;
     background(|| {
         if crate::security::policy().elevation_prohibited {
             return Err("Instalace Chocolatey potřebuje práva správce – povýšení je v Nastavení zakázané".into());
         }
         let program = crate::powershell::powershell_exe().to_string_lossy().into_owned();
-        let args: Vec<String> = crate::elevation::CHOCO_SETUP_ARGS.iter().map(|s| s.to_string()).collect();
+        let args = crate::elevation::choco_setup_args();
         let mut last = String::new();
         let exit = crate::elevation::run_elevated(&program, &args, &process::CancelToken::default(), |output| {
             if let process::Output::Line(line) = output {
@@ -271,7 +293,7 @@ pub async fn choco_setup() -> Result<(), String> {
 }
 
 /// Id balíčku Chocolatey („aimp“, „git.install“) – nic, co by choco četl jako přepínač.
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     !id.is_empty() && !id.starts_with('-') && id.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
 }
 
@@ -344,13 +366,25 @@ pub async fn choco_operation(id: String, request: OperationRequest, on_event: Ch
     let root = root().ok_or("Chocolatey není nainstalovaný")?;
     let args = operation_args(&request)?;
     let options = request.options.as_ref();
+    operations::notice_dropped_args(&request, &on_event);
+    // S právy správce jen choco ze složky, kterou smí měnit jen správci – jinde by si jiný program
+    // mohl choco.exe nebo skript balíčku vyměnit za svůj. Přenosná instalace běží bez povýšení.
+    let elevated = {
+        let root = root.clone();
+        background(move || Ok(protected(&root))).await?
+    };
+    // Složku, kam Chocolatey nainstaloval správce, mohou měnit i jiné programy – bez povýšení
+    // operace nejspíš neprojde, protokol řekne proč
+    if !elevated && (options.is_some_and(|o| o.as_admin) || is_system_root(&root)) {
+        let _ = on_event.send(OpEvent::Notice { key: "chocoUnprotected", detail: Some(root.to_string_lossy().into_owned()) });
+    }
     let (pre_command, post_command) = operations::custom_commands(&request);
     let spec = Spec {
         program: root.join("choco.exe").to_string_lossy().into_owned(),
         args,
         retry_args: None,
         kind: request.kind,
-        elevated: options.is_some_and(|o| o.as_admin) || !user_writable(&root),
+        elevated,
         background: request.background,
         interactive: options.is_some_and(|o| o.interactive) && request.kind == Kind::Install,
         parse_progress,
@@ -427,6 +461,26 @@ mod tests {
                 Outdated { package_id: "7zip".into(), installed_version: "23.1.0".into(), available_version: "24.8.0".into() },
             ]
         );
+    }
+
+    /// Přenosná složka uživatele chráněná není; nainstalované Chocolatey (je-li) podle oprávnění.
+    #[test]
+    fn protected_folder_by_permissions() {
+        let root = std::env::temp_dir().join(format!("hubget-choco-acl-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("lib")).unwrap();
+        std::fs::write(root.join("choco.exe"), b"MZ").unwrap();
+        assert!(!protected(&root) && !is_system_root(&root));
+        // Ani složka, do které se zapsat nepovede (soubor „lib“ místo složky)
+        std::fs::remove_dir(root.join("lib")).unwrap();
+        std::fs::write(root.join("lib"), b"").unwrap();
+        assert!(!protected(&root));
+        let _ = std::fs::remove_dir_all(&root);
+        let installed = process::program_data().join("chocolatey");
+        assert!(is_system_root(&installed));
+        if installed.join("choco.exe").is_file() {
+            let started = std::time::Instant::now();
+            println!("{}: {} ({} ms)", installed.display(), protected(&installed), started.elapsed().as_millis());
+        }
     }
 
     #[test]

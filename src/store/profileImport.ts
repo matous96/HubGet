@@ -1,22 +1,31 @@
 /**
  * Načtený profil počítače čekající na potvrzení (dialog ProfileImportDialog):
- * souhrn aplikací, převzetí nastavení a instalace všeho jedním kliknutím.
+ * souhrn aplikací, převzetí nastavení a instalace všeho jedním kliknutím. Stejný
+ * dialog potvrzuje i aplikace, které k instalaci poslal jiný počítač na účtu (`remote`).
  */
 import { create } from "zustand";
 import { useAutoUpdates } from "./autoUpdates";
 import type { BundleFile, ProfileConfig } from "./bundle";
 import { useUpdatePins } from "./updatePins";
 
+/** Žádost jiného počítače o instalaci: jeho název a id žádostí, které odpověď vyřídí. */
+export interface RemoteInstall {
+  device: string;
+  commandIds: string[];
+}
+
 interface ProfileImportState {
   pending: BundleFile | null;
-  show: (profile: BundleFile) => void;
+  remote: RemoteInstall | null;
+  show: (profile: BundleFile, remote?: RemoteInstall) => void;
   close: () => void;
 }
 
 export const useProfileImport = create<ProfileImportState>()((set) => ({
   pending: null,
-  show: (pending) => set({ pending }),
-  close: () => set({ pending: null }),
+  remote: null,
+  show: (pending, remote) => set({ pending, remote: remote ?? null }),
+  close: () => set({ pending: null, remote: null }),
 }));
 
 /**

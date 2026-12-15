@@ -88,34 +88,34 @@ jobs:
           echo "enabled=true" >> "$GITHUB_OUTPUT"
           echo "name=unibox-supabase-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: steps.check.outputs.enabled == 'true'
         with:
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.check.outputs.enabled == 'true'
         with:
           node-version: 22
 
       # Výpis běží v Dockeru s pg_dump stejné verze, jakou má Supabase.
-      # Nejnovější verzi CLI akce zjišťuje přes API GitHubu – při jeho krátkém
-      # výpadku (8. 11. 2026 „Gateway Timeout“) to zkusí po minutě znovu
-      - uses: supabase/setup-cli@v1
+      # Přesná verze (ne latest): úloha pak dostane adresu databáze – nová verze CLI se má
+      # nasadit vědomě. Při krátkém výpadku GitHubu (8. 11. 2026) to zkusí po minutě znovu
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         id: cli
         if: steps.check.outputs.enabled == 'true'
         continue-on-error: true
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Pauza před druhým pokusem o Supabase CLI
         if: steps.check.outputs.enabled == 'true' && steps.cli.outcome == 'failure'
         run: sleep 60
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         if: steps.check.outputs.enabled == 'true' && steps.cli.outcome == 'failure'
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Výpis databáze
         if: steps.check.outputs.enabled == 'true'
@@ -146,7 +146,7 @@ jobs:
 
       - name: Nahrát zašifrovanou zálohu
         if: steps.check.outputs.enabled == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.check.outputs.name }}
           path: ${{ runner.temp }}/backup/${{ steps.check.outputs.name }}.tar.gz.enc

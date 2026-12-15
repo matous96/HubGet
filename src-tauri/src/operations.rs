@@ -52,23 +52,56 @@ pub struct InstallOptions {
     /// Kdo podepsal minulý instalátor aplikace (store/signers.ts; „“ = bez podpisu) – jiný
     /// vydavatel nebo chybějící podpis instalaci zastaví (signatures.rs → signer_verdict).
     pub expected_signer: Option<String>,
+    /// Uživatel přijal, že vydavatele instalátoru tentokrát nejde ověřit (chyba „signatureUnverified“).
+    /// Když se podpis přečíst podaří, s `expected_signer` se porovná i tak.
+    pub allow_unverified: bool,
     /// Opakování po chybě „soubory aplikace drží jiný program“: po celou operaci ukončovat
     /// pomocné procesy bez okna, které soubory aplikace znovu načtou (running::HolderWatch).
     pub close_file_users: bool,
 }
 
 impl InstallOptions {
-
-    /// Parametry instalátoru pro správce: vlastní (jen s povolením) a z voleb HubGetu.
+    /// Parametry instalátoru pro správce: vlastní (jen s povolením) a z voleb HubGetu (bez povolení
+    /// jen ty, které HubGet opravdu používá – `known_installer_arg`).
     pub fn combined_args(&self) -> Option<String> {
-        let allow_custom = security::policy().allow_custom_args;
-        let parts: Vec<&str> = [self.custom_args.as_deref().filter(|_| allow_custom), self.installer_args.as_deref()]
-            .into_iter()
-            .flatten()
-            .map(str::trim)
-            .filter(|part| !part.is_empty())
-            .collect();
-        (!parts.is_empty()).then(|| parts.join(" "))
+        self.installer_parameters(security::policy().allow_custom_args).0
+    }
+
+    /// Parametry pro správce a ty z `installer_args`, které se bez povolení zahodily.
+    fn installer_parameters(&self, allow_custom: bool) -> (Option<String>, Vec<&str>) {
+        let custom = self.custom_args.as_deref().filter(|_| allow_custom).map(str::trim).filter(|args| !args.is_empty());
+        let (known, dropped): (Vec<&str>, Vec<&str>) =
+            self.installer_args.as_deref().unwrap_or_default().split_whitespace().partition(|token| allow_custom || known_installer_arg(token));
+        let parts: Vec<&str> = custom.into_iter().chain(known).collect();
+        ((!parts.is_empty()).then(|| parts.join(" ")), dropped)
+    }
+}
+
+/// Parametr instalátoru, který HubGet sestavuje z voleb aplikace (části instalátoru z katalogu,
+/// instalace bez restartu – lib/installArgs.ts). Cokoli jiného je vlastní parametr a potřebuje
+/// povolení v Nastavení: instalátor by jím šlo třeba nasměrovat do jiné složky nebo spustit jiný soubor.
+pub(crate) fn known_installer_arg(token: &str) -> bool {
+    let Some((key, value)) = token.split_once('=') else {
+        return token.eq_ignore_ascii_case("/NORESTART");
+    };
+    let only = |allowed: fn(char) -> bool| !value.is_empty() && value.chars().all(allowed);
+    match key.to_ascii_uppercase().as_str() {
+        "REBOOT" => value.eq_ignore_ascii_case("ReallySuppress"),
+        "/MERGETASKS" | "/TASKS" | "/COMPONENTS" => only(|c| c.is_ascii_alphanumeric() || "_,\\!*-".contains(c)),
+        "/STARTMENUSHORTCUT" | "/DESKTOPSHORTCUT" => matches!(value.to_ascii_lowercase().as_str(), "true" | "false"),
+        "/O:PATHOPTION" => only(|c| c.is_ascii_alphabetic()),
+        "PREPENDPATH" | "SHORTCUTS" => matches!(value, "0" | "1"),
+        _ => false,
+    }
+}
+
+/// Zapíše do protokolu operace parametry instalátoru, které HubGet nezná a bez povolení vlastních
+/// parametrů je instalátoru nepředal (`combined_args`).
+pub fn notice_dropped_args(request: &OperationRequest, channel: &Channel<OpEvent>) {
+    let Some(options) = request.options.as_ref().filter(|_| matches!(request.kind, Kind::Install | Kind::Update)) else { return };
+    let (_, dropped) = options.installer_parameters(security::policy().allow_custom_args);
+    if !dropped.is_empty() {
+        let _ = channel.send(OpEvent::Notice { key: "installerArgsDropped", detail: Some(dropped.join(" ")) });
     }
 }
 
@@ -230,9 +263,39 @@ pub struct Spec {
     /// Vlastní příkazy před operací a po jejím úspěchu (z voleb instalace).
     pub pre_command: Option<String>,
     pub post_command: Option<String>,
-    /// Kontrola podpisu instalátoru staženého předem (`prefetch`): None = nekontrolovat,
-    /// Some(None) = jen zjistit vydavatele, Some(Some(jméno)) = musí ho podepsat on.
-    pub signer_check: Option<Option<String>>,
+    /// Kontrola podpisu instalátoru staženého předem (`prefetch`): None = nekontrolovat.
+    pub signer_check: Option<SignerCheck>,
+}
+
+/// Kdo má podepsat instalátor.
+#[derive(Clone, Default)]
+pub struct SignerCheck {
+    /// Vydavatel z minulé instalace; None nebo „“ = jen zjistit, kdo ho podepsal.
+    pub expected: Option<String>,
+    /// Pokračovat, i když vydavatele nejde ověřit (`InstallOptions::allow_unverified`).
+    pub allow_unverified: bool,
+}
+
+/// Instalátor, jehož vydavatele HubGet zná, se nepodařilo stáhnout nebo přečíst jeho podpis: správce
+/// by ho stáhl a spustil bez kontroly, proto operace skončí chybou „signatureUnverified“ (podrobnost
+/// = očekávaný vydavatel) a rozhodne uživatel. None = pokračovat.
+fn unverified_signer(check: Option<&SignerCheck>) -> Option<OperationResult> {
+    let check = check.filter(|check| !check.allow_unverified)?;
+    let expected = check.expected.as_deref().map(str::trim).filter(|expected| !expected.is_empty())?;
+    Some(OperationResult {
+        outcome: Outcome::Error,
+        code: 0,
+        error_key: Some("signatureUnverified"),
+        restart_required: false,
+        detail: Some(expected.to_string()),
+        signer: None,
+    })
+}
+
+/// Selhalo stahování proto, že adresa serveru nejde zjistit (počítač bez připojení)? Jen chyby DNS –
+/// odmítnuté spojení může způsobit i sám server.
+fn offline(reason: &str) -> bool {
+    ["curl: (5)", "curl: (6)"].iter().any(|code| reason.contains(code))
 }
 
 /// Příkazy před / po instalaci z voleb – jen u instalace a aktualizace.
@@ -358,7 +421,13 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
         let mut signer: Option<String> = None;
         if let Some(resolve) = prefetch {
             tracker.prefetching();
-            if let Some(job) = resolve() {
+            let job = resolve();
+            if job.is_none() && !token.is_cancelled() {
+                if let Some(stopped) = unverified_signer(spec.signer_check.as_ref()) {
+                    return Ok(stopped);
+                }
+            }
+            if let Some(job) = job {
                 PAUSABLE.lock().unwrap_or_else(|e| e.into_inner()).insert(op_id.clone());
                 tracker.pausable(true);
                 let fetched = prefetch_installer(&job, &token, &tracker);
@@ -376,21 +445,29 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
                         tracker.prefetched();
                         // 1b) Podpis instalátoru před spuštěním: kdo ho podepsal – a jestli stejný
                         //     vydavatel jako minule (jinak se instalátor nespustí)
-                        if let Some(expected) = spec.signer_check.clone() {
-                            if let Some(signature) = crate::signatures::installer_signature(&job.target) {
-                                let shown = if signature.signer.is_empty() { None } else { Some(signature.signer.clone()) };
+                        if let Some(check) = spec.signer_check.clone() {
+                            let signature = crate::signatures::installer_signature(&job.target);
+                            if signature.is_none() {
+                                if let Some(stopped) = unverified_signer(Some(&check)) {
+                                    return Ok(stopped);
+                                }
+                            }
+                            if let Some(signature) = signature {
+                                // Jen vydavatel s platným podpisem – i do výsledku, který si frontend pamatuje
+                                let verified = signature.verified_signer().to_string();
+                                let shown = (!verified.is_empty()).then(|| verified.clone());
                                 tracker.notice(if shown.is_some() { "signedBy" } else { "unsigned" }, shown);
-                                if let Some((key, detail)) = crate::signatures::signer_verdict(&signature, expected.as_deref()) {
+                                if let Some((key, detail)) = crate::signatures::signer_verdict(&signature, check.expected.as_deref()) {
                                     return Ok(OperationResult {
                                         outcome: Outcome::Error,
                                         code: 0,
                                         error_key: Some(key),
                                         restart_required: false,
                                         detail: Some(detail),
-                                        signer: Some(signature.signer),
+                                        signer: Some(verified),
                                     });
                                 }
-                                signer = Some(signature.signer);
+                                signer = Some(verified);
                             }
                         }
                         // 1c) Kontrola Microsoft Defenderem – nález instalaci zastaví, nedostupný
@@ -417,13 +494,23 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
                         }
                     }
                     Fetch::Cancelled => return cancelled(&spec),
-                    Fetch::Failed(reason) => tracker.notice("prefetchFailed", Some(reason)),
+                    Fetch::Failed(reason) => {
+                        if let Some(stopped) = unverified_signer(spec.signer_check.as_ref()) {
+                            tracker.line(&reason);
+                            // Bez připojení nejde o vydavatele – operace taky skončí, jen s pravou příčinou
+                            return Ok(if offline(&reason) { OperationResult { error_key: Some("network"), detail: None, ..stopped } } else { stopped });
+                        }
+                        tracker.notice("prefetchFailed", Some(reason));
+                    }
                 }
             }
         }
 
         // 2) Správce balíčků
-        let mut exit = run(&spec, &spec.args, spec.elevated, &token, &mut tracker)?;
+        let mut exit = match run(&spec, &spec.args, spec.elevated, &token, &mut tracker)? {
+            Ran::Exit(exit) => exit,
+            Ran::NeedsAdmin => return Ok(needs_admin(&tracker, 0)),
+        };
 
         // 3) Selhání kvůli oprávněním (např. odinstalace MSI pro všechny uživatele) → znovu jako správce;
         //    operace spuštěná rovnou jako správce znovu jen s upravenými argumenty (MSI s ALLUSERS=1)
@@ -443,7 +530,10 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
                 return Ok(needs_admin(&tracker, exit.code));
             }
             tracker.notice("retryElevated", None);
-            exit = run(&spec, &args, true, &token, &mut tracker)?;
+            exit = match run(&spec, &args, true, &token, &mut tracker)? {
+                Ran::Exit(exit) => exit,
+                Ran::NeedsAdmin => return Ok(needs_admin(&tracker, exit.code)),
+            };
         }
 
         let detail = tracker.take_last_line();
@@ -475,8 +565,31 @@ fn needs_admin(tracker: &Tracker, code: i32) -> OperationResult {
     OperationResult { outcome: Outcome::Error, code, error_key: Some("needsAdmin"), restart_required: false, detail: None, signer: None }
 }
 
+/// Jak dopadlo spuštění příkazu správce.
+enum Ran {
+    Exit(Exit),
+    /// Operace na pozadí potřebuje práva správce a pomocník ji nespustil – počká na potvrzení.
+    NeedsAdmin,
+}
+
 /// Spustí příkaz správce – normálně, nebo s právy správce (UAC).
-fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracker: &mut Tracker) -> Result<Exit, String> {
+fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracker: &mut Tracker) -> Result<Ran, String> {
+    // Aktualizace s právy správce bez ptaní: pomocník z Plánovače úloh, žádný dialog UAC. Když ji
+    // nespustí (není k dispozici, aplikace je nainstalovaná jen pro uživatele…), běžné povýšení
+    // s dialogem UAC – na pozadí ale dialog nikdy, operace počká na potvrzení
+    if elevated && crate::admin_task::serves(&spec.program, args) {
+        let mut on_output = |output: Output| match output {
+            Output::Started => tracker.started(),
+            Output::Line(line) => tracker.line(line),
+        };
+        if let Some(exit) = crate::admin_task::run(&spec.program, args, token, &mut on_output)? {
+            return Ok(Ran::Exit(exit));
+        }
+        // Na pozadí ještě už povýšený pomocník relace („Požádat … pouze jednou“), jinak počkat
+        if spec.background && !elevation::session_elevates_silently(&spec.program, args) {
+            return Ok(Ran::NeedsAdmin);
+        }
+    }
     if elevated {
         tracker.elevating();
     }
@@ -484,7 +597,11 @@ fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracke
         Output::Started => tracker.started(),
         Output::Line(line) => tracker.line(line),
     };
-    if elevated {
+    let exit = if elevated {
+        // Na pozadí jen už povýšený pomocník relace („Požádat … pouze jednou“) – nikdy dialog UAC
+        if spec.background {
+            return Ok(elevation::run_in_session(&spec.program, args, token, on_output)?.map_or(Ran::NeedsAdmin, Ran::Exit));
+        }
         // „Požádat o práva správce jen jednou“ a dávka s jediným dialogem UAC – další operace
         // obslouží už povýšený pomocník
         if security::policy().cache_elevation || elevation::batch_active() {
@@ -496,7 +613,8 @@ fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracke
         let mut command = process::hidden_command(&spec.program);
         command.args(args);
         process::run_streaming(command, token, on_output)
-    }
+    }?;
+    Ok(Ran::Exit(exit))
 }
 
 /// Vlastní příkaz před / po instalaci: `cmd /D /C <příkaz>` bez okna, výstup do protokolu.
@@ -585,3 +703,130 @@ fn finish(spec: &Spec, exit: Exit, detail: Option<String>, crash: Option<u32>) -
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Operace, která místo správce balíčků vytvoří soubor `marker` – pozná se, jestli se spustil.
+    fn install_spec(marker: &Path, prefetch: Option<Prefetch>, signer_check: Option<SignerCheck>) -> Spec {
+        Spec {
+            program: process::system_tool("cmd.exe").to_string_lossy().into_owned(),
+            args: ["/D", "/C", "type", "nul", ">"].iter().map(|s| s.to_string()).chain([marker.to_string_lossy().into_owned()]).collect(),
+            retry_args: None,
+            kind: Kind::Install,
+            elevated: false,
+            background: false,
+            interactive: false,
+            parse_progress: |_| None,
+            download_dirs: Vec::new(),
+            interpret: |_, code| if code == 0 { Verdict::success(false) } else { Verdict::error("failed") },
+            prefetch: Some(Box::new(move || prefetch)),
+            pre_command: None,
+            post_command: None,
+            signer_check,
+        }
+    }
+
+    /// Známý vydavatel a instalátor, který HubGet nestáhne (nebo nezjistí, odkud): chyba místo tichého
+    /// pokračování přes správce. Bez známého vydavatele a se souhlasem uživatele jako dřív; přečtený
+    /// podpis se porovná i se souhlasem.
+    #[test]
+    fn neovereny_vydavatel_operaci_zastavi() {
+        let dir = std::env::temp_dir().join(format!("hubget-signer-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let run = |name: &str, prefetch: Option<Prefetch>, check: Option<SignerCheck>| {
+            let marker = dir.join(name);
+            let spec = install_spec(&marker, prefetch, check);
+            let result = tauri::async_runtime::block_on(execute(format!("test-{name}"), spec, Channel::new(|_| Ok(())))).unwrap();
+            (result, marker.exists())
+        };
+        let known = |allow_unverified: bool| Some(SignerCheck { expected: Some("Mozilla Corporation".into()), allow_unverified });
+        // Na portu 9 nic neposlouchá – stažení hned selže
+        let broken = |name: &str| Some(Prefetch { url: "http://127.0.0.1:9/setup.exe".into(), target: dir.join(format!("{name}.exe")), sha256: "0".repeat(64) });
+
+        for (name, prefetch) in [("stazeni", broken("stazeni")), ("adresa", None)] {
+            let (result, ran) = run(name, prefetch, known(false));
+            assert_eq!((result.error_key, result.detail.as_deref(), result.signer.as_deref(), ran), (Some("signatureUnverified"), Some("Mozilla Corporation"), None, false), "{name}");
+            assert!(result.outcome == Outcome::Error && result.code == 0);
+        }
+        // Souhlas uživatele, neznámý vydavatel, bez kontroly podpisu – instaluje správce
+        for (name, check) in [("souhlas", known(true)), ("prazdny", Some(SignerCheck { expected: Some(" ".into()), ..Default::default() })), ("neznamy", Some(SignerCheck::default())), ("bez", None)] {
+            let (result, ran) = run(name, broken(name), check);
+            assert!(result.is_success() && ran, "{name}: {:?}", result.error_key);
+        }
+
+        // Instalátor, který HubGet předem nestahuje nikdy (Microsoft Store) – beze změny
+        let marker = dir.join("store");
+        let spec = Spec { prefetch: None, ..install_spec(&marker, None, known(false)) };
+        let result = tauri::async_runtime::block_on(execute("test-store".into(), spec, Channel::new(|_| Ok(())))).unwrap();
+        assert!(result.is_success() && marker.exists());
+
+        // Podpis přečíst jde (instalátor podepsaný není) – souhlas porovnání nevypne
+        let target = dir.join("stazeny.exe");
+        std::fs::write(&target, b"MZ not really a program").unwrap();
+        let sha256 = {
+            use sha2::{Digest, Sha256};
+            Sha256::digest(b"MZ not really a program").iter().map(|b| format!("{b:02x}")).collect::<String>()
+        };
+        for allow in [false, true] {
+            let ready = Some(Prefetch { url: "http://127.0.0.1:9/setup.exe".into(), target: target.clone(), sha256: sha256.clone() });
+            let (result, ran) = run(&format!("podpis-{allow}"), ready, known(allow));
+            assert_eq!((result.error_key, ran), (Some("signatureMissing"), false), "souhlas: {allow}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn souhlas_s_neoverenym_vydavatelem_z_frontendu() {
+        let options: InstallOptions = serde_json::from_str(r#"{"expectedSigner":"X","allowUnverified":true}"#).unwrap();
+        assert!(options.allow_unverified);
+        assert!(!serde_json::from_str::<InstallOptions>(r#"{"expectedSigner":"X"}"#).unwrap().allow_unverified);
+    }
+
+    #[test]
+    fn parametry_instalatoru_jen_zname() {
+        // Vše, co sestavuje lib/installArgs.ts z katalogu
+        for known in [
+            "/NORESTART",
+            "/norestart",
+            "REBOOT=ReallySuppress",
+            "/MERGETASKS=addcontextmenufiles,addcontextmenufolders",
+            "/MERGETASKS=!runcode",
+            "/TASKS=desktop-icon",
+            r"/COMPONENTS=icons,icons\desktop",
+            r"/components=ext,ext\shellhere,*",
+            "/StartMenuShortcut=false",
+            "/DesktopShortcut=true",
+            "/o:PathOption=BashOnly",
+            "PrependPath=1",
+            "Shortcuts=0",
+        ] {
+            assert!(known_installer_arg(known), "{known}");
+        }
+        for unknown in [
+            "", "/S", "/D=C:\\x", "/DIR=C:\\x", "TARGETDIR=C:\\x", "/MERGETASKS", "/MERGETASKS=", "/MERGETASKS=a\"b", "/COMPONENTS=C:\\x", "/LOADINF=x.inf",
+            "REBOOT=Force", "PrependPath=2", "PrependPath=1&calc", "Shortcuts=", "/o:PathOption=", "/o:PathOption=a1", "/StartMenuShortcut=1", "/NORESTART=1", "TRANSFORMS=evil.mst", "/log",
+        ] {
+            assert!(!known_installer_arg(unknown), "{unknown}");
+        }
+
+        let options = InstallOptions {
+            custom_args: Some(" /S ".into()),
+            installer_args: Some("/NORESTART  TRANSFORMS=evil.mst\t/MERGETASKS=desktopicon".into()),
+            ..Default::default()
+        };
+        assert_eq!(options.installer_parameters(false), (Some("/NORESTART /MERGETASKS=desktopicon".into()), vec!["TRANSFORMS=evil.mst"]));
+        // S povolením vlastních parametrů všechno
+        assert_eq!(options.installer_parameters(true), (Some("/S /NORESTART TRANSFORMS=evil.mst /MERGETASKS=desktopicon".into()), vec![]));
+        assert_eq!(InstallOptions { installer_args: Some("/evil".into()), ..Default::default() }.installer_parameters(false), (None, vec!["/evil"]));
+        assert_eq!(InstallOptions::default().installer_parameters(false), (None, vec![]));
+    }
+
+    #[test]
+    fn vypadek_pripojeni_neni_problem_vydavatele() {
+        assert!(offline("curl: (6) Could not resolve host: example.com"));
+        for reason in ["curl: (22) The requested URL returned error: 403", "curl: (56) Recv failure: Connection was reset", "SHA-256"] {
+            assert!(!offline(reason), "{reason}");
+        }
+    }
+}

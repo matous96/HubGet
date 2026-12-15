@@ -8,7 +8,10 @@ import { PackageRow } from "./PackageRow";
 
 interface PackageCollectionProps {
   packages: CatalogEntry[];
-  showUninstall?: boolean;
+  /** Koš na kartě; „hover“ = až po najetí myší. */
+  showUninstall?: boolean | "hover";
+  /** Bez popisu aplikace (Nainstalované) – místo popisu jen případná poznámka. */
+  hideDescription?: boolean;
   /** Poznámky místo popisu podle id aplikace (Nepoužívané). */
   notes?: ReadonlyMap<string, string>;
   noteTone?: NoteTone;
@@ -44,7 +47,7 @@ let lastWidth = 0;
  * každého řádku virtualizér změří (karty s delším popisem jsou vyšší).
  * Seznam leží uvnitř stránky – obsah nad ním (záhlaví, filtry) je scrollMargin.
  */
-export function PackageCollection({ packages, showUninstall, notes, noteTone, noteTones, extra }: PackageCollectionProps) {
+export function PackageCollection({ packages, showUninstall, hideDescription, notes, noteTone, noteTones, extra }: PackageCollectionProps) {
   const mode = useSettings((s) => s.viewMode) === "list" ? "list" : "grid";
   const scroller = useScrollContainer();
   const container = useRef<HTMLDivElement>(null);
@@ -102,10 +105,10 @@ export function PackageCollection({ packages, showUninstall, notes, noteTone, no
             }}
           >
             {mode === "list" ? (
-              <PackageRow entry={packages[first]} showUninstall={showUninstall} note={notes?.get(packages[first].id)} noteTone={noteTones?.get(packages[first].id) ?? noteTone} extra={extra} />
+              <PackageRow entry={packages[first]} showUninstall={showUninstall} hideDescription={hideDescription} note={notes?.get(packages[first].id)} noteTone={noteTones?.get(packages[first].id) ?? noteTone} extra={extra} />
             ) : (
               // Karty bez vlastních animací – při přeskládání mřížky (filtr, šířka okna) nepřejíždějí do strany
-              packages.slice(first, first + columns).map((p) => <PackageCard key={p.id} entry={p} showUninstall={showUninstall} note={notes?.get(p.id)} noteTone={noteTones?.get(p.id) ?? noteTone} extra={extra} />)
+              packages.slice(first, first + columns).map((p) => <PackageCard key={p.id} entry={p} showUninstall={showUninstall} hideDescription={hideDescription} note={notes?.get(p.id)} noteTone={noteTones?.get(p.id) ?? noteTone} extra={extra} />)
             )}
           </div>
         );

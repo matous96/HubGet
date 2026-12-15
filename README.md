@@ -33,7 +33,7 @@ The Today page – tips, collections and the App of the Day. In seven languages 
 |:---|:---|:---|
 | Only the official repositories of package managers. Every installer is verified against its SHA-256 checksum before it runs. | One click instead of setup wizards. No “Next, Next, Finish”, no bundled extras and no ads. | Updates and uninstalls for all your apps in one place – even the ones you installed earlier and some other way. |
 
-One app = one card. When an app is available from several package managers, its card
+One app = one card. When an app is available from several package managers, its page
 shows every source with its version and you choose where to install it from.
 
 ## Tour
@@ -121,6 +121,8 @@ retries it with administrator rights by itself.
 - 📥 **Manage with WinGet** – a program installed from the developer’s website that WinGet also has
   gets HubGet updates after one click; the program stays where it is.
 - ✨ **New in catalog** – apps added to the catalog in the last 7, 30 or 90 days.
+- 🏅 **Editors’ Choice** – apps we recommend, each with a short reason; they get a badge on their page.
+- 👤 **Developer page** – every app from the same publisher, plus a “More apps by…” shelf on app pages.
 - 🔁 **Self-updating apps** (Chrome, Steam, Discord…) – their updates aren’t counted; HubGet only
   offers them when the app doesn’t update itself.
 - 🏆 **Most installed in HubGet** – a chart of real installs over 30, 90 and 365 days
@@ -131,12 +133,23 @@ retries it with administrator rights by itself.
 - 🖥️ **New PC** – tick apps by category and HubGet installs them all at once.
 - 🔌 **Drivers from Windows Update** – offered drivers in PC overview.
 - 🔎 **Search by purpose** – “video editing”, “PDF reader” or “unzip” in Czech find the right apps.
+- 🧭 **Filters and typo fixes** – narrow search results by category, license, rating and verified
+  publisher; a typo (“fierfox”) offers “Did you mean firefox?”.
+- ⌨️ **Suggestions as you type** – apps with icons right below the search box while you type,
+  recent searches (kept only on this PC, easy to clear) and popular apps.
+- ⭐ **Review sorting** – most recent, most favorable or most critical; click a row of the rating
+  chart to see only reviews with that many stars.
+- 👍 **Helpful reviews** – “Was this review helpful?” and a “Most helpful” sort
+  (migration `supabase/migrations/20261210120000_review_helpful.sql`).
+- 📝 **My reviews** – all your ratings and reviews in one place (account menu): edit, delete,
+  how many people a review helped and developer replies.
 - 💡 **Suggested apps and developer replies** – suggest a missing app and others vote; developers
   reply to reviews and see install statistics.
 - 🎉 **Your year with HubGet** – a summary of installs, updates and time saved.
 - ☁️ **Previously installed** – apps you’ve had before (on any of your PCs) show a cloud instead
   of Install; find them all in the Library and hide the ones you don’t want.
 - 📤 **Offload app** – uninstalls an app but keeps its settings; they come back when you reinstall.
+  Optionally automatic for apps not opened for 3, 6 or 12 months (like on iPhone).
 - ⏸️ **Pause downloads** – pause an installer download and resume it later.
 - 🌟 **Major updates** – new major versions of your installed apps on Home.
 - ⭐ **Rating prompt** – a one-click rating a few days after installing.
@@ -162,12 +175,20 @@ retries it with administrator rights by itself.
   otherwise a warning suggests rolling back.
 - 🖥️ **Update your other PCs** – “Update there” in My computers; the other PC does it as soon as
   HubGet runs on it.
-- 📲 **Install on another PC** – from the menu next to Install; the app is installed as soon as
-  HubGet runs on that PC.
+- 📲 **Install on another PC** – from the menu next to Install; as soon as HubGet runs on that
+  PC, it offers the app and you just confirm it there.
 - 🌙 **Install later** – tonight, in an hour or at a chosen time; the PC won’t sleep until then.
 - 🧪 **Try for a week** – if you don’t open the app once within a week, HubGet offers to uninstall it.
+- 📷 **Camera, microphone and location** – which apps used them last (like iPhone’s App Privacy
+  Report), in PC overview and on app pages; Windows keeps the record, HubGet only reads it.
 - 🕵️ **App privacy** – turn off telemetry in Firefox, Chrome, Edge, VS Code, Office, .NET and more
   using their official policies (PC overview and app details).
+- 🛡️ **Admin updates without asking** – after one Windows confirmation, HubGet installs winget
+  updates that need administrator rights on its own, in the background too (a helper in Program
+  Files started by a Task Scheduler task under the System account; it only accepts updates by id
+  from the official winget source, and only for apps installed for all users into folders that
+  only administrators can change – everything else still asks).
+  Settings → Package updates → Administrator rights.
 - ⏩ **Several updates at once** – up to 4 operations in parallel (3 by default); MSI installs take
   turns on their own, Chocolatey and Scoop one at a time.
 - 🇨🇿 **Apps in your language** – apps with language editions in the catalog (Firefox, Firefox ESR,

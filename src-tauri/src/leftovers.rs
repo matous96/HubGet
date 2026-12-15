@@ -35,6 +35,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 
+use crate::admin_task::trusted;
 use crate::arp;
 use crate::process::{hidden_command, system_tool};
 
@@ -136,11 +137,13 @@ pub(crate) fn roots(deep: bool) -> Vec<Root> {
         let start_menu = r"Microsoft\Windows\Start Menu\Programs";
         roots.extend(
             [
-                machine(env_dir("ProgramW6432").or_else(|| env_dir("ProgramFiles")), false),
-                machine(env_dir("ProgramFiles(x86)"), false),
-                machine(env_dir("ProgramData"), false),
-                machine(env_dir("ProgramData").map(|d| d.join(start_menu)), true),
-                machine(env_dir("PUBLIC").map(|d| d.join("Desktop")), true),
+                // Složky počítače podle HKLM – povýšený pomocník by podle proměnných prostředí
+                // uživatele mohl mazat jinde
+                machine(Some(crate::process::program_files()), false),
+                machine(trusted::current_version("ProgramFilesDir (x86)"), false),
+                machine(Some(crate::process::program_data()), false),
+                machine(Some(crate::process::program_data().join(start_menu)), true),
+                machine(trusted::profile_list("Public").map(|d| d.join("Desktop")), true),
                 env_dir("APPDATA").map(|d| Root { dir: d.join(start_menu), admin: false, shortcuts: true }),
                 env_dir("USERPROFILE").map(|d| Root { dir: d.join("Desktop"), admin: false, shortcuts: true }),
             ]
@@ -502,6 +505,28 @@ fn path_allowed(kind: Kind, path: &Path) -> bool {
     name_ok && (1..=2).contains(&depth)
 }
 
+/// Otevře všechny nadřazené složky tak, aby je do zavření nikdo nepřejmenoval ani nenahradil
+/// odkazem, a ověří, že žádná odkaz není – povýšený pomocník by jinak mazal jinde, než ověřil.
+fn hold_parents(path: &Path) -> Option<Vec<std::fs::File>> {
+    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_SHARE_READ,
+        FILE_SHARE_WRITE,
+    };
+    path.ancestors()
+        .skip(1)
+        .map(|parent| {
+            let folder = std::fs::OpenOptions::new()
+                .access_mode(FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES)
+                .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
+                .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+                .open(parent)
+                .ok()?;
+            (folder.metadata().ok()?.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0).then_some(folder)
+        })
+        .collect()
+}
+
 fn registry_allowed(path: &str) -> bool {
     let parts: Vec<&str> = path.split('\\').collect();
     if parts.len() < 3 || !matches!(parts[0], "HKCU" | "HKLM") || !parts[1].eq_ignore_ascii_case("software") {
@@ -652,7 +677,116 @@ pub fn elevated_cleanup_main(payload: &str) -> i32 {
     let Some(items) = URL_SAFE_NO_PAD.decode(payload).ok().and_then(|bytes| serde_json::from_slice::<Vec<Item>>(&bytes).ok()) else {
         return -1;
     };
-    items.iter().filter(|item| delete(item).is_err()).count() as i32
+    items.iter().filter(|item| elevated_delete_one(item).is_err()).count() as i32
+}
+
+/// Smaže položku s právy správce: u složky či zástupce nesmí cesta vést přes odkaz (ani v některé
+/// z nadřazených složek), po dobu mazání ji nejde vyměnit a smaže se právě ten soubor či složka,
+/// která se ověřila.
+fn elevated_delete_one(item: &Item) -> Result<(), String> {
+    if matches!(item.kind, Kind::Registry | Kind::Value) {
+        return delete(item);
+    }
+    if !allowed(item) {
+        return Err("položku nejde smazat".into());
+    }
+    let path = Path::new(&item.path);
+    let _parents = hold_parents(path).ok_or("cesta vede přes odkaz")?;
+    let checked = open_checked(path)?;
+    if crate::admin_task::acl::irreplaceable(path) {
+        // Na tom místě ji nikdo kromě správců nevymění – smazat podle cesty
+        drop(checked);
+        return to_recycle_bin(path);
+    }
+    // Položku může vyměnit i běžný program: ověřený objekt (přes otevřený handle) nejdřív přesunout
+    // do chráněné složky vedle a do Koše až odtamtud
+    let aside = move_aside(checked, path, "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")?;
+    let result = to_recycle_bin(&aside.item);
+    if aside.item.exists() {
+        // Nesmazaná položka zpátky na své místo
+        let _ = std::fs::rename(&aside.item, path);
+    }
+    drop(aside.held);
+    let _ = std::fs::remove_dir(&aside.folder);
+    result
+}
+
+/// Položka přesunutá do chráněné složky vedle svého původního místa.
+struct Aside {
+    folder: PathBuf,
+    item: PathBuf,
+    /// Otevřená chráněná složka a všechny nad ní – do zavření je nikdo nevymění.
+    held: Vec<std::fs::File>,
+}
+
+/// Otevře soubor či složku tak, aby je do zavření nikdo nepřejmenoval ani nesmazal, a ověří, že to
+/// není odkaz a že leží opravdu na té cestě (ne přes krátký název 8.3 nebo připojenou jednotku).
+fn open_checked(path: &Path) -> Result<std::fs::File, String> {
+    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+    use windows_sys::Win32::Storage::FileSystem::{
+        DELETE, FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE,
+    };
+    let file = std::fs::OpenOptions::new()
+        .access_mode(DELETE | FILE_READ_ATTRIBUTES)
+        .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+        .map_err(|e| e.to_string())?;
+    let link = file.metadata().map_err(|e| e.to_string())?.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0;
+    let there = final_path(&file).is_some_and(|real| real.to_lowercase() == path.to_string_lossy().to_lowercase());
+    if link || !there {
+        return Err("položka leží jinde, než ukazuje její cesta".into());
+    }
+    Ok(file)
+}
+
+/// Skutečná cesta otevřeného souboru či složky („C:\…“, dlouhé názvy).
+fn final_path(file: &std::fs::File) -> Option<String> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
+    let mut buffer = vec![0u16; 1024];
+    // SAFETY: platný handle; zápis do vlastního pole s předanou délkou
+    let len = unsafe { GetFinalPathNameByHandleW(file.as_raw_handle() as _, buffer.as_mut_ptr(), buffer.len() as u32, 0) } as usize;
+    let text = (len > 0 && len < buffer.len()).then(|| String::from_utf16_lossy(&buffer[..len]))?;
+    Some(text.strip_prefix(r"\\?\").unwrap_or(&text).to_string())
+}
+
+/// Přesune otevřenou položku do nové složky s oprávněními `sddl` vedle ní (tentýž svazek) – přes
+/// handle, takže právě tu, která se ověřila.
+fn move_aside(item: std::fs::File, path: &Path, sddl: &str) -> Result<Aside, String> {
+    use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{FileRenameInfo, SetFileInformationByHandle, FILE_RENAME_INFO};
+
+    let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else { return Err("neplatná cesta".into()) };
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let folder = parent.join(format!("HubGet-{}-{stamp}", std::process::id()));
+    if folder.exists() || !crate::admin_task::acl::create_dir(&folder, sddl) {
+        return Err("chráněnou složku se nepodařilo vytvořit".into());
+    }
+    let moved = folder.join(name);
+    let Some(held) = hold_parents(&moved) else {
+        let _ = std::fs::remove_dir(&folder);
+        return Err("chráněnou složku se nepodařilo ověřit".into());
+    };
+    let target: Vec<u16> = moved.as_os_str().encode_wide().collect();
+    let size = std::mem::offset_of!(FILE_RENAME_INFO, FileName) + (target.len() + 1) * 2;
+    // Pole u64 kvůli zarovnání struktury s proměnnou délkou
+    let mut buffer = vec![0u64; size.div_ceil(8)];
+    let info = buffer.as_mut_ptr().cast::<FILE_RENAME_INFO>();
+    // SAFETY: vynulovaná paměť má místo pro strukturu i celý název s nulou na konci; handle je platný
+    let renamed = unsafe {
+        (*info).FileNameLength = (target.len() * 2) as u32;
+        std::ptr::copy_nonoverlapping(target.as_ptr(), std::ptr::addr_of_mut!((*info).FileName).cast::<u16>(), target.len());
+        SetFileInformationByHandle(item.as_raw_handle() as _, FileRenameInfo, info.cast(), size as u32) != 0
+    };
+    if !renamed {
+        let error = std::io::Error::last_os_error();
+        drop(held);
+        let _ = std::fs::remove_dir(&folder);
+        return Err(format!("položku se nepodařilo přesunout: {error}"));
+    }
+    Ok(Aside { folder, item: moved, held })
 }
 
 /// Název souboru bez znaků, které Windows nepovolí.
@@ -914,7 +1048,7 @@ mod tests {
 
     #[test]
     fn path_rules() {
-        let program_files = env_dir("ProgramW6432").or_else(|| env_dir("ProgramFiles")).unwrap();
+        let program_files = crate::process::program_files();
         let appdata = env_dir("APPDATA").unwrap();
         assert!(path_allowed(Kind::Folder, &program_files.join("obs-studio")));
         assert!(path_allowed(Kind::Folder, &appdata.join("Mozilla").join("Firefox")));
@@ -930,6 +1064,76 @@ mod tests {
         let start_menu = appdata.join(r"Microsoft\Windows\Start Menu\Programs");
         assert!(path_allowed(Kind::File, &start_menu.join("OBS Studio.lnk")));
         assert!(!path_allowed(Kind::File, &start_menu.join("setup.exe")));
+    }
+
+    /// Odkaz kdekoli v cestě (ne jen na konci) povýšené mazání zastaví.
+    #[test]
+    fn links_in_parent_folders() {
+        let root = std::env::temp_dir().join(format!("hubget-links-{}", std::process::id()));
+        let real = root.join("real").join("vendor").join("app");
+        std::fs::create_dir_all(&real).unwrap();
+        let link = root.join("link");
+        // Junction jde vytvořit bez práv správce
+        let mut mklink = hidden_command(&system_tool("cmd.exe").to_string_lossy());
+        mklink.args(["/D", "/C", "mklink", "/J"]).arg(&link).arg(root.join("real"));
+        assert!(mklink.status().unwrap().success());
+        let through = link.join("vendor").join("app");
+        assert!(through.is_dir());
+        assert!(hold_parents(&through).is_none());
+        assert!(elevated_delete_one(&Item { kind: Kind::Folder, path: through.to_string_lossy().into_owned() }).is_err());
+        {
+            // Nadřazenou složku po dobu mazání nejde přejmenovat (a nahradit odkazem)
+            let held = hold_parents(&real).expect("bez odkazů");
+            assert!(held.len() >= 3);
+            assert!(std::fs::rename(root.join("real").join("vendor"), root.join("real").join("jinam")).is_err());
+            // Položka samotná se odstranit dá
+            std::fs::rename(&real, root.join("odstraneno")).unwrap();
+            std::fs::rename(root.join("odstraneno"), &real).unwrap();
+        }
+        std::fs::rename(root.join("real").join("vendor"), root.join("real").join("jinam")).unwrap();
+        let _ = std::fs::remove_dir(&link);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Smaže se právě ověřený objekt: po otevření ho nejde vyměnit, přesouvá se přes handle a cesta,
+    /// která vede jinam (odkaz, jiný název), neprojde.
+    #[test]
+    fn checked_item_is_the_deleted_one() {
+        let root = std::fs::canonicalize(std::env::temp_dir()).unwrap();
+        let root = PathBuf::from(root.to_string_lossy().trim_start_matches(r"\\?\")).join(format!("hubget-checked-{}", std::process::id()));
+        let app = root.join("vendor").join("app");
+        std::fs::create_dir_all(&app).unwrap();
+        std::fs::write(app.join("data.txt"), b"moje").unwrap();
+
+        let checked = open_checked(&app).unwrap();
+        assert_eq!(final_path(&checked).map(|p| p.to_lowercase()), Some(app.to_string_lossy().to_lowercase()));
+        // Jiný program položku mezitím nevymění
+        assert!(std::fs::rename(&app, root.join("vendor").join("jinam")).is_err());
+        let sid = crate::startup::current_user_sid().unwrap();
+        let aside = move_aside(checked, &app, &format!("D:P(A;OICI;FA;;;{sid})")).unwrap();
+        // … a co na její místo vznikne potom, se nesmaže
+        std::fs::create_dir(&app).unwrap();
+        assert!(aside.item.starts_with(&aside.folder) && aside.folder.parent() == app.parent());
+        assert_eq!(std::fs::read(aside.item.join("data.txt")).unwrap(), b"moje");
+        assert!(app.is_dir() && !app.join("data.txt").exists());
+        // Chráněnou složku do konce mazání nikdo nepřejmenuje, položku z ní ale smazat jde
+        assert!(std::fs::rename(&aside.folder, root.join("vendor").join("jinam")).is_err());
+        std::fs::rename(&aside.item, root.join("kos")).unwrap();
+        drop(aside.held);
+        std::fs::remove_dir(&aside.folder).unwrap();
+
+        // Odkaz na konci cesty i cesta přes odkaz (skutečná cesta nesouhlasí)
+        let link = root.join("odkaz");
+        let mut mklink = hidden_command(&system_tool("cmd.exe").to_string_lossy());
+        mklink.args(["/D", "/C", "mklink", "/J"]).arg(&link).arg(root.join("vendor"));
+        assert!(mklink.status().unwrap().success());
+        assert!(open_checked(&link).is_err() && open_checked(&link.join("app")).is_err());
+        assert!(open_checked(&root.join("neni")).is_err());
+        // Dočasnou složku uživatele může vyměnit i běžný program, složku Windows ne
+        assert!(!crate::admin_task::acl::irreplaceable(&app));
+        assert!(crate::admin_task::acl::irreplaceable(&system_tool("WindowsPowerShell")));
+        let _ = std::fs::remove_dir(&link);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

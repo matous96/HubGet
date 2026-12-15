@@ -115,6 +115,11 @@ export interface AutoUpdatesSettings {
   wakeSleepAfter: boolean;
   /** Úloha Plánovače úloh je vytvořená (po vypnutí ji WakeTaskSync smaže i po restartu). */
   wakeRegistered: boolean;
+  /** Automaticky uvolňovat aplikace nespuštěné `autoOffloadMonths` měsíců (components/home/AutoOffload). */
+  autoOffload: boolean;
+  autoOffloadMonths: number;
+  /** Poslední kontrola automatického uvolnění (ISO) – jednou denně. */
+  lastAutoOffload: string | null;
   /** Varovat, když se mezi nainstalovanou a novou verzí změní server instalátoru (winget); automaticky takovou aktualizaci neinstalovat. */
   warnHostChange: boolean;
   /** Na stránce aktualizací předem zaškrtnout všechny aktualizace. */
@@ -184,6 +189,9 @@ export const useAutoUpdates = create<AutoUpdatesState>()(
       wakeTime: "03:00",
       wakeSleepAfter: true,
       wakeRegistered: false,
+      autoOffload: false,
+      autoOffloadMonths: 6,
+      lastAutoOffload: null,
       warnHostChange: true,
       preselectUpdates: false,
       checking: false,

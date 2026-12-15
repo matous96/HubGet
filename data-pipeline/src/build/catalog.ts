@@ -493,7 +493,9 @@ type Brief = Pick<WingetManifest, "ShortDescription" | "Tags" | "Publisher" | "I
   fileExtensions?: string[];
 };
 
-const homepageOf = (r: AppRecord, m: WingetManifest | null) => m?.PackageUrl ?? m?.PublisherUrl ?? r.choco?.projectUrl ?? r.scoop?.homepage ?? null;
+/** Web aplikace – jen http(s); manifesty občas mají file://, ftp:// nebo překlep. */
+const homepageOf = (r: AppRecord, m: WingetManifest | null) =>
+  [m?.PackageUrl, m?.PublisherUrl, r.choco?.projectUrl, r.scoop?.homepage].find((url) => !!url && /^https?:\/\//i.test(url)) ?? null;
 
 const publisherOf = (r: AppRecord, m: WingetManifest | null, brief: Brief | undefined) =>
   m?.Publisher ?? brief?.Publisher ?? (r.winget ? publisherFromId(r.winget.id) : (r.choco?.authors ?? ""));

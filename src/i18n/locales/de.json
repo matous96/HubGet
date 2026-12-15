@@ -81,16 +81,11 @@
     }
   },
   "safe": {
-    "apps": "Sichere Installation aus der offiziellen Quelle {{source}} · geprüftes Installationsprogramm, ohne Viren",
+    "apps": "Geprüftes Installationsprogramm aus der offiziellen Quelle {{source}}",
     "dev": "Direkt aus der offiziellen Registry {{source}} installiert, unverändert",
     "how": "Wie funktioniert das?",
-    "hashVerified": "SHA-256 geprüft",
-    "hashHint": "Prüfsumme des Installationsprogramms für Version {{version}} aus dem Manifest von {{source}}:\n{{hash}}\n\nHubGet vergleicht das heruntergeladene Installationsprogramm vor dem Start mit dieser Prüfsumme, und {{source}} prüft sie erneut – stimmt sie nicht überein, startet die Installation nicht. Klicken Sie, um die Prüfsumme zu kopieren.",
-    "hashByManager": "SHA-256 von {{source}} geprüft",
-    "hashByManagerHint": "Vor der Installation vergleicht {{source}} die Prüfsumme des heruntergeladenen Installationsprogramms mit der im Manifest – stimmt sie nicht überein, startet die Installation nicht.",
     "hashOff": "SHA-256-Prüfung aus",
-    "hashOffHint": "In den Installationsoptionen ist das Überspringen der Prüfsumme aktiviert – das Installationsprogramm wird nicht geprüft. Nur für veraltete Manifeste verwenden.",
-    "hashCopied": "SHA-256-Prüfsumme kopiert"
+    "hashOffHint": "In den Installationsoptionen ist das Überspringen der Prüfsumme aktiviert – das Installationsprogramm wird nicht geprüft. Nur für veraltete Manifeste verwenden."
   },
   "nav": {
     "home": "Start",
@@ -106,11 +101,13 @@
     "bundles": "Paketsammlungen",
     "startup": "Autostart",
     "publish": "Veröffentlichen",
-    "about": "Über HubGet",
     "overview": "PC-Übersicht",
     "new": "Neu im Katalog",
     "newPc": "Neuer PC",
-    "previous": "Früher installiert"
+    "previous": "Früher installiert",
+    "editorsChoice": "Empfehlungen der Redaktion",
+    "more": "Mehr",
+    "less": "Weniger"
   },
   "startup": {
     "title": "Autostart",
@@ -550,7 +547,9 @@
     "updateFailed": "Die Suche nach Updates ist fehlgeschlagen.",
     "help": "Hilfe",
     "about": "Über",
-    "latest": "Neueste"
+    "latest": "Neueste",
+    "language": "Sprache und Darstellung",
+    "publish": "App veröffentlichen"
   },
   "whatsNewDialog": {
     "title": "Neu in HubGet",
@@ -648,7 +647,9 @@
       "unsigned": "Das Installationsprogramm ist nicht digital signiert.",
       "finishingUpdate": "Die neue Version ({{detail}}) wartet, bis die App geschlossen wird – HubGet schließt sie und schließt das Update sofort ab, ohne Neustart.",
       "scanClean": "Microsoft Defender hat im Installer nichts gefunden.",
-      "scanUnavailable": "Der Installer ließ sich nicht mit Microsoft Defender prüfen ({{detail}}) – vermutlich ist ein anderes Virenschutzprogramm aktiv."
+      "scanUnavailable": "Der Installer ließ sich nicht mit Microsoft Defender prüfen ({{detail}}) – vermutlich ist ein anderes Virenschutzprogramm aktiv.",
+      "installerArgsDropped": "Installationsparameter, die HubGet nicht kennt, wurden nicht verwendet: {{detail}}. Eigene Parameter lassen sich in Einstellungen → Administratorrechte erlauben.",
+      "chocoUnprotected": "Chocolatey wurde nicht als Administrator ausgeführt – auch andere Programme können in seinen Ordner schreiben ({{detail}})."
     },
     "phase": {
       "queued": "Wartet in der Warteschlange…",
@@ -692,7 +693,7 @@
       },
       "add": {
         "q": "Eine App oder Quelle fehlt. Wie füge ich sie hinzu?",
-        "a": "Apps gelangen über die Repositorys der Paketmanager in HubGet – wie, steht auf der Seite <publish>Veröffentlichen</publish>. Eine neue Paketquelle können Sie über die Schaltfläche „Quelle hinzufügen“ in der Seitenleiste vorschlagen."
+        "a": "Apps gelangen über die Repositorys der Paketmanager in HubGet – wie, steht auf der Seite <publish>Veröffentlichen</publish>. Eine neue Paketquelle können Sie über die Schaltfläche „Quelle hinzufügen“ in der Seitenleiste (Paketquellen) vorschlagen."
       }
     },
     "contactTitle": "Immer noch nicht weiter?",
@@ -858,7 +859,8 @@
     "fromRepo": "Mehr in den Repositorys der Paketmanager",
     "searchingRepo": "Repositorys der aktivierten Paketmanager werden durchsucht…",
     "empty": "Nichts gefunden. Versuchen Sie einen anderen Begriff.",
-    "typeToSearch": "Beginnen Sie zu tippen – die Ergebnisse erscheinen sofort."
+    "typeToSearch": "Beginnen Sie zu tippen – die Ergebnisse erscheinen sofort.",
+    "didYouMean": "Meinten Sie <link>{{suggestion}}</link>?"
   },
   "home": {
     "greeting": "Apps entdecken",
@@ -1204,7 +1206,7 @@
     },
     "filter": {
       "title": "Nach Quelle filtern",
-      "text": "Nur Apps aus WinGet? Klicken Sie in der Seitenleiste auf die Quelle – Katalog, Suche und Installationen beschränken sich darauf.",
+      "text": "Nur Apps aus WinGet? Klicken Sie in der Seitenleiste unter Paketquellen auf die Quelle – Katalog, Suche und Installationen beschränken sich darauf.",
       "point1": "Eine Leiste oben zeigt, dass der Filter aktiv ist",
       "point2": "Erneut klicken oder „Alle Quellen anzeigen“ hebt ihn auf",
       "point3": "Funktioniert auch für Paketmanager für Entwickler"
@@ -1232,7 +1234,7 @@
       "point1": "Auswirkung jedes Eintrags auf den Start",
       "point2": "Profilexport als JSON oder lesbare HTML-Seite",
       "point3": "Der Import installiert fehlende Apps mit einem Klick",
-      "where": "Zu finden in der Seitenleiste (Autostart) und unter Einstellungen → Sicherung und Katalog."
+      "where": "Zu finden in der Seitenleiste (Bibliothek → Autostart) und unter Einstellungen → Sicherung und Katalog."
     },
     "mock": {
       "install": "Installieren",
@@ -1255,7 +1257,8 @@
   "hostChange": {
     "title": "Das Installationsprogramm der neuen Version kommt von einem anderen Host: {{from}} → {{to}}",
     "text": "Prüfen Sie vor dem Update auf {{version}}, ob die neue Adresse vertrauenswürdig ist – ein Hostwechsel kann ein gekapertes Paket bedeuten. Automatische Updates überspringen diese Version.",
-    "skipped": "Das Update auf {{version}} wurde nicht automatisch installiert: Das Installationsprogramm kommt von einem anderen Host ({{from}} → {{to}}). Prüfen Sie es auf der Seite der App und aktualisieren Sie manuell, wenn alles in Ordnung ist."
+    "skipped": "Das Update auf {{version}} wurde nicht automatisch installiert: Das Installationsprogramm kommt von einem anderen Host ({{from}} → {{to}}). Prüfen Sie es auf der Seite der App und aktualisieren Sie manuell, wenn alles in Ordnung ist.",
+    "badge": "Anderer Host"
   },
   "devSource": {
     "missing": "{{source}} ist nicht installiert",
@@ -1294,7 +1297,6 @@
       }
     },
     "contact": "Schreiben Sie uns",
-    "language": "Sprache: {{language}}",
     "translate": "Helfen Sie bei der Übersetzung in weitere Sprachen",
     "sources": "Paketquellen",
     "off": "aus",
@@ -1305,9 +1307,6 @@
     "devHint": "Für Entwickler: Fügen Sie eine Quelle hinzu, indem Sie die Schnittstelle PackageManager implementieren.",
     "suggest": "Quelle auf GitHub vorschlagen",
     "manage": "Quellen verwalten"
-  },
-  "banner": {
-    "updated": "Aktualisiert {{date}}"
   },
   "appLook": {
     "button": "Aussehen anpassen",
@@ -1332,9 +1331,6 @@
     "settingsCount_one": "{{count}} App",
     "settingsCount_other": "{{count}} Apps",
     "settingsReset": "Alle zurücksetzen"
-  },
-  "stats": {
-    "sidebar": "{{formatted}} Apps"
   },
   "sources": {
     "group": {
@@ -1367,7 +1363,6 @@
     "sample": "Beispieldaten",
     "ratingsCount": "{{formatted}} Bewertungen",
     "statRatings": "{{formatted}} Bewertungen",
-    "mostHelpful": "Hilfreichste Rezensionen",
     "noReviews": "Noch keine Rezensionen. Schreiben Sie die erste!",
     "rateByClick": "Zum Bewerten tippen:",
     "starLabel_one": "{{count}} Stern",
@@ -1400,7 +1395,32 @@
       "offensive": "Beleidigend",
       "offtopic": "Nicht zur App",
       "other": "Anderer Grund"
-    }
+    },
+    "listTitle": "Rezensionen",
+    "listTitleStars_one": "Rezensionen mit {{count}} Stern",
+    "listTitleStars_other": "Rezensionen mit {{count}} Sternen",
+    "showAll": "Alle anzeigen",
+    "sortLabel": "Rezensionen sortieren",
+    "sort": {
+      "recent": "Neueste",
+      "favorable": "Positivste",
+      "critical": "Kritischste",
+      "helpful": "Hilfreichste"
+    },
+    "noneWithStars_one": "Unter den neuesten Rezensionen hat keine {{count}} Stern.",
+    "noneWithStars_other": "Unter den neuesten Rezensionen hat keine {{count}} Sterne.",
+    "filterLabel": "Rezensionen nach Bewertung filtern",
+    "ratingsN_one": "{{count}} Bewertung",
+    "ratingsN_other": "{{count}} Bewertungen",
+    "filterStars_one": "{{count}} Stern – {{ratings}}",
+    "filterStars_other": "{{count}} Sterne – {{ratings}}",
+    "helpfulFailed": "Die Stimme konnte nicht gespeichert werden.",
+    "helpfulAsk": "War diese Rezension hilfreich?",
+    "helpfulYes": "Ja",
+    "helpfulCount_one": "1 Person fand das hilfreich",
+    "helpfulCount_other": "{{count}} Personen fanden das hilfreich",
+    "helpfulMine_one": "Ihre Rezension hat 1 Person geholfen",
+    "helpfulMine_other": "Ihre Rezension hat {{count}} Personen geholfen"
   },
   "appScreenshots": {
     "add": "Screenshot hinzufügen",
@@ -1473,17 +1493,12 @@
     "updating_one": "{{count}} App wird aktualisiert…",
     "updating_other": "{{count}} Apps werden aktualisiert…",
     "showUpdates": "Anzeigen",
-    "management": "Verwaltung",
-    "managed": "HubGet verwaltet {{managed}} von {{total}} Apps",
-    "showInstalled": "Installierte Apps",
     "quickActions": "Schnellaktionen"
   },
   "profile": {
     "defaultName": "Mein PC – {{date}}",
     "export": "Profil exportieren",
     "exportHint": "{{count}} Apps für einen neuen PC sichern",
-    "exportWinget": "Für WinGet exportieren (.json)",
-    "exportHtml": "Als Seite exportieren (.html)",
     "exportedTo_one": "Liste mit {{count}} App gespeichert: {{path}}",
     "exportedTo_other": "Liste mit {{count}} Apps gespeichert: {{path}}",
     "import": "Profil importieren",
@@ -1504,7 +1519,12 @@
     "applySettingsHint_one": "Ignorierte, verschobene und automatische Updates aus dem Profil ({{count}} Eintrag). Ihre aktuellen Einstellungen bleiben erhalten.",
     "applySettingsHint_other": "Ignorierte, verschobene und automatische Updates aus dem Profil ({{count}} Einträge). Ihre aktuellen Einstellungen bleiben erhalten.",
     "settingsApplied_one": "{{count}} Update-Einstellung übernommen",
-    "settingsApplied_other": "{{count}} Update-Einstellungen übernommen"
+    "settingsApplied_other": "{{count}} Update-Einstellungen übernommen",
+    "remoteTitle": "Installation von einem anderen PC",
+    "remoteText": "{{device}} in Ihrem Konto hat diese Apps zur Installation gesendet. Wenn Sie das nicht waren, lehnen Sie ab und ändern Sie das Passwort des Kontos, mit dem Sie sich anmelden.",
+    "decline": "Ablehnen",
+    "asAdmin": "als Administrator",
+    "pinned": "Werden nicht mehr aktualisiert: {{names}}"
   },
   "cleanup": {
     "title": "System bereinigen",
@@ -1712,7 +1732,6 @@
   },
   "installed": {
     "title": "Installiert",
-    "subtitle": "Apps und Tools, die von WinGet, Chocolatey, Scoop und Paketmanagern für Entwickler verwaltet werden",
     "all": "Alle",
     "updates": "Verfügbare Updates",
     "updateAll": "Alle aktualisieren",
@@ -1814,7 +1833,7 @@
     "importButton": "Datei wählen…",
     "globalShortcut": "Tastenkürzel Win+Umschalt+H",
     "globalShortcutHint": "Öffnet HubGet von überall mit dem Cursor in der Suche – auch wenn es im Infobereich versteckt ist.",
-    "globalShortcutTaken": "Win+Umschalt+H lässt sich nicht aktivieren – vermutlich nutzt ein anderes Programm das Kürzel ({{error}}).",
+    "globalShortcutTaken": "Win+Umschalt+H lässt sich nicht aktivieren – vermutlich nutzt ein anderes Programm das Kürzel.",
     "cliCommand": "Befehl hubget im Terminal",
     "cliCommandHint": "Geben Sie in der Eingabeaufforderung oder in PowerShell z. B. hubget install vlc, hubget update oder hubget help ein. HubGet führt den Befehl aus und zeigt den Fortschritt in der App.",
     "cliCommandFailed": "Der Befehl hubget ließ sich nicht aktivieren: {{error}}",
@@ -1909,12 +1928,11 @@
     "ageState": "Das Update auf {{version}} wird am {{date}} angeboten (Mindestalter)",
     "stuckState": "Das Update auf {{version}} wurde wiederholt nicht übernommen – wird nicht angeboten",
     "selfState": "Die App aktualisiert sich selbst – das Update auf {{version}} wird nicht über den Paketmanager angeboten",
-    "snooze": "Update verschieben",
     "snoozeWeek": "Update um eine Woche verschieben",
     "snoozeFor": {
-      "1": "Um 1 Tag",
-      "7": "Um 1 Woche",
-      "30": "Um 1 Monat"
+      "1": "Um 1 Tag verschieben",
+      "7": "Um 1 Woche verschieben",
+      "30": "Um 1 Monat verschieben"
     },
     "skipped": "{{name}} – Version {{version}} wird nicht angeboten",
     "locked": "{{name}} – Updates werden ignoriert, bleibt auf Version {{version}}",
@@ -1926,7 +1944,8 @@
     "lockedAll": "Updates werden ignoriert",
     "skippedVersion": "Übersprungene Version {{version}}",
     "snoozedUntil": "Verschoben bis {{date}}",
-    "selfWaitState": "Aktualisiert sich selbst – HubGet bietet {{version}} am {{date}} an, falls sie sich bis dahin nicht aktualisiert"
+    "selfWaitState": "Aktualisiert sich selbst – HubGet bietet {{version}} am {{date}} an, falls sie sich bis dahin nicht aktualisiert",
+    "rules": "Update-Regeln"
   },
   "toast": {
     "installDone": "{{name}} – installiert ({{source}})",
@@ -2038,7 +2057,8 @@
     "signerChanged": "Das Installationsprogramm der neuen Version wurde von jemand anderem signiert als zuletzt ({{detail}}) – HubGet hat es nicht gestartet. Details in den App-Details.",
     "signatureMissing": "Frühere Installationsprogramme signierte „{{detail}}“, dieses hat keine digitale Signatur – HubGet hat es nicht gestartet.",
     "signatureInvalid": "Die digitale Signatur passt nicht zum Inhalt des Installationsprogramms – die Datei wurde nach dem Signieren verändert. HubGet hat sie nicht gestartet.",
-    "threatFound": "Microsoft Defender hat im Installer eine Bedrohung gefunden ({{detail}}) – HubGet hat ihn nicht gestartet."
+    "threatFound": "Microsoft Defender hat im Installer eine Bedrohung gefunden ({{detail}}) – HubGet hat ihn nicht gestartet.",
+    "signatureUnverified": "HubGet konnte das Installationsprogramm nicht selbst herunterladen und prüfen, wer es signiert hat (bisher „{{detail}}“), und hat es deshalb nicht gestartet. Versuchen Sie es später oder erlauben Sie es in den App-Details."
   },
   "managerError": {
     "failed": "{{name}} wurde mit Fehler {{code}} beendet",
@@ -2058,7 +2078,8 @@
     "close": "Schließen",
     "back": "Zurück",
     "forward": "Vorwärts",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "seeAll": "Alle anzeigen"
   },
   "accent": {
     "label": "Akzentfarbe",
@@ -2271,7 +2292,8 @@
     "restorePointName": "HubGet - vor dem Update aller Apps",
     "foundSecurity": "Sicherheitsupdates ({{security}} von {{total}}): {{names}}",
     "selfUpdatingWait": "Selbstaktualisierenden Apps Zeit geben",
-    "selfUpdatingWaitHint": "Chrome, Firefox, Steam, Discord und andere haben einen eigenen Updater. HubGet zählt ihre Updates nicht mit und bietet sie erst nach {{days}} Tagen an (Sicherheitsupdates nach {{securityDays}} Tagen), falls sie sich bis dahin nicht selbst aktualisiert haben."
+    "selfUpdatingWaitHint": "Chrome, Firefox, Steam, Discord und andere haben einen eigenen Updater. HubGet zählt ihre Updates nicht mit und bietet sie erst nach {{days}} Tagen an (Sicherheitsupdates nach {{securityDays}} Tagen), falls sie sich bis dahin nicht selbst aktualisiert haben.",
+    "pendingNames": "benötigen Administratorrechte: {{names}}"
   },
   "security": {
     "warningTitle": "Achtung!",
@@ -2280,7 +2302,7 @@
     "elevateAlways": "Bei jedem Vorgang Administratorrechte anfordern",
     "elevateAlwaysHint": "Jede Installation, jedes Update und jede Deinstallation über WinGet und Chocolatey läuft mit Administratorrechten (UAC-Abfrage). Scoop läuft immer ohne sie.",
     "elevateOnce": "Administratorrechte nur einmal anfordern",
-    "elevateOnceHint": "Nach der ersten UAC-Bestätigung läuft der erhöhte HubGet-Helfer bis zum Beenden der App weiter, und weitere Vorgänge werden ohne Nachfrage erhöht. Er nimmt nur Installationen per ID aus offiziellen Quellen an – alles andere erfordert weiterhin UAC.",
+    "elevateOnceHint": "Nach der ersten UAC-Bestätigung läuft der erhöhte HubGet-Helfer weiter, und weitere Vorgänge werden ohne Nachfrage erhöht. Nach 15 Minuten Inaktivität endet er und HubGet fragt erneut. Er nimmt nur Installationen per ID aus offiziellen Quellen an – alles andere erfordert weiterhin UAC.",
     "elevationProhibited": "Jede Rechteerhöhung über HubGet Elevator oder Gsudo verbieten",
     "elevationProhibitedHint": "Diese Option wird Probleme verursachen. Jeder Vorgang, der sich nicht selbst erhöhen kann, schlägt fehl.",
     "broker": "Paketvorgänge an den Broker Devolutions Agent delegieren",
@@ -2399,9 +2421,9 @@
     "nowInstallable": "{{name}} lässt sich jetzt über HubGet installieren – mit einem Klick, inklusive Updates."
   },
   "unused": {
-    "lastUsed": "Zuletzt geöffnet {{when}}",
+    "lastUsed": "Zuletzt {{when}}",
     "never": "Seit der Installation nicht geöffnet",
-    "intro": "Apps, die Sie seit über {{days}} Tagen nicht geöffnet haben (laut Windows) – sie laufen nicht und starten nicht bei der Anmeldung. Sie belegen Speicherplatz; wählen Sie sie aus und deinstallieren Sie sie über die Leiste unten.",
+    "intro": "Seit über {{days}} Tagen nicht geöffnet (laut Windows).",
     "selectAll": "Alle auswählen",
     "none": "Sie haben alle Apps in den letzten {{days}} Tagen benutzt – hier ist nichts ungenutzt.",
     "totalSize": "Zusammen belegen sie {{size}}."
@@ -2428,10 +2450,12 @@
     "remoteUpdate_one": "{{device}} hat ein Update angefordert – {{count}} App wird aktualisiert.",
     "remoteUpdate_other": "{{device}} hat ein Update angefordert – {{count}} Apps werden aktualisiert.",
     "remoteUpdateNone": "{{device}} hat ein Update angefordert – hier ist schon alles aktuell.",
-    "remoteInstall_one": "{{device}} hat {{count}} App zur Installation gesendet: {{names}}.",
-    "remoteInstall_other": "{{device}} hat {{count}} Apps zur Installation gesendet: {{names}}.",
+    "remoteInstall_one": "{{device}} hat {{count}} App zur Installation gesendet: {{names}}. Bestätigen Sie die Installation im HubGet-Fenster.",
+    "remoteInstall_other": "{{device}} hat {{count}} Apps zur Installation gesendet: {{names}}. Bestätigen Sie die Installation im HubGet-Fenster.",
     "remoteInstallPresent": "{{name}}: {{device}} hat sie zur Installation gesendet, sie ist aber schon hier.",
-    "remoteInstallUnavailable": "{{name}}: {{device}} hat sie zur Installation gesendet, aber keine aktivierte Quelle kann sie hier installieren."
+    "remoteInstallUnavailable": "{{name}}: {{device}} hat sie zur Installation gesendet, aber keine aktivierte Quelle kann sie hier installieren.",
+    "acceptSetting": "Apps anbieten, die andere PCs senden",
+    "acceptHint": "Wenn Sie auf einem anderen PC in Ihrem Konto „Auf anderem PC installieren“ wählen, bietet HubGet die App hier an. Installiert wird sie erst nach Ihrer Bestätigung."
   },
   "eol": {
     "title_one": "{{count}} Programm ohne Sicherheitsupdates",
@@ -2446,9 +2470,6 @@
     "title_one": "{{count}} App ist doppelt installiert",
     "title_other": "{{count}} Apps sind doppelt installiert",
     "text": "Dieselbe App aus zwei Quellen – sie belegt doppelt Platz und wird getrennt aktualisiert. Wenn Sie eine Installation nicht brauchen, öffnen und deinstallieren Sie sie."
-  },
-  "updates": {
-    "whatsNew": "Neuerungen: {{text}}"
   },
   "weekly": {
     "message": "Diese Woche: {{parts}}.",
@@ -2465,7 +2486,6 @@
   },
   "overview": {
     "title": "PC-Übersicht",
-    "subtitle": "Was auf diesem PC installiert ist, wie viel Platz es belegt und was sich aufräumen lässt.",
     "desktopOnly": "Die PC-Übersicht gibt es nur in der HubGet-App für Windows.",
     "apps": "Installierte Apps",
     "managed": "davon {{count}} von HubGet verwaltet",
@@ -2477,9 +2497,6 @@
     "updatedMonth_other": "{{count}} Apps in den letzten 30 Tagen aktualisiert",
     "unused": "Unbenutzt",
     "unusedHint": "seit {{days}} Tagen nicht geöffnet",
-    "eol": "Ohne Sicherheitsupdates",
-    "duplicates": "Doppelt installiert",
-    "oldest": "Am längsten installierte App: {{name}} ({{when}}).",
     "largest": "Größte Apps",
     "idleAutostart": "Starten mit Windows, werden aber nicht genutzt",
     "idleAutostartHint": "Diese Apps haben Sie seit {{days}} Tagen nicht geöffnet, trotzdem starten sie bei der Anmeldung und verlangsamen den Start. Abschalten lassen sie sich unter Autostart.",
@@ -2518,7 +2535,8 @@
     "noUpdates": "Alle Apps sind aktuell.",
     "updateQueued": "Aktualisierung aus dem Terminal: {{names}}",
     "upToDate": "Bereits aktuell: {{names}}",
-    "notInstalled": "„{{names}}“ passt nicht eindeutig zu einer installierten App."
+    "notInstalled": "„{{names}}“ passt nicht eindeutig zu einer installierten App.",
+    "confirmOutside": "{{names}} ist nicht im HubGet-Katalog – bestätigen Sie die Installation in der Liste."
   },
   "jumpList": {
     "updates": "Verfügbare Updates",
@@ -2752,8 +2770,8 @@
     "title": "Barrierefreiheit",
     "textSize": "Textgröße",
     "textSizeHint": "Vergrößert oder verkleinert Text und Bedienelemente im ganzen Fenster.",
-    "textSizeWindows": "Folgt Windows-Einstellungen → Barrierefreiheit → Textgröße (derzeit {{size}}).",
-    "textSizeSystem": "Wie Windows",
+    "textSizeWindows": "Folgt der Windows-Textgröße (derzeit {{size}}); in einem großen Fenster wächst die Oberfläche von selbst.",
+    "textSizeSystem": "Automatisch",
     "textSizeDefault": "Standard",
     "motion": "Animationen",
     "motionHint": "„Wie Windows“ folgt Windows-Einstellungen → Barrierefreiheit → Animationseffekte. „Reduzieren“ schaltet Bewegungen, Überblendungen und Übergänge in HubGet immer aus.",
@@ -2807,7 +2825,10 @@
     "changedText": "Version {{version}} signierte „{{to}}“, frühere Installationsprogramme „{{from}}“ – HubGet hat sie deshalb nicht installiert. Wenn Sie der Änderung vertrauen (Firma umbenannt, neues Zertifikat), aktualisieren Sie.",
     "missingTitle": "Das Installationsprogramm hat keine digitale Signatur",
     "missingText": "Frühere Installationsprogramme signierte „{{from}}“, Version {{version}} hat keine Signatur – HubGet hat sie deshalb nicht installiert.",
-    "trust": "Vertrauen und aktualisieren"
+    "trust": "Vertrauen und aktualisieren",
+    "unverifiedTitle": "Die Signatur des Installationsprogramms konnte nicht geprüft werden",
+    "unverifiedText": "HubGet konnte Version {{version}} nicht selbst herunterladen und daher nicht prüfen, ob sie wie bisher von „{{from}}“ signiert ist. Meist hilft ein späterer Versuch. Wenn Sie das Update erlauben, lädt WinGet es herunter und HubGet prüft die Signatur nicht.",
+    "allowOnce": "Trotzdem aktualisieren"
   },
   "abandoned": {
     "title_one": "{{count}} App wird wahrscheinlich nicht mehr entwickelt",
@@ -2872,9 +2893,9 @@
     "added": "Hinzugefügt",
     "web": "Website",
     "failed": "Fehlgeschlagen: {{error}}",
-    "thanks": "Danke! {{name}} ist jetzt unter den vorgeschlagenen Apps.",
+    "thanks": "Danke! Andere sehen {{name}}, sobald wir den Vorschlag geprüft haben.",
     "suggestTitle": "App vorschlagen",
-    "suggestText": "Welche App fehlt Ihnen in HubGet? Hat sie schon jemand vorgeschlagen, zählt Ihre Stimme dazu.",
+    "suggestText": "Welche App fehlt Ihnen in HubGet? Vorschläge werden nach einer Prüfung veröffentlicht; hat sie schon jemand vorgeschlagen, zählt Ihre Stimme dazu.",
     "send": "Vorschlagen",
     "name": "App-Name",
     "url": "Website der App (optional)",
@@ -3044,6 +3065,11 @@
       "sleep_other": "Die Updates sind fertig. Der PC wechselt in {{count}} Sekunden in den Energiesparmodus.",
       "shutdown_one": "Die Updates sind fertig. Der PC fährt in {{count}} Sekunde herunter.",
       "shutdown_other": "Die Updates sind fertig. Der PC fährt in {{count}} Sekunden herunter."
+    },
+    "short": {
+      "none": "Nichts tun",
+      "sleep": "Energie sparen",
+      "shutdown": "PC herunterfahren"
     }
   },
   "deferred": {
@@ -3073,7 +3099,8 @@
     "sizeAtLeast": "Mindestens {{size}} zum Herunterladen (bei manchen Apps ist die Größe unbekannt).",
     "sizeUnknown": "Downloadgröße unbekannt.",
     "setting": "Übersicht vor Alle aktualisieren",
-    "settingHint": "Zeigt vor einem Sammelupdate, was aktualisiert wird, von welcher auf welche Version und wie viel heruntergeladen wird – einzelne Apps lassen sich abwählen."
+    "settingHint": "Zeigt vor einem Sammelupdate, was aktualisiert wird, von welcher auf welche Version und wie viel heruntergeladen wird – einzelne Apps lassen sich abwählen.",
+    "checkingHosts": "Es wird geprüft, woher die Installationsprogramme stammen…"
   },
   "postCheck": {
     "ok": "{{name}}: Prüfung nach dem Update in Ordnung.",
@@ -3084,7 +3111,7 @@
   "sendToDevice": {
     "menu": "Auf anderem PC installieren…",
     "title": "{{name}} auf anderem PC installieren",
-    "intro": "Der PC installiert die App, sobald HubGet dort mit demselben Konto läuft.",
+    "intro": "Der PC bietet die App zur Installation an, sobald HubGet dort mit demselben Konto läuft. Die Installation muss dort bestätigt werden.",
     "present": "Schon vorhanden",
     "oldVersion": "Braucht neueres HubGet",
     "waiting": "Gesendet – wartet auf HubGet",
@@ -3226,5 +3253,137 @@
     "wrong": "Falsche PIN.",
     "wait": "Zu viele Versuche – versuchen Sie es in 30 Sekunden erneut.",
     "skipped": "{{name}}: Kindersicherung – der Vorgang im Hintergrund wurde übersprungen."
+  },
+  "publisher": {
+    "subtitle_one": "{{count}} App im Katalog",
+    "subtitle_other": "{{count}} Apps im Katalog",
+    "empty": "Der Katalog enthält keine Apps von „{{name}}“.",
+    "open": "Alle Apps von {{name}}",
+    "more": "Weitere Apps von {{name}}"
+  },
+  "autoOffload": {
+    "title": "Speicherplatz freigeben",
+    "label": "Nicht verwendete Apps automatisch auslagern",
+    "hint": "Apps, die Sie lange nicht geöffnet haben, werden deinstalliert, ihre Einstellungen behält HubGet – sie bleiben unter Früher installiert, wo ein Klick sie zurückholt. Hintergrund-Apps (Virenschutz, Synchronisierung), Entwickler- und Befehlszeilentools, Spiele, laufende Programme und Apps, die kürzlich in ihre Einstellungen geschrieben haben, werden nie ausgelagert. Die erste Prüfung erfolgt einen Tag nach dem Einschalten.",
+    "after": "Auslagern, wenn nicht geöffnet seit mehr als",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monaten",
+    "started_one": "HubGet lagert eine nicht verwendete App aus: {{names}}. Die Einstellungen bleiben gesichert; unter Früher installiert holen Sie sie zurück.",
+    "started_other": "HubGet lagert {{count}} nicht verwendete Apps aus: {{names}}. Die Einstellungen bleiben gesichert; unter Früher installiert holen Sie sie zurück.",
+    "noBackup": "{{name}}: Die Einstellungen konnten nicht gesichert werden (Fehler oder zu groß) – die App wird nicht automatisch ausgelagert.",
+    "preview_one": "Bei der nächsten Prüfung würde ausgelagert: {{names}}.",
+    "preview_other": "Bei der nächsten Prüfung würden {{count}} Apps ausgelagert: {{names}}.",
+    "previewNone": "Derzeit erfüllt keine App die Bedingungen.",
+    "previewLoading": "Ermittle, welche Apps ausgelagert würden…",
+    "trackingOff": "Windows zeichnet App-Starts nicht auf (Einstellungen → Datenschutz und Sicherheit → Allgemein → Nachverfolgen von App-Starts). HubGet erkennt daher nicht, was Sie nicht verwenden, und lagert nichts automatisch aus.",
+    "nextCheck": "Nächste Prüfung: {{when}}.",
+    "failed": "Das automatische Auslagern wurde heute übersprungen – HubGet konnte nicht ermitteln, welche Apps verwendet werden ({{error}}). Morgen wird es erneut versucht."
+  },
+  "searchFilters": {
+    "label": "Ergebnisfilter",
+    "category": "Kategorie",
+    "allCategories": "Alle Kategorien",
+    "license": "Lizenz",
+    "lic": {
+      "all": "Jede Lizenz",
+      "free": "Kostenlos",
+      "open": "Open Source"
+    },
+    "rating": "Bewertung",
+    "anyRating": "Jede Bewertung",
+    "minRating": "{{value}} ★ und mehr",
+    "decimal": ",",
+    "verified": "Nur verifizierte Herausgeber",
+    "clear": "Filter zurücksetzen",
+    "empty": "Keine App aus dem Katalog passt zu diesen Filtern.",
+    "repoHidden": "Pakete direkt aus den Paketmanagern stehen nicht im Katalog (ohne Kategorie und Lizenz) und werden bei aktivem Filter ausgeblendet.",
+    "button": "Filter"
+  },
+  "editorsChoice": {
+    "title": "Empfehlungen der Redaktion",
+    "badge": "Empfehlung der Redaktion",
+    "subtitle": "Apps, die wir empfehlen – zuverlässig, werbefrei und gut gepflegt.",
+    "empty": "Die Empfehlungen können gerade nicht angezeigt werden – der Katalog lädt noch oder ist gefiltert.",
+    "count_one": "{{count}} App",
+    "count_other": "{{count}} Apps"
+  },
+  "searchSuggest": {
+    "label": "Suchvorschläge",
+    "recent": "Letzte Suchen",
+    "clear": "Löschen",
+    "remove": "„{{query}}“ aus den letzten Suchen entfernen",
+    "trending": "Beliebt",
+    "apps": "Apps"
+  },
+  "sensors": {
+    "title": "Kamera, Mikrofon und Standort",
+    "intro": "Welche Apps sie zuletzt verwendet haben. Windows zeichnet das selbst auf, HubGet liest es nur – es wird nichts gesendet.",
+    "showSystem": "Windows-Komponenten anzeigen",
+    "loading": "Wird geladen…",
+    "cap": {
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "location": "Standort"
+    },
+    "capShort": {
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "location": "Standort"
+    },
+    "denied": "Für alle Apps ausgeschaltet",
+    "settings": "Windows-Einstellungen",
+    "none": "Noch keine App hat darauf zugegriffen.",
+    "more": "Mehr anzeigen ({{count}})",
+    "less": "Weniger anzeigen",
+    "now": "gerade jetzt",
+    "lastUsed": "Zuletzt verwendet:"
+  },
+  "myReviews": {
+    "title": "Meine Rezensionen",
+    "intro": "Alle Ihre Bewertungen und Rezensionen an einem Ort.",
+    "subtitle_one": "1 Bewertung · {{reviews}}",
+    "subtitle_other": "{{count}} Bewertungen · {{reviews}}",
+    "reviewsN_one": "1 Rezension",
+    "reviewsN_other": "{{count}} Rezensionen",
+    "signIn": "Melden Sie sich an, um alle Ihre Bewertungen und Rezensionen zu sehen.",
+    "loadFailed": "Ihre Bewertungen konnten nicht geladen werden.",
+    "empty": "Sie haben noch nichts bewertet. Eine App bewerten Sie auf ihrer Seite.",
+    "hidden": "Ausgeblendet – andere sehen sie nicht",
+    "edit": "Bearbeiten",
+    "addText": "Rezension schreiben",
+    "delete": "Löschen",
+    "deleteOf": "Bewertung von {{name}} löschen",
+    "deleted": "Bewertung gelöscht.",
+    "deleteFailed": "Die Bewertung konnte nicht gelöscht werden.",
+    "confirmTitle": "Bewertung löschen?",
+    "confirmText": "Ihre Bewertung und Rezension von {{name}} werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "confirmRating": "Ihre Bewertung von {{name}} wird gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "adminUpdates": {
+    "title": "Administratorrechte",
+    "label": "Mit Administratorrechten ohne Nachfrage aktualisieren",
+    "hint": "winget-Updates, die Administratorrechte brauchen, installiert HubGet selbst – auch automatisch im Hintergrund. Das Ein- und Ausschalten bestätigen Sie einmal in einem Windows-Dialog.",
+    "note": "So funktioniert es: HubGet kopiert einen Helfer nach „Programme“ und legt dafür in der Aufgabenplanung eine Aufgabe an, die unter dem Systemkonto läuft. Der Helfer nimmt nur winget-Updates an – per ID, aus der offiziellen Quelle, ohne eigene Parameter – und nur für Apps, die für alle Benutzer in Ordnern installiert sind, die nur Administratoren ändern können. Alles andere (Installationen, Deinstallationen, Chocolatey, nur für Sie oder in anderen Ordnern installierte Apps) fragt weiterhin. Ein anderes Programm unter Ihrem Konto könnte darüber höchstens ein Update einer installierten App starten. Schalten Sie die Option vor der Deinstallation von HubGet aus.",
+    "notAdmin": "Ihr Windows-Konto ist kein Administrator – diese Option ist nicht verfügbar.",
+    "enabled": "winget-Updates, die Administratorrechte brauchen, laufen jetzt ohne Nachfrage – auch die, die auf Bestätigung warten (beim nächsten automatischen Update).",
+    "disabled": "Die Administrator-Aufgabe wurde gelöscht.",
+    "declined": "Sie haben den Windows-Dialog geschlossen – nichts wurde geändert.",
+    "failed": "Fehlgeschlagen: {{error}}",
+    "missing": "Der Helfer in „Programme“ fehlt – Updates mit Administratorrechten warten wieder auf Bestätigung.",
+    "repair": "Neu anlegen",
+    "outdated": "Der Helfer stammt aus HubGet {{version}}. Aktualisieren Sie ihn, damit er die Korrekturen dieser Version hat.",
+    "refresh": "Aktualisieren",
+    "prohibitedInstalled": "Die Rechteerhöhung ist untersagt, der Helfer für Updates ohne Nachfrage ist aber noch installiert – schalten Sie ihn aus.",
+    "turnOff": "Ausschalten",
+    "pendingLink": "Nächstes Mal ohne Nachfrage…"
+  },
+  "tips": {
+    "title": "Empfehlungen",
+    "vulnerable": "bekannte Sicherheitslücke: {{n}}",
+    "eol": "ohne Sicherheitsupdates: {{n}}",
+    "duplicates": "doppelt installiert: {{n}}",
+    "adopt": "verwaltbar: {{n}}",
+    "abandoned": "nicht mehr entwickelt: {{n}}",
+    "urgent": "Sicherheitswarnungen"
   }
 }

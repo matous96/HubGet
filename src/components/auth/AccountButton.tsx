@@ -1,4 +1,4 @@
-import { CloudOff, LogIn, LogOut, RefreshCw, Settings } from "lucide-react";
+import { CloudOff, LogIn, LogOut, MessageSquareText, RefreshCw, Settings } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -104,6 +104,14 @@ export function AccountButton() {
               >
                 <Settings className="size-4 text-muted" />
                 {t("nav.settings")}
+              </Link>
+              <Link
+                to="/my-reviews"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface-2"
+              >
+                <MessageSquareText className="size-4 text-muted" />
+                {t("myReviews.title")}
               </Link>
               <button
                 type="button"

@@ -1,21 +1,28 @@
 import {
   CircleQuestionMark,
+  Code,
   Ellipsis,
   History,
   Info,
+  Languages,
   Loader2,
+  Mail,
   Megaphone,
   RefreshCw,
   SquareTerminal,
+  Upload,
   type LucideIcon,
 } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Modal } from "@/components/ui/Modal";
+import { CONTACT_PATH, GITHUB_URL } from "@/config";
 import { CHANGELOG } from "@/data/changelog";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useMenu } from "@/hooks/useMenu";
+import { isTauri } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { APP_VERSION } from "@/services/updates";
 import { useAppUpdate } from "@/store/appUpdate";
@@ -24,7 +31,8 @@ import { ReleaseList } from "./ReleaseList";
 
 /**
  * Nabídka „…“ vedle Nastavení (po vzoru UniGetUI): protokoly a historie,
- * verze, poznámky k vydání, kontrola aktualizací, nápověda a O aplikaci.
+ * verze, poznámky k vydání, kontrola aktualizací, jazyk, publikování, zdrojový kód,
+ * nápověda, kontakt a O aplikaci.
  */
 export function AppMenu() {
   const { t } = useTranslation();
@@ -35,7 +43,7 @@ export function AppMenu() {
   const [checking, setChecking] = useState(false);
   const checkAppUpdate = useAppUpdate((s) => s.check);
   const root = useRef<HTMLDivElement>(null);
-  useDismiss(root, open, () => setOpen(false));
+  useMenu(root, open, () => setOpen(false));
 
   const go = (path: string) => {
     setOpen(false);
@@ -100,7 +108,20 @@ export function AppMenu() {
               disabled={checking}
             />
             <Separator />
+            <MenuItem icon={Languages} label={t("menu.language")} onClick={() => go("/settings?section=appearance")} />
+            <MenuItem icon={Upload} label={t("menu.publish")} onClick={() => go("/publish")} />
+            <MenuItem
+              icon={Code}
+              label={t("community.openSourceInfo.github")}
+              onClick={() => {
+                setOpen(false);
+                if (isTauri()) void openUrl(GITHUB_URL);
+                else window.open(GITHUB_URL, "_blank", "noreferrer");
+              }}
+            />
+            <Separator />
             <MenuItem icon={CircleQuestionMark} label={t("menu.help")} onClick={() => go("/help")} />
+            <MenuItem icon={Mail} label={t("community.contact")} onClick={() => go(CONTACT_PATH)} />
             <MenuItem icon={Info} label={t("menu.about")} onClick={() => go("/about")} />
           </motion.div>
         )}
@@ -130,7 +151,7 @@ function MenuItem({
       role="menuitem"
       disabled={disabled}
       onClick={onClick}
-      className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface-2 disabled:cursor-default disabled:text-muted disabled:hover:bg-transparent"
+      className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:text-muted disabled:hover:bg-transparent"
     >
       <Icon className={cn("size-[18px] shrink-0 text-muted", spin && "animate-spin")} />
       {label}

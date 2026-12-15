@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useInstalled } from "@/hooks/usePackages";
+import { MoreGroup, MoreItem } from "@/components/ui/MoreMenu";
 import { isTauri } from "@/lib/tauri";
 import { useAutoUpdates } from "@/store/autoUpdates";
 import { useJobs } from "@/store/jobs";
@@ -47,11 +48,28 @@ export function FailedRetryBanner() {
 
 const ACTIONS: AfterBatchAction[] = ["none", "sleep", "shutdown"];
 
-export function AfterBatchSelect() {
+/** Totéž jako položky nabídky ⋯ (Nainstalované). */
+export function AfterBatchItems() {
   const { t } = useTranslation();
   const action = useAfterBatch((s) => s.action);
   const setAction = useAfterBatch((s) => s.setAction);
   if (!isTauri()) return null;
+  return (
+    <>
+      <MoreGroup>{t("afterBatch.label")}</MoreGroup>
+      {ACTIONS.map((a) => (
+        <MoreItem key={a} label={t(`afterBatch.short.${a}`)} checked={action === a} onClick={() => setAction(a)} />
+      ))}
+    </>
+  );
+}
+
+/** Vidět jen se zvoleným uspáním či vypnutím – ať se počítač po aktualizaci nevypne nečekaně. */
+export function AfterBatchSelect() {
+  const { t } = useTranslation();
+  const action = useAfterBatch((s) => s.action);
+  const setAction = useAfterBatch((s) => s.setAction);
+  if (!isTauri() || action === "none") return null;
   return (
     <label className="inline-flex items-center gap-2 text-sm text-muted">
       <Power className="size-4" />

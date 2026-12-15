@@ -81,16 +81,11 @@
     }
   },
   "safe": {
-    "apps": "Bezpečná instalace z oficiálního zdroje {{source}} · ověřený instalátor, bez virů",
+    "apps": "Ověřený instalátor z oficiálního zdroje {{source}}",
     "dev": "Instalace přímo z oficiálního registru {{source}}, bez úprav",
     "how": "Jak to funguje?",
-    "hashVerified": "SHA-256 ověřen",
-    "hashHint": "Kontrolní součet instalátoru verze {{version}} z manifestu {{source}}:\n{{hash}}\n\nHubGet stažený instalátor před spuštěním porovná s tímto součtem a {{source}} ho ověří znovu – když nesouhlasí, instalace se nespustí. Kliknutím součet zkopírujete.",
-    "hashByManager": "SHA-256 ověří {{source}}",
-    "hashByManagerHint": "{{source}} před instalací porovná kontrolní součet staženého instalátoru se součtem z manifestu – když nesouhlasí, instalace se nespustí.",
     "hashOff": "Kontrola SHA-256 vypnutá",
-    "hashOffHint": "V Možnostech instalace je zapnuté přeskočení kontrolního součtu – instalátor se neověří. Používejte jen u zastaralých manifestů.",
-    "hashCopied": "Kontrolní součet SHA-256 zkopírován"
+    "hashOffHint": "V Možnostech instalace je zapnuté přeskočení kontrolního součtu – instalátor se neověří. Používejte jen u zastaralých manifestů."
   },
   "nav": {
     "home": "Domů",
@@ -106,11 +101,13 @@
     "bundles": "Sady balíčků",
     "startup": "Po spuštění",
     "publish": "Publikovat",
-    "about": "O HubGetu",
     "overview": "Přehled počítače",
     "new": "Nově v katalogu",
     "newPc": "Nový počítač",
-    "previous": "Dříve nainstalované"
+    "previous": "Dříve nainstalované",
+    "editorsChoice": "Výběr redakce",
+    "more": "Další",
+    "less": "Méně"
   },
   "startup": {
     "title": "Po spuštění",
@@ -572,7 +569,9 @@
     "updateFailed": "Aktualizace se nepodařilo zkontrolovat.",
     "help": "Nápověda",
     "about": "O aplikaci",
-    "latest": "Nejnovější"
+    "latest": "Nejnovější",
+    "language": "Jazyk a vzhled",
+    "publish": "Publikovat aplikaci"
   },
   "whatsNewDialog": {
     "title": "Co je nového v HubGetu",
@@ -678,7 +677,9 @@
       "unsigned": "Instalátor není digitálně podepsaný.",
       "finishingUpdate": "Nová verze ({{detail}}) čeká, až se aplikace zavře – HubGet ji zavře a aktualizaci dokončí hned, bez restartu.",
       "scanClean": "Microsoft Defender v instalátoru nic nenašel.",
-      "scanUnavailable": "Instalátor nešlo prověřit Microsoft Defenderem ({{detail}}) – nejspíš je zapnutý jiný antivirus."
+      "scanUnavailable": "Instalátor nešlo prověřit Microsoft Defenderem ({{detail}}) – nejspíš je zapnutý jiný antivirus.",
+      "installerArgsDropped": "Parametry instalátoru, které HubGet nezná, se nepoužily: {{detail}}. Vlastní parametry jde povolit v Nastavení → Oprávnění správce.",
+      "chocoUnprotected": "Chocolatey se nespustilo s právy správce – do jeho složky mohou zapisovat i jiné programy ({{detail}})."
     },
     "phase": {
       "queued": "Čeká ve frontě…",
@@ -722,7 +723,7 @@
       },
       "add": {
         "q": "Chybí mi aplikace nebo zdroj. Jak je přidat?",
-        "a": "Aplikace se do HubGetu dostanou přes repozitáře správců balíčků – postup najdete na stránce <publish>Publikovat</publish>. Nový zdroj balíčků můžete navrhnout tlačítkem „Přidat zdroj“ v levém panelu."
+        "a": "Aplikace se do HubGetu dostanou přes repozitáře správců balíčků – postup najdete na stránce <publish>Publikovat</publish>. Nový zdroj balíčků můžete navrhnout tlačítkem „Přidat zdroj“ v levém panelu (Zdroje balíčků)."
       }
     },
     "contactTitle": "Stále si nevíte rady?",
@@ -890,7 +891,8 @@
     "fromRepo": "Další v repozitářích správců balíčků",
     "searchingRepo": "Prohledávám repozitáře zapnutých správců balíčků…",
     "empty": "Nic jsme nenašli. Zkuste jiný výraz.",
-    "typeToSearch": "Začněte psát a výsledky se zobrazí průběžně."
+    "typeToSearch": "Začněte psát a výsledky se zobrazí průběžně.",
+    "didYouMean": "Měli jste na mysli <link>{{suggestion}}</link>?"
   },
   "home": {
     "greeting": "Objevujte aplikace",
@@ -1248,7 +1250,7 @@
     },
     "filter": {
       "title": "Filtrování podle zdroje",
-      "text": "Chcete jen aplikace z WinGetu? Klikněte na zdroj v levém panelu – katalog, hledání i instalace se omezí jen na něj.",
+      "text": "Chcete jen aplikace z WinGetu? V levém panelu pod Zdroji balíčků klikněte na zdroj – katalog, hledání i instalace se omezí jen na něj.",
       "point1": "Lišta nahoře ukáže, že je filtr zapnutý",
       "point2": "Dalším kliknutím nebo „Zobrazit všechny zdroje“ ho zrušíte",
       "point3": "Funguje i pro správce pro vývojáře"
@@ -1276,7 +1278,7 @@
       "point1": "Vliv každé položky na rychlost startu",
       "point2": "Export profilu do JSON nebo přehledné stránky HTML",
       "point3": "Import doinstaluje chybějící aplikace jedním kliknutím",
-      "where": "Najdete v levém panelu (Po spuštění) a v Nastavení → Záloha a katalog."
+      "where": "Najdete v levém panelu (Knihovna → Po spuštění) a v Nastavení → Záloha a katalog."
     },
     "mock": {
       "install": "Instalovat",
@@ -1299,7 +1301,8 @@
   "hostChange": {
     "title": "Instalátor nové verze je z jiného serveru: {{from}} → {{to}}",
     "text": "Než aktualizujete na {{version}}, ověřte, že je nová adresa důvěryhodná – změna serveru může znamenat převzatý balíček. Automatická aktualizace tuto verzi vynechá.",
-    "skipped": "Aktualizace na {{version}} se automaticky nenainstalovala: instalátor je z jiného serveru ({{from}} → {{to}}). Zkontrolujte ji v detailu aplikace a případně aktualizujte ručně."
+    "skipped": "Aktualizace na {{version}} se automaticky nenainstalovala: instalátor je z jiného serveru ({{from}} → {{to}}). Zkontrolujte ji v detailu aplikace a případně aktualizujte ručně.",
+    "badge": "Jiný server"
   },
   "devSource": {
     "missing": "{{source}} v počítači není",
@@ -1340,7 +1343,6 @@
       }
     },
     "contact": "Napište nám",
-    "language": "Jazyk: {{language}}",
     "translate": "Pomozte s překladem do dalších jazyků",
     "sources": "Zdroje balíčků",
     "off": "vypnuto",
@@ -1351,9 +1353,6 @@
     "devHint": "Pro vývojáře: nový zdroj přidáte implementací rozhraní PackageManager.",
     "suggest": "Navrhnout zdroj na GitHubu",
     "manage": "Spravovat zdroje"
-  },
-  "banner": {
-    "updated": "Aktualizováno {{date}}"
   },
   "appLook": {
     "button": "Upravit vzhled",
@@ -1380,9 +1379,6 @@
     "settingsCount_many": "{{count}} aplikace",
     "settingsCount_other": "{{count}} aplikací",
     "settingsReset": "Obnovit vše"
-  },
-  "stats": {
-    "sidebar": "{{formatted}} aplikací"
   },
   "sources": {
     "group": {
@@ -1415,7 +1411,6 @@
     "sample": "Ukázková data",
     "ratingsCount": "{{formatted}} hodnocení",
     "statRatings": "{{formatted}} hodnocení",
-    "mostHelpful": "Nejužitečnější recenze",
     "noReviews": "Zatím tu nejsou žádné recenze. Buďte první!",
     "rateByClick": "Ohodnoťte kliknutím:",
     "starLabel_one": "{{count}} hvězdička",
@@ -1450,7 +1445,44 @@
       "offensive": "Urážlivá",
       "offtopic": "Netýká se aplikace",
       "other": "Jiný důvod"
-    }
+    },
+    "listTitle": "Recenze",
+    "listTitleStars_one": "Recenze s {{count}} hvězdičkou",
+    "listTitleStars_few": "Recenze se {{count}} hvězdičkami",
+    "listTitleStars_many": "Recenze s {{count}} hvězdičkami",
+    "listTitleStars_other": "Recenze s {{count}} hvězdičkami",
+    "showAll": "Zobrazit všechny",
+    "sortLabel": "Seřadit recenze",
+    "sort": {
+      "recent": "Nejnovější",
+      "favorable": "Nejpříznivější",
+      "critical": "Nejkritičtější",
+      "helpful": "Nejužitečnější"
+    },
+    "noneWithStars_one": "Mezi posledními recenzemi žádná s {{count}} hvězdičkou není.",
+    "noneWithStars_few": "Mezi posledními recenzemi žádná se {{count}} hvězdičkami není.",
+    "noneWithStars_many": "Mezi posledními recenzemi žádná s {{count}} hvězdičkami není.",
+    "noneWithStars_other": "Mezi posledními recenzemi žádná s {{count}} hvězdičkami není.",
+    "filterLabel": "Filtrovat recenze podle hodnocení",
+    "ratingsN_one": "{{count}} hodnocení",
+    "ratingsN_few": "{{count}} hodnocení",
+    "ratingsN_many": "{{count}} hodnocení",
+    "ratingsN_other": "{{count}} hodnocení",
+    "filterStars_one": "{{count}} hvězdička – {{ratings}}",
+    "filterStars_few": "{{count}} hvězdičky – {{ratings}}",
+    "filterStars_many": "{{count}} hvězdičky – {{ratings}}",
+    "filterStars_other": "{{count}} hvězdiček – {{ratings}}",
+    "helpfulFailed": "Hlas se nepodařilo uložit.",
+    "helpfulAsk": "Byla tato recenze užitečná?",
+    "helpfulYes": "Ano",
+    "helpfulCount_one": "Užitečná pro 1 člověka",
+    "helpfulCount_few": "Užitečná pro {{count}} lidi",
+    "helpfulCount_many": "Užitečná pro {{count}} lidí",
+    "helpfulCount_other": "Užitečná pro {{count}} lidí",
+    "helpfulMine_one": "Vaše recenze pomohla 1 člověku",
+    "helpfulMine_few": "Vaše recenze pomohla {{count}} lidem",
+    "helpfulMine_many": "Vaše recenze pomohla {{count}} lidem",
+    "helpfulMine_other": "Vaše recenze pomohla {{count}} lidem"
   },
   "appScreenshots": {
     "add": "Přidat snímek",
@@ -1535,17 +1567,12 @@
     "updating_many": "Aktualizuje se {{count}} aplikace…",
     "updating_other": "Aktualizuje se {{count}} aplikací…",
     "showUpdates": "Zobrazit",
-    "management": "Stav správy",
-    "managed": "{{managed}} z {{total}} aplikací spravuje HubGet",
-    "showInstalled": "Nainstalované aplikace",
     "quickActions": "Rychlé akce"
   },
   "profile": {
     "defaultName": "Můj počítač – {{date}}",
     "export": "Exportovat profil",
     "exportHint": "Záloha {{count}} aplikací pro nový počítač",
-    "exportWinget": "Exportovat pro WinGet (.json)",
-    "exportHtml": "Exportovat jako stránku (.html)",
     "exportedTo_one": "Seznam s {{count}} aplikací uložen: {{path}}",
     "exportedTo_few": "Seznam s {{count}} aplikacemi uložen: {{path}}",
     "exportedTo_many": "Seznam s {{count}} aplikacemi uložen: {{path}}",
@@ -1576,7 +1603,12 @@
     "settingsApplied_one": "Převzata {{count}} položka nastavení aktualizací",
     "settingsApplied_few": "Převzaty {{count}} položky nastavení aktualizací",
     "settingsApplied_many": "Převzaty {{count}} položky nastavení aktualizací",
-    "settingsApplied_other": "Převzato {{count}} položek nastavení aktualizací"
+    "settingsApplied_other": "Převzato {{count}} položek nastavení aktualizací",
+    "remoteTitle": "Instalace z jiného počítače",
+    "remoteText": "Počítač {{device}} na vašem účtu poslal tyto aplikace k instalaci. Pokud jste to nebyli vy, odmítněte je a změňte si heslo k účtu, kterým se přihlašujete.",
+    "decline": "Odmítnout",
+    "asAdmin": "jako správce",
+    "pinned": "Přestanou se aktualizovat: {{names}}"
   },
   "cleanup": {
     "title": "Vyčistit systém",
@@ -1794,7 +1826,6 @@
   },
   "installed": {
     "title": "Nainstalované",
-    "subtitle": "Aplikace a nástroje spravované přes WinGet, Chocolatey, Scoop a správce pro vývojáře",
     "all": "Vše",
     "updates": "Dostupné aktualizace",
     "updateAll": "Aktualizovat vše",
@@ -1898,7 +1929,7 @@
     "importButton": "Vybrat soubor…",
     "globalShortcut": "Klávesová zkratka Win+Shift+H",
     "globalShortcutHint": "Otevře HubGet odkudkoli s kurzorem ve vyhledávání – i když je schovaný u hodin.",
-    "globalShortcutTaken": "Zkratku Win+Shift+H nejde zapnout – nejspíš ji používá jiný program ({{error}}).",
+    "globalShortcutTaken": "Zkratku Win+Shift+H nejde zapnout – nejspíš ji používá jiný program.",
     "cliCommand": "Příkaz hubget v terminálu",
     "cliCommandHint": "V příkazovém řádku nebo PowerShellu napište třeba hubget install vlc, hubget update nebo hubget help. Příkaz provede HubGet a průběh ukáže v aplikaci.",
     "cliCommandFailed": "Příkaz hubget se nepodařilo zapnout: {{error}}",
@@ -2023,12 +2054,11 @@
     "ageState": "Aktualizace na {{version}} se nabídne {{date}} (minimální stáří)",
     "stuckState": "Aktualizace na {{version}} se opakovaně neprojevila – nenabízí se",
     "selfState": "Aplikace se aktualizuje sama – aktualizace na {{version}} se přes správce nenabízí",
-    "snooze": "Odložit aktualizaci",
     "snoozeWeek": "Odložit aktualizaci o týden",
     "snoozeFor": {
-      "1": "O 1 den",
-      "7": "O 1 týden",
-      "30": "O 1 měsíc"
+      "1": "Odložit o den",
+      "7": "Odložit o týden",
+      "30": "Odložit o měsíc"
     },
     "skipped": "{{name}} – verze {{version}} se nebude nabízet",
     "locked": "{{name}} – aktualizace se ignorují, zůstane verze {{version}}",
@@ -2040,7 +2070,8 @@
     "lockedAll": "Aktualizace se ignorují",
     "skippedVersion": "Přeskočená verze {{version}}",
     "snoozedUntil": "Odloženo do {{date}}",
-    "selfWaitState": "Aktualizuje se sama – {{version}} HubGet nabídne {{date}}, pokud se mezitím neaktualizuje sama"
+    "selfWaitState": "Aktualizuje se sama – {{version}} HubGet nabídne {{date}}, pokud se mezitím neaktualizuje sama",
+    "rules": "Pravidla aktualizací"
   },
   "toast": {
     "installDone": "{{name}} – nainstalováno ({{source}})",
@@ -2160,7 +2191,8 @@
     "signerChanged": "Instalátor nové verze podepsal někdo jiný než minule ({{detail}}) – HubGet ho nespustil. Podrobnosti jsou v detailu aplikace.",
     "signatureMissing": "Dřívější instalátory podepsal „{{detail}}“, tento digitální podpis nemá – HubGet ho nespustil.",
     "signatureInvalid": "Digitální podpis instalátoru neodpovídá jeho obsahu – soubor po podpisu někdo změnil. HubGet ho nespustil.",
-    "threatFound": "Microsoft Defender našel v instalátoru hrozbu ({{detail}}) – HubGet ho nespustil."
+    "threatFound": "Microsoft Defender našel v instalátoru hrozbu ({{detail}}) – HubGet ho nespustil.",
+    "signatureUnverified": "HubGet nemohl instalátor předem stáhnout a ověřit, kdo ho podepsal (dříve „{{detail}}“) – nespustil ho. Zkuste to později, nebo ho povolte v detailu aplikace."
   },
   "managerError": {
     "failed": "{{name}} skončil s chybou {{code}}",
@@ -2180,7 +2212,8 @@
     "close": "Zavřít",
     "back": "Zpět",
     "forward": "Vpřed",
-    "cancel": "Zrušit"
+    "cancel": "Zrušit",
+    "seeAll": "Zobrazit vše"
   },
   "accent": {
     "label": "Barva zvýraznění",
@@ -2423,7 +2456,8 @@
     "restorePointName": "HubGet - před hromadnou aktualizací",
     "foundSecurity": "Bezpečnostní aktualizace ({{security}} z {{total}}): {{names}}",
     "selfUpdatingWait": "Dát aplikacím, které se aktualizují samy, čas",
-    "selfUpdatingWaitHint": "Chrome, Firefox, Steam, Discord a další mají vlastní aktualizátor. Jejich aktualizace HubGet nezapočítá a nabídne je až po {{days}} dnech (bezpečnostní opravu po {{securityDays}} dnech), pokud se mezitím neaktualizují samy."
+    "selfUpdatingWaitHint": "Chrome, Firefox, Steam, Discord a další mají vlastní aktualizátor. Jejich aktualizace HubGet nezapočítá a nabídne je až po {{days}} dnech (bezpečnostní opravu po {{securityDays}} dnech), pokud se mezitím neaktualizují samy.",
+    "pendingNames": "potřebují práva správce: {{names}}"
   },
   "security": {
     "warningTitle": "Upozornění!",
@@ -2432,7 +2466,7 @@
     "elevateAlways": "Požádat o oprávnění správce pro každou operaci",
     "elevateAlwaysHint": "Každá instalace, aktualizace a odinstalace přes WinGet a Chocolatey se spustí s právy správce (dialog UAC). Scoop běží vždy bez nich.",
     "elevateOnce": "Požádat o oprávnění správce pouze jednou",
-    "elevateOnceHint": "Po prvním potvrzení UAC zůstane povýšený pomocník HubGetu běžet až do ukončení aplikace a další operace se povýší bez dotazu. Přijme jen instalace podle id z oficiálních zdrojů – ostatní dál vyžadují UAC.",
+    "elevateOnceHint": "Po prvním potvrzení UAC zůstane povýšený pomocník HubGetu běžet a další operace se povýší bez dotazu. Po 15 minutách nečinnosti skončí a HubGet se zeptá znovu. Přijme jen instalace podle id z oficiálních zdrojů – ostatní dál vyžadují UAC.",
     "elevationProhibited": "Zákaz jakéhokoli povýšení pomocí HubGet Elevator nebo Gsudo",
     "elevationProhibitedHint": "Tato možnost bude způsobovat problémy. Jakákoliv operace, která se nedokáže sama povýšit, selže.",
     "broker": "Delegovat operace s balíčky na broker Devolutions Agent",
@@ -2555,9 +2589,9 @@
     "nowInstallable": "{{name}} jde teď nainstalovat přes HubGet – jedním kliknutím, i s aktualizacemi."
   },
   "unused": {
-    "lastUsed": "Naposledy spuštěno {{when}}",
+    "lastUsed": "Naposledy {{when}}",
     "never": "Od instalace nespuštěno",
-    "intro": "Aplikace, které jste nespustili déle než {{days}} dní (podle záznamů Windows) – neběží ani se nespouštějí po přihlášení. Zabírají místo na disku; vyberte je a odinstalujte lištou dole.",
+    "intro": "Nespuštěné déle než {{days}} dní (podle záznamů Windows).",
     "selectAll": "Vybrat všechny",
     "none": "Všechny aplikace jste za posledních {{days}} dní použili – nic nepoužívaného tu není.",
     "totalSize": "Celkem zabírají {{size}}."
@@ -2590,12 +2624,14 @@
     "remoteUpdate_many": "Počítač {{device}} požádal o aktualizaci – aktualizuje se {{count}} aplikace.",
     "remoteUpdate_other": "Počítač {{device}} požádal o aktualizaci – aktualizuje se {{count}} aplikací.",
     "remoteUpdateNone": "Počítač {{device}} požádal o aktualizaci – všechno tu už je aktuální.",
-    "remoteInstall_one": "Počítač {{device}} poslal k instalaci {{count}} aplikaci: {{names}}.",
-    "remoteInstall_few": "Počítač {{device}} poslal k instalaci {{count}} aplikace: {{names}}.",
-    "remoteInstall_many": "Počítač {{device}} poslal k instalaci {{count}} aplikace: {{names}}.",
-    "remoteInstall_other": "Počítač {{device}} poslal k instalaci {{count}} aplikací: {{names}}.",
+    "remoteInstall_one": "Počítač {{device}} poslal k instalaci {{count}} aplikaci: {{names}}. Potvrďte instalaci v okně HubGetu.",
+    "remoteInstall_few": "Počítač {{device}} poslal k instalaci {{count}} aplikace: {{names}}. Potvrďte instalaci v okně HubGetu.",
+    "remoteInstall_many": "Počítač {{device}} poslal k instalaci {{count}} aplikace: {{names}}. Potvrďte instalaci v okně HubGetu.",
+    "remoteInstall_other": "Počítač {{device}} poslal k instalaci {{count}} aplikací: {{names}}. Potvrďte instalaci v okně HubGetu.",
     "remoteInstallPresent": "{{name}}: počítač {{device}} ji poslal k instalaci, ale tady už je.",
-    "remoteInstallUnavailable": "{{name}}: počítač {{device}} ji poslal k instalaci, ale tady ji nejde nainstalovat žádným zapnutým zdrojem."
+    "remoteInstallUnavailable": "{{name}}: počítač {{device}} ji poslal k instalaci, ale tady ji nejde nainstalovat žádným zapnutým zdrojem.",
+    "acceptSetting": "Nabízet instalaci aplikací poslaných z jiných počítačů",
+    "acceptHint": "Když na jiném počítači na účtu zvolíte Nainstalovat na jiný počítač, HubGet tady aplikaci nabídne. Instaluje se, až ji potvrdíte."
   },
   "eol": {
     "title_one": "{{count}} program bez bezpečnostních oprav",
@@ -2614,9 +2650,6 @@
     "title_many": "{{count}} aplikací je nainstalovaných dvakrát",
     "title_other": "{{count}} aplikací je nainstalovaných dvakrát",
     "text": "Stejná aplikace od dvou zdrojů – zabírá místo dvakrát a aktualizuje se zvlášť. Pokud jednu z instalací nepotřebujete, otevřete ji a odinstalujte."
-  },
-  "updates": {
-    "whatsNew": "Co je nového: {{text}}"
   },
   "weekly": {
     "message": "Tento týden: {{parts}}.",
@@ -2643,7 +2676,6 @@
   },
   "overview": {
     "title": "Přehled počítače",
-    "subtitle": "Co je v počítači nainstalované, kolik to zabírá a co by stálo za úklid.",
     "desktopOnly": "Přehled počítače je jen v aplikaci HubGet pro Windows.",
     "apps": "Nainstalované aplikace",
     "managed": "z toho {{count}} spravuje HubGet",
@@ -2659,9 +2691,6 @@
     "updatedMonth_other": "za 30 dní aktualizováno {{count}} aplikací",
     "unused": "Nepoužívané",
     "unusedHint": "nespuštěné {{days}} dní",
-    "eol": "Bez bezpečnostních oprav",
-    "duplicates": "Nainstalované dvakrát",
-    "oldest": "Nejdéle nainstalovaná aplikace: {{name}} ({{when}}).",
     "largest": "Největší aplikace",
     "idleAutostart": "Spouští se s Windows, ale nepoužíváte je",
     "idleAutostartHint": "Tyto aplikace jste {{days}} dní neotevřeli, a přesto se spouštějí po přihlášení a zdržují start počítače. Vypnout je můžete v části Po spuštění.",
@@ -2702,7 +2731,8 @@
     "noUpdates": "Všechny aplikace jsou aktuální.",
     "updateQueued": "Z terminálu se aktualizuje: {{names}}",
     "upToDate": "Bez aktualizace: {{names}}",
-    "notInstalled": "„{{names}}“ mezi nainstalovanými jednoznačně není."
+    "notInstalled": "„{{names}}“ mezi nainstalovanými jednoznačně není.",
+    "confirmOutside": "{{names}} není v katalogu HubGetu – instalaci potvrďte v seznamu."
   },
   "jumpList": {
     "updates": "Dostupné aktualizace",
@@ -2990,8 +3020,8 @@
     "title": "Přístupnost",
     "textSize": "Velikost textu",
     "textSizeHint": "Zvětší nebo zmenší text i ovládací prvky v celém okně.",
-    "textSizeWindows": "Podle Nastavení Windows → Přístupnost → Velikost textu (teď {{size}}).",
-    "textSizeSystem": "Podle Windows",
+    "textSizeWindows": "Podle velikosti textu ve Windows (teď {{size}}); ve velkém okně se rozhraní samo zvětší.",
+    "textSizeSystem": "Automaticky",
     "textSizeDefault": "Výchozí",
     "motion": "Animace",
     "motionHint": "„Podle Windows“ řídí Nastavení Windows → Přístupnost → Efekty animace. „Omezit“ vypne pohyb, prolínání a přechody v HubGetu vždy.",
@@ -3061,7 +3091,10 @@
     "changedText": "Verzi {{version}} podepsal „{{to}}“, dřívější instalátory „{{from}}“, proto ji HubGet nenainstaloval. Pokud změně věříte (firma se přejmenovala nebo změnila certifikát), aktualizujte.",
     "missingTitle": "Instalátor nemá digitální podpis",
     "missingText": "Dřívější instalátory podepsal „{{from}}“, verze {{version}} podpis nemá, proto ji HubGet nenainstaloval.",
-    "trust": "Důvěřovat a aktualizovat"
+    "trust": "Důvěřovat a aktualizovat",
+    "unverifiedTitle": "Podpis instalátoru se nepodařilo ověřit",
+    "unverifiedText": "Verzi {{version}} HubGet nemohl předem stáhnout, takže neověřil, jestli ji podepsal „{{from}}“ jako dřív. Většinou stačí zkusit to později. Když aktualizaci povolíte, stáhne ji WinGet a HubGet podpis nezkontroluje.",
+    "allowOnce": "Přesto aktualizovat"
   },
   "abandoned": {
     "title_one": "{{count}} aplikace se nejspíš už nevyvíjí",
@@ -3138,9 +3171,9 @@
     "added": "Přidáno",
     "web": "Web",
     "failed": "Nepodařilo se: {{error}}",
-    "thanks": "Díky! {{name}} je mezi navrženými aplikacemi.",
+    "thanks": "Díky! Návrh {{name}} uvidí ostatní, až ho zkontrolujeme.",
     "suggestTitle": "Navrhnout aplikaci",
-    "suggestText": "Napište, jakou aplikaci v HubGetu postrádáte. Když ji už někdo navrhl, započítá se váš hlas.",
+    "suggestText": "Napište, jakou aplikaci v HubGetu postrádáte. Návrh se zveřejní po kontrole; když ho už někdo podal, započítá se váš hlas.",
     "send": "Navrhnout",
     "name": "Název aplikace",
     "url": "Web aplikace (nepovinné)",
@@ -3324,6 +3357,11 @@
       "shutdown_few": "Aktualizace jsou hotové. Počítač se vypne za {{count}} sekundy.",
       "shutdown_many": "Aktualizace jsou hotové. Počítač se vypne za {{count}} sekund.",
       "shutdown_other": "Aktualizace jsou hotové. Počítač se vypne za {{count}} sekund."
+    },
+    "short": {
+      "none": "Nedělat nic",
+      "sleep": "Uspat počítač",
+      "shutdown": "Vypnout počítač"
     }
   },
   "deferred": {
@@ -3361,7 +3399,8 @@
     "sizeAtLeast": "Ke stažení nejméně {{size}} (u některých aplikací velikost neznáme).",
     "sizeUnknown": "Velikost ke stažení neznáme.",
     "setting": "Přehled před Aktualizovat vše",
-    "settingHint": "Před hromadnou aktualizací ukáže, co se aktualizuje, z jaké na jakou verzi a kolik se stáhne – jednotlivé aplikace jde odškrtnout."
+    "settingHint": "Před hromadnou aktualizací ukáže, co se aktualizuje, z jaké na jakou verzi a kolik se stáhne – jednotlivé aplikace jde odškrtnout.",
+    "checkingHosts": "Ověřuji, odkud se instalátory stahují…"
   },
   "postCheck": {
     "ok": "{{name}}: kontrola po aktualizaci v pořádku.",
@@ -3372,7 +3411,7 @@
   "sendToDevice": {
     "menu": "Nainstalovat na jiný počítač…",
     "title": "Nainstalovat {{name}} na jiný počítač",
-    "intro": "Počítač aplikaci nainstaluje, jakmile na něm poběží HubGet přihlášený ke stejnému účtu.",
+    "intro": "Počítač aplikaci nabídne k instalaci, jakmile na něm poběží HubGet přihlášený ke stejnému účtu. Instalaci je potřeba potvrdit tam.",
     "present": "Už tam je",
     "oldVersion": "Potřebuje novější HubGet",
     "waiting": "Odesláno – čeká na HubGet",
@@ -3526,5 +3565,151 @@
     "wrong": "Špatný PIN.",
     "wait": "Příliš mnoho pokusů – zkuste to za 30 sekund.",
     "skipped": "{{name}}: rodičovský zámek – operace na pozadí se vynechala."
+  },
+  "publisher": {
+    "subtitle_one": "{{count}} aplikace v katalogu",
+    "subtitle_few": "{{count}} aplikace v katalogu",
+    "subtitle_many": "{{count}} aplikace v katalogu",
+    "subtitle_other": "{{count}} aplikací v katalogu",
+    "empty": "Od vývojáře {{name}} katalog žádnou aplikaci nezná.",
+    "open": "Všechny aplikace od vývojáře {{name}}",
+    "more": "Další aplikace od vývojáře {{name}}"
+  },
+  "autoOffload": {
+    "title": "Uvolňování místa",
+    "label": "Automaticky uvolňovat nepoužívané aplikace",
+    "hint": "Aplikace, které jste dlouho nespustili, HubGet odinstaluje a jejich nastavení si nechá – zůstanou v Dříve nainstalovaných, odkud je jedním kliknutím vrátíte. Neuvolní aplikace na pozadí (antivirus, synchronizace), nástroje pro vývojáře a z příkazové řádky, hry, běžící programy ani aplikace, které nedávno zapisovaly do svého nastavení. První kontrola proběhne den po zapnutí.",
+    "after": "Uvolnit aplikace nespuštěné déle než",
+    "months_one": "{{count}} měsíc",
+    "months_few": "{{count}} měsíce",
+    "months_many": "{{count}} měsíce",
+    "months_other": "{{count}} měsíců",
+    "started_one": "HubGet uvolňuje nepoužívanou aplikaci: {{names}}. Nastavení zůstane uložené a vrátíte ji v Dříve nainstalovaných.",
+    "started_few": "HubGet uvolňuje {{count}} nepoužívané aplikace: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
+    "started_many": "HubGet uvolňuje {{count}} nepoužívané aplikace: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
+    "started_other": "HubGet uvolňuje {{count}} nepoužívaných aplikací: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
+    "noBackup": "{{name}}: nastavení se nepodařilo zálohovat (chyba, nebo je příliš velké) – automaticky se neuvolní.",
+    "preview_one": "Při příští kontrole by se uvolnila: {{names}}.",
+    "preview_few": "Při příští kontrole by se uvolnily {{count}} aplikace: {{names}}.",
+    "preview_many": "Při příští kontrole by se uvolnilo {{count}} aplikace: {{names}}.",
+    "preview_other": "Při příští kontrole by se uvolnilo {{count}} aplikací: {{names}}.",
+    "previewNone": "Teď žádná aplikace podmínky nesplňuje.",
+    "previewLoading": "Zjišťuji, které aplikace by se uvolnily…",
+    "trackingOff": "Windows nezaznamenává spouštění aplikací (Nastavení → Ochrana osobních údajů a zabezpečení → Obecné → sledování spouštění aplikací), takže HubGet nepozná, co nepoužíváte – automaticky nic neuvolní.",
+    "nextCheck": "Příští kontrola: {{when}}.",
+    "failed": "Automatické uvolnění se dnes neprovedlo – nejde zjistit, které aplikace se používají ({{error}}). Zkusí se zítra."
+  },
+  "searchFilters": {
+    "label": "Filtry výsledků",
+    "category": "Kategorie",
+    "allCategories": "Všechny kategorie",
+    "license": "Licence",
+    "lic": {
+      "all": "Jakákoli licence",
+      "free": "Zdarma",
+      "open": "Open source"
+    },
+    "rating": "Hodnocení",
+    "anyRating": "Jakékoli hodnocení",
+    "minRating": "{{value}} ★ a víc",
+    "decimal": ",",
+    "verified": "Jen ověření vydavatelé",
+    "clear": "Zrušit filtry",
+    "empty": "Filtrům neodpovídá žádná aplikace z katalogu.",
+    "repoHidden": "Balíčky přímo od správců katalog nezná (nemají kategorii ani licenci), proto se při zapnutém filtru nezobrazují.",
+    "button": "Filtry"
+  },
+  "editorsChoice": {
+    "title": "Výběr redakce",
+    "badge": "Výběr redakce",
+    "subtitle": "Aplikace, které doporučujeme – spolehlivé, bez reklam a dobře udržované.",
+    "empty": "Výběr redakce teď nejde zobrazit – katalog se ještě načítá nebo je filtrovaný.",
+    "count_one": "{{count}} aplikace",
+    "count_few": "{{count}} aplikace",
+    "count_many": "{{count}} aplikace",
+    "count_other": "{{count}} aplikací"
+  },
+  "searchSuggest": {
+    "label": "Návrhy hledání",
+    "recent": "Nedávná hledání",
+    "clear": "Vymazat",
+    "remove": "Odebrat „{{query}}“ z nedávných hledání",
+    "trending": "Oblíbené",
+    "apps": "Aplikace"
+  },
+  "sensors": {
+    "title": "Kamera, mikrofon a poloha",
+    "intro": "Které aplikace je naposledy použily. Windows si to zaznamenává samo, HubGet záznam jen čte – nic se neodesílá.",
+    "showSystem": "Zobrazit i součásti Windows",
+    "loading": "Načítání…",
+    "cap": {
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "location": "Poloha"
+    },
+    "capShort": {
+      "camera": "kamera",
+      "microphone": "mikrofon",
+      "location": "poloha"
+    },
+    "denied": "Vypnuto pro všechny aplikace",
+    "settings": "Nastavení Windows",
+    "none": "Zatím ji žádná aplikace nepoužila.",
+    "more": "Zobrazit další ({{count}})",
+    "less": "Zobrazit méně",
+    "now": "právě teď",
+    "lastUsed": "Naposledy použila:"
+  },
+  "myReviews": {
+    "title": "Moje recenze",
+    "intro": "Všechna vaše hodnocení a recenze na jednom místě.",
+    "subtitle_one": "1 hodnocení · {{reviews}}",
+    "subtitle_few": "{{count}} hodnocení · {{reviews}}",
+    "subtitle_many": "{{count}} hodnocení · {{reviews}}",
+    "subtitle_other": "{{count}} hodnocení · {{reviews}}",
+    "reviewsN_one": "1 recenze",
+    "reviewsN_few": "{{count}} recenze",
+    "reviewsN_many": "{{count}} recenzí",
+    "reviewsN_other": "{{count}} recenzí",
+    "signIn": "Přihlaste se a uvidíte všechna svá hodnocení a recenze.",
+    "loadFailed": "Hodnocení se nepodařilo načíst.",
+    "empty": "Zatím jste nic nehodnotili. Ohodnotit aplikaci můžete v jejím detailu.",
+    "hidden": "Skrytá – ostatní ji nevidí",
+    "edit": "Upravit",
+    "addText": "Napsat recenzi",
+    "delete": "Smazat",
+    "deleteOf": "Smazat hodnocení aplikace {{name}}",
+    "deleted": "Hodnocení je smazané.",
+    "deleteFailed": "Hodnocení se nepodařilo smazat.",
+    "confirmTitle": "Smazat hodnocení?",
+    "confirmText": "Smaže se hodnocení i recenze aplikace {{name}}. Vrátit to nejde.",
+    "confirmRating": "Smaže se vaše hodnocení aplikace {{name}}. Vrátit to nejde."
+  },
+  "adminUpdates": {
+    "title": "Práva správce",
+    "label": "Aktualizovat s právy správce bez ptaní",
+    "hint": "Aktualizace z wingetu, které potřebují práva správce, nainstaluje HubGet sám – i automaticky na pozadí. Zapnutí i vypnutí potvrdíte jednou v dialogu Windows.",
+    "note": "Jak to funguje: HubGet si do Program Files zkopíruje pomocníka a v Plánovači úloh mu vytvoří úlohu, která běží pod účtem Systém. Pomocník přijme jen aktualizace z wingetu – podle id, z oficiálního zdroje a bez vlastních parametrů – a jen u aplikací nainstalovaných pro všechny uživatele do složek, které mohou měnit jen správci. Ostatní (instalace, odinstalace, Chocolatey, aplikace jen pro vás nebo v jiných složkách) se dál ptají. Jiný program pod vaším účtem by přes něj mohl spustit nanejvýš aktualizaci nainstalované aplikace. Před odinstalací HubGetu volbu vypněte.",
+    "notAdmin": "Váš účet ve Windows není správce – tato volba není k dispozici.",
+    "enabled": "Aktualizace z wingetu, které potřebují práva správce, teď poběží bez ptaní – i ty, které čekaly na potvrzení (při příští automatické aktualizaci).",
+    "disabled": "Úloha s právy správce je smazaná.",
+    "declined": "Dialog Windows jste zavřeli – nic se nezměnilo.",
+    "failed": "Nepodařilo se: {{error}}",
+    "missing": "Pomocník v Program Files chybí – aktualizace s právy správce zase čekají na potvrzení.",
+    "repair": "Vytvořit znovu",
+    "outdated": "Pomocník je z HubGetu {{version}}. Obnovte ho, ať má opravy z této verze.",
+    "refresh": "Obnovit",
+    "prohibitedInstalled": "Povýšení je zakázané, pomocník pro aktualizace bez ptaní je ale pořád nainstalovaný – vypněte ho.",
+    "turnOff": "Vypnout",
+    "pendingLink": "Příště bez ptaní…"
+  },
+  "tips": {
+    "title": "Doporučení",
+    "vulnerable": "známá zranitelnost: {{n}}",
+    "eol": "bez bezpečnostních oprav: {{n}}",
+    "duplicates": "nainstalované dvakrát: {{n}}",
+    "adopt": "k převzetí do správy: {{n}}",
+    "abandoned": "už se nevyvíjí: {{n}}",
+    "urgent": "Bezpečnostní upozornění"
   }
 }

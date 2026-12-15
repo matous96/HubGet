@@ -1,0 +1,11 @@
+# Akce GitHubu jsou ukotvené na přesný commit (nikdo je nemůže změnit pod rukama) – nové verze
+# a opravy proto navrhuje Dependabot jedním pull requestem za měsíc.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      akce:
+        patterns: ["*"]

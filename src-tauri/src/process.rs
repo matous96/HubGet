@@ -22,10 +22,47 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-/// Nástroj Windows ze System32 (ne přes PATH, ať ho nic nepodvrhne).
+/// Nástroj Windows ze System32 (ne přes PATH ani proměnnou SystemRoot, ať ho nic nepodvrhne –
+/// povýšený proces dědí proměnné prostředí uživatele).
 pub fn system_tool(name: &str) -> std::path::PathBuf {
-    let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
-    std::path::Path::new(&root).join("System32").join(name)
+    system_dir().join(name)
+}
+
+#[cfg(windows)]
+fn system_dir() -> std::path::PathBuf {
+    use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
+    let mut buffer = [0u16; 260];
+    // SAFETY: zápis do vlastního pole s předanou délkou
+    let len = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), buffer.len() as u32) } as usize;
+    if len > 0 && len < buffer.len() {
+        std::path::PathBuf::from(String::from_utf16_lossy(&buffer[..len]))
+    } else {
+        std::path::PathBuf::from(r"C:\Windows\System32")
+    }
+}
+
+#[cfg(not(windows))]
+fn system_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(r"C:\Windows\System32")
+}
+
+/// Složka Program Files podle HKLM – ne z proměnné prostředí, kterou si může uživatel (a tedy
+/// kterýkoli jeho program) v HKCU přenastavit.
+pub fn program_files() -> std::path::PathBuf {
+    #[cfg(windows)]
+    let found = crate::admin_task::trusted::program_files();
+    #[cfg(not(windows))]
+    let found = None;
+    found.unwrap_or_else(|| std::path::PathBuf::from(r"C:\Program Files"))
+}
+
+/// Složka ProgramData podle HKLM (viz `program_files`).
+pub fn program_data() -> std::path::PathBuf {
+    #[cfg(windows)]
+    let found = crate::admin_task::trusted::profile_list("ProgramData");
+    #[cfg(not(windows))]
+    let found = None;
+    found.unwrap_or_else(|| std::path::PathBuf::from(r"C:\ProgramData"))
 }
 
 /// Soubor programu z proměnné PATH (první nalezený), None = v PATH není.

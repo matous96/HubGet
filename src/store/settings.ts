@@ -47,7 +47,7 @@ interface SettingsState {
   autoCleanup: boolean;
   /** Sledovat instalace: snímek disku a registru před a po instalaci – podklad pro čisté odinstalování. */
   trackInstalls: boolean;
-  /** Přístupnost: velikost textu (násobek, 1 = výchozí), „system“ = podle Nastavení Windows (Velikost textu). */
+  /** Přístupnost: velikost textu (násobek, 1 = výchozí), „system“ = podle Nastavení Windows (Velikost textu) a velikosti okna. */
   textScale: TextScale;
   /** Přístupnost: animace – „system“ = podle Windows (Efekty animace), „reduce“ = vždy omezit. */
   motion: "system" | "reduce";

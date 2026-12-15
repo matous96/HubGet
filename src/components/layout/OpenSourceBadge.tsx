@@ -16,7 +16,7 @@ const POINTS: [string, LucideIcon][] = [
 ];
 
 /**
- * Štítek Open source v horní liště – stejně jako sliby na domovské stránce
+ * Štítek Open source na stránce O HubGetu – stejně jako sliby vedle něj
  * (ValuePillars): po najetí myší bublina, kliknutím okno s podrobnostmi
  * (veřejný kód, zdarma, licence MIT, zapojení) a odkazem na GitHub.
  */
@@ -26,7 +26,7 @@ export function OpenSourceBadge() {
   const tooltip = useId();
 
   return (
-    <div className="relative hidden lg:block">
+    <div className="relative">
       <button
         type="button"
         onClick={() => setOpen(true)}

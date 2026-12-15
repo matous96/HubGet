@@ -19,8 +19,8 @@ use crate::{arp, leftovers, running};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppRef {
-    package_id: String,
-    name: String,
+    pub(crate) package_id: String,
+    pub(crate) name: String,
 }
 
 #[derive(Serialize, Default, Debug, PartialEq)]
@@ -284,9 +284,163 @@ pub async fn app_last_used(apps: Vec<AppRef>) -> Result<Vec<AppUsage>, String> {
     .await
 }
 
+/// Signály pro automatické uvolnění nepoužívaných aplikací (frontend: components/home/AutoOffload).
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct OffloadSignals {
+    /// Windows zaznamenává spouštění programů (UserAssist) – bez toho „nepoužívaná“ nic neznamená.
+    tracking: bool,
+    /// Pořadí jako `apps`: aplikace se používá jinak než přes nabídku Start – od `since` zapsala
+    /// do své složky s nastavením (spouští ji odkaz z prohlížeče, jiný program), nebo je její
+    /// složka v cestě PATH (nástroj z příkazové řádky – Git, Node.js, FFmpeg).
+    active: Vec<bool>,
+    /// Pořadí jako `apps`: nastavení se vejde do zálohy (settings_backup::LIMIT) – jinak by se
+    /// uvolnění zastavilo až ve frontě.
+    backup_ok: Vec<bool>,
+}
+
+/// Zaznamenává Windows spouštění programů? Vypíná ho Nastavení → Soukromí → „Vylepšit Start
+/// a výsledky hledání sledováním spouštění aplikací“ (Start_TrackProgs = 0) nebo zásady
+/// NoInstrumentation a „Vypnout sledování používání aplikací“ (DisableMFUTracking) – pak
+/// UserAssist nic nového nezapisuje.
+fn launch_tracking() -> bool {
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ};
+    use winreg::RegKey;
+    let value = |root, path: &str, name: &str| RegKey::predef(root).open_subkey_with_flags(path, KEY_READ).ok().and_then(|key| key.get_value::<u32, _>(name).ok());
+    let policy = r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
+    let edge_ui = r"Software\Policies\Microsoft\Windows\EdgeUI";
+    value(HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs") != Some(0)
+        && [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE]
+            .into_iter()
+            .all(|root| value(root, policy, "NoInstrumentation") != Some(1) && value(root, edge_ui, "DisableMFUTracking") != Some(1))
+}
+
+/// Složky v cestě PATH (proces i aktuální hodnoty v registru – mohly se změnit po spuštění
+/// HubGetu), malými písmeny bez „\“ na konci; %PROMĚNNÉ% rozbalené.
+fn path_entries() -> Vec<String> {
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ};
+    use winreg::RegKey;
+    let mut raw = std::env::var("PATH").unwrap_or_default();
+    for (root, key) in [(HKEY_CURRENT_USER, "Environment"), (HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")] {
+        if let Ok(value) = RegKey::predef(root).open_subkey_with_flags(key, KEY_READ).and_then(|k| k.get_value::<String, _>("Path")) {
+            raw.push(';');
+            raw.push_str(&value);
+        }
+    }
+    split_path(&raw, |name| std::env::var(name).ok())
+}
+
+/// Rozdělí PATH na složky (malými písmeny, bez „\“ na konci, %PROMĚNNÉ% přes `var`).
+fn split_path(raw: &str, var: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    raw.split(';')
+        .map(|entry| {
+            let mut out = String::new();
+            let mut rest = entry.trim().trim_matches('"');
+            while let Some(start) = rest.find('%') {
+                let Some(len) = rest[start + 1..].find('%') else { break };
+                let name = &rest[start + 1..start + 1 + len];
+                out.push_str(&rest[..start]);
+                out.push_str(&var(name).unwrap_or_else(|| format!("%{name}%")));
+                rest = &rest[start + len + 2..];
+            }
+            out.push_str(rest);
+            out.trim_end_matches('\\').to_lowercase()
+        })
+        .filter(|entry| !entry.is_empty())
+        .collect()
+}
+
+/// Je některá složka aplikace (nebo její podsložka – Git\cmd) v cestě PATH?
+fn on_path(dirs: &[PathBuf], path: &[String]) -> bool {
+    dirs.iter().any(|dir| {
+        let dir = dir.to_string_lossy().trim_end_matches('\\').to_lowercase();
+        path.iter().any(|entry| entry == &dir || entry.strip_prefix(dir.as_str()).is_some_and(|rest| rest.starts_with('\\')))
+    })
+}
+
+/// Nejvýš tolik položek se ve složkách nastavení jedné aplikace prochází.
+const WALK_LIMIT: usize = 20_000;
+
+/// Změnil se ve složkách od `since` nějaký soubor či složka? Příliš velká složka (nad `limit`
+/// položek) se počítá jako změněná – raději neuvolnit.
+fn changed_since(folders: &[PathBuf], since: std::time::SystemTime, limit: usize) -> bool {
+    let mut seen = 0;
+    let mut stack: Vec<PathBuf> = folders.to_vec();
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for entry in entries.flatten() {
+            seen += 1;
+            if seen > limit {
+                return true;
+            }
+            // DirEntry::metadata symbolické odkazy nenásleduje
+            let Ok(meta) = entry.metadata() else { continue };
+            if meta.modified().is_ok_and(|at| at > since) {
+                return true;
+            }
+            if meta.is_dir() && !meta.file_type().is_symlink() {
+                stack.push(entry.path());
+            }
+        }
+    }
+    false
+}
+
+/// Signály pro automatické uvolnění: sleduje Windows spouštění a zapisovaly aplikace
+/// od `since` (ms od 1. 1. 1970) do svého nastavení?
+#[tauri::command]
+pub async fn offload_signals(apps: Vec<AppRef>, since: i64) -> Result<OffloadSignals, String> {
+    background(move || {
+        let since = std::time::UNIX_EPOCH + std::time::Duration::from_millis(since.max(0) as u64);
+        let registry = arp::Registry::load();
+        let path = path_entries();
+        let mut active = Vec::new();
+        let mut backup_ok = Vec::new();
+        for app in &apps {
+            let folders = crate::settings_backup::settings_folders(&app.name, &app.package_id);
+            let dirs: Vec<PathBuf> = registry.matching(&app.package_id, &app.name, "").into_iter().flat_map(running::install_dirs).collect();
+            active.push(on_path(&dirs, &path) || changed_since(&folders, since, WALK_LIMIT));
+            let limit = crate::settings_backup::LIMIT;
+            backup_ok.push(folders.iter().map(|folder| crate::settings_backup::size(folder, limit)).sum::<u64>() <= limit);
+        }
+        Ok(OffloadSignals { tracking: launch_tracking(), active, backup_ok })
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zmeny_v_nastaveni() {
+        let root = std::env::temp_dir().join(format!("hubget-offload-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("a").join("b")).unwrap();
+        std::fs::write(root.join("a").join("b").join("settings.json"), "{}").unwrap();
+        let past = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        let future = std::time::SystemTime::now() + std::time::Duration::from_secs(3600);
+        // Soubor zapsaný teď je novější než před hodinou, ne než za hodinu
+        assert!(changed_since(std::slice::from_ref(&root), past, WALK_LIMIT));
+        assert!(!changed_since(std::slice::from_ref(&root), future, WALK_LIMIT));
+        // Nad limitem položek raději „změněno“, chybějící složka nic
+        assert!(changed_since(std::slice::from_ref(&root), future, 1));
+        assert!(!changed_since(&[root.join("neni")], past, WALK_LIMIT));
+        assert!(!changed_since(&[], past, WALK_LIMIT));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn slozky_v_path() {
+        let path = split_path(r#"C:\Program Files\Git\cmd;%NODE%;"C:\Tools\ffmpeg\bin";;%NEZNAMA%\x"#, |name| (name == "NODE").then(|| r"C:\Program Files\nodejs".to_string()));
+        assert_eq!(path, vec![r"c:\program files\git\cmd", r"c:\program files\nodejs", r"c:\tools\ffmpeg\bin", r"%neznama%\x"]);
+        // Složka aplikace i její podsložka v PATH; jen podobný název ne
+        assert!(on_path(&[PathBuf::from(r"C:\Program Files\Git")], &path));
+        assert!(on_path(&[PathBuf::from(r"C:\Program Files\nodejs\")], &path));
+        assert!(!on_path(&[PathBuf::from(r"C:\Program Files\Gi")], &path));
+        assert!(!on_path(&[PathBuf::from(r"C:\Program Files\VideoLAN\VLC")], &path));
+        assert!(!on_path(&[], &path));
+    }
 
     #[test]
     fn userassist_nazvy_a_casy() {

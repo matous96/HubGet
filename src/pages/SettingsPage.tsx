@@ -72,7 +72,7 @@ import { SettingsTransferRow } from "@/components/settings/SettingsTransfer";
 import { forgetTrace, installTraces } from "@/services/tracker";
 import { useAuth } from "@/store/auth";
 import { useOnboarding } from "@/store/onboarding";
-import { SUPPORT_URL } from "@/config";
+import { GITHUB_URL, SUPPORT_URL } from "@/config";
 import { APP_VERSION } from "@/services/updates";
 import { useAppUpdate } from "@/store/appUpdate";
 import { useSettings } from "@/store/settings";
@@ -246,7 +246,7 @@ export function SettingsPage() {
           ))}
         </nav>
 
-        <div className="min-w-0 max-w-3xl flex-1">
+        <div className="min-w-0 max-w-3xl flex-1 2xl:max-w-5xl">
           {searching ? (
             <SettingsSearch query={query}>
               {SECTIONS.map(({ id }) => (
@@ -493,7 +493,14 @@ function AppearanceSection() {
       </Row>
       <AccentColorRow />
       <AppLooksRow />
-      <Row label={t("settings.language")}>
+      <Row
+        label={t("settings.language")}
+        hint={
+          <a href={`${GITHUB_URL}/tree/main/src/i18n/locales`} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            {t("community.translate")}
+          </a>
+        }
+      >
         {/* Sedm jazyků se do přepínače nevejde – rozbalovací seznam */}
         <select
           value={language}

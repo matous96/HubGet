@@ -40,11 +40,13 @@ import { activeSources, useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
 import { pinKey } from "@/store/updatePins";
 import type { SourceId } from "@/types";
+import { AdminUpdatesCard } from "./AdminUpdatesCard";
 import { Card, Row, SwitchRow } from "./SettingsUi";
 import { SELF_UPDATE_GRACE_DAYS, SELF_UPDATE_SECURITY_GRACE_DAYS } from "@/data/selfUpdating";
 import { installStatsAvailable } from "@/store/installStats";
 import { useRatePrompts } from "@/store/ratePrompts";
 import { ratingsEnabled } from "@/components/package/RatingsSection";
+import { useAutoOffloadPreview } from "@/components/home/AutoOffload";
 
 /** Záloha nastavení aplikací před aktualizací (settings_backup.rs) – obnoví se při vrácení aktualizace. */
 /** Nabídka omezení rychlosti stahování (kB/s, 0 = bez omezení). */
@@ -372,6 +374,37 @@ export function PackageUpdatesSection() {
         <p className="px-4 py-3 text-xs text-muted">{t("autoUpdates.trayNote")}</p>
       </Card>
 
+      {/* Automaticky uvolňovat nepoužívané aplikace (jako iPhone) – components/home/AutoOffload */}
+      {isTauri() && (
+        <Card title={t("autoOffload.title")}>
+          <SwitchRow
+            label={t("autoOffload.label")}
+            hint={t("autoOffload.hint")}
+            checked={auto.autoOffload}
+            // Zapnutí nic hned neodinstaluje: první kontrola až za den, do té doby náhled níže
+            onChange={(autoOffload) => auto.set(autoOffload ? { autoOffload, lastAutoOffload: new Date().toISOString() } : { autoOffload })}
+          />
+          <Row label={t("autoOffload.after")} disabled={!auto.autoOffload}>
+            <select
+              value={auto.autoOffloadMonths}
+              onChange={(e) => auto.set({ autoOffloadMonths: Number(e.target.value) })}
+              disabled={!auto.autoOffload}
+              aria-label={t("autoOffload.after")}
+              className={select}
+            >
+              {[3, 6, 12].map((months) => (
+                <option key={months} value={months}>
+                  {t("autoOffload.months", { count: months })}
+                </option>
+              ))}
+            </select>
+          </Row>
+          {auto.autoOffload && <AutoOffloadPreview months={auto.autoOffloadMonths} last={auto.lastAutoOffload} />}
+        </Card>
+      )}
+
+      <AdminUpdatesCard />
+
       <Card title={t("autoUpdates.missedTitle")}>
         <Row label={t("autoUpdates.missed")} hint={t("autoUpdates.missedHint")}>
           <Segmented<MissedPolicy>
@@ -658,5 +691,30 @@ function UpdateSecurityCard() {
         onChange={(selfUpdatingWait) => auto.set({ selfUpdatingWait })}
       />
     </Card>
+  );
+}
+
+/**
+ * Náhled automatického uvolnění: co by se při příští kontrole uvolnilo a kdy kontrola bude
+ * (components/home/AutoOffload). Varuje, když Windows spouštění aplikací nezaznamenává.
+ */
+function AutoOffloadPreview({ months, last }: { months: number; last: string | null }) {
+  const { t } = useTranslation();
+  const language = useSettings((s) => s.language);
+  const preview = useAutoOffloadPreview(true, months);
+  const warn = !preview.loading && !preview.tracking;
+  const text = preview.loading
+    ? t("autoOffload.previewLoading")
+    : warn
+      ? t("autoOffload.trackingOff")
+      : preview.apps.length
+        ? t("autoOffload.preview", { count: preview.apps.length, names: preview.apps.map((u) => u.item.entry.name).join(", ") })
+        : t("autoOffload.previewNone");
+  const next = last ? new Date(Date.parse(last) + 24 * 60 * 60_000) : null;
+  return (
+    <p role="status" className={cn("px-4 py-3 text-sm", warn ? "text-amber-700 dark:text-amber-300" : "text-muted")}>
+      {text}
+      {next && !warn && <> {t("autoOffload.nextCheck", { when: next.toLocaleString(language, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) })}</>}
+    </p>
   );
 }

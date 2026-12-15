@@ -25,14 +25,21 @@ import { formatSizeText } from "./utils";
 const LOG_LINES = 300;
 const FAILURES = 30;
 
+/** Parametry, jejichž hodnotu zadává uživatel – bývají v nich licenční klíče a hesla. */
+const PRIVATE_FLAGS = /(--?(?:custom|override|install-arguments|package-parameters|params|header|password|credential|user)[= ]+)("(?:[^"\\]|\\.)*"|'[^']*'|\S+)/gi;
+/** Hodnoty pojmenované jako tajné („LICENSE=…“, „/key:…“, „token=…“). */
+const SECRETS = /((?:password|passwd|pwd|secret|token|licen[sc]e|serial|api[_-]?key|product[_-]?key|pid[_-]?key)[\w-]{0,40}\s{0,3}[=:]\s{0,3}|\b(?:authorization\s{0,3}:\s{0,3}\w{1,20}|bearer)\s+)("[^"]*"|'[^']*'|[^\s"',;]+)/gi;
+
 /**
- * Odstraní osobní údaje: cesty k profilu (C:\Users\jméno → %USERPROFILE%), jméno počítače
- * a uživatele, e-mailové adresy.
+ * Odstraní osobní údaje: cesty k profilu (C:\Users\jméno i s jinými lomítky → %USERPROFILE%),
+ * jméno počítače a uživatele, e-mailové adresy a hodnoty vlastních parametrů a tajných údajů.
  */
 export function redact(text: string, names: { computer?: string | null; user?: string | null } = {}): string {
   let out = text
-    .replace(/[A-Za-z]:\\Users\\[^\\/:*?"<>|\r\n]+/gi, "%USERPROFILE%")
-    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "<e-mail>");
+    .replace(PRIVATE_FLAGS, "$1<vynecháno>")
+    .replace(SECRETS, "$1<vynecháno>")
+    .replace(/[A-Za-z]:[\\/]+Users[\\/]+[^\\/:*?"<>|\r\n]+/gi, "%USERPROFILE%")
+    .replace(/(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+/g, "<e-mail>");
   for (const [value, label] of [[names.computer, "<počítač>"], [names.user, "<uživatel>"]] as const) {
     if (value && value.length >= 3) out = out.split(value).join(label);
   }
@@ -83,7 +90,7 @@ export async function buildDiagnostics(): Promise<string> {
   section("Nastavení");
   lines.push(
     `Automatické aktualizace: kontrola ${auto.autoCheck ? auto.checkRepeat : "vypnutá"}, instalace ${auto.autoInstall}, minimální stáří ${auto.minAgeDays} d, bezpečnostní bez čekání ${auto.securityNoWait ? "ano" : "ne"}`,
-    `Oprávnění: povýšit vždy ${security.elevateAlways ? "ano" : "ne"}, jednou ${security.elevateOnce ? "ano" : "ne"}, zakázat ${security.elevationProhibited ? "ano" : "ne"}, vlastní argumenty ${security.allowCustomArgs ? "ano" : "ne"}, příkazy před/po ${security.allowPrePostCommands ? "ano" : "ne"}, vlastní cesty správců ${security.allowCustomManagerPaths ? "ano" : "ne"}`,
+    `Oprávnění: povýšit vždy ${security.elevateAlways ? "ano" : "ne"}, jednou ${security.elevateOnce ? "ano" : "ne"}, aktualizace bez ptaní ${security.adminUpdates ? "ano" : "ne"}, zakázat ${security.elevationProhibited ? "ano" : "ne"}, vlastní argumenty ${security.allowCustomArgs ? "ano" : "ne"}, příkazy před/po ${security.allowPrePostCommands ? "ano" : "ne"}, vlastní cesty správců ${security.allowCustomManagerPaths ? "ano" : "ne"}`,
     `Firemní zásady: ${policy.managed ? JSON.stringify({ ...policy, allowedApps: policy.allowedApps ? `${policy.allowedApps.length} aplikací` : null }) : "žádné"}`,
   );
 

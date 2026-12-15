@@ -1,7 +1,7 @@
 /**
  * Přehled počítače (jen desktop): souhrn nainstalovaných aplikací – kolik jich je
  * a kolik zabírají, aktualizace, nepoužívané, bez podpory, dvakrát –, největší
- * aplikace, aplikace spouštěné s Windows zbytečně, úklid mezipamětí správců
+ * aplikace, aplikace spouštěné s Windows zbytečně, kamera, mikrofon a poloha (SensorAccessPanel), úklid mezipamětí správců
  * (backend caches.rs) a kontrola digitálních podpisů (signatures.rs).
  */
 import { invoke } from "@tauri-apps/api/core";
@@ -13,7 +13,6 @@ import {
   GitFork,
   CheckCircle2,
   Clock,
-  Copy,
   HardDrive,
   Package,
   Power,
@@ -29,15 +28,15 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, PageHeader, Spinner } from "@/components/ui/States";
 import { WindowsHealthPanel } from "@/components/home/WindowsHealthPanel";
-import { useDuplicates } from "@/components/package/InstalledNotices";
+import { InstalledTips } from "@/components/package/InstalledTips";
 import { UNUSED_DAYS, useUnusedApps } from "@/hooks/useAppUsage";
-import { useEndOfLife } from "@/hooks/useEndOfLife";
 import { isUnmanagedOrigin, useInstalledItems, useUpdates } from "@/hooks/useInstalledItems";
 import { useCatalog, useCatalogIndex } from "@/hooks/usePackages";
 import { isGameStore } from "@/services/managers";
 import { PreinstalledPanel } from "@/components/home/PreinstalledPanel";
 import { DriversPanel } from "@/components/home/DriversPanel";
 import { PrivacyPanel } from "@/components/home/PrivacyPanel";
+import { SensorAccessPanel } from "@/components/home/SensorAccessPanel";
 import { BloatwarePanel } from "@/components/home/BloatwarePanel";
 import { WindowsUpdatePanel } from "@/components/home/WindowsUpdatePanel";
 import { isClosed, openSourceAlternatives } from "@/lib/alternatives";
@@ -60,11 +59,11 @@ interface CacheInfo {
 type SignatureStatus = "signed" | "unsigned" | "invalid" | "unknown";
 
 /** Dlaždice s číslem. */
-function Stat({ icon: Icon, label, value, hint, to, tone }: { icon: LucideIcon; label: string; value: string; hint?: string; to?: string; tone?: "warn" | "danger" }) {
+function Stat({ icon: Icon, label, value, hint, to, tone }: { icon: LucideIcon; label: string; value: string; hint?: string; to?: string; tone?: "warn" }) {
   const body = (
     <>
       <span className="flex items-center gap-2 text-xs font-medium text-muted">
-        <Icon className={cn("size-4", tone === "danger" ? "text-danger" : tone === "warn" ? "text-amber-500" : "text-accent")} />
+        <Icon className={cn("size-4", tone === "warn" ? "text-amber-500" : "text-accent")} />
         {label}
       </span>
       <span className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</span>
@@ -102,8 +101,6 @@ export function OverviewPage() {
   const { items, isLoading } = useInstalledItems();
   const { updatable } = useUpdates();
   const usage = useUnusedApps(items, isTauri());
-  const ended = useEndOfLife(items);
-  const duplicates = useDuplicates(items);
   const history = useHistory((s) => s.items);
   const busy = useJobs((s) => Object.keys(s.jobs).length > 0);
 
@@ -119,22 +116,18 @@ export function OverviewPage() {
         .slice(0, 6),
     [items, usage.sizes],
   );
-  const oldest = useMemo(
-    () => items.filter((i) => i.pkg.installedAt).sort((a, b) => a.pkg.installedAt! - b.pkg.installedAt!)[0],
-    [items],
-  );
 
   if (!isTauri()) return <EmptyState message={t("overview.desktopOnly")} />;
 
   return (
     <>
-      <PageHeader title={t("overview.title")} subtitle={t("overview.subtitle")} />
+      <PageHeader title={t("overview.title")} />
 
       {isLoading ? (
         <Spinner className="size-6" />
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
+          <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat icon={Package} label={t("overview.apps")} value={String(items.length)} hint={t("overview.managed", { count: managed })} to="/installed" />
             <Stat
               icon={HardDrive}
@@ -152,18 +145,13 @@ export function OverviewPage() {
               to="/installed?filter=unused"
               tone={usage.unused.length ? "warn" : undefined}
             />
-            <Stat icon={ShieldOff} label={t("overview.eol")} value={String(ended.length)} to="/installed" tone={ended.length ? "danger" : undefined} />
-            <Stat icon={Copy} label={t("overview.duplicates")} value={String(duplicates.length)} to="/installed" tone={duplicates.length ? "warn" : undefined} />
           </div>
+
+          {/* Bez bezpečnostních oprav, nainstalované dvakrát, k převzetí, opuštěné */}
+          <InstalledTips items={items} />
 
           {/* Podpora Windows, čekající restart, místo na disku, ochrana systému */}
           <WindowsHealthPanel />
-
-          {oldest && (
-            <p className="-mt-2 mb-6 text-xs text-muted">
-              {t("overview.oldest", { name: oldest.entry.name, when: formatRelative(new Date(oldest.pkg.installedAt!).toISOString(), language) })}
-            </p>
-          )}
 
           <div className="grid gap-6 xl:grid-cols-2">
             <div>
@@ -195,6 +183,7 @@ export function OverviewPage() {
               <PreinstalledPanel />
               <WindowsUpdatePanel />
               <DriversPanel />
+              <SensorAccessPanel />
               <PrivacyPanel />
               <CachesPanel busy={busy} />
               <BackupsPanel />

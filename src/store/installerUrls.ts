@@ -8,7 +8,7 @@
  * trvá 1–2 s). Zjišťuje se postupně, jedna verze po druhé.
  */
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { isTauri } from "@/lib/tauri";
@@ -124,4 +124,39 @@ export function useInstallerHostChange(pkg: InstalledPackage | undefined): HostC
     if (target) void installerHostChange(target);
   }, [target]);
   return target ? compare(fromUrl, toUrl) : null;
+}
+
+/** Totéž pro seznam aktualizací najednou: id aplikace → změna serveru. */
+export function useInstallerHostChanges(items: readonly { pkg: InstalledPackage; entry: { id: string } }[]): ReadonlyMap<string, HostChange> {
+  const enabled = useAutoUpdates((s) => s.warnHostChange);
+  const urls = useInstallerUrls((s) => s.urls);
+  useEffect(() => {
+    if (enabled) for (const { pkg } of items) void installerHostChange(pkg);
+  }, [items, enabled]);
+  return useMemo(() => (enabled ? hostChangesFrom(items, urls) : new Map()), [items, enabled, urls]);
+}
+
+/** Zjišťují se ještě adresy instalátorů některé z aktualizací? (chybějící varování pak neznamená „v pořádku“) */
+export function useCheckingHosts(items: readonly { pkg: InstalledPackage }[]): boolean {
+  const enabled = useAutoUpdates((s) => s.warnHostChange);
+  const urls = useInstallerUrls((s) => s.urls);
+  return isTauri() && enabled && hostsUnknown(items, urls);
+}
+
+/** Je mezi aktualizacemi nějaká, u které adresu jedné z verzí ještě nikdo nezjišťoval? (null = zjištěno, že není) */
+export const hostsUnknown = (items: readonly { pkg: InstalledPackage }[], urls: Readonly<Record<string, string | null>>) =>
+  items.some(({ pkg }) => applies(pkg) && [pkg.installedVersion, pkg.availableVersion].some((v) => urls[urlKey(pkg.packageId, v)] === undefined));
+
+/** Změny serveru podle už zjištěných adres (nezjištěná adresa = bez varování). */
+export function hostChangesFrom(
+  items: readonly { pkg: InstalledPackage; entry: { id: string } }[],
+  urls: Readonly<Record<string, string | null>>,
+): Map<string, HostChange> {
+  const changes = new Map<string, HostChange>();
+  for (const { pkg, entry } of items) {
+    if (!applies(pkg)) continue;
+    const change = compare(urls[urlKey(pkg.packageId, pkg.installedVersion)], urls[urlKey(pkg.packageId, pkg.availableVersion)]);
+    if (change) changes.set(entry.id, change);
+  }
+  return changes;
 }

@@ -29,7 +29,7 @@ use tauri::{AppHandle, Manager};
 use crate::arp::expand;
 use crate::operations::{self, InstallOptions, Kind, OpEvent, OperationRequest, OperationResult, Spec, Verdict};
 use crate::powershell::{powershell_exe, ps_string};
-use crate::process::{background, hidden_command, system_tool, Captured};
+use crate::process::{background, hidden_command, program_files, system_tool, Captured};
 
 /// Správce pro vývojáře (stejné id jako SourceId ve frontendu).
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -131,10 +131,6 @@ fn find(dirs: &[PathBuf], file: &str) -> Option<PathBuf> {
 
 fn home() -> PathBuf {
     std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_default()
-}
-
-fn program_files() -> PathBuf {
-    std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")).map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\Program Files"))
 }
 
 /// Spustitelný nástroj: program a pevné úvodní argumenty (node + npm-cli.js, py -3 -m pip…).
@@ -853,6 +849,11 @@ fn setup_package(dev: Dev) -> Option<&'static str> {
 
 #[tauri::command]
 pub async fn dev_setup(source: Dev) -> Result<(), String> {
+    // Firemní zásady: povolené zdroje a režim Vývojář; nástroj sám instaluje winget (org_policy.rs)
+    crate::org_policy::check_setup(&format!("{source:?}").to_lowercase())?;
+    if let Some(package) = setup_package(source) {
+        crate::org_policy::check_install("winget", package)?;
+    }
     background(move || {
         let Some(package) = setup_package(source) else {
             return Err(match source {
@@ -888,6 +889,14 @@ const PS_NEEDS_ADMIN: i32 = 740;
 /// Pevné argumenty PowerShellu před zakódovaným skriptem operace.
 const PS_ARGS: [&str; 6] = ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand"];
 
+/// Adresa PowerShell Gallery – stejná pro PowerShellGet i PSResourceGet (PowerShell 7).
+const PS_GALLERY: &str = "https://www.powershellgallery.com/api/v2";
+
+/// Skript operace s modulem. S právy správce ho pouští jen povýšený pomocník (elevation.rs), a to
+/// s chráněným profilem v Program Files: seznam repozitářů (PSRepositories.xml,
+/// PSResourceRepository.xml) a poskytovatele NuGet čte PowerShell z místních dat uživatele, kde by
+/// je mohl podvrhnout kterýkoli jeho program. Skript si profil ověří (`$protected`) a před instalací
+/// zkontroluje, že PSGallery je opravdu PowerShell Gallery.
 fn ps_module_script(dev: Dev, kind: Kind, id: &str, version: Option<&str>, all_users: bool, downloads: &Path) -> String {
     let scope = if all_users { "AllUsers" } else { "CurrentUser" };
     let path = ps_string(&downloads.to_string_lossy());
@@ -896,7 +905,12 @@ fn ps_module_script(dev: Dev, kind: Kind, id: &str, version: Option<&str>, all_u
             format!("Install-PSResource -Name '{id}' -Repository PSGallery -TrustRepository -Scope {scope}{}", version.map(|v| format!(" -Version '{v}'")).unwrap_or_default()),
             format!("Install-Module -Name '{id}' -Repository PSGallery -Scope {scope} -Force -AllowClobber{}", version.map(|v| format!(" -RequiredVersion '{v}'")).unwrap_or_default()),
         ),
-        Kind::Update => (format!("Update-PSResource -Name '{id}' -TrustRepository"), format!("Update-Module -Name '{id}' -Force")),
+        // Bez rozsahu by se modul pro všechny uživatele „aktualizoval“ jen pro aktuálního (starší
+        // Update-Module rozsah nemá a aktualizuje na místě)
+        Kind::Update => (
+            format!("$scope = @{{}}; if ($protected) {{ $scope['Scope'] = 'AllUsers' }}; Update-PSResource -Name '{id}' -Repository PSGallery -TrustRepository @scope"),
+            format!("$scope = @{{}}; if ($protected -and (Get-Command Update-Module).Parameters.ContainsKey('Scope')) {{ $scope['Scope'] = 'AllUsers' }}; Update-Module -Name '{id}' -Force @scope"),
+        ),
         Kind::Uninstall => (format!("Uninstall-PSResource -Name '{id}'"), format!("Uninstall-Module -Name '{id}' -AllVersions -Force")),
         // Opravu dev_operation odmítne předem – skript by neudělal nic
         Kind::Repair => (String::from("exit 1"), String::from("exit 1")),
@@ -905,6 +919,18 @@ fn ps_module_script(dev: Dev, kind: Kind, id: &str, version: Option<&str>, all_u
             format!("Save-Module -Name '{id}' -Repository PSGallery -Path {path} -Force{}", version.map(|v| format!(" -RequiredVersion '{v}'")).unwrap_or_default()),
         ),
     };
+    // S právy správce jen z opravdové PowerShell Gallery. V prázdném chráněném profilu si ji PowerShell
+    // napřed vyhledá na internetu, a to napoprvé občas selže
+    let gallery = |address: &str| match kind {
+        Kind::Install | Kind::Update => format!(
+            "if ($protected) {{ $gallery = ''; foreach ($attempt in 1..3) {{ $gallery = [string]{address}; if ($gallery) {{ break }}; Start-Sleep -Seconds 2 }}; \
+             if (-not $gallery) {{ throw 'PowerShell Gallery is not reachable - check the internet connection and try again.' }}; \
+             if ($gallery.TrimEnd('/') -ne '{PS_GALLERY}') {{ throw 'PSGallery does not point to the PowerShell Gallery - stopped.' }} }}; "
+        ),
+        _ => String::new(),
+    };
+    let resource = gallery("(Get-PSResourceRepository -Name PSGallery -ErrorAction SilentlyContinue).Uri") + &resource;
+    let module = gallery("(Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue).SourceLocation") + &module;
     let command = match dev {
         Dev::Pwsh => format!("if (Get-Command Install-PSResource -ErrorAction SilentlyContinue) {{ {resource} }} else {{ {module} }}"),
         // Windows PowerShell: PowerShellGet 1.x potřebuje poskytovatele NuGet – doinstalovat bez dotazu
@@ -921,23 +947,34 @@ fn ps_module_script(dev: Dev, kind: Kind, id: &str, version: Option<&str>, all_u
                 Dev::Pwsh => format!("if (Get-Command Get-InstalledPSResource -ErrorAction SilentlyContinue) {{ Get-InstalledPSResource -Name '{id}' -ErrorAction SilentlyContinue }} else {{ Get-InstalledModule -Name '{id}' -AllVersions -ErrorAction SilentlyContinue }}"),
                 _ => format!("Get-InstalledModule -Name '{id}' -AllVersions -ErrorAction SilentlyContinue"),
             };
-            Some(format!("@(@({installed}) | Where-Object {{ $_.InstalledLocation -and ([string]$_.InstalledLocation).StartsWith($env:ProgramFiles, [StringComparison]::OrdinalIgnoreCase) }}).Count -gt 0"))
+            Some(format!("@(@({installed}) | Where-Object {{ $_.InstalledLocation -and ([string]$_.InstalledLocation).StartsWith([Environment]::GetFolderPath('ProgramFiles'), [StringComparison]::OrdinalIgnoreCase) }}).Count -gt 0"))
         }
         _ => None,
     };
     let admin_check = needs_admin
         .map(|needs| {
             format!(
-                "$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)\n\
-                 if (-not $admin -and ({needs})) {{ Write-Output 'Module is installed for all users - administrator rights are required.'; exit {PS_NEEDS_ADMIN} }}\n"
+                "if (-not $protected -and ({needs})) {{ Write-Output 'Module is installed for all users - administrator rights are required.'; exit {PS_NEEDS_ADMIN} }}\n"
             )
         })
         .unwrap_or_default();
+    // S právy správce moduly jen z chráněných složek – hned na začátku, než PowerShell kvůli prvnímu
+    // příkazu nějaký načte. Bez nich platí složky uživatele: moduly jen pro něj leží tam.
+    let modules = crate::powershell::ADMIN_PRELUDE.trim_end().trim_end_matches(';');
+    let modules = match dev {
+        Dev::Pwsh => format!("{modules} + ';' + [Environment]::GetFolderPath('ProgramFiles') + '\\PowerShell\\Modules'"),
+        _ => modules.to_string(),
+    };
     format!(
-        "$ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\n\
+        "$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)\n\
+         if ($admin) {{ {modules} }}\n\
+         $protected = $admin -and ([string]$env:LOCALAPPDATA).StartsWith([Environment]::GetFolderPath('ProgramFiles') + '\\HubGet ', [StringComparison]::OrdinalIgnoreCase)\n\
+         $ErrorActionPreference = 'Stop'\n$ProgressPreference = 'SilentlyContinue'\n\
          [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false\n\
          [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072\n\
-         try {{\n{admin_check}{command} *>&1\nexit 0\n}} catch {{ Write-Output $_.Exception.Message; exit 1 }}"
+         try {{\n\
+         if ($protected -and [Environment]::GetFolderPath('LocalApplicationData') -ne $env:LOCALAPPDATA) {{ throw 'Windows user folders are redirected - PowerShell modules cannot be managed as administrator safely.' }}\n\
+         {admin_check}{command} *>&1\nexit 0\n}} catch {{ Write-Output $_.Exception.Message; exit 1 }}"
     )
 }
 
@@ -973,14 +1010,15 @@ fn quoted_after<'a>(script: &'a str, prefix: &str) -> Option<&'a str> {
 
 /// Smí běžet s právy správce? Jen operace s modulem PowerShellu přesně v podobě, jakou sestaví
 /// HubGet (instalace, aktualizace, odinstalace z PowerShell Gallery podle ověřeného id a verze),
-/// a jen systémovým Windows PowerShellem nebo PowerShellem 7 v Program Files – spustitelný
-/// soubor ve složce, kam smí zapisovat běžný uživatel, by se dal podvrhnout.
+/// a jen systémovým Windows PowerShellem nebo PowerShellem 7 v Program Files (bez „..“; oprávnění
+/// složky ověří elevation.rs) – spustitelný soubor ve složce, kam smí zapisovat běžný uživatel,
+/// by se dal podvrhnout.
 pub fn is_module_command(program: &str, args: &[String]) -> bool {
     let path = Path::new(program);
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
     let dev = match stem.as_str() {
         "powershell" if path.to_string_lossy().eq_ignore_ascii_case(&powershell_exe().to_string_lossy()) => Dev::Powershell,
-        "pwsh" if path.starts_with(program_files()) => Dev::Pwsh,
+        "pwsh" if crate::admin_task::local_path(path) && crate::admin_task::inside(path, &program_files()) => Dev::Pwsh,
         _ => return false,
     };
     if args.len() != PS_ARGS.len() + 1 || args.iter().zip(PS_ARGS).any(|(a, b)| a != b) {
@@ -1001,10 +1039,9 @@ pub fn is_module_command(program: &str, args: &[String]) -> bool {
     if version.is_some_and(|v| !valid_version(v)) {
         return false;
     }
-    // Stažení (Save-Module) práva správce nepotřebuje – cesta ke složce se proto neověřuje
-    [Kind::Install, Kind::Update, Kind::Uninstall]
+    // Stažení (Save-Module) ani instalace jen pro uživatele práva správce nepotřebují
+    [(Kind::Install, true), (Kind::Update, false), (Kind::Uninstall, false)]
         .into_iter()
-        .flat_map(|kind| [false, true].map(|all_users| (kind, all_users)))
         .any(|(kind, all_users)| ps_module_script(dev, kind, id, version, all_users, Path::new("")) == script)
 }
 
@@ -1299,7 +1336,7 @@ mod tests {
         assert!(!ps_operation_script(Dev::Pwsh, &request(Kind::Install, "Pester"), None, downloads).contains("exit 740"));
         let mut machine = request(Kind::Install, "Pester");
         machine.options = Some(InstallOptions { scope: Some("machine".into()), ..Default::default() });
-        assert!(ps_operation_script(Dev::Powershell, &machine, Some("5.6.1"), downloads).contains("if (-not $admin -and ($true))"));
+        assert!(ps_operation_script(Dev::Powershell, &machine, Some("5.6.1"), downloads).contains("if (-not $protected -and ($true))"));
         assert!(interpret(Kind::Update, PS_NEEDS_ADMIN).retry_elevated);
         assert!(!interpret(Kind::Update, 1).retry_elevated);
 
@@ -1309,6 +1346,34 @@ mod tests {
         assert!(!ps_needs_admin(Dev::Powershell, Kind::Update, "HubGet.Nonexistent.Module", false));
         assert!(!ps_needs_admin(Dev::Pwsh, Kind::Download, "Pester", true));
         assert!(!crate::elevation::elevates_silently(&powershell_exe().to_string_lossy(), &ps_args(&update)));
+    }
+
+    /// S právy správce jen s chráněným profilem a z opravdové PowerShell Gallery – kontroly jsou před
+    /// prvním příkazem, který by seznam repozitářů nebo poskytovatele načetl.
+    #[test]
+    fn ps_modules_elevated_only_from_gallery() {
+        let script = |dev: Dev, kind: Kind| ps_module_script(dev, kind, "Pester", None, true, Path::new(""));
+        for dev in [Dev::Powershell, Dev::Pwsh] {
+            for kind in [Kind::Install, Kind::Update, Kind::Uninstall] {
+                let text = script(dev, kind);
+                let at = |needle: &str| text.find(needle).unwrap_or_else(|| panic!("{needle} chybí v {text}"));
+                let profile = at("if ($protected -and [Environment]::GetFolderPath('LocalApplicationData') -ne $env:LOCALAPPDATA) { throw");
+                assert!(at("$protected = $admin -and ([string]$env:LOCALAPPDATA).StartsWith([Environment]::GetFolderPath('ProgramFiles') + '\\HubGet '") < profile);
+                for command in ["Get-PackageProvider", "Get-InstalledModule", "Get-PSRepository", "Get-Command", "-Module -Name"] {
+                    assert!(text.find(command).map_or(true, |i| i > profile), "{command}");
+                }
+                // Vyhledání galerie (napoprvé občas selže), bez ní konec, cizí adresa konec
+                let lookup = "if ($protected) { $gallery = ''; foreach ($attempt in 1..3) { $gallery = [string](Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue).SourceLocation; if ($gallery) { break }; Start-Sleep -Seconds 2 }; ";
+                let address = format!("{lookup}if (-not $gallery) {{ throw 'PowerShell Gallery is not reachable - check the internet connection and try again.' }}; if ($gallery.TrimEnd('/') -ne '{PS_GALLERY}') {{ throw 'PSGallery does not point");
+                assert_eq!(text.contains(&address), kind != Kind::Uninstall, "{text}");
+            }
+        }
+        let install = script(Dev::Powershell, Kind::Install);
+        assert!(install.find("SourceLocation").unwrap() < install.find("Install-Module -Name").unwrap());
+        let update = script(Dev::Pwsh, Kind::Update);
+        assert!(update.find("(Get-PSResourceRepository -Name PSGallery -ErrorAction SilentlyContinue).Uri").unwrap() < update.find("Update-PSResource -Name 'Pester' -Repository PSGallery -TrustRepository @scope").unwrap());
+        // Stažení do složky kontrolu nepotřebuje (běží bez práv správce)
+        assert!(!script(Dev::Powershell, Kind::Download).contains("SourceLocation"));
     }
 
     #[test]
@@ -1328,6 +1393,22 @@ mod tests {
         let update = script(Dev::Powershell, Kind::Update, "Pester");
         assert!(!is_module_command(r"C:\Users\u\scoop\shims\powershell.exe", &ps_args(&update)));
         assert!(!is_module_command(r"C:\Users\u\scoop\apps\pwsh\current\pwsh.exe", &ps_args(&script(Dev::Pwsh, Kind::Update, "Pester"))));
+        for outside in [r"..\Users\Public\pwsh.exe", r"PowerShell\..\..\Users\Public\pwsh.exe", r".\..\pwsh.exe"] {
+            let path = format!(r"{}\{outside}", program_files().display());
+            assert!(!is_module_command(&path, &ps_args(&script(Dev::Pwsh, Kind::Update, "Pester"))), "{path}");
+        }
+        // Moduly s právy správce jen z chráněných složek – ještě před prvním příkazem
+        for dev in [Dev::Powershell, Dev::Pwsh] {
+            let text = script(dev, Kind::Update, "Pester");
+            let mut lines = text.lines();
+            assert!(lines.next().unwrap().starts_with("$admin = ([Security.Principal.WindowsPrincipal]"));
+            let modules = lines.next().unwrap();
+            assert!(modules.starts_with("if ($admin) { $env:PSModulePath = $PSHOME + '\\Modules;'") && modules.ends_with(" }"), "{modules}");
+            assert_eq!(modules.contains(r"+ '\PowerShell\Modules'"), dev == Dev::Pwsh, "{modules}");
+            assert!(!text.contains("$env:ProgramFiles"));
+        }
+        // Instalace jen pro uživatele práva správce nedostane
+        assert!(!is_module_command(&ps, &ps_args(&script(Dev::Powershell, Kind::Install, "Pester"))));
         assert!(!is_module_command(&ps, &ps_args(&format!("{update}\nStart-Process calc"))));
         assert!(!is_module_command(&ps, &ps_args(&update.replace("'Pester'", "'Pester'; calc; '"))));
         let mut args = ps_args(&update);

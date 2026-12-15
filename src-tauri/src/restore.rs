@@ -9,7 +9,8 @@
 
 use serde::Serialize;
 
-use crate::process::{background, hidden_command, system_tool};
+use crate::powershell::{powershell_exe, ADMIN_PRELUDE};
+use crate::process::background;
 
 pub const ELEVATED_RESTORE_FLAG: &str = "--unibox-elevated-restore-point";
 
@@ -68,12 +69,12 @@ pub fn elevated_restore_main(payload: &str) -> i32 {
     };
     // Počet bodů před a po – Checkpoint-Computer při limitu 24 hodin jen varuje, nic nevytvoří
     let script = format!(
-        "$ErrorActionPreference = 'Stop'; try {{ $before = @(Get-ComputerRestorePoint).Count; \
+        "{ADMIN_PRELUDE}$ErrorActionPreference = 'Stop'; try {{ $before = @(Get-ComputerRestorePoint).Count; \
          Checkpoint-Computer -Description '{description}' -RestorePointType MODIFY_SETTINGS -WarningAction SilentlyContinue; \
          if (@(Get-ComputerRestorePoint).Count -gt $before) {{ exit {CODE_CREATED} }} else {{ exit {CODE_RECENT} }} }} \
          catch {{ exit {CODE_DISABLED} }}"
     );
-    let mut command = hidden_command(&system_tool(r"WindowsPowerShell\v1.0\powershell.exe").to_string_lossy());
+    let Ok(mut command) = crate::elevation::elevated_command(&powershell_exe()) else { return 1 };
     command.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script]);
     match command.status() {
         Ok(status) => status.code().unwrap_or(1),

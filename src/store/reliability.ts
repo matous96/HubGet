@@ -57,6 +57,13 @@ export function reliabilityWarning(data: Record<string, Reliability>, pkg: Insta
   return r && problemShare(r) >= WARN_SHARE ? r : undefined;
 }
 
+/** Jak dlouho nejvýš automatická aktualizace kvůli hlášením čeká (dny od první nabídky verze). */
+export const COMMUNITY_HOLD_DAYS = 14;
+
+/** Čeká verze kvůli hlášením už příliš dlouho? (`firstSeen` = kdy ji HubGet poprvé uviděl) */
+export const communityHoldExpired = (firstSeen: string | undefined, now = Date.now()) =>
+  !!firstSeen && now - Date.parse(firstSeen) > COMMUNITY_HOLD_DAYS * 24 * 60 * 60_000;
+
 /** Automatické aktualizace verzi přeskočí (dost hlášení a problémů). */
 export function holdByCommunity(pkg: InstalledPackage) {
   if (!useAutoUpdates.getState().communityReliability || !pkg.availableVersion) return false;

@@ -21,6 +21,10 @@
 //! Soubory aplikace může držet i cizí program (winget 0x8A150111, chyba „inUseByOther“):
 //! modul virtuální kamery OBS načtený v prohlížeči nebo ve videohovoru. Ty najde
 //! `file_users` podle načtených knihoven – nezavírají se samy, rozhodne uživatel.
+//!
+//! Zavřít jde jen proces z některého z výpisů (`app_processes`, `app_file_users`, `app_blockers`):
+//! backend si pamatuje jeho id i čas vzniku a obojí před ukončením znovu ověří – okno aplikace tak
+//! neukončí libovolný proces a id, které Windows mezitím daly jinému, se nepoužije.
 
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -48,6 +52,105 @@ pub struct RunningProcess {
     /// které mají načtené soubory aplikace (`app_file_users`).
     #[serde(skip_serializing_if = "Option::is_none")]
     description: Option<String>,
+    /// Čas vzniku procesu (FILETIME) – s id ho jednoznačně určuje.
+    #[serde(skip)]
+    created: u64,
+}
+
+impl RunningProcess {
+    fn target(&self) -> Target {
+        Target { pid: self.pid, created: self.created }
+    }
+}
+
+/// Proces určený id a časem vzniku.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Target {
+    pid: u32,
+    created: u64,
+}
+
+/// Procesy z výpisů pro frontend: id → čas vzniku a kdy se naposledy vypsal.
+type Offered = HashMap<u32, (u64, Instant)>;
+static OFFERED: Mutex<Option<Offered>> = Mutex::new(None);
+/// Jak dlouho jde vypsaný proces zavřít – fronta čeká na zavření aplikace až čtvrt hodiny a dialog
+/// může zůstat otevřený i déle.
+const OFFER_TTL: Duration = Duration::from_secs(4 * 3600);
+
+/// Zapamatuje si procesy z výpisu pro frontend.
+fn offer(list: Vec<RunningProcess>) -> Vec<RunningProcess> {
+    let mut offered = OFFERED.lock().unwrap_or_else(|e| e.into_inner());
+    let offered = offered.get_or_insert_with(HashMap::new);
+    let now = Instant::now();
+    offered.retain(|_, (_, at)| now.duration_since(*at) < OFFER_TTL);
+    offered.extend(list.iter().map(|p| (p.pid, (p.created, now))));
+    list
+}
+
+/// Rozdělí id z frontendu na procesy z výpisů a ostatní (ty se nezavírají).
+fn offered_targets(pids: &[u32]) -> (Vec<Target>, Vec<u32>) {
+    let offered = OFFERED.lock().unwrap_or_else(|e| e.into_inner());
+    select(offered.as_ref().unwrap_or(&HashMap::new()), pids, Instant::now())
+}
+
+fn select(offered: &Offered, pids: &[u32], now: Instant) -> (Vec<Target>, Vec<u32>) {
+    let mut targets = Vec::new();
+    let mut refused = Vec::new();
+    for &pid in pids {
+        match offered.get(&pid) {
+            Some((created, at)) if now.duration_since(*at) < OFFER_TTL => targets.push(Target { pid, created: *created }),
+            _ => refused.push(pid),
+        }
+    }
+    (targets, refused)
+}
+
+/// Z procesů, které se nesmějí zavřít, ty, co opravdu běží (pro frontend „běží dál“).
+fn still_running(refused: Vec<u32>) -> Vec<u32> {
+    if refused.is_empty() {
+        return refused;
+    }
+    let running: HashSet<u32> = processes().iter().map(|p| p.pid).collect();
+    refused.into_iter().filter(|pid| running.contains(pid)).collect()
+}
+
+/// Otevřený proces – dokud handle žije, Windows jeho id nedají jinému.
+struct Held(isize);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        // SAFETY: handle z OpenProcess, zavře se právě jednou
+        unsafe { windows_sys::Win32::Foundation::CloseHandle(self.0 as _) };
+    }
+}
+
+/// Otevře proces, jen když je to pořád ten z výpisu (čas vzniku sedí).
+fn hold(target: Target) -> Option<Held> {
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+    // SAFETY: handle převezme Held
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, target.pid) };
+    if handle.is_null() {
+        return None;
+    }
+    let held = Held(handle as isize);
+    (target.created != 0 && created_at(held.0) == target.created).then_some(held)
+}
+
+/// Čas vzniku procesu (FILETIME); 0 = nejde zjistit.
+fn created_at(process: isize) -> u64 {
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::Threading::GetProcessTimes;
+    let empty = FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 };
+    let (mut created, mut exited, mut kernel, mut user) = (empty, empty, empty, empty);
+    // SAFETY: platný handle procesu, výsledky do vlastních proměnných
+    if unsafe { GetProcessTimes(process as _, &mut created, &mut exited, &mut kernel, &mut user) } == 0 {
+        return 0;
+    }
+    file_time(created)
+}
+
+fn file_time(time: windows_sys::Win32::Foundation::FILETIME) -> u64 {
+    u64::from(time.dwHighDateTime) << 32 | u64::from(time.dwLowDateTime)
 }
 
 /// Podsložky, ze kterých se složka instalace vystoupá výš („obs-studio\bin\64bit“ → „obs-studio“,
@@ -115,6 +218,8 @@ pub(crate) struct Process {
     parent: u32,
     name: String,
     pub(crate) path: String,
+    /// Čas vzniku (FILETIME; 0 = nejde zjistit).
+    created: u64,
 }
 
 /// Běžící procesy (id, název, cesta ke spustitelnému souboru).
@@ -146,7 +251,7 @@ pub(crate) fn processes() -> Vec<Process> {
                 let mut buffer = [0u16; 1024];
                 let mut size = buffer.len() as u32;
                 if QueryFullProcessImageNameW(handle, 0, buffer.as_mut_ptr(), &mut size) != 0 {
-                    list.push(Process { pid, parent, name, path: String::from_utf16_lossy(&buffer[..size as usize]) });
+                    list.push(Process { pid, parent, name, path: String::from_utf16_lossy(&buffer[..size as usize]), created: created_at(handle as isize) });
                 }
                 CloseHandle(handle);
             }
@@ -365,6 +470,7 @@ pub(crate) fn file_users(package_id: &str, name: &str) -> Vec<RunningProcess> {
                 gui: is_gui_program(&p.path),
                 certain: false,
                 description,
+                created: p.created,
                 pid: p.pid,
                 name: p.name,
                 path: p.path,
@@ -416,9 +522,9 @@ fn binaries_in(dirs: &[String]) -> Vec<PathBuf> {
 }
 
 /// Kdo drží soubory podle Restart Manageru (jako instalátory – OBS): vidí i otevřené soubory
-/// a služby, nejen načtené knihovny. Vrací (pid, název programu, krátký název služby).
+/// a služby, nejen načtené knihovny. Vrací (proces, název programu, krátký název služby).
 #[cfg(windows)]
-fn restart_manager_users(files: &[PathBuf]) -> Vec<(u32, String, Option<String>)> {
+fn restart_manager_users(files: &[PathBuf]) -> Vec<(Target, String, Option<String>)> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::System::RestartManager::{
         RmEndSession, RmGetList, RmRegisterResources, RmStartSession, CCH_RM_SESSION_KEY, RM_PROCESS_INFO,
@@ -446,7 +552,8 @@ fn restart_manager_users(files: &[PathBuf]) -> Vec<(u32, String, Option<String>)
                 if RmGetList(session, &mut needed, &mut count, info.as_mut_ptr(), &mut reasons) == 0 {
                     for item in info.iter().take(count as usize) {
                         let service = text(&item.strServiceShortName);
-                        found.push((item.Process.dwProcessId, text(&item.strAppName), (!service.is_empty()).then_some(service)));
+                        let target = Target { pid: item.Process.dwProcessId, created: file_time(item.Process.ProcessStartTime) };
+                        found.push((target, text(&item.strAppName), (!service.is_empty()).then_some(service)));
                     }
                 }
             }
@@ -457,7 +564,7 @@ fn restart_manager_users(files: &[PathBuf]) -> Vec<(u32, String, Option<String>)
 }
 
 #[cfg(not(windows))]
-fn restart_manager_users(_files: &[PathBuf]) -> Vec<(u32, String, Option<String>)> {
+fn restart_manager_users(_files: &[PathBuf]) -> Vec<(Target, String, Option<String>)> {
     Vec::new()
 }
 
@@ -466,7 +573,7 @@ fn restart_manager_users(_files: &[PathBuf]) -> Vec<(u32, String, Option<String>
 /// správce nevidíme). Bez procesů HubGetu; služba má popis „název (služba)“.
 #[tauri::command]
 pub async fn app_blockers(package_id: String, name: String) -> Result<Vec<RunningProcess>, String> {
-    background(move || Ok(blockers(&package_id, &name))).await
+    background(move || Ok(offer(blockers(&package_id, &name)))).await
 }
 
 fn blockers(package_id: &str, name: &str) -> Vec<RunningProcess> {
@@ -480,7 +587,7 @@ fn blockers(package_id: &str, name: &str) -> Vec<RunningProcess> {
         let all = processes();
         let own = own_tree(std::process::id(), &all);
         let windows = visible_window_pids();
-        for (pid, app_name, service) in restart_manager_users(&binaries_in(&dirs)) {
+        for (Target { pid, created }, app_name, service) in restart_manager_users(&binaries_in(&dirs)) {
             if pid == 0 || own.contains(&pid) || users.iter().any(|u| u.pid == pid) {
                 continue;
             }
@@ -496,6 +603,7 @@ fn blockers(package_id: &str, name: &str) -> Vec<RunningProcess> {
                     Some(service) => format!("{app_name} ({service})"),
                     None => app_name,
                 }),
+                created,
                 path,
             });
         }
@@ -522,7 +630,7 @@ impl HolderWatch {
         let flag = stop.clone();
         std::thread::spawn(move || {
             while !flag.load(Ordering::Relaxed) {
-                let helpers: Vec<u32> = file_users(&package_id, &name).into_iter().filter(|p| !p.visible).map(|p| p.pid).collect();
+                let helpers: Vec<Target> = file_users(&package_id, &name).iter().filter(|p| !p.visible).map(RunningProcess::target).collect();
                 if !helpers.is_empty() {
                     terminate(&helpers, true, Duration::from_secs(2));
                 }
@@ -553,7 +661,7 @@ pub(crate) fn file_user_names(users: &[RunningProcess]) -> Option<String> {
 /// Cizí programy, které mají načtené soubory aplikace (AppInUseDialog po chybě „inUseByOther“).
 #[tauri::command]
 pub async fn app_file_users(package_id: String, name: String) -> Result<Vec<RunningProcess>, String> {
-    background(move || Ok(file_users(&package_id, &name))).await
+    background(move || Ok(offer(file_users(&package_id, &name)))).await
 }
 
 /// Procesy aplikace: podle složek instalace (registr + zapamatované z dřívějška)
@@ -566,7 +674,7 @@ pub async fn app_processes(package_id: String, name: String) -> Result<Vec<Runni
         let own = std::process::id();
         let own_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|d| format!("{}\\", d.to_string_lossy().to_lowercase())));
         let windows = visible_window_pids();
-        Ok(processes()
+        let found = processes()
             .into_iter()
             .filter(|p| p.pid != own && !in_windows(&p.path) && own_dir.as_deref().map_or(true, |dir| !inside(&p.path, dir)))
             .filter_map(|p| {
@@ -576,22 +684,27 @@ pub async fn app_processes(package_id: String, name: String) -> Result<Vec<Runni
                     gui: is_gui_program(&p.path),
                     certain,
                     description: None,
+                    created: p.created,
                     pid: p.pid,
                     name: p.name,
                     path: p.path,
                 })
             })
-            .collect())
+            .collect();
+        Ok(offer(found))
     })
     .await
 }
 
 /// Pošle procesům požadavek na zavření (taskkill; s `force` natvrdo) a počká
-/// nejvýš `wait`, než skončí. Vrátí ty, které běží dál.
-fn terminate(pids: &[u32], force: bool, wait: Duration) -> Vec<u32> {
+/// nejvýš `wait`, než skončí. Vrátí ty, které běží dál. Proces, který mezitím skončil (jeho id může
+/// mít jiný), se vynechá.
+fn terminate(targets: &[Target], force: bool, wait: Duration) -> Vec<u32> {
     let own = own_tree(std::process::id(), &processes());
-    let pids: Vec<u32> = pids.iter().copied().filter(|p| !own.contains(p)).collect();
-    for pid in &pids {
+    let targets: Vec<Target> = targets.iter().copied().filter(|t| !own.contains(&t.pid)).collect();
+    for target in &targets {
+        let Some(_held) = hold(*target) else { continue };
+        let pid = target.pid;
         let mut command = hidden_command(&system_tool("taskkill.exe").to_string_lossy());
         command.args(["/PID", &pid.to_string(), "/T"]);
         if force {
@@ -602,8 +715,8 @@ fn terminate(pids: &[u32], force: bool, wait: Duration) -> Vec<u32> {
     let deadline = Instant::now() + wait;
     loop {
         let alive: Vec<u32> = {
-            let running: Vec<u32> = processes().iter().map(|p| p.pid).collect();
-            pids.iter().copied().filter(|p| running.contains(p)).collect()
+            let running: Vec<Target> = processes().iter().map(|p| Target { pid: p.pid, created: p.created }).collect();
+            targets.iter().filter(|target| running.contains(target)).map(|target| target.pid).collect()
         };
         if alive.is_empty() || Instant::now() > deadline {
             return alive;
@@ -616,7 +729,13 @@ fn terminate(pids: &[u32], force: bool, wait: Duration) -> Vec<u32> {
 /// se může zeptat na uložení), s `force` natvrdo. Vrátí procesy, které běží dál.
 #[tauri::command]
 pub async fn close_processes(pids: Vec<u32>, force: bool) -> Result<Vec<u32>, String> {
-    background(move || Ok(terminate(&pids, force, Duration::from_secs(if force { 5 } else { 10 })))).await
+    background(move || {
+        let (targets, refused) = offered_targets(&pids);
+        let mut alive = terminate(&targets, force, Duration::from_secs(if force { 5 } else { 10 }));
+        alive.extend(still_running(refused));
+        Ok(alive)
+    })
+    .await
 }
 
 /// Výsledek zavírání aplikace (`close_app`) a její stav při čekání (`app_close_state`).
@@ -698,19 +817,30 @@ fn next_step(state: &AfterRequest, elapsed: Duration) -> NextStep {
 #[tauri::command]
 pub async fn close_app(pids: Vec<u32>) -> Result<CloseState, String> {
     background(move || {
+        let (targets, refused) = offered_targets(&pids);
+        let refused = still_running(refused);
         let own = own_tree(std::process::id(), &processes());
-        let pids: Vec<u32> = pids.into_iter().filter(|p| !own.contains(p)).collect();
+        let targets: Vec<Target> = targets.into_iter().filter(|t| !own.contains(&t.pid)).collect();
+        let pids: Vec<u32> = targets.iter().map(|t| t.pid).collect();
+        // Proces mimo výpisy HubGet nezavírá – pro frontend běží dál
+        let with_refused = |mut alive: Vec<u32>| {
+            alive.extend(&refused);
+            alive
+        };
         let before: HashSet<isize> = top_windows().iter().filter(|w| pids.contains(&w.pid)).map(|w| w.hwnd).collect();
         // Jen žádost o zavření, bez čekání
-        terminate(&pids, false, Duration::ZERO);
+        terminate(&targets, false, Duration::ZERO);
         let start = Instant::now();
         loop {
             let state = after_request(&pids, Some(&before));
             match next_step(&state, start.elapsed()) {
                 NextStep::Wait => std::thread::sleep(Duration::from_millis(300)),
-                NextStep::Closed => return Ok(CloseState { alive: Vec::new(), waiting: Vec::new() }),
-                NextStep::Ask => return Ok(CloseState { waiting: if state.windowed.is_empty() { state.alive.clone() } else { state.windowed }, alive: state.alive }),
-                NextStep::Force => return Ok(CloseState { alive: terminate(&state.alive, true, Duration::from_secs(5)), waiting: Vec::new() }),
+                NextStep::Closed => return Ok(CloseState { alive: with_refused(Vec::new()), waiting: Vec::new() }),
+                NextStep::Ask => return Ok(CloseState { waiting: if state.windowed.is_empty() { state.alive.clone() } else { state.windowed }, alive: with_refused(state.alive) }),
+                NextStep::Force => {
+                    let rest: Vec<Target> = targets.iter().copied().filter(|t| state.alive.contains(&t.pid)).collect();
+                    return Ok(CloseState { alive: with_refused(terminate(&rest, true, Duration::from_secs(5))), waiting: Vec::new() });
+                }
             }
         }
     })
@@ -735,8 +865,12 @@ pub async fn app_close_state(pids: Vec<u32>) -> Result<CloseState, String> {
 #[tauri::command]
 pub async fn end_processes(pids: Vec<u32>) -> Result<Vec<u32>, String> {
     background(move || {
-        let alive = terminate(&pids, false, Duration::from_secs(3));
-        Ok(if alive.is_empty() { alive } else { terminate(&alive, true, Duration::from_secs(5)) })
+        let (targets, refused) = offered_targets(&pids);
+        let alive = terminate(&targets, false, Duration::from_secs(3));
+        let rest: Vec<Target> = targets.into_iter().filter(|t| alive.contains(&t.pid)).collect();
+        let mut alive = if rest.is_empty() { Vec::new() } else { terminate(&rest, true, Duration::from_secs(5)) };
+        alive.extend(still_running(refused));
+        Ok(alive)
     })
     .await
 }
@@ -779,6 +913,7 @@ mod tests {
             gui: true,
             certain: false,
             description: description.map(str::to_string),
+            created: 0,
         };
         let users = [
             user("msedge.exe", Some("Microsoft Edge")),
@@ -801,11 +936,48 @@ mod tests {
 
     #[test]
     fn vlastni_procesy_hubgetu() {
-        let p = |pid: u32, parent: u32| Process { pid, parent, name: String::new(), path: String::new() };
+        let p = |pid: u32, parent: u32| Process { pid, parent, name: String::new(), path: String::new(), created: 0 };
         // HubGet 10 → WebView2 11 → jeho podprocesy 12, 13; cizí 20 → 21
         let all = [p(13, 11), p(10, 1), p(11, 10), p(12, 11), p(20, 1), p(21, 20)];
         let tree = own_tree(10, &all);
         assert_eq!(tree, HashSet::from([10, 11, 12, 13]));
+    }
+
+    #[test]
+    fn zavrit_jde_jen_vypsane_procesy() {
+        let now = Instant::now();
+        let offered: Offered = HashMap::from([(10, (111, now)), (20, (222, now))]);
+        assert_eq!(select(&offered, &[10, 30, 20], now), (vec![Target { pid: 10, created: 111 }, Target { pid: 20, created: 222 }], vec![30]));
+        // Starý výpis už neplatí
+        assert_eq!(select(&offered, &[10], now + OFFER_TTL), (vec![], vec![10]));
+        assert_eq!(select(&Offered::new(), &[10], now), (vec![], vec![10]));
+    }
+
+    /// Skutečný proces: id s jiným časem vzniku (Windows ho daly jinému procesu) se neukončí.
+    #[test]
+    fn pred_ukoncenim_se_overi_cas_vzniku() {
+        let mut child = hidden_command(&system_tool("ping.exe").to_string_lossy()).args(["-n", "60", "127.0.0.1"]).spawn().unwrap();
+        let pid = child.id();
+        let created = processes().iter().find(|p| p.pid == pid).map(|p| p.created).expect("běží");
+        assert_ne!(created, 0);
+        assert!(hold(Target { pid, created }).is_some());
+        assert!(hold(Target { pid, created: created + 1 }).is_none() && hold(Target { pid, created: 0 }).is_none());
+        // Vlastní podřízené procesy se nezavírají nikdy, proto přímo kontrola před ukončením a výpis
+        let listed = offer(vec![RunningProcess {
+            pid,
+            name: "ping.exe".into(),
+            path: String::new(),
+            visible: false,
+            gui: false,
+            certain: true,
+            description: None,
+            created,
+        }]);
+        assert_eq!(offered_targets(&[pid, 4]), (vec![listed[0].target()], vec![4]));
+        assert_eq!(still_running(vec![pid, u32::MAX]), [pid]);
+        assert!(!serde_json::to_string(&listed).unwrap().contains("created"));
+        let _ = child.kill();
+        let _ = child.wait();
     }
 
     /// Co drží soubory OBS včetně Restart Manageru: cargo test --lib running::tests::live_blockers -- --ignored --nocapture

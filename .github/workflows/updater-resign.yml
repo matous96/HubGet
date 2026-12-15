@@ -11,6 +11,9 @@
 #
 # Spuštění: značka resign-v<verze> (git tag resign-v0.1.15 && git push origin resign-v0.1.15),
 # nebo ručně Actions → Podpis aktualizace → Run workflow.
+#
+# Podepíše jen instalátor, který už podepsaný klíčem aktualizací je (kontrola dosavadního .sig) –
+# kdo by ve vydání vyměnil přílohu, podpis k ní takhle nezíská. Klíč má jen krok s podpisem.
 # Tajné údaje: TAURI_SIGNING_PRIVATE_KEY (+ TAURI_SIGNING_PRIVATE_KEY_PASSWORD) jako pro Vydání.
 
 name: Podpis aktualizace
@@ -32,32 +35,29 @@ jobs:
   resign:
     runs-on: windows-latest
     timeout-minutes: 20
-    env:
-      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      GH_TOKEN: ${{ github.token }}
+    # Prostředí s klíčem (Settings → Environments → release): schválení a jen značky vydání
+    environment: release
     steps:
-      - name: Klíč aktualizací
-        shell: pwsh
-        run: if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "Chybí tajný údaj TAURI_SIGNING_PRIVATE_KEY" }
-
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          version: 10
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10.34.7
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: pnpm
 
       # Tauri CLI (podpis) ze závislostí projektu
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Instalátor z vydání
         id: release
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "resign-v$version") {
@@ -68,14 +68,23 @@ jobs:
           # Instalátor se jmenuje podle názvu aplikace v době vydání (do 0.1.18 Unibox_…, pak HubGet_…)
           gh release download "v$version" --pattern "*_${version}_x64-setup.exe" --dir $dir
           if ($LASTEXITCODE -ne 0) { throw "Vydání v$version nebo jeho instalátor nenalezen" }
+          gh release download "v$version" --pattern "*_${version}_x64-setup.exe.sig" --dir $dir
+          if ($LASTEXITCODE -ne 0) { throw "Vydání v$version nemá podpis aktualizace" }
           $installer = Get-ChildItem $dir -Filter "*_${version}_x64-setup.exe" | Select-Object -First 1
           if (-not $installer) { throw "Instalátor vydání v$version nenalezen" }
+          # Je to opravdu náš instalátor? (dosavadní podpis; verze v něm chybět může)
+          node scripts/check-updater-signature.mjs "$dir/$($installer.Name)" $version --any-version
+          if ($LASTEXITCODE -ne 0) { throw "Instalátor ve vydání nemá platný podpis HubGetu – nepodepisovat" }
           "version=$version" >> $env:GITHUB_OUTPUT
           "installer=$dir/$($installer.Name)" >> $env:GITHUB_OUTPUT
 
       - name: Podpis s verzí a latest.json
         shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "Chybí tajný údaj TAURI_SIGNING_PRIVATE_KEY" }
           $version = "${{ steps.release.outputs.version }}"
           $installer = "${{ steps.release.outputs.installer }}"
           pnpm tauri signer sign --app-version $version $installer
@@ -86,6 +95,8 @@ jobs:
 
       - name: Nahradit podpis a latest.json ve vydání
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $version = "${{ steps.release.outputs.version }}"
           $installer = "${{ steps.release.outputs.installer }}"

@@ -14,9 +14,11 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { isUnmanagedOrigin, useInstalledItems, useUpdates } from "@/hooks/useInstalledItems";
 import { useSystemInfo } from "@/hooks/useSystemInfo";
+import { belongsToEntry, trustedRefs, trustedSource, validPackage } from "@/lib/packageTrust";
 import { formatRelative } from "@/lib/utils";
 import { useAuth } from "@/store/auth";
 import { useAutoUpdates } from "@/store/autoUpdates";
+import type { BundleItem } from "@/store/bundle";
 import { deviceAppKey, newDeviceApps, useDeviceInstalls } from "@/store/deviceInstalls";
 import { useEverInstalled } from "@/store/everInstalled";
 import { useJobs } from "@/store/jobs";
@@ -27,7 +29,7 @@ import { useProfileImport } from "@/store/profileImport";
 import { useSettings } from "@/store/settings";
 import { useSync } from "@/store/sync";
 import { sourceKey, useCatalogIndex, useInstalledIndex, useSourceIndex } from "@/hooks/usePackages";
-import type { CatalogEntry, SourceId } from "@/types";
+import type { CatalogEntry } from "@/types";
 import { Card, SwitchRow } from "./SettingsUi";
 
 /** Zapisuje přehled tohoto počítače, když se změní nainstalované aplikace (a jednou za pár hodin). */
@@ -105,9 +107,9 @@ export function DeviceAutoInstaller() {
     for (const { deviceId: from, key } of fresh) {
       remember(from, [key]);
       const [source, packageId] = apps.get(key)!;
-      const entry = sourceIndex.get(sourceKey(source, packageId)) ?? catalog.get(packageId);
+      const entry = sourceIndex.get(sourceKey(source, packageId));
       if (!entry || installed.has(entry.id) || jobs[entry.id] || entry.id in ever) continue;
-      const pkg = pickSource(entry, source, packageId, enabledSources);
+      const pkg = trustedSource(entry, source, packageId, enabledSources);
       if (!pkg) continue;
       writeLog(pkg.source, "info", i18n.t("devices.autoInstall", { name: entry.name, device: devices[from]?.name ?? "" }));
       enqueue({ appId: entry.id, appName: entry.name, source: pkg.source, packageId: pkg.packageId, kind: "install", background: true });
@@ -117,73 +119,86 @@ export function DeviceAutoInstaller() {
   return null;
 }
 
+/** Žádosti o instalaci, na které už upozornilo oznámení (dialog se po zavření cizím importem ukáže znovu). */
+const askedInstalls = new Set<string>();
+
 /**
  * Žádosti „Aktualizovat tam“ z ostatních počítačů (Moje počítače): jakmile synchronizace přinese
  * žádost pro tento počítač, zařadí aktualizace všech aplikací (jako Aktualizovat vše, i velké verze –
  * je to výslovná žádost uživatele) – každou žádost jednou. Hned potom obnoví „naposledy vidět“,
  * aby počítač, který žádal, viděl, že žádost došla.
+ *
+ * Instalaci nové aplikace tady musí někdo potvrdit (ProfileImportDialog): žádost vznikla v účtu,
+ * a kdo by se k účtu dostal, mohl by jinak instalovat na všechny počítače. Žádost platí, dokud ji
+ * uživatel nepotvrdí nebo neodmítne (nejvýš DEVICE_COMMAND_DAYS dnů).
  */
 export function DeviceCommandRunner() {
   const { t } = useTranslation();
   const user = useAuth((s) => s.user);
   const syncOn = useSync((s) => s.enabled && s.kinds.devices);
-  const { deviceId, devices, handled } = useDevices();
+  const { deviceId, devices, handled, acceptInstalls } = useDevices();
   const { items, isLoading, isError } = useInstalledItems();
   const { updatable, pending, updateAll } = useUpdates();
   const installed = useInstalledIndex();
   const catalog = useCatalogIndex();
   const sourceIndex = useSourceIndex();
   const enabledSources = useSettings((s) => s.enabledSources);
+  const importOpen = useProfileImport((s) => !!s.pending);
 
   useEffect(() => {
     // Bez načtených nainstalovaných a katalogu by se žádost „vyřídila“ s ničím
     if (!user || !syncOn || isLoading || isError || !items.length || !catalog.size) return;
-    const due = commandsFor(deviceId, devices, handled);
+    const due = commandsFor(deviceId, devices, handled).filter((d) => d.command.kind !== "install" || acceptInstalls);
     if (!due.length) return;
     const { markHandled, setSelf } = useDevices.getState();
-    for (const { command } of due) markHandled(command.id);
     const from = (list: typeof due) => [...new Set(list.map((d) => d.from.name))].join(", ");
     const notify = (message: string) => notifyEvent({ type: "info", tone: "info", title: null, message, toast: message, record: true });
 
     // Aktualizovat tam: jako Aktualizovat vše; počet i s aktualizacemi, které už běží
     const updates = due.filter((d) => d.command.kind === "updateAll");
     if (updates.length) {
+      for (const { command } of updates) markHandled(command.id);
       if (pending) void updateAll();
       const count = updatable.length;
       notify(count ? t("devices.remoteUpdate", { device: from(updates), count }) : t("devices.remoteUpdateNone", { device: from(updates) }));
     }
 
-    // Nainstalovat na jiný počítač: přes stejného správce, jinak přes jiný zapnutý zdroj z katalogu
-    const installs = due.filter((d) => d.command.kind === "install" && d.command.app);
-    const queued: string[] = [];
-    const { enqueue, jobs } = useJobs.getState();
+    // Nainstalovat na jiný počítač: přes stejného správce, jinak přes jiný zapnutý zdroj z katalogu –
+    // po potvrzení tady, žádosti z jednoho počítače najednou
+    const installs = importOpen ? [] : due.filter((d) => d.command.kind === "install" && d.command.app);
+    const ask: { id: string; device: string; item: BundleItem }[] = [];
+    const { jobs } = useJobs.getState();
     for (const { command, from: device } of installs) {
       const app = command.app!;
-      const entry = sourceIndex.get(sourceKey(app.source, app.packageId)) ?? catalog.get(app.appId);
-      const pkg = entry && pickSource(entry, app.source, app.packageId, enabledSources);
+      const claimed = catalog.get(app.appId);
+      const entry = claimed && belongsToEntry(claimed, app.source, app.packageId) ? claimed : sourceIndex.get(sourceKey(app.source, app.packageId));
+      const pkg = entry && trustedSource(entry, app.source, app.packageId, enabledSources);
       if (!entry || !pkg || installed.has(entry.id) || jobs[entry.id]) {
         const key = entry && (installed.has(entry.id) || jobs[entry.id]) ? "devices.remoteInstallPresent" : "devices.remoteInstallUnavailable";
-        writeLog(app.source, "info", t(key, { name: app.name, device: device.name }));
+        markHandled(command.id);
+        writeLog(app.source, "info", t(key, { name: entry?.name ?? app.packageId, device: device.name }));
         continue;
       }
-      enqueue({ appId: entry.id, appName: entry.name, source: pkg.source, packageId: pkg.packageId, kind: "install" });
-      queued.push(entry.name);
+      ask.push({ id: command.id, device: device.name, item: { appId: entry.id, name: entry.name, source: pkg.source, packageId: pkg.packageId } });
     }
-    if (queued.length) notify(t("devices.remoteInstall", { device: from(installs), names: queued.join(", "), count: queued.length }));
+    if (ask.length) {
+      const { device } = ask[0];
+      const same = ask.filter((a) => a.device === device);
+      useProfileImport.getState().show(
+        { format: "unibox-bundle", version: 1, name: device, createdAt: "", packages: same.map((a) => a.item) },
+        { device, commandIds: same.map((a) => a.id) },
+      );
+      if (same.some((a) => !askedInstalls.has(a.id))) notify(t("devices.remoteInstall", { device, names: same.map((a) => a.item.name).join(", "), count: same.length }));
+      for (const { id } of same) askedInstalls.add(id);
+    }
 
     const self = useDevices.getState().devices[deviceId];
-    if (self) setSelf({ ...self, seen: new Date().toISOString() });
+    if (self && (updates.length || ask.length)) setSelf({ ...self, seen: new Date().toISOString() });
     // updateAll je při každém vykreslení nová funkce – stačí aktuální pending
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, syncOn, deviceId, devices, handled, items, isLoading, isError, pending, updatable, installed, catalog, sourceIndex, enabledSources, t]);
+  }, [user, syncOn, deviceId, devices, handled, items, isLoading, isError, pending, updatable, installed, catalog, sourceIndex, enabledSources, importOpen, acceptInstalls, t]);
 
   return null;
-}
-
-/** Zdroj, přes který aplikaci nainstalovat: zvolený, když je zapnutý, jinak jiný zapnutý zdroj z katalogu. */
-export function pickSource(entry: CatalogEntry, source: SourceId, packageId: string, enabled: SourceId[]): { source: SourceId; packageId: string } | null {
-  if (enabled.includes(source)) return { source, packageId };
-  return entry.sources.find((s) => enabled.includes(s.source)) ?? null;
 }
 
 /** Aplikace z přehledu jiného počítače, které tady chybí (podle profilu v katalogu, jinak podle id balíčku). */
@@ -193,12 +208,10 @@ export function deviceMissingApps(
   catalog: ReadonlyMap<string, CatalogEntry>,
   sourceIndex: ReadonlyMap<string, CatalogEntry>,
 ) {
-  return device.apps
-    .map(([source, packageId, name]) => {
-      const entry = sourceIndex.get(sourceKey(source, packageId)) ?? catalog.get(packageId);
-      return { appId: entry?.id ?? `${source}:${packageId}`, name: entry?.name ?? name, source, packageId };
-    })
-    .filter((app) => !installed.has(app.appId));
+  const apps = device.apps
+    .filter(([source, packageId]) => validPackage(source, packageId))
+    .map(([source, packageId, name]) => ({ appId: `${source}:${packageId}`, name, source, packageId }));
+  return trustedRefs(apps, catalog, sourceIndex).filter((app) => !installed.has(app.appId));
 }
 
 /** Sekce Nastavení → Moje počítače. */
@@ -207,7 +220,7 @@ export function DevicesSection() {
   const language = useSettings((s) => s.language);
   const user = useAuth((s) => s.user);
   const syncOn = useSync((s) => s.enabled && s.kinds.devices);
-  const { deviceId, devices, commands } = useDevices();
+  const { deviceId, devices, commands, acceptInstalls, setAcceptInstalls } = useDevices();
   const autoInstall = useAutoUpdates((s) => s.installFromDevices);
   const list = useMemo(
     () => Object.entries(freshDevices(devices)).sort(([a, x], [b, y]) => (a === deviceId ? -1 : b === deviceId ? 1 : Date.parse(y.seen) - Date.parse(x.seen))),
@@ -236,6 +249,8 @@ export function DevicesSection() {
           useAutoUpdates.getState().set({ installFromDevices: on });
         }}
       />
+      {/* Žádosti „Nainstalovat na jiný počítač“ – i zapnuté se vždycky potvrzují tady */}
+      <SwitchRow label={t("devices.acceptSetting")} hint={t("devices.acceptHint")} checked={acceptInstalls} onChange={setAcceptInstalls} />
       <ul className="divide-y divide-line">
         {list.map(([id, device]) => (
           <DeviceRow

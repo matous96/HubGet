@@ -43,6 +43,12 @@ while ($true) {
 }
 "#;
 
+/// Úvod každého skriptu, který běží s právy správce: moduly jen ze složek, kam smí zapisovat jen
+/// správci. Proměnnou PSModulePath dědí povýšený PowerShell od uživatele a příkazy (i vestavěné
+/// moduly) podle ní načítá sám – kterýkoli program uživatele by mu tak podstrčil vlastní kód.
+/// Program Files přes GetFolderPath (registr HKLM), ne z proměnné prostředí.
+pub const ADMIN_PRELUDE: &str = r"$env:PSModulePath = $PSHOME + '\Modules;' + [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'; ";
+
 const MARKER: &str = "@@unibox ";
 
 /// Chyba vrácená, když se příkaz nespustil, protože ho nahradil novější (hledání).

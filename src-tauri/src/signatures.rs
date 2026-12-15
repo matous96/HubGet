@@ -109,7 +109,21 @@ pub struct InstallerSignature {
     pub signer: String,
 }
 
-/// Podpis staženého instalátoru (Authenticode). None = nepodařilo se zjistit (operace pokračuje).
+impl InstallerSignature {
+    /// Kdo instalátor podepsal – jen s platným podpisem. Jméno v certifikátu si může napsat kdokoli
+    /// („Mozilla Corporation“ ve vlastním certifikátu), proto je nedůvěryhodný, prošlý či jinak
+    /// neplatný podpis totéž co žádný („“).
+    pub fn verified_signer(&self) -> &str {
+        if self.status.eq_ignore_ascii_case("Valid") {
+            &self.signer
+        } else {
+            ""
+        }
+    }
+}
+
+/// Podpis staženého instalátoru (Authenticode). None = nepodařilo se zjistit (u aplikace se známým
+/// vydavatelem se operace zastaví). Dvě minuty – u instalátoru o několika GB se celý čte z disku.
 pub fn installer_signature(path: &Path) -> Option<InstallerSignature> {
     let script = format!(
         "$s = Get-AuthenticodeSignature -LiteralPath {}; \
@@ -117,7 +131,7 @@ pub fn installer_signature(path: &Path) -> Option<InstallerSignature> {
            signer = $(if ($s.SignerCertificate) {{ $s.SignerCertificate.GetNameInfo([System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false) }} else {{ '' }}) }}",
         crate::powershell::ps_string(&path.to_string_lossy())
     );
-    let value = crate::powershell::call(&script, std::time::Duration::from_secs(30)).ok()?;
+    let value = crate::powershell::call(&script, std::time::Duration::from_secs(120)).ok()?;
     let item = value.as_array()?.first()?;
     Some(InstallerSignature {
         status: item.get("status")?.as_str()?.to_string(),
@@ -127,7 +141,7 @@ pub fn installer_signature(path: &Path) -> Option<InstallerSignature> {
 
 /// Má se instalátor zastavit? Vrátí klíč chyby a podrobnost:
 ///  - „signatureInvalid“ – podpis neodpovídá obsahu (soubor po podpisu někdo změnil),
-///  - „signatureMissing“ – minulý instalátor aplikace podepsaný byl, tento ne,
+///  - „signatureMissing“ – minulý instalátor aplikace podepsaný byl, tento ne (nebo neplatně),
 ///  - „signerChanged“ – podepsal ho někdo jiný než minule („Původní → Nový“).
 ///
 /// `expected` = vydavatel z minulé instalace (frontend, store/signers.ts); bez něj se jen
@@ -137,11 +151,12 @@ pub fn signer_verdict(signature: &InstallerSignature, expected: Option<&str>) ->
         return Some(("signatureInvalid", signature.signer.clone()));
     }
     let expected = expected.map(str::trim).filter(|e| !e.is_empty())?;
-    if signature.signer.is_empty() {
+    let signer = signature.verified_signer();
+    if signer.is_empty() {
         return Some(("signatureMissing", expected.to_string()));
     }
-    if !signature.signer.eq_ignore_ascii_case(expected) {
-        return Some(("signerChanged", format!("{expected} → {}", signature.signer)));
+    if !signer.eq_ignore_ascii_case(expected) {
+        return Some(("signerChanged", format!("{expected} → {signer}")));
     }
     None
 }
@@ -168,6 +183,15 @@ mod verdict_tests {
             Some(("signerChanged", "Mozilla Corporation → Someone Else Ltd".to_string()))
         );
         assert_eq!(signer_verdict(&sig("NotSigned", ""), Some("Mozilla Corporation")).map(|v| v.0), Some("signatureMissing"));
+        // Stejné jméno, ale podpis neplatí (vlastní certifikát, nedůvěryhodný vydavatel) = bez podpisu
+        for status in ["UnknownError", "NotTrusted", "NotSupportedFileFormat", "Incompatible", ""] {
+            let own = sig(status, "Mozilla Corporation");
+            assert_eq!(own.verified_signer(), "", "{status}");
+            assert_eq!(signer_verdict(&own, Some("Mozilla Corporation")).map(|v| v.0), Some("signatureMissing"), "{status}");
+            assert_eq!(signer_verdict(&own, None), None, "první instalace nic nezastaví, ale ani nezapamatuje");
+        }
+        assert_eq!(sig("valid", "Mozilla Corporation").verified_signer(), "Mozilla Corporation");
+        assert_eq!(sig("HashMismatch", "Mozilla Corporation").verified_signer(), "");
         // Minule bez podpisu („“), teď podepsaný – v pořádku
         assert_eq!(signer_verdict(&sig("Valid", "Mozilla Corporation"), Some("")), None);
     }

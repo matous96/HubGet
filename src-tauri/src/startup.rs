@@ -416,12 +416,11 @@ fn approved_bytes(enabled: bool) -> Vec<u8> {
 // ── Složky Po spuštění ───────────────────────────────────────────────────
 
 fn startup_dir(common: bool) -> Option<PathBuf> {
-    let (var, rest) = if common {
-        ("ProgramData", r"Microsoft\Windows\Start Menu\Programs\StartUp")
-    } else {
-        ("APPDATA", r"Microsoft\Windows\Start Menu\Programs\Startup")
-    };
-    std::env::var_os(var).map(|root| PathBuf::from(root).join(rest))
+    if common {
+        // Podle HKLM, ne z proměnné prostředí – povýšený pomocník by mazal jinde
+        return Some(crate::process::program_data().join(r"Microsoft\Windows\Start Menu\Programs\StartUp"));
+    }
+    std::env::var_os("APPDATA").map(|root| PathBuf::from(root).join(r"Microsoft\Windows\Start Menu\Programs\Startup"))
 }
 
 /// Zástupci a programy ve složkách Po spuštění.
@@ -942,7 +941,8 @@ enum Request {
     Toggle { id: String, enabled: bool },
     Delete { id: String },
     /// Přečíst měření WDI uživatele `sid` do souboru `out` (připravil ho běžný proces).
-    Measure { sid: String, out: PathBuf },
+    /// Přečte měření uživatele `sid` a pošle ho rourou (elevation.rs).
+    Measure { sid: String, link: crate::elevation::Link },
 }
 
 /// Provede změnu povýšeným pomocníkem (jedno potvrzení UAC).
@@ -967,7 +967,7 @@ pub fn elevated_startup_main(payload: &str) -> i32 {
     let done = match request {
         Request::Toggle { id, enabled } => Location::parse(&id).is_some_and(|location| toggle(&location, enabled).is_ok()),
         Request::Delete { id } => Location::parse(&id).is_some_and(|location| exists(&location) && remove(&location).is_ok()),
-        Request::Measure { sid, out } => measure_to_file(&sid, &out).is_ok(),
+        Request::Measure { sid, link } => send_measurement(&sid, &link).is_ok(),
     };
     if done {
         0
@@ -1017,19 +1017,11 @@ pub async fn startup_measure_impact(app: AppHandle, elevate: bool) -> Result<boo
             Ok(measurement) => measurement,
             Err(_) if !elevate => return Ok(false),
             Err(_) => {
-                let dir = std::env::temp_dir().join("HubGet");
-                std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-                let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
-                let out = dir.join(format!("startup-impact-{stamp}.json"));
-                std::fs::write(&out, b"").map_err(|e| e.to_string())?;
-                let payload = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&Request::Measure { sid, out: out.clone() }).map_err(|e| e.to_string())?);
-                let code = crate::elevation::run_self_elevated(ELEVATED_STARTUP_FLAG, &payload);
-                let text = std::fs::read(&out).unwrap_or_default();
-                let _ = std::fs::remove_file(&out);
-                match code? {
+                let request = |link| Ok(URL_SAFE_NO_PAD.encode(serde_json::to_vec(&Request::Measure { sid, link }).map_err(|e| e.to_string())?));
+                match crate::elevation::read_elevated(ELEVATED_STARTUP_FLAG, request)? {
                     None => return Ok(false),
-                    Some(0) => serde_json::from_slice::<Measurement>(&text).map_err(|e| e.to_string())?,
-                    Some(_) => return Err("Měření Windows se nepodařilo přečíst – zatím žádné není (Windows měří při přihlášení).".into()),
+                    Some(Some(text)) => serde_json::from_str::<Measurement>(&text).map_err(|e| e.to_string())?,
+                    Some(None) => return Err("Měření Windows se nepodařilo přečíst – zatím žádné není (Windows měří při přihlášení).".into()),
                 }
             }
         };
@@ -1066,27 +1058,13 @@ fn read_measurement(sid: &str) -> Result<Measurement, String> {
     })
 }
 
-/// Pomocník: měření do připraveného souboru (jen existující soubor v dočasné složce HubGetu).
-fn measure_to_file(sid: &str, out: &Path) -> Result<(), String> {
-    use std::io::Write;
-    let valid_sid = sid.starts_with("S-1-") && sid.chars().all(|c| c.is_ascii_digit() || c == '-' || c == 'S');
-    let inside = out.parent() == Some(std::env::temp_dir().join("HubGet").as_path())
-        && out.file_name().is_some_and(|n| n.to_string_lossy().starts_with("startup-impact-"));
-    if !valid_sid || !inside {
+/// Pomocník: přečte měření a pošle ho HubGetu, který ho spustil.
+fn send_measurement(sid: &str, link: &crate::elevation::Link) -> Result<(), String> {
+    if !crate::admin_task::valid_sid(sid) {
         return Err("neplatné zadání".into());
     }
     let measurement = read_measurement(sid)?;
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).truncate(true);
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt;
-        // Nenásledovat odkazy (reparse point) – zapsat jen do souboru, který připravila aplikace
-        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
-        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
-    }
-    let mut file = options.open(out).map_err(|e| e.to_string())?;
-    file.write_all(&serde_json::to_vec(&measurement).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+    crate::elevation::send_text(link, serde_json::to_string(&measurement).map_err(|e| e.to_string())?)
 }
 
 /// Text souboru WDI: UTF-16 LE (s BOM i bez), jinak UTF-8.
@@ -1197,7 +1175,7 @@ fn impact(cpu_us: u64, disk_bytes: u64) -> Impact {
 
 /// SID přihlášeného uživatele („S-1-5-21-…“) – podle něj se hledá jeho měření.
 #[cfg(windows)]
-fn current_user_sid() -> Option<String> {
+pub(crate) fn current_user_sid() -> Option<String> {
     use windows_sys::Win32::Foundation::{CloseHandle, LocalFree, HANDLE};
     use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
     use windows_sys::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
@@ -1231,7 +1209,7 @@ fn current_user_sid() -> Option<String> {
 }
 
 #[cfg(not(windows))]
-fn current_user_sid() -> Option<String> {
+pub(crate) fn current_user_sid() -> Option<String> {
     None
 }
 

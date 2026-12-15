@@ -12,6 +12,7 @@ import type { InstalledItem } from "@/hooks/useInstalledItems";
 import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
 import { encodeBundle } from "@/lib/bundleShare";
 import { getSource, SOURCE_IDS, unattendedInstallCommand } from "@/services/managers";
+import { validPackage } from "@/lib/packageTrust";
 import { parseBundleFile, type BundleFile, type BundleItem, type ProfileConfig } from "@/store/bundle";
 import type { UpdatePins } from "@/store/updatePins";
 
@@ -139,7 +140,7 @@ export function parseProfileFile(text: string, resolve: (packageId: string) => {
   if (data.format === "unibox-bundle") return parseBundleFile(trimmed);
   if (Array.isArray(data.Sources)) {
     const packages: BundleItem[] = data.Sources.flatMap((s) => s.Packages ?? [])
-      .filter((p): p is { PackageIdentifier: string; Version?: string } => typeof p.PackageIdentifier === "string")
+      .filter((p): p is { PackageIdentifier: string; Version?: string } => validPackage("winget", p?.PackageIdentifier, p?.Version))
       .map((p) => ({
         ...resolve(p.PackageIdentifier),
         source: "winget" as const,

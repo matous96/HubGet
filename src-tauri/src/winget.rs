@@ -105,6 +105,8 @@ if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { Repair-WinGet
 
 #[tauri::command]
 pub async fn winget_setup() -> Result<(), String> {
+    // Firemní zásady: povolené zdroje (org_policy.rs)
+    crate::org_policy::check_setup("winget")?;
     background(|| powershell::call(SETUP_SCRIPT, SETUP_TIMEOUT).map(|_| ())).await
 }
 
@@ -807,6 +809,11 @@ pub async fn winget_operation(
         return crate::process::background(move || Ok(OperationResult::done(remove_portable(&name)))).await;
     }
     let request = if portable { OperationRequest { kind: Kind::Install, version: None, ..request } } else { request };
+    if portable {
+        // Z aktualizace je instalace – ta smí jen schválené aplikace
+        crate::org_policy::check("winget", &request)?;
+    }
+    operations::notice_dropped_args(&request, &on_event);
     let downloads = app.path().download_dir().map_err(|e| e.to_string())?;
     let options = request.options.as_ref();
     // Instalátory se stahují do %TEMP%\WinGet\<id>.<verze>, u stažení případně rovnou do cíle
@@ -859,7 +866,10 @@ pub async fn winget_operation(
         post_command,
         // Podpis staženého instalátoru: u instalace a aktualizace zjistit vydavatele a porovnat
         // s minulým (store/signers.ts); stažení instalátoru do Stažených souborů nic nespouští
-        signer_check: matches!(request.kind, Kind::Install | Kind::Update).then(|| options.and_then(|o| o.expected_signer.clone())),
+        signer_check: matches!(request.kind, Kind::Install | Kind::Update).then(|| operations::SignerCheck {
+            expected: options.and_then(|o| o.expected_signer.clone()),
+            allow_unverified: options.is_some_and(|o| o.allow_unverified),
+        }),
     };
     // Opakování po chybě „soubory aplikace drží jiný program“: po celou operaci ukončovat pomocné
     // procesy, které soubory znovu načtou (služba kamery v Edgi / Claude) – konec s operací

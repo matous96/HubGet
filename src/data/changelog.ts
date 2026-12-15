@@ -28,6 +28,56 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.3.7",
+    date: "2026-12-15",
+    highlights: [
+      {
+        cs: "Čistší rozhraní: míň pruhů a štítků, jedna hlavní věc na obrazovce a zbytek v nabídkách. Boční panel se přizpůsobí výšce okna a v maximalizovaném okně se celé rozhraní samo zvětší (Nastavení → Vzhled → Přístupnost).",
+        en: "A cleaner interface: fewer banners and badges, one main thing per screen and the rest in menus. The sidebar adapts to the window height, and in a maximized window the whole interface grows on its own (Settings → Appearance → Accessibility).",
+      },
+      {
+        cs: "Lepší ochrana: přísnější kontrola toho, co HubGet spouští s právy správce, ochrana proti podstrčeným knihovnám, potvrzení instalací poslaných z jiného počítače a varování v přehledu před Aktualizovat vše, když se instalátor stahuje z jiného serveru.",
+        en: "Better protection: stricter checks of what HubGet runs as administrator, protection against planted libraries, confirmation of installs sent from another PC, and a warning in the overview before Update all when an installer comes from a different host.",
+      },
+      {
+        cs: "Aktualizace s právy správce bez ptaní (výchozí vypnuto): po jednom potvrzení je HubGet nainstaluje sám i na pozadí – jen aktualizace z oficiálního zdroje wingetu. Nastavení → Aktualizace balíčků → Práva správce.",
+        en: "Administrator updates without asking (off by default): after one confirmation HubGet installs them on its own, even in the background – only updates from the official winget source. Settings → Package updates → Administrator rights.",
+      },
+      {
+        cs: "Hledání jako v obchodech: návrhy aplikací při psaní, oprava překlepů („Měli jste na mysli…“) a filtry podle kategorie, licence, hodnocení a ověřeného vydavatele.",
+        en: "Search like in app stores: app suggestions as you type, typo correction (“Did you mean…”) and filters by category, license, rating and verified publisher.",
+      },
+      {
+        cs: "Výběr redakce s krátkým zdůvodněním, stránka vývojáře se všemi jeho aplikacemi, řazení recenzí a Moje recenze na jednom místě.",
+        en: "Editors’ choice with a short reason, a developer page with all their apps, review sorting, and My reviews in one place.",
+      },
+      {
+        cs: "Kamera, mikrofon a poloha: které aplikace je naposledy použily – v Přehledu počítače i v detailu aplikace.",
+        en: "Camera, microphone and location: which apps used them last – in the PC overview and on the app page.",
+      },
+      {
+        cs: "HubGet umí nepoužívané aplikace sám uvolnit po 3, 6 nebo 12 měsících, podobně jako iPhone – nastavení a data zůstanou (výchozí vypnuto).",
+        en: "HubGet can offload unused apps on its own after 3, 6 or 12 months, much like iPhone – settings and data stay (off by default).",
+      },
+    ],
+    featured: [
+      {
+        title: { cs: "Čistší a přehlednější", en: "Cleaner and clearer" },
+        text: {
+          cs: "Míň informací najednou a rozhraní, které se přizpůsobí velikosti okna.",
+          en: "Less information at once and an interface that adapts to the window size.",
+        },
+      },
+      {
+        title: { cs: "Lepší ochrana", en: "Better protection" },
+        text: {
+          cs: "Přísnější kontrola všeho, co se spouští s právy správce.",
+          en: "Stricter checks of everything that runs as administrator.",
+        },
+      },
+    ],
+  },
+  {
     version: "0.3.6",
     date: "2026-12-09",
     highlights: [

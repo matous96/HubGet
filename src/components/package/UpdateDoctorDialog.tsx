@@ -152,7 +152,7 @@ export function UpdateDoctorDialog() {
               </Link>
             </Finding>
           )}
-          {(key === "signatureInvalid" || key === "signatureMissing" || key === "signerChanged") && (
+          {(key === "signatureInvalid" || key === "signatureMissing" || key === "signatureUnverified" || key === "signerChanged") && (
             <Finding icon={ShieldUser} title={t("doctor.signature")}>
               {t("doctor.signatureHint")}
             </Finding>

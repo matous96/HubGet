@@ -13,12 +13,12 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crate::powershell::ADMIN_PRELUDE;
 use crate::process::system_tool;
 
 /// Složka s balíčky MSIX.
 fn windows_apps() -> PathBuf {
-    let program_files = std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")).unwrap_or_else(|| r"C:\Program Files".into());
-    PathBuf::from(program_files).join("WindowsApps")
+    crate::process::program_files().join("WindowsApps")
 }
 
 /// Úplné jméno balíčku „Název_Verze_Architektura__IdVydavatele“ (OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0).
@@ -69,7 +69,7 @@ pub(crate) fn deferred_packages(seconds: u64, version: &str) -> Vec<String> {
 /// Příkaz registrace připraveného balíčku (pro povýšený běh).
 fn register_script(full_name: &str) -> String {
     let manifest = windows_apps().join(full_name).join("AppxManifest.xml");
-    format!("Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register '{}'", manifest.display())
+    format!("{ADMIN_PRELUDE}Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register '{}'", manifest.display())
 }
 
 pub(crate) fn register_command(full_name: &str) -> (String, Vec<String>) {
@@ -88,7 +88,7 @@ pub(crate) fn is_register_command(program: &str, args: &[String]) -> bool {
     if no_profile != "-NoProfile" || non_interactive != "-NonInteractive" || command != "-Command" {
         return false;
     }
-    let prefix = format!("Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register '{}\\", windows_apps().display());
+    let prefix = format!("{ADMIN_PRELUDE}Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register '{}\\", windows_apps().display());
     let Some(rest) = script.strip_prefix(&prefix).and_then(|r| r.strip_suffix("\\AppxManifest.xml'")) else { return false };
     is_full_name(rest) && *script == register_script(rest) && windows_apps().join(rest).join("AppxManifest.xml").is_file()
 }
@@ -116,6 +116,7 @@ mod tests {
     #[test]
     fn povyseni_jen_pro_pripraveny_balicek() {
         let (program, args) = register_command("OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0");
+        assert!(args[3].starts_with("$env:PSModulePath = $PSHOME + "));
         assert!(args[3].ends_with(r"\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\AppxManifest.xml'"));
         // Jiný program nebo jiný příkaz – nikdy
         assert!(!is_register_command(r"C:\evil\powershell.exe", &args));

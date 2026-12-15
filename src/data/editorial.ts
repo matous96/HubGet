@@ -224,3 +224,35 @@ export function dayIndex(date = new Date()): number {
 
 /** Text v požadovaném jazyce – redakční texty jsou česky a anglicky, ostatní jazyky dostanou angličtinu. */
 export const localize = (text: Localized, language: string) => (language === "cs" ? text.cs : (text.en ?? text.cs));
+
+/**
+ * Výběr redakce (jako „Editors' Choice“ v App Storu a Google Play): aplikace, které stojí za to –
+ * spolehlivé, bez reklam a dobře udržované. V detailu mají odznak, na stránce /editors-choice
+ * je u každé krátké zdůvodnění. Pořadí = pořadí na stránce.
+ */
+export const EDITORS_CHOICE: { appId: string; why: Localized }[] = [
+  { appId: "videolan-vlc", why: { cs: "Přehraje skoro jakékoli video i hudbu, bez kodeků navíc.", en: "Plays almost any video or audio file, no extra codecs needed." } },
+  { appId: "7zip-7zip", why: { cs: "Rychlé a spolehlivé balení i rozbalování všech běžných archivů.", en: "Fast, reliable packing and unpacking of every common archive." } },
+  { appId: "mozilla-firefox", why: { cs: "Nezávislý prohlížeč, který bere soukromí vážně.", en: "An independent browser that takes privacy seriously." } },
+  { appId: "microsoft-powertoys", why: { cs: "Desítky šikovných vylepšení Windows na jednom místě.", en: "Dozens of handy Windows tweaks in one place." } },
+  { appId: "voidtools-everything", why: { cs: "Najde jakýkoli soubor na disku okamžitě, už během psaní.", en: "Finds any file on your drive instantly, as you type." } },
+  { appId: "obsproject-obsstudio", why: { cs: "Nahrávání obrazovky a streamování na profesionální úrovni, zdarma.", en: "Pro-grade screen recording and streaming, for free." } },
+  { appId: "bitwarden-bitwarden", why: { cs: "Bezpečný správce hesel, který funguje na všech zařízeních.", en: "A secure password manager that works on all your devices." } },
+  { appId: "blenderfoundation-blender", why: { cs: "Kompletní 3D studio – modelování, animace i střih videa.", en: "A complete 3D studio: modeling, animation and video editing." } },
+  { appId: "obsidian-obsidian", why: { cs: "Poznámky propojené do vlastní sítě znalostí, uložené u vás v počítači.", en: "Notes linked into your own knowledge web, stored on your PC." } },
+  { appId: "sharex-sharex", why: { cs: "Snímky i nahrávky obrazovky s úpravami a sdílením na jedno stisknutí.", en: "Screenshots and screen recordings with editing and sharing in one keystroke." } },
+  { appId: "thedocumentfoundation-libreoffice", why: { cs: "Plnohodnotný kancelářský balík zdarma, který otevře i dokumenty z Office.", en: "A full office suite for free that opens Office documents too." } },
+  { appId: "notepadplusplus-notepadplusplus", why: { cs: "Lehký editor textu a kódu se zvýrazněním syntaxe.", en: "A lightweight text and code editor with syntax highlighting." } },
+  { appId: "keepassxcteam-keepassxc", why: { cs: "Hesla v zašifrovaném souboru, který zůstane jen u vás.", en: "Passwords in an encrypted file that stays with you." } },
+  { appId: "inkscape-inkscape", why: { cs: "Profesionální vektorová grafika bez předplatného.", en: "Professional vector graphics without a subscription." } },
+  { appId: "audacity-audacity", why: { cs: "Nahrávání a úpravy zvuku jednoduše a zdarma.", en: "Simple, free audio recording and editing." } },
+  { appId: "handbrake-handbrake", why: { cs: "Převede video do jiného formátu s hotovými předvolbami.", en: "Converts video to other formats with ready-made presets." } },
+  { appId: "openwhispersystems-signal", why: { cs: "Šifrované zprávy a hovory bez sledování.", en: "Encrypted messages and calls without tracking." } },
+  { appId: "kde-krita", why: { cs: "Digitální malování s nástroji, které ocení i profesionálové.", en: "Digital painting with tools that professionals appreciate." } },
+  { appId: "sumatrapdf-sumatrapdf", why: { cs: "Bleskově rychlá čtečka PDF a e-knih.", en: "A lightning-fast reader for PDFs and e-books." } },
+  { appId: "localsend-localsend", why: { cs: "Posílání souborů mezi počítačem a telefonem bez kabelu a bez cloudu.", en: "Send files between your PC and phone with no cable and no cloud." } },
+  { appId: "rufus-rufus", why: { cs: "Spouštěcí USB s Windows nebo Linuxem za pár kliknutí.", en: "A bootable Windows or Linux USB drive in a few clicks." } },
+  { appId: "microsoft-windowsterminal", why: { cs: "Moderní terminál s kartami pro PowerShell, příkazový řádek i WSL.", en: "A modern tabbed terminal for PowerShell, Command Prompt and WSL." } },
+  { appId: "upscayl-upscayl", why: { cs: "Zvětší a zaostří fotky pomocí AI přímo v počítači.", en: "Upscales and sharpens photos with AI, right on your PC." } },
+  { appId: "mozilla-thunderbird", why: { cs: "Pošta, kalendář a kontakty v jedné aplikaci.", en: "Mail, calendar and contacts in one app." } },
+];

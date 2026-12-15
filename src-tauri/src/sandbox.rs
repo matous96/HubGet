@@ -46,10 +46,12 @@ fn install_command(installer: &Path) -> Option<String> {
     })
 }
 
-/// Konfigurace Sandboxu: složka s instalátorem jen pro čtení, po přihlášení instalátor.
+/// Konfigurace Sandboxu: složka s instalátorem jen pro čtení, po přihlášení instalátor. Schránka
+/// počítače se nesdílí (zkoušená aplikace by ji četla – třeba zkopírované heslo); síť zůstává,
+/// instalátor může stahovat.
 fn configuration(folder: &Path, command: &str) -> String {
     format!(
-        "<Configuration>\r\n  <MappedFolders>\r\n    <MappedFolder>\r\n      <HostFolder>{}</HostFolder>\r\n      <SandboxFolder>{SANDBOX_FOLDER}</SandboxFolder>\r\n      <ReadOnly>true</ReadOnly>\r\n    </MappedFolder>\r\n  </MappedFolders>\r\n  <LogonCommand>\r\n    <Command>{}</Command>\r\n  </LogonCommand>\r\n</Configuration>\r\n",
+        "<Configuration>\r\n  <ClipboardRedirection>Disable</ClipboardRedirection>\r\n  <MappedFolders>\r\n    <MappedFolder>\r\n      <HostFolder>{}</HostFolder>\r\n      <SandboxFolder>{SANDBOX_FOLDER}</SandboxFolder>\r\n      <ReadOnly>true</ReadOnly>\r\n    </MappedFolder>\r\n  </MappedFolders>\r\n  <LogonCommand>\r\n    <Command>{}</Command>\r\n  </LogonCommand>\r\n</Configuration>\r\n",
         xml_escape(&folder.to_string_lossy()),
         xml_escape(command)
     )
@@ -115,5 +117,6 @@ mod tests {
         assert!(text.contains(r"<HostFolder>C:\Users\A&amp;B\sandbox</HostFolder>"));
         assert!(text.contains(r"<Command>&quot;C:\HubGet\a.exe&quot;</Command>"));
         assert!(text.contains("<ReadOnly>true</ReadOnly>"));
+        assert!(text.contains("<ClipboardRedirection>Disable</ClipboardRedirection>") && !text.contains("<Networking>"));
     }
 }

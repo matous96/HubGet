@@ -33,7 +33,7 @@ Domovská stránka Dnes – tipy, kolekce a Aplikace dne. V sedmi jazycích (če
 |:---|:---|:---|
 | Jen oficiální repozitáře správců balíčků. Každý instalátor se před spuštěním ověří kontrolním součtem SHA-256. | Jedno kliknutí místo průvodců instalací. Žádné „Další, Další, Dokončit“, přibalené doplňky ani reklamy. | Aktualizace a odinstalace všech aplikací na jednom místě – i těch, které jste nainstalovali dřív a jinak. |
 
-Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže
+Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, její stránka ukáže
 všechny zdroje i s verzemi a vy si vyberete, odkud instalovat.
 
 ## Prohlídka
@@ -144,6 +144,8 @@ s právy správce.
 - 📥 **Převzít do správy** – program nainstalovaný z webu výrobce, který je i ve WinGetu,
   převezmete jedním kliknutím a HubGet mu začne nabízet aktualizace; program zůstane, kde je.
 - ✨ **Nově v katalogu** – aplikace, které do katalogu přibyly za posledních 7, 30 nebo 90 dní.
+- 🏅 **Výběr redakce** – aplikace, které doporučujeme, s krátkým zdůvodněním; v detailu mají odznak.
+- 👤 **Stránka vývojáře** – všechny aplikace od stejného vydavatele a v detailu police „Další aplikace od…“.
 - 🔁 **Aplikace, které se aktualizují samy** (Chrome, Steam, Discord…) – jejich aktualizace se
   nepočítají; HubGet je nabídne, jen když se aplikace sama neaktualizuje.
 - 🏆 **Nejinstalovanější v HubGetu** – žebříček podle skutečných instalací za 30, 90 a 365 dní
@@ -155,12 +157,23 @@ s právy správce.
 - 🔌 **Ovladače z Windows Update** – přehled nabízených ovladačů v Přehledu počítače.
 - 🔎 **Hledání podle účelu** – „stříhání videa“, „čtečka PDF“ nebo „rozbalit zip“ najdou
   správné aplikace.
+- 🧭 **Filtry a oprava překlepů** – výsledky hledání jde zúžit podle kategorie, licence, hodnocení
+  a ověření vydavatele; u překlepu („fierfox“) nabídne „Měli jste na mysli firefox?“.
+- ⌨️ **Návrhy při psaní** – pod polem hledání aplikace s ikonou hned během psaní, nedávná hledání
+  (jen v tomto počítači, jdou smazat) a právě oblíbené aplikace.
+- ⭐ **Řazení recenzí** – nejnovější, nejpříznivější nebo nejkritičtější; kliknutím na řádek
+  grafu hodnocení se ukážou jen recenze s daným počtem hvězdiček.
+- 👍 **Užitečné recenze** – „Byla tato recenze užitečná?“ a řazení „Nejužitečnější“
+  (migrace `supabase/migrations/20261210120000_review_helpful.sql`).
+- 📝 **Moje recenze** – všechna vaše hodnocení a recenze na jednom místě (menu účtu): úprava,
+  smazání, kolika lidem recenze pomohla a odpovědi vývojářů.
 - 💡 **Navržené aplikace a odpovědi vývojářů** – chybějící aplikaci navrhnete a ostatní hlasují;
   vývojáři odpovídají na recenze a vidí statistiky instalací.
 - 🎉 **Váš rok s HubGetem** – souhrn instalací, aktualizací a ušetřeného času.
 - ☁️ **Dříve nainstalované** – aplikace, které jste už měli (i na ostatních počítačích), mají
   místo Instalovat mráček; v Knihovně je najdete všechny a jde je skrýt.
 - 📤 **Uvolnit aplikaci** – odinstaluje ji, ale nastavení nechá; po opětovné instalaci se vrátí.
+  Volitelně i automaticky u aplikací nespuštěných 3, 6 nebo 12 měsíců (jako na iPhonu).
 - ⏸️ **Pozastavit stahování** – stahování instalátoru jde pozastavit a později navázat.
 - 🌟 **Významné aktualizace** – nové hlavní verze nainstalovaných aplikací na Domů.
 - ⭐ **Výzva k hodnocení** – pár dní po instalaci hodnocení jedním kliknutím.
@@ -187,13 +200,22 @@ s právy správce.
   jinak varování s radou vrátit předchozí verzi.
 - 🖥️ **Aktualizovat i ostatní počítače** – v Moje počítače „Aktualizovat tam“; druhý počítač
   to provede, jakmile na něm HubGet poběží.
-- 📲 **Nainstalovat na jiný počítač** – z nabídky u Instalovat; aplikace se nainstaluje, jakmile
-  na tom počítači poběží HubGet.
+- 📲 **Nainstalovat na jiný počítač** – z nabídky u Instalovat; jakmile na tom počítači poběží
+  HubGet, nabídne aplikaci k instalaci a stačí ji tam potvrdit.
 - 🌙 **Nainstalovat později** – v noci, za hodinu nebo ve zvolený čas; do té doby počítač neusne.
 - 🧪 **Vyzkoušet na týden** – když aplikaci za týden ani jednou nespustíte, HubGet nabídne ji
   odinstalovat.
+- 📷 **Kamera, mikrofon a poloha** – které aplikace je naposledy použily (jako „Zpráva o soukromí
+  aplikací“ v iPhonu), v Přehledu počítače i v detailu aplikace; záznam si vede Windows, HubGet
+  ho jen čte.
 - 🕵️ **Soukromí aplikací** – vypnutí telemetrie Firefoxu, Chromu, Edge, VS Code, Office, .NET
   a dalších jejich oficiálními zásadami (Přehled počítače i detail aplikace).
+- 🛡️ **Aktualizace s právy správce bez ptaní** – po jednom potvrzení dialogu Windows nainstaluje
+  HubGet aktualizace z wingetu, které potřebují práva správce, sám i na pozadí (pomocník
+  v Program Files spouštěný úlohou Plánovače úloh pod účtem Systém; přijme jen aktualizace podle
+  id z oficiálního zdroje wingetu a jen u aplikací nainstalovaných pro všechny uživatele do
+  složek, které mohou měnit jen správci – ostatní se dál ptají).
+  Nastavení → Aktualizace balíčků → Práva správce.
 - ⏩ **Víc aktualizací najednou** – souběžně až 4 operace (výchozí 3); instalace MSI se samy
   vystřídají, Chocolatey a Scoop po jedné.
 - 🇨🇿 **Aplikace v češtině** – aplikace s jazykovými verzemi v katalogu (Firefox, Firefox ESR,
@@ -944,8 +966,10 @@ Postup:
    `.signpath/artifact-configurations/*.xml`; **Signing Policy** (např. `release-signing`)
    se schvalovateli; uživatel pro CI s oprávněním Submitter a jeho API token.
 6. V repozitáři na GitHubu (Settings → Secrets and variables → Actions):
-   - Secrets: `SIGNPATH_API_TOKEN`, `TAURI_SIGNING_PRIVATE_KEY` (obsah
-     `%USERPROFILE%\.tauri\unibox-updater.key`), `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`,
+   - Secrets: `SIGNPATH_API_TOKEN`; `TAURI_SIGNING_PRIVATE_KEY` (obsah
+     `%USERPROFILE%\.tauri\unibox-updater.key`) a `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` patří do
+     prostředí **release** (Settings → Environments): povinné schválení a jen značky `v*`
+     a `resign-v*` – klíč pak dostane jen úloha, která hotový instalátor podepíše,
    - Variables: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_POLICY_SLUG`,
      volitelně `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `VITE_GITHUB_CLIENT_ID`, `VITE_CATALOG_URL`.
 7. Vydání: `node scripts/bump-version.mjs`, commit, `git tag v<verze>` a `git push --tags`
@@ -1269,13 +1293,15 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   balíček wingetu se převede na produkt a řadu z otevřené databáze endoflife.date
   (Python, Node.js, .NET, Java Temurin / Microsoft / Oracle, PostgreSQL, Go, PHP,
   PowerShell, MySQL, Ruby; API je zdarma a povoluje dotazy z prohlížeče, výsledek se
-  drží den). Řada po datu `eol` → panel nad Nainstalovanými a upozornění v detailu
+  drží den). Řada po datu `eol` → řádek Bezpečnostní upozornění nad Nainstalovanými
+  (`components/package/InstalledTips.tsx`, podrobnosti po rozbalení) a upozornění v detailu
   s nejnovější podporovanou řadou.
 - **Nainstalováno dvakrát** (`DuplicatesPanel`): stejný název u balíčků od dvou různých
   zdrojů (správce + původ: WinGet a Scoop, WinGet a Microsoft Store). Dva balíčky téhož
   správce se nehlásí – bývají to potřebné varianty (Visual C++ x86 a x64).
-- **Co je nového u aktualizací** (Dostupné aktualizace): poznámky k verzi z katalogu místo
-  popisu, jen když patří k nabízené verzi (`latestVersion` = `availableVersion`).
+- **Poznámky u aktualizací** (Dostupné aktualizace): na kartě jen to důležité – instalátor
+  z jiného serveru, bezpečnostní oprava a problémy hlášené komunitou. Novinky nabízené verze
+  jsou v detailu a v přehledu před „Aktualizovat vše“.
 - **Týdenní souhrn** (`components/layout/WeeklySummary.tsx`, Nastavení → Předvolby
   oznámení): jednou za 7 dní (první týden po zapnutí, nejdřív 10 minut po spuštění)
   nainstalované aktualizace a aplikace z historie, čekající aktualizace, čekající na
@@ -1287,8 +1313,8 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   HubGet oznámí.
 - **Přehled počítače** (`pages/OverviewPage.tsx`, postranní panel → Knihovna, jen desktop):
   dlaždice z dat, která HubGet už má (nainstalované, velikost podle EstimatedSize,
-  aktualizace a kolik jich za 30 dní proběhlo podle historie, nepoužívané, konec podpory,
-  nainstalováno dvakrát), největší aplikace a nejdéle nainstalovaná. Dál:
+  aktualizace a kolik jich za 30 dní proběhlo podle historie, nepoužívané), řádek
+  s doporučeními (konec podpory, nainstalováno dvakrát…) a největší aplikace. Dál:
   - **Spouští se s Windows, ale nepoužíváte je** (`usage.rs` příznak `autostart`,
     `useUnusedApps` → `idleAutostart`): zapnutý klíč Run (vypnuté ve StartupApproved se
     nepočítají) aplikace, kterou nikdo 90 dní ručně nespustil – odkaz na Po spuštění. Vynechají se kategorie, které
@@ -1403,11 +1429,13 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   (2–4 aplikace) nebo hledáním na stránce.
 - **Přístupnost** (Nastavení → Vzhled → Přístupnost; `hooks/useAccessibility.ts`,
   `components/settings/AccessibilityCard.tsx`, `system.rs` → `text_scale_factor`): velikost
-  textu podle Windows (Velikost textu – WebView2 ji sám neuplatní) nebo vlastní 90–150 %
-  (na desktopu zoom WebView2, takže se přeskládá i rozvržení), omezení animací (třída
+  textu automaticky – podle Windows (Velikost textu – WebView2 ji sám neuplatní) a velikosti
+  okna (`lib/windowScale.ts`: maximalizované okno na velkém monitoru rozhraní zvětší až
+  o polovinu) – nebo vlastní 90–150 % (na desktopu zoom WebView2, takže se přeskládá
+  i rozvržení), omezení animací (třída
   `reduce-motion` a `MotionConfig`), podtržené odkazy, „Přeskočit na obsah“ pro klávesnici
   a styly pro kontrastní motivy Windows (`@media (forced-colors: active)` v `styles/index.css`).
-- **Převzít do správy** (Nainstalované → panel nad seznamem, detail aplikace; `lib/adopt.ts`,
+- **Převzít do správy** (Nainstalované → řádek Doporučení nad seznamem, detail aplikace; `lib/adopt.ts`,
   `store/adopted.ts`, `components/package/AdoptPanel.tsx`): program mimo správce (štítek
   Lokální) spárovaný podle názvu s aplikací z katalogu, která má balíček wingetu. Po převzetí
   se vede pod id balíčku (`withAdoptedPackages` v `hooks/usePackages.ts`, původní id
@@ -1546,8 +1574,9 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
 - **Nainstalovat na jiný počítač** (nabídka instalace; `components/package/SendToDeviceDialog.tsx`):
   žádost `{ kind: "install", app: { appId, name, source, packageId } }` stejnou cestou jako Aktualizovat
   tam (stejná aplikace pro stejný počítač nahradí předchozí, nejvýš 20 žádostí). Cílový počítač ji
-  nainstaluje přes stejného správce, jinak přes jiný zapnutý zdroj z katalogu (`pickSource`); co tam
-  už je, jen zapíše do protokolu. Synchronizace přijme jen známé druhy a platnou aplikaci (`syncKinds.ts`).
+  nabídne k potvrzení (`ProfileImportDialog`) a nainstaluje přes stejného správce, jinak přes jiný
+  zapnutý zdroj z katalogu (`trustedSource`); balíček, který k aplikaci v katalogu nepatří, nepřijme.
+  Co tam už je, jen zapíše do protokolu. Synchronizace přijme jen známé druhy a platnou aplikaci (`syncKinds.ts`).
 - **Nainstalovat později** (`store/scheduled.ts`, `components/package/ScheduleInstall.tsx`): v noci
   (nejbližší 2:00), za hodinu nebo vlastní čas; `ScheduledInstallsRunner` kontroluje každých 30 s
   a dokud nějaká instalace čeká, `keep_awake` (system.rs) drží `SetThreadExecutionState` ve vlastním
@@ -1678,11 +1707,11 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   (PATH, zástupci, bez restartu) a „Instalovat pro“ – jen pro mě / všechny uživatele
   (jen rozsahy, které instalátor podle manifestu podporuje). Nabízí jen volby, které
   zvolený správce umí (`InlineInstallParameters`).
-- **Indikátor SHA-256** vedle „Bezpečná instalace“: kontrolní součet instalátoru
-  z manifestu (kliknutím se zkopíruje); HubGet stažený instalátor před spuštěním
-  porovná s tímto součtem a winget ho ověří znovu. Bez součtu v katalogu „SHA-256
-  ověří <správce>“, se zapnutým „Bez kontroly součtu“ varování (`SafeInstallNote`).
-- **Export a import profilu** (Nastavení → Záloha a katalog, Domů → Rychlé akce,
+- **Kontrolní součet SHA-256** (detail → Technické údaje, kliknutím se zkopíruje): HubGet
+  stažený instalátor před spuštěním porovná se součtem z manifestu a winget ho ověří znovu.
+  Vedle tlačítka Instalovat je jen krátké ujištění, odkud se aplikace stáhne; se zapnutým
+  „Bez kontroly součtu“ varování (`SafeInstallNote`).
+- **Export a import profilu** (Nastavení → Záloha a katalog; Domů → Rychlé akce jen JSON,
   `lib/profile.ts`, `hooks/useProfileTransfer.ts`): všechny spravované aplikace
   i s nastavením – volby instalace, ignorované / odložené aktualizace a automatické
   aktualizace (`config` v souboru; starší HubGet pole ignoruje):

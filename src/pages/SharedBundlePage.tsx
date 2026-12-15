@@ -6,7 +6,6 @@ import { PackageRow } from "@/components/package/PackageRow";
 import { Button } from "@/components/ui/Button";
 import { CardSkeletons, EmptyState } from "@/components/ui/States";
 import {
-  fallbackEntry,
   parseSourceKey,
   pickSource,
   sourceKey,
@@ -15,7 +14,10 @@ import {
   useInstalledIndex,
   useSourceIndex,
 } from "@/hooks/usePackages";
+import { useTrustedPackages } from "@/hooks/useTrustedPackages";
 import { decodeBundle } from "@/lib/bundleShare";
+import { cleanName, validPackage } from "@/lib/packageTrust";
+import { getSource } from "@/services/managers";
 import { useBundle } from "@/store/bundle";
 import { useBusyAppIds, useJobs } from "@/store/jobs";
 import { useSourceScope } from "@/store/sourceLock";
@@ -42,15 +44,30 @@ function bundleFromApps(
   const packages: BundleItem[] = [];
   let missing = 0;
   for (const id of ids) {
-    const key = parseSourceKey(id);
+    const parsed = parseSourceKey(id);
+    const key = parsed && validPackage(parsed.source, parsed.packageId) ? parsed : null;
     const entry = catalog.get(id) ?? (key ? sources.get(sourceKey(key.source, key.packageId)) : sources.get(sourceKey("winget", id)));
     const source = entry && (key ? entry.sources.find((s) => s.source === key.source) : pickSource(entry, enabled, preferred));
     if (entry && source) packages.push({ source: source.source, packageId: source.packageId, appId: entry.id, name: entry.name });
     // Balíček mimo katalog se zdrojem („scoop:extras/neco“) jde nainstalovat i tak
-    else if (key) packages.push({ source: key.source, packageId: key.packageId, appId: id, name: key.packageId });
+    else if (key && enabled.includes(key.source)) packages.push({ source: key.source, packageId: key.packageId, appId: id, name: key.packageId });
     else missing++;
   }
-  return { bundle: { format: "unibox-bundle", version: 1, name, createdAt: "", packages }, missing };
+  return { bundle: { format: "unibox-bundle", version: 1, name: cleanName(name), createdAt: "", packages }, missing };
+}
+
+/**
+ * Sada zakódovaná v odkazu: balíčky už pod skutečnou totožností. Správce, kterého tu uživatel nemá
+ * zapnutého, odkaz nevnutí – aplikace z katalogu se vezme z jiného zapnutého, ostatní se vynechají.
+ */
+function withEnabledSources(bundle: BundleFile, catalog: Map<string, CatalogEntry>, enabled: SourceId[], preferred: SourceId): { bundle: BundleFile; missing: number } {
+  const packages = bundle.packages.flatMap((p): BundleItem[] => {
+    if (enabled.includes(p.source)) return [p];
+    const entry = catalog.get(p.appId);
+    const other = entry && pickSource(entry, enabled, preferred);
+    return other ? [{ appId: p.appId, name: p.name, source: other.source, packageId: other.packageId }] : [];
+  });
+  return { bundle: { ...bundle, packages }, missing: bundle.packages.length - packages.length };
 }
 
 /**
@@ -58,6 +75,7 @@ function bundleFromApps(
  * sadu uložit a upravit. Zdroje odkazu:
  *  - …/bundles/shared?d=… (sada zakódovaná v odkazu, unibox://bundle?d=…),
  *  - …/bundles/shared?apps=…&name=… (seznam aplikací, unibox://import?apps=…).
+ * Odkaz může vytvořit kdokoli, proto je u každé aplikace vidět, odkud a co se opravdu nainstaluje.
  */
 export function SharedBundlePage() {
   const { t } = useTranslation();
@@ -72,30 +90,27 @@ export function SharedBundlePage() {
   const toast = useToasts((s) => s.push);
   const { enabled, preferred } = useSourceScope();
   const { isLoading: catalogLoading } = useCatalog();
+  const trusted = useTrustedPackages();
 
   const { bundle, missing } = useMemo<{ bundle: BundleFile | null; missing: number }>(() => {
     const apps = params.get("apps");
     if (apps) return bundleFromApps(apps, params.get("name") ?? "", catalogIndex, sourceIndex, enabled, preferred);
     try {
-      return { bundle: decodeBundle(params.get("d") ?? ""), missing: 0 };
+      const shared = decodeBundle(params.get("d") ?? "");
+      return withEnabledSources({ ...shared, packages: trusted.all(shared.packages) }, catalogIndex, enabled, preferred);
     } catch {
       return { bundle: null, missing: 0 };
     }
-  }, [params, catalogIndex, sourceIndex, enabled, preferred]);
+  }, [params, catalogIndex, sourceIndex, enabled, preferred, trusted]);
 
-  // Seznam aplikací z odkazu se páruje s katalogem – počkat, než se načte
-  if (catalogLoading && params.get("apps")) return <CardSkeletons count={4} />;
+  // Aplikace z odkazu se párují s katalogem – počkat, než se načte
+  if (catalogLoading) return <CardSkeletons count={4} />;
   if (!bundle || bundle.packages.length === 0) return <EmptyState icon={Link2} message={t("sharedBundle.invalid")} />;
 
-  const entries = bundle.packages.map(
-    (p) => catalogIndex.get(p.appId) ?? fallbackEntry(p.source, p.packageId, p.name, p.version ?? ""),
-  );
   const pending = bundle.packages.filter((p) => !installedIndex.has(p.appId) && !busy.has(p.appId));
 
   const installAll = () => {
-    for (const p of pending) {
-      enqueue({ appId: p.appId, appName: p.name, source: p.source, packageId: p.packageId, kind: "install", version: p.version });
-    }
+    for (const p of pending) enqueue(trusted.request(p));
     toast("success", t("bundles.queued", { count: pending.length }));
   };
 
@@ -130,8 +145,8 @@ export function SharedBundlePage() {
       </header>
 
       <div className="flex flex-col gap-1">
-        {entries.map((e) => (
-          <PackageRow key={e.id} entry={e} />
+        {bundle.packages.map((p) => (
+          <PackageRow key={p.appId} entry={trusted.entry(p)} note={[getSource(p.source).label, p.packageId, p.version].filter(Boolean).join(" · ")} noteTone="info" />
         ))}
       </div>
     </>

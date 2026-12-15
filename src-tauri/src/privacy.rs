@@ -7,6 +7,8 @@
 
 use serde::Serialize;
 
+use crate::powershell::ADMIN_PRELUDE;
+
 #[derive(Clone, Copy, PartialEq)]
 enum Scope {
     User,
@@ -72,7 +74,9 @@ pub struct PrivacyState {
 fn policy_script(key: &str, values: &[(&str, Data)], off: bool) -> String {
     let path = format!("HKLM:\\{key}");
     if off {
-        let mut script = format!("New-Item -Path '{path}' -Force | Out-Null");
+        // Klíč jen založit, když chybí – New-Item -Force by existující vytvořil znovu a smazal v něm
+        // ostatní zásady (třeba od správce firmy)
+        let mut script = format!("{ADMIN_PRELUDE}if (-not (Test-Path -LiteralPath '{path}')) {{ New-Item -Path '{path}' -Force | Out-Null }}");
         for (name, data) in values {
             let (value, kind) = match data {
                 Data::Dword(n) => (n.to_string(), "DWord"),
@@ -82,11 +86,8 @@ fn policy_script(key: &str, values: &[(&str, Data)], off: bool) -> String {
         }
         script
     } else {
-        values
-            .iter()
-            .map(|(name, _)| format!("Remove-ItemProperty -Path '{path}' -Name '{name}' -ErrorAction SilentlyContinue"))
-            .collect::<Vec<_>>()
-            .join("; ")
+        let removals: Vec<String> = values.iter().map(|(name, _)| format!("Remove-ItemProperty -Path '{path}' -Name '{name}' -ErrorAction SilentlyContinue")).collect();
+        format!("{ADMIN_PRELUDE}{}", removals.join("; "))
     }
 }
 
@@ -238,10 +239,13 @@ mod tests {
         let brave = setting("brave").unwrap();
         let Kind::Policy { key, values, .. } = brave.kind else { panic!() };
         let on = policy_script(key, values, true);
-        assert!(on.starts_with(r"New-Item -Path 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave' -Force | Out-Null; New-ItemProperty"));
+        let key_only_when_missing = r"if (-not (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave')) { New-Item -Path 'HKLM:\SOFTWARE\Policies\BraveSoftware\Brave' -Force | Out-Null }; New-ItemProperty";
+        assert!(on.strip_prefix(ADMIN_PRELUDE).is_some_and(|rest| rest.starts_with(key_only_when_missing)), "{on}");
+        assert_eq!(on.matches("New-Item ").count(), 1);
         assert_eq!(on.matches("-PropertyType DWord").count(), 3);
         let off = policy_script(key, values, false);
         assert_eq!(off.matches("Remove-ItemProperty").count(), 3);
+        assert!(off.starts_with(ADMIN_PRELUDE));
         assert!(!off.contains("Remove-Item -Path"), "klíč se nesmaže – může mít jiné zásady");
     }
 

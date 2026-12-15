@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Layers } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { PillSelect } from "@/components/ui/MoreMenu";
 import { useDismiss } from "@/hooks/useDismiss";
 import { cn } from "@/lib/utils";
 import { getSource, ORIGINS } from "@/services/managers";
@@ -162,34 +163,13 @@ export function OriginFilter({ value, onChange, counts }: OriginFilterProps) {
   const label = useOriginLabel();
   const present = ORIGINS.filter((o) => (counts[o.id] ?? 0) > 0);
   if (present.length < 2) return null;
-  const total = present.reduce((sum, o) => sum + (counts[o.id] ?? 0), 0);
-
-  const options: { id: OriginFilterValue; text: string; count: number; dot?: string }[] = [
-    { id: "all", text: t("filters.allOrigins"), count: total },
-    ...present.map((o) => ({ id: o.id, text: label(o.id), count: counts[o.id] ?? 0, dot: o.dot })),
-  ];
-
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.originLabel")}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-pressed={value === o.id}
-          onClick={() => onChange(o.id)}
-          className={cn(
-            "flex h-8 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors",
-            value === o.id
-              ? "border-accent/30 bg-accent/12 text-accent"
-              : "border-line bg-surface text-muted hover:text-fg",
-          )}
-        >
-          {o.dot && <span className={cn("size-2 rounded-full", o.dot)} />}
-          {o.text}
-          <span className="text-xs tabular-nums opacity-70">{o.count}</span>
-        </button>
-      ))}
-    </div>
+    <PillSelect<OriginFilterValue>
+      value={value}
+      onChange={onChange}
+      label={t("filters.originLabel")}
+      options={[{ value: "all", label: t("filters.allOrigins") }, ...present.map((o) => ({ value: o.id, label: `${label(o.id)} (${counts[o.id]})` }))]}
+    />
   );
 }
 

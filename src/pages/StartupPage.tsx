@@ -5,8 +5,8 @@
  * v seznamu), trvale odstranit (se zálohou; aplikace ze Storu jen vypnout –
  * spouštění je součástí jejich balíčku) a vliv na rychlost startu podle měření Windows.
  */
+import { invoke } from "@tauri-apps/api/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import {
   AlertTriangle,
   CalendarClock,
@@ -366,7 +366,7 @@ function RowMenu({ item, onDelete }: { item: StartupItem; onDelete: () => void }
             disabled={!item.target || item.missing || item.source === "package"}
             onClick={run(async () => {
               try {
-                if (item.target) await revealItemInDir(item.target);
+                if (item.target) await invoke("reveal_path", { path: item.target });
               } catch {
                 toast("error", t("common.error"));
               }

@@ -1,6 +1,7 @@
 import { LayoutGrid, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { PillSelect } from "./MoreMenu";
 import { useSettings } from "@/store/settings";
 import type { SortMode, ViewMode } from "@/types";
 
@@ -36,15 +37,9 @@ export function CollectionToolbar({
         <span className="mr-auto text-sm text-muted">{t("categories.appsCount", { count })}</span>
       )}
 
-      {/* Řazení – segmentový ovladač */}
-      <div className={cn("flex items-center gap-2 text-xs text-muted", hideSort && "hidden")}>
-        <span>{t("view.sortBy")}</span>
-        <Segmented
-          value={sortMode}
-          onChange={setSortMode}
-          options={sorts.map((s) => ({ value: s, label: t(`view.sort.${s}`) }))}
-        />
-      </div>
+      {!hideSort && (
+        <PillSelect value={sortMode} onChange={setSortMode} label={t("view.sortBy")} options={sorts.map((s) => ({ value: s, label: t(`view.sort.${s}`) }))} />
+      )}
 
       {/* Zobrazení */}
       <div className="flex rounded-full border border-line bg-surface-2 p-0.5">

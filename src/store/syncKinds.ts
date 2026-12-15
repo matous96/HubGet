@@ -83,11 +83,11 @@ const favoritesKind: SyncKind = {
 const ITEM = "item:";
 
 /**
- * Vlastní argumenty a příkazy před / po instalaci do účtu nepatří – spouštějí
+ * Vlastní argumenty, příkazy před / po instalaci a vypnutí kontrol do účtu nepatří – spouštějí
  * se při instalaci a přes účet by je šlo podstrčit všem počítačům. Zůstávají
  * jen v počítači, kde je uživatel zadal.
  */
-const PRIVATE_OPTIONS = ["customArgs", "preCommand", "postCommand"] as const;
+const PRIVATE_OPTIONS = ["customArgs", "updateArgs", "installerArgs", "preCommand", "postCommand", "skipHash", "expectedSigner", "allowUnverified", "closeFileUsers"] as const;
 
 function shareable(item: BundleItem): BundleItem {
   if (!item.options) return item;

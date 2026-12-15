@@ -34,7 +34,7 @@ import { AUTO_FAILURE_LIMIT, useUpdateHolds, versionKey } from "@/store/updateHo
 import { pinKey, useUpdatePins } from "@/store/updatePins";
 import { applyUpdateRules, currentUpdateRules } from "@/store/updateRules";
 import { isSecurityUpdate } from "./useSecurityUpdates";
-import { holdByCommunity } from "@/store/reliability";
+import { communityHoldExpired, holdByCommunity } from "@/store/reliability";
 import { isMajorUpdate } from "@/lib/majorUpdate";
 import { writeLog } from "@/store/logs";
 import { useAfterBatch } from "@/store/updateFixes";
@@ -215,7 +215,7 @@ async function installUpdates(updatable: InstalledPackage[]): Promise<Omit<Check
   const { autoInstall, selected, skipOnBattery, skipOnSaver, skipOnMetered, skipWhileBusy, onlyWhenIdle } = useAutoUpdates.getState();
   // Verze, jejichž automatická aktualizace už AUTO_FAILURE_LIMIT× selhala nebo potřebuje práva
   // správce (Čeká na potvrzení), zůstanou na uživateli
-  const { failed, needsAdmin } = useUpdateHolds.getState();
+  const { failed, needsAdmin, firstSeen } = useUpdateHolds.getState();
   const { pausedUntil, majorManual } = useAutoUpdates.getState();
   // Pozastaveno (1 / 3 / 7 dní) – nic neinstalovat, kontrola a oznámení běží dál
   if (pausedUntil && pausedUntil > Date.now()) {
@@ -232,8 +232,9 @@ async function installUpdates(updatable: InstalledPackage[]): Promise<Omit<Check
       }
       return false;
     }
-    // Verze, se kterou má komunita problémy (store/reliability.ts), počká – bezpečnostní ne
-    if (holdByCommunity(p) && !isSecurityUpdate(p)) {
+    // Verze, se kterou má komunita problémy (store/reliability.ts), počká – bezpečnostní ne, a nejvýš
+    // COMMUNITY_HOLD_DAYS: hlášení jsou anonymní a falešná by jinak aktualizaci zastavila napořád
+    if (holdByCommunity(p) && !isSecurityUpdate(p) && !communityHoldExpired(firstSeen[key])) {
       if (!communityWarned.has(key)) {
         communityWarned.add(key);
         writeLog(p.source, "info", i18n.t("reliability.skippedAuto", { name: p.name, version: p.availableVersion }));

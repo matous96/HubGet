@@ -475,6 +475,8 @@ export function fallbackEntry(source: SourceId, packageId: string, name: string,
     popularity: 0,
     addedAt: "",
     sources: [{ source, packageId, version }],
+    // Vydavatel je jen odhad z id („npm:@kdokoli/discord“) – ověřený být nemůže
+    verified: false,
   };
   if (source !== "winget") return { ...base, publisher: bare };
 

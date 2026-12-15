@@ -1,13 +1,15 @@
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { IconButton } from "@/components/ui/Button";
 import { CommunityBar } from "./CommunityBar";
+import { SearchSuggestions, useSearchSuggestions, type Suggestion } from "./SearchSuggestions";
 import { overlayOpen } from "@/hooks/useOverlay";
 import { catalogSearchIndex, useCatalog, useInstallableStats } from "@/hooks/usePackages";
 import { getSource } from "@/services/managers";
 import { formatAppCount, formatCompactCount } from "@/lib/utils";
+import { useSearchHistory } from "@/store/searchHistory";
 import { useSettings } from "@/store/settings";
 import { useSourceScope } from "@/store/sourceLock";
 import type { SourceId } from "@/types";
@@ -16,6 +18,8 @@ import type { SourceId } from "@/types";
  * Horní lišta: navigace zpět/vpřed a globální vyhledávání.
  * Psaní do pole průběžně přepisuje URL /search?q=…, výsledky se tak
  * zobrazují už během psaní. Ctrl+K nebo Ctrl+F pole aktivuje.
+ * Pod polem návrhy (SearchSuggestions): nedávná hledání a aplikace – šipky vybírají,
+ * Enter potvrdí, Escape zavře, Shift+Delete smaže nedávné hledání.
  */
 export function TopBar() {
   const { t } = useTranslation();
@@ -28,6 +32,22 @@ export function TopBar() {
   const language = useSettings((s) => s.language);
   const stats = useInstallableStats();
   const { data: catalog } = useCatalog();
+  // Návrhy pod polem: otevřené při fokusu, `active` = vybraná položka (šipky)
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const { options, trending } = useSearchSuggestions(value, open);
+  const history = useSearchHistory();
+  const showList = open && options.length > 0;
+  useEffect(() => setActive(-1), [value, open]);
+  // Smazané nedávné hledání (Shift+Delete) – výběr nesmí ukazovat za konec seznamu
+  useEffect(() => setActive((a) => Math.min(a, options.length - 1)), [options.length]);
+  // Vybraná položka šipkami vždy viditelná (dlouhý seznam se posouvá)
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, listId]);
+  // Přepnutí do jiného okna není dokončené hledání a návrat do okna nemá zavřený seznam znovu otevřít
+  const leftWindow = useRef(false);
 
   // Zástupný text s počtem aplikací („Prohledat 15 650+ aplikací“)
   // a nápověda s rozpisem podle správců („winget 12 400 · Chocolatey 9 800 · …“).
@@ -79,7 +99,55 @@ export function TopBar() {
     // psaní by druhé písmeno přišlo dřív, než se lišta překreslí, a „Zpět“ by vedlo na „v“ místo
     // na stránku před hledáním
     const onSearchNow = window.location.hash.split("?")[0] === "#/search";
-    navigate(`/search?q=${encodeURIComponent(next)}`, { replace: onSearchNow });
+    // Úprava dotazu nechá filtry výsledků (kategorie, licence…); nové hledání odjinud začne bez nich
+    const params = new URLSearchParams(onSearchNow ? (window.location.hash.split("?")[1] ?? "") : "");
+    params.set("q", next);
+    navigate(`/search?${params}`, { replace: onSearchNow });
+  };
+
+  /** Dotaz se uloží do nedávných hledání – po potvrzení, ne při každém písmenu. */
+  const remember = () => history.add(value);
+
+  const choose = (option: Suggestion) => {
+    setOpen(false);
+    if (option.kind === "recent") {
+      history.add(option.query);
+      update(option.query);
+      return;
+    }
+    remember();
+    inputRef.current?.blur();
+    navigate(`/package/${encodeURIComponent(option.entry.id)}`);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Psaní přes IME (čínština…) – Enter potvrzuje znak, ne návrh
+    if (e.nativeEvent.isComposing) return;
+    const count = options.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return setOpen(true);
+      if (!count) return;
+      setActive((a) => (e.key === "ArrowDown" ? (a + 1) % count : a <= 0 ? count - 1 : a - 1));
+      return;
+    }
+    if (e.key === "Enter") {
+      if (showList && active >= 0 && options[active]) return choose(options[active]);
+      remember();
+      setOpen(false);
+      return;
+    }
+    if (e.key === "Delete" && e.shiftKey && showList && options[active]?.kind === "recent") {
+      e.preventDefault();
+      history.remove((options[active] as Extract<Suggestion, { kind: "recent" }>).query);
+      return;
+    }
+    if (e.key !== "Escape") return;
+    // Escape nejdřív zavře návrhy, pak smaže dotaz; prázdné pole jen opustí – jinak by Escape
+    // na jiné stránce (detail aplikace) přepnul na prázdnou stránku hledání
+    if (showList) setOpen(false);
+    else if (value) update("");
+    else e.currentTarget.blur();
   };
 
   return (
@@ -99,16 +167,32 @@ export function TopBar() {
           ref={inputRef}
           type="search"
           value={value}
-          onChange={(e) => update(e.target.value)}
-          // Escape smaže dotaz; prázdné pole jen opustí – jinak by Escape na jiné stránce (detail aplikace)
-          // přepnul na prázdnou stránku hledání
-          onKeyDown={(e) => {
-            if (e.key !== "Escape") return;
-            if (value) update("");
-            else e.currentTarget.blur();
+          onChange={(e) => {
+            update(e.target.value);
+            setOpen(true);
           }}
+          onKeyDown={onKeyDown}
+          onMouseDown={() => setOpen(true)}
           // Index pro vyhledávání připravit hned při kliknutí do pole, ne až při prvním písmenu
-          onFocus={() => catalog && requestIdleCallback(() => catalogSearchIndex(catalog), { timeout: 300 })}
+          onFocus={() => {
+            if (leftWindow.current) leftWindow.current = false;
+            else setOpen(true);
+            if (catalog) requestIdleCallback(() => catalogSearchIndex(catalog), { timeout: 300 });
+          }}
+          // Odchod z pole s dotazem (kliknutí na výsledek) = dokončené hledání
+          onBlur={() => {
+            if (!document.hasFocus()) {
+              leftWindow.current = true;
+              return;
+            }
+            setOpen(false);
+            if (window.location.hash.split("?")[0] === "#/search") remember();
+          }}
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
           placeholder={placeholder}
           title={breakdown}
           aria-label={t("search.placeholder")}
@@ -126,6 +210,17 @@ export function TopBar() {
             </kbd>
           )}
         </div>
+        {showList && (
+          <SearchSuggestions
+            id={listId}
+            options={options}
+            trending={trending}
+            active={active}
+            onChoose={choose}
+            onRemove={history.remove}
+            onClear={history.clear}
+          />
+        )}
       </div>
 
       {/* Open source, komunita a zdroje balíčků */}

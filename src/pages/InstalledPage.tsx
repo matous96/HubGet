@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { PackageCollection } from "@/components/package/PackageCollection";
 import { Button } from "@/components/ui/Button";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
-import { CardSkeletons, EmptyState, ErrorState, PageHeader } from "@/components/ui/States";
+import { MoreItem, MoreMenu } from "@/components/ui/MoreMenu";
+import { CardSkeletons, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui/States";
 import { UNUSED_DAYS, useUnusedApps } from "@/hooks/useAppUsage";
-import { useInstallOrder, useInstalledItems, useUpdates } from "@/hooks/useInstalledItems";
+import { useInstallOrder, useInstalledItems, useUpdates, type InstalledItem } from "@/hooks/useInstalledItems";
 import { useSortedPackages } from "@/hooks/usePackages";
 import { useSecurityUpdateIds } from "@/hooks/useSecurityUpdates";
 import { useUrlState } from "@/hooks/useUrlState";
@@ -16,24 +17,24 @@ import { compareVersions } from "@/lib/version";
 import { ORIGINS } from "@/services/managers";
 import { AdminPendingPanel } from "@/components/package/AdminPendingPanel";
 import { ListFailurePanel } from "@/components/package/ListFailurePanel";
-import { DuplicatesPanel, EndOfLifePanel } from "@/components/package/InstalledNotices";
-import { AdoptPanel } from "@/components/package/AdoptPanel";
-import { AbandonedPanel } from "@/components/package/AbandonedNotice";
+import { InstalledTips } from "@/components/package/InstalledTips";
 import { SELF_UPDATE_GRACE_DAYS } from "@/data/selfUpdating";
 import type { NoteTone } from "@/components/package/PackageCard";
-import { VulnerablePanel } from "@/components/package/VulnerabilityWatcher";
 import { RecentlyUpdated } from "@/components/package/RecentlyUpdated";
 import { OriginFilter, type OriginFilterValue } from "@/components/package/SourceFilter";
 import { useAutoUpdates } from "@/store/autoUpdates";
+import { useInstallerHostChanges } from "@/store/installerUrls";
 import { problemShare, reliabilityWarning, useReliability } from "@/store/reliability";
 import { useSelection } from "@/store/selection";
 import { useSettings } from "@/store/settings";
 import type { InstallOrigin } from "@/types";
-import { AfterBatchSelect, FailedRetryBanner } from "@/components/package/UpdateFixes";
+import { AfterBatchItems, AfterBatchSelect, FailedRetryBanner } from "@/components/package/UpdateFixes";
 import { ScheduledInstallsBanner } from "@/components/package/ScheduleInstall";
 import { useUpdatesOverview } from "@/components/package/UpdatesOverviewDialog";
 
 type Filter = "all" | "updates" | "unused";
+
+const NONE: InstalledItem[] = [];
 
 /** Nainstalované balíčky s filtrem aktualizací, hromadnou aktualizací a řazením i podle data instalace. */
 export function InstalledPage() {
@@ -61,24 +62,27 @@ export function InstalledPage() {
   const largestFirst = sortMode === "size" && isTauri();
   const unusedItems = useMemo(() => unused.map((u) => u.item), [unused]);
   // Co je nového u dostupných aktualizací – poznámky k verzi z katalogu, pokud patří k nabízené verzi
+  const hostChanges = useInstallerHostChanges(filter === "updates" ? updatable : NONE);
   const whatsNew = useMemo(() => {
     const notes = new Map<string, string>();
     for (const { pkg, entry } of updatable) {
       const current = !!entry.releaseNotes && !!pkg.availableVersion && !!entry.latestVersion && compareVersions(entry.latestVersion, pkg.availableVersion) === 0;
       const text = current ? entry.releaseNotes!.replace(/\s+/g, " ").trim().slice(0, 240) : "";
       const warning = community ? reliabilityWarning(reliability, pkg) : undefined;
-      if (securityIds.has(entry.id)) notes.set(entry.id, text ? t("security.note", { text }) : t("security.noteShort"));
+      const host = hostChanges.get(entry.id);
+      if (host) notes.set(entry.id, `${t("hostChange.badge")}: ${host.from} → ${host.to}`);
+      else if (securityIds.has(entry.id)) notes.set(entry.id, text ? t("security.note", { text }) : t("security.noteShort"));
       else if (warning) notes.set(entry.id, t("reliability.note", { percent: Math.round(problemShare(warning) * 100), count: warning.reports }));
-      else if (text) notes.set(entry.id, t("updates.whatsNew", { text }));
     }
     return notes;
-  }, [updatable, securityIds, community, reliability, t]);
-  // Bezpečnostní oprava červeně, problémy hlášené komunitou oranžově, ostatní poznámky jako informace
+  }, [updatable, hostChanges, securityIds, community, reliability, t]);
+  // Bezpečnostní oprava červeně, jiný server instalátoru a problémy hlášené komunitou oranžově
   const noteTones = useMemo(() => {
     const tones = new Map<string, NoteTone>([...securityIds].map((id) => [id, "danger"]));
+    for (const id of hostChanges.keys()) tones.set(id, "warning");
     if (community) for (const { pkg, entry } of updatable) if (!tones.has(entry.id) && reliabilityWarning(reliability, pkg)) tones.set(entry.id, "warning");
     return tones;
-  }, [securityIds, community, reliability, updatable]);
+  }, [securityIds, hostChanges, community, reliability, updatable]);
   const list = filter === "updates" ? updatable : filter === "unused" ? unusedItems : items;
   const [text, setText] = useUrlState<string>("q", "");
   const [originFilter, setOriginFilter] = useUrlState<OriginFilterValue>("origin", "all", (v) => ORIGINS.some((o) => o.id === v));
@@ -128,26 +132,26 @@ export function InstalledPage() {
     [filter, ordered, securityIds],
   );
 
-  const tabs: { id: Filter; label: string; count: number }[] = [
+  const tabs: { id: Filter; label: string; count: number | null }[] = [
     // Jen zobrazené položky (bez programů nalezených jen na disku) – stejně jako filtr zdrojů a postranní panel
     { id: "all", label: t("installed.all"), count: items.length },
     { id: "updates", label: t("installed.updates"), count: updatable.length },
-    ...(isTauri() ? [{ id: "unused" as const, label: t("installed.unused"), count: unused.length }] : []),
+    ...(isTauri() ? [{ id: "unused" as const, label: t("installed.unused"), count: usageLoading ? null : unused.length }] : []),
   ];
 
   return (
     <>
       <PageHeader
-        title={t("installed.title")}
-        subtitle={t("installed.subtitle")}
+        title={t(filter === "updates" ? "nav.updates" : "installed.title")}
         actions={
           <>
-            <Button variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
-              <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
-              {t("installed.refresh")}
-            </Button>
-            {/* Po dokončení dávky uspat / vypnout počítač */}
+            {isFetching && <Spinner className="size-4" />}
             <AfterBatchSelect />
+            {/* Obnovit seznam; po dokončení dávky uspat / vypnout počítač */}
+            <MoreMenu>
+              <MoreItem icon={RefreshCw} label={t("installed.refresh")} disabled={isFetching} onClick={() => void refetch()} />
+              <AfterBatchItems />
+            </MoreMenu>
             <Button onClick={() => (useAutoUpdates.getState().overviewBeforeUpdateAll ? useUpdatesOverview.getState().show() : void updateAll())} disabled={pendingUpdates === 0}>
               {t("installed.updateAll")}
               {pendingUpdates > 0 && (
@@ -178,14 +182,17 @@ export function InstalledPage() {
               )}
             >
               {tab.label}
-              <span
-                className={cn(
-                  "rounded-full px-1.5 text-[11px] leading-5 font-semibold",
-                  tab.id === "updates" && tab.count > 0 ? "bg-accent text-accent-fg" : "bg-surface-3 text-muted",
-                )}
-              >
-                {tab.count}
-              </span>
+              {/* Počet až po načtení – ne „0“, které by pak poskočilo */}
+              {tab.count !== null && (
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-[11px] leading-5 font-semibold",
+                    tab.id === "updates" && tab.count > 0 ? "bg-accent text-accent-fg" : "bg-surface-3 text-muted",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -201,45 +208,21 @@ export function InstalledPage() {
           />
         </div>
 
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          {/* Filtr podle původu instalace (WinGet: winget / msstore, Steam, Chocolatey, Scoop, Lokální) */}
+          <OriginFilter value={origin} onChange={setOriginFilter} counts={originCounts} />
           <CollectionToolbar recentSort sizeSort={isTauri()} />
         </div>
-      </div>
-
-      {/* Filtr podle původu instalace (WinGet: winget / msstore, Steam, Chocolatey, Scoop, Lokální) */}
-      <div className="mb-5">
-        <OriginFilter value={origin} onChange={setOriginFilter} counts={originCounts} />
       </div>
 
       {/* Správce nevrátil seznam – jeho aplikace chybí, i když nainstalované jsou */}
       {!isLoading && <ListFailurePanel onRetry={() => void refetch()} retrying={isFetching} />}
 
-      {/* Runtime bez bezpečnostních oprav (endoflife.date) a aplikace nainstalované dvakrát */}
-      {filter === "all" && !isLoading && (
-        <>
-          <EndOfLifePanel items={items} />
-          <DuplicatesPanel items={items} />
-          <VulnerablePanel items={items} />
-          {/* Programy z webu výrobce, které jsou i ve WinGetu – převzít do správy */}
-          <AdoptPanel items={items} />
-          {/* Aplikace, které se nejspíš už nevyvíjejí (archivovaný repozitář, dlouho bez změn) */}
-          <AbandonedPanel items={items} />
-        </>
-      )}
+      {/* Bez bezpečnostních oprav, nainstalované dvakrát, k převzetí, opuštěné – jeden řádek, podrobnosti po rozbalení */}
+      {filter === "all" && !isLoading && <InstalledTips items={items} urgentOnly={!!text} />}
 
       {/* Aktualizace odložené kvůli právům správce – jedním potvrzením UAC */}
       {filter === "updates" && <AdminPendingPanel />}
-
-      {/* Aplikace s vlastním aktualizátorem (Chrome, Steam…) – do počtu aktualizací se nepočítají,
-          dokud nevyprší lhůta (store/updateRules.ts); v detailu aplikace jde nabídnout hned */}
-      {filter === "updates" && selfWaiting.length > 0 && !text && (
-        <p className="mb-5 flex items-start gap-2 text-sm text-muted">
-          <RefreshCwOff className="mt-0.5 size-4 shrink-0" />
-          <span>
-            {t("selfUpdating.waiting", { count: selfWaiting.length, days: SELF_UPDATE_GRACE_DAYS, names: selfWaiting.slice(0, 5).map((i) => i.entry.name).join(", ") + (selfWaiting.length > 5 ? "…" : "") })}
-          </span>
-        </p>
-      )}
 
       {/* Bezpečnostní aktualizace – opravují známé chyby, vyplatí se nainstalovat hned */}
       {filter === "updates" && securityItems.length > 0 && (
@@ -258,9 +241,11 @@ export function InstalledPage() {
       {/* Nepoužívané: co to znamená a výběr všech k hromadné odinstalaci (lišta dole) */}
       {filter === "unused" && sorted.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
-          <Clock className="size-5 shrink-0 text-amber-500" />
-          <p className="min-w-0 flex-1 text-sm text-muted">{t("unused.intro", { days: UNUSED_DAYS })}
-            {unusedSize > 0 && <strong className="ml-1 text-fg">{t("unused.totalSize", { size: formatSizeText(unusedSize, language) })}</strong>}</p>
+          <Clock className="size-[18px] shrink-0 text-muted" />
+          <p className="min-w-0 flex-1 text-sm text-muted">
+            {t("unused.intro", { days: UNUSED_DAYS })}
+            {unusedSize > 0 && <strong className="ml-1 text-fg">{t("unused.totalSize", { size: formatSizeText(unusedSize, language) })}</strong>}
+          </p>
           <Button variant="secondary" onClick={() => selectMany(sorted)}>
             {t("unused.selectAll")}
           </Button>
@@ -280,11 +265,25 @@ export function InstalledPage() {
       ) : (
         <PackageCollection
           packages={sorted}
-          showUninstall
+          // Koš až po najetí na kartu; u Nepoužívaných je odinstalace hlavní akce
+          showUninstall={filter === "unused" ? true : "hover"}
+          // Nainstalované aplikace uživatel zná – místo popisu jen případná důležitá poznámka
+          hideDescription
           notes={filter === "unused" ? notes : filter === "updates" ? whatsNew : undefined}
-          noteTone={filter === "updates" ? "info" : "warning"}
+          noteTone="info"
           noteTones={filter === "updates" ? noteTones : undefined}
         />
+      )}
+
+      {/* Aplikace s vlastním aktualizátorem (Chrome, Steam…) – do počtu aktualizací se nepočítají,
+          dokud nevyprší lhůta (store/updateRules.ts); v detailu aplikace jde nabídnout hned */}
+      {filter === "updates" && selfWaiting.length > 0 && !text && (
+        <p className="mt-5 flex items-start gap-2 text-xs text-muted">
+          <RefreshCwOff className="mt-px size-3.5 shrink-0" />
+          <span>
+            {t("selfUpdating.waiting", { count: selfWaiting.length, days: SELF_UPDATE_GRACE_DAYS, names: selfWaiting.slice(0, 5).map((i) => i.entry.name).join(", ") + (selfWaiting.length > 5 ? "…" : "") })}
+          </span>
+        </p>
       )}
 
       {/* Nedávno aktualizováno (jako v App Storu) – i když je všechno aktuální */}

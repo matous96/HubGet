@@ -1,12 +1,14 @@
 /**
  * Sekce „Hodnocení a recenze“ v detailu balíčku (styl App Store):
- * průměr + počet, histogram, police recenzí (vlastní první, pak nejnovější),
+ * průměr + počet, histogram (kliknutím filtr podle hvězdiček), police recenzí s řazením
+ * (nejnovější – vlastní první, nejužitečnější, nejpříznivější, nejkritičtější – lib/reviewSort),
+ * hlas „Užitečná recenze“ (jen s migrací review_helpful – bez ní se hlasování neukáže),
  * hodnocení kliknutím, napsání / úprava / smazání vlastní recenze,
  * nahlášení cizí recenze a odkaz na podporu.
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleHelp, Flag, FlaskConical, SquarePen, Star, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { CircleHelp, Flag, FlaskConical, SquarePen, Star, ThumbsUp, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { queryClient, queryKeys } from "@/app/queryClient";
@@ -14,9 +16,10 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Shelf } from "@/components/ui/Shelf";
 import { StarInput, Stars } from "@/components/ui/Stars";
+import { REVIEW_SORTS, sortReviews, type ReviewSort } from "@/lib/reviewSort";
 import { cn, formatRelative } from "@/lib/utils";
 import { publicName } from "@/services/auth";
-import { reviews, type RatingSummary, type ReportReason, type Review, type ReviewDraft } from "@/services/reviews";
+import { reviews, type Helpful, type RatingSummary, type ReportReason, type Review, type ReviewDraft } from "@/services/reviews";
 import { useAuth } from "@/store/auth";
 import { useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
@@ -79,17 +82,11 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
   // Odkaz „Napsat recenzi“ z výzvy k hodnocení na Domů (?review=write) – rovnou otevřít psaní
   const [params, setParams] = useSearchParams();
   const section = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (params.get("review") !== "write" || !reviews.supportsText) return;
-    setParams((p) => {
-      p.delete("review");
-      return p;
-    }, { replace: true });
-    section.current?.scrollIntoView({ block: "start" });
-    requireAuth(() => setWriting(true), "review");
-  }, [params, setParams, requireAuth]);
   const [reading, setReading] = useState<Review | null>(null);
   const withText = reviews.supportsText;
+  // Řazení a filtr podle hvězdiček (kliknutí na řádek histogramu)
+  const [sort, setSort] = useState<ReviewSort>("recent");
+  const [stars, setStars] = useState<number | null>(null);
 
   const { data: summary, isError: summaryFailed, refetch: retrySummary, isFetching: retrying } = useRatingSummary(entry);
   const { data: list } = useQuery({
@@ -97,10 +94,41 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
     queryFn: () => reviews.getReviews(entry.id),
     enabled: withText,
   });
-  const { data: mine } = useQuery({
+  // Hlasy „Užitečná“ (migrace review_helpful); chyba = služba je nemá → bez hlasování a řazení podle nich
+  const helpfulKey = ["review-helpful", entry.id, userId ?? null] as const;
+  const { data: helpful } = useQuery({
+    queryKey: helpfulKey,
+    queryFn: () => reviews.getHelpful(entry.id),
+    enabled: withText,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const sorts = REVIEW_SORTS.filter((v) => v !== "helpful" || helpful);
+  // „Nejužitečnější“ ze všech recenzí, ne jen z posledních načtených
+  const { data: helpfulList } = useQuery({
+    // Pod klíčem recenzí – obnoví se se všemi recenzemi aplikace (nová, smazaná, nahlášená)
+    queryKey: [...queryKeys.reviews(entry.id), "helpful", userId ?? null],
+    queryFn: () => reviews.getHelpfulReviews(entry.id),
+    enabled: withText && !!helpful && sort === "helpful",
+    retry: false,
+  });
+  const source = sort === "helpful" && helpfulList ? helpfulList : list;
+  const shown = useMemo(() => sortReviews(source ?? [], sort, stars, helpful), [source, sort, stars, helpful]);
+  const { data: mine, isPending: minePending } = useQuery({
     queryKey: queryKeys.myReview(entry.id, userId),
     queryFn: () => reviews.getMine(entry.id),
   });
+  // Psaní otevřít až s načtenou dosavadní recenzí – formulář si text převezme jen při otevření
+  // (Upravit z Mých recenzí by jinak ukázalo prázdný formulář)
+  useEffect(() => {
+    if (params.get("review") !== "write" || !reviews.supportsText || (userId && minePending)) return;
+    setParams((p) => {
+      p.delete("review");
+      return p;
+    }, { replace: true });
+    section.current?.scrollIntoView({ block: "start" });
+    requireAuth(() => setWriting(true), "review");
+  }, [params, setParams, requireAuth, userId, minePending]);
   // Odpovědi vývojářů u recenzí (Supabase – bez migrace komunity se nenačtou a nic se neukáže)
   const { data: replies } = useReviewReplies(entry.id, withText && !reviews.isSample);
 
@@ -109,7 +137,7 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
     onSuccess: (_, draft) => {
       // Prázdný nadpis u dřívější recenze = smazání textu
       toast("success", t(!draft.title && mine?.title ? "reviews.deleted" : "reviews.thanks"));
-      for (const key of [queryKeys.ratingSummary(entry.id), queryKeys.ratingSummaries, queryKeys.reviews(entry.id), ["my-review", entry.id]]) {
+      for (const key of [queryKeys.ratingSummary(entry.id), queryKeys.ratingSummaries, queryKeys.reviews(entry.id), ["my-review", entry.id], ["my-reviews"], ["my-review-status"], ["review-helpful", entry.id]]) {
         void queryClient.invalidateQueries({ queryKey: key });
       }
     },
@@ -129,6 +157,24 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
     onError: (error) => {
       console.error("Recenzi se nepodařilo nahlásit:", error);
       toast("error", t("reviews.reportFailed"));
+    },
+  });
+
+  const vote = useMutation({
+    mutationFn: (review: Review) => reviews.toggleHelpful(review.id),
+    onSuccess: (voted, review) => {
+      // Hned v UI, pak skutečné počty ze serveru
+      queryClient.setQueryData<Map<string, Helpful>>(helpfulKey, (old) => {
+        const next = new Map(old);
+        const current = next.get(review.id) ?? { count: 0, voted: false };
+        next.set(review.id, { count: Math.max(0, current.count + (voted === current.voted ? 0 : voted ? 1 : -1)), voted });
+        return next;
+      });
+      void queryClient.invalidateQueries({ queryKey: ["review-helpful", entry.id] });
+    },
+    onError: (error) => {
+      console.error("Hlas se nepodařilo uložit:", error);
+      toast("error", t("reviews.helpfulFailed"));
     },
   });
 
@@ -173,16 +219,55 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
             <span className="text-lg text-muted">{t("reviews.noRatings")}</span>
           </div>
         )}
-        {summary && summary.count > 0 && <Histogram summary={summary} />}
+        {summary && summary.count > 0 && (
+          <Histogram
+            summary={summary}
+            selected={withText && list && list.length > 0 ? stars : null}
+            onSelect={withText && list && list.length > 0 ? (n) => setStars(stars === n ? null : n) : undefined}
+          />
+        )}
       </div>
 
       {/* Nejužitečnější recenze; bez hodnocení stačí výzva výše, druhé „buďte první“ by se opakovalo */}
       {withText &&
         (list && list.length > 0 ? (
-          <Shelf title={t("reviews.mostHelpful")}>
-            {list.map((review) => (
-              <ReviewCard key={review.id} review={review} replied={!!replies?.has(review.id)} onOpen={() => setReading(review)} />
-            ))}
+          <Shelf
+            title={stars === null ? t("reviews.listTitle") : t("reviews.listTitleStars", { count: stars })}
+            action={
+              <span className="flex items-center gap-2">
+                {stars !== null && (
+                  <button type="button" onClick={() => setStars(null)} className="text-sm font-semibold text-accent hover:underline">
+                    {t("reviews.showAll")}
+                  </button>
+                )}
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as ReviewSort)}
+                  aria-label={t("reviews.sortLabel")}
+                  className="h-8 cursor-pointer rounded-full border border-line bg-surface-2 px-3 text-sm outline-none focus:border-accent/50"
+                >
+                  {sorts.map((v) => (
+                    <option key={v} value={v}>
+                      {t(`reviews.sort.${v}`)}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            }
+          >
+            {shown.length > 0 ? (
+              shown.map((review) => (
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                  replied={!!replies?.has(review.id)}
+                  helpful={helpful?.get(review.id)?.count ?? 0}
+                  onOpen={() => setReading(review)}
+                />
+              ))
+            ) : (
+              <p className="py-6 text-sm text-muted">{t("reviews.noneWithStars", { count: stars ?? 0 })}</p>
+            )}
           </Shelf>
         ) : (
           list && !!summary?.count && <p className="mb-8 text-sm text-muted">{t("reviews.noReviews")}</p>
@@ -260,6 +345,14 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
             <ReviewMeta review={reading} />
             <p className="mt-3 text-[15px] leading-7 whitespace-pre-line select-text">{reading.body}</p>
             {!reviews.isSample && <ReplyBlock key={reading.id} appId={entry.id} reviewId={reading.id} reply={replies?.get(reading.id)} />}
+            {helpful && (
+              <HelpfulVote
+                review={reading}
+                helpful={helpful.get(reading.id) ?? { count: 0, voted: false }}
+                pending={vote.isPending}
+                onVote={() => requireAuth(() => vote.mutate(reading), "review")}
+              />
+            )}
           </>
         )}
       </Modal>
@@ -268,23 +361,47 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
 }
 
 /** Pruhy s počty hodnocení 5 → 1 hvězdička. */
-function Histogram({ summary }: { summary: RatingSummary }) {
+/**
+ * Histogram hodnocení. S `onSelect` je každý řádek tlačítko – filtr recenzí podle počtu
+ * hvězdiček (opětovné kliknutí filtr zruší).
+ */
+function Histogram({ summary, selected, onSelect }: { summary: RatingSummary; selected: number | null; onSelect?: (stars: number) => void }) {
+  const { t } = useTranslation();
   const max = Math.max(...summary.histogram, 1);
   return (
-    <div className="flex w-full max-w-md flex-col gap-1.5" aria-hidden>
-      {summary.histogram.map((n, i) => (
-        <div key={i} className="flex items-center gap-3">
-          {/* Jen vyplněné hvězdičky, zarovnané doprava */}
-          <span className="flex w-16 justify-end gap-px text-fg/70">
-            {Array.from({ length: 5 - i }, (_, k) => (
-              <Star key={k} className="size-2.5" fill="currentColor" strokeWidth={0} />
-            ))}
-          </span>
-          <span className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
-            <span className="block h-full rounded-full bg-fg/70" style={{ width: `${(n / max) * 100}%` }} />
-          </span>
-        </div>
-      ))}
+    <div className="flex w-full max-w-md flex-col gap-1.5" aria-hidden={!onSelect} role={onSelect ? "group" : undefined} aria-label={onSelect ? t("reviews.filterLabel") : undefined}>
+      {summary.histogram.map((n, i) => {
+        const starsHere = 5 - i;
+        const row = (
+          <>
+            {/* Jen vyplněné hvězdičky, zarovnané doprava */}
+            <span className="flex w-16 justify-end gap-px text-fg/70">
+              {Array.from({ length: 5 - i }, (_, k) => (
+                <Star key={k} className="size-2.5" fill="currentColor" strokeWidth={0} />
+              ))}
+            </span>
+            <span className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
+              <span className={cn("block h-full rounded-full", selected === starsHere ? "bg-accent" : "bg-fg/70")} style={{ width: `${(n / max) * 100}%` }} />
+            </span>
+          </>
+        );
+        return onSelect ? (
+          <button
+            key={i}
+            type="button"
+            aria-pressed={selected === starsHere}
+            aria-label={t("reviews.filterStars", { count: starsHere, ratings: t("reviews.ratingsN", { count: n }) })}
+            onClick={() => onSelect(starsHere)}
+            className={cn("-mx-1.5 flex items-center gap-3 rounded-md px-1.5 py-0.5 hover:bg-surface-2", selected === starsHere && "bg-surface-2")}
+          >
+            {row}
+          </button>
+        ) : (
+          <div key={i} className="flex items-center gap-3">
+            {row}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -304,7 +421,7 @@ function ReviewMeta({ review }: { review: Review }) {
   );
 }
 
-function ReviewCard({ review, replied, onOpen }: { review: Review; replied: boolean; onOpen: () => void }) {
+function ReviewCard({ review, replied, helpful, onOpen }: { review: Review; replied: boolean; helpful: number; onOpen: () => void }) {
   const { t } = useTranslation();
   return (
     <button
@@ -320,8 +437,41 @@ function ReviewCard({ review, replied, onOpen }: { review: Review; replied: bool
         <ReviewMeta review={review} />
       </div>
       <p className="mt-2 line-clamp-5 text-[14px] leading-6 text-muted">{review.body}</p>
-      {replied && <p className="mt-auto pt-2 text-xs font-semibold text-accent">{t("devReplies.hasReply")}</p>}
+      {(replied || helpful > 0) && (
+        <p className="mt-auto flex items-center gap-3 pt-2 text-xs">
+          {helpful > 0 && (
+            <span className="inline-flex items-center gap-1 text-muted">
+              <ThumbsUp className="size-3" aria-hidden />
+              {t("reviews.helpfulCount", { count: helpful })}
+            </span>
+          )}
+          {replied && <span className="font-semibold text-accent">{t("devReplies.hasReply")}</span>}
+        </p>
+      )}
     </button>
+  );
+}
+
+/** „Byla tato recenze užitečná?“ – u cizí recenze hlas (druhé kliknutí ho vezme zpět), u vlastní jen počet. */
+function HelpfulVote({ review, helpful, pending, onVote }: { review: Review; helpful: Helpful; pending: boolean; onVote: () => void }) {
+  const { t } = useTranslation();
+  if (review.mine) {
+    return helpful.count > 0 ? (
+      <p className="mt-4 flex items-center gap-1.5 border-t border-line pt-3 text-sm text-muted">
+        <ThumbsUp className="size-3.5" aria-hidden />
+        {t("reviews.helpfulMine", { count: helpful.count })}
+      </p>
+    ) : null;
+  }
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
+      <span className="text-muted">{t("reviews.helpfulAsk")}</span>
+      <Button variant={helpful.voted ? "primary" : "secondary"} size="sm" aria-pressed={helpful.voted} disabled={pending} onClick={onVote}>
+        <ThumbsUp className="size-3.5" />
+        {t("reviews.helpfulYes")}
+        {helpful.count > 0 && <span className="tabular-nums opacity-80">· {helpful.count}</span>}
+      </Button>
+    </div>
   );
 }
 

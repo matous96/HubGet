@@ -6,7 +6,7 @@
 //!
 //! | Hodnota                   | Typ                         | Význam                                        |
 //! |---------------------------|-----------------------------|-----------------------------------------------|
-//! | `AllowedSources`          | REG_SZ (`;` `,`) / MULTI_SZ | povolení správci („winget;scoop“)             |
+//! | `AllowedSources`          | REG_SZ (`;` `,`) / MULTI_SZ | povolení správci („winget;scoop“), prázdné = žádný |
 //! | `AllowedApps`             | REG_SZ / MULTI_SZ / podklíč | povolené aplikace (id balíčku, `zdroj:id`)    |
 //! | `DisableDeveloperMode`    | REG_DWORD 1                 | bez režimu Vývojář (npm, pip…)                |
 //! | `DisableCustomCommands`   | REG_DWORD 1                 | bez vlastních argumentů a příkazů             |
@@ -51,11 +51,12 @@ trait Values {
 fn from_values(sources: &[&dyn Values]) -> OrgPolicy {
     let dword = |name: &str| sources.iter().find_map(|s| s.dword(name));
     let flag = |name: &str| dword(name).is_some_and(|v| v != 0);
-    let list = |name: &str| sources.iter().find_map(|s| s.list(name)).filter(|l| !l.is_empty());
+    let list = |name: &str| sources.iter().find_map(|s| s.list(name));
     let mut policy = OrgPolicy {
         managed: false,
+        // Hodnota bez jediné platné položky = nic povoleného; bez omezení je jen hodnota, která chybí
         allowed_sources: list("AllowedSources"),
-        allowed_apps: list("AllowedApps"),
+        allowed_apps: list("AllowedApps").filter(|apps| !apps.is_empty()),
         disable_developer_mode: flag("DisableDeveloperMode"),
         disable_custom_commands: flag("DisableCustomCommands"),
         disable_sign_in: flag("DisableSignIn"),
@@ -96,6 +97,10 @@ mod registry {
             if let Ok(text) = key.get_value::<String, _>(name) {
                 return Some(super::list(&text));
             }
+            // Hodnota jiného typu (DWORD…) je nastavená, ale nic platného v ní není
+            if key.get_raw_value(name).is_ok() {
+                return Some(Vec::new());
+            }
             let sub = key.open_subkey(name).ok()?;
             Some(sub.enum_values().flatten().flat_map(|(_, value)| super::list(&value.to_string())).collect())
         }
@@ -130,20 +135,33 @@ pub fn check(source: &str, request: &OperationRequest) -> Result<(), String> {
     check_with(get(), source, request.kind, &request.package_id)
 }
 
+/// Smí HubGet nainstalovat balíček `package_id` ze zdroje `source` (mimo frontu operací)?
+pub fn check_install(source: &str, package_id: &str) -> Result<(), String> {
+    check_with(get(), source, Kind::Install, package_id)
+}
+
+/// Smí HubGet nainstalovat (zprovoznit) správce `source`?
+pub fn check_setup(source: &str) -> Result<(), String> {
+    check_source(get(), source)
+}
+
+fn check_source(policy: &OrgPolicy, source: &str) -> Result<(), String> {
+    let dev = !matches!(source, "winget" | "chocolatey" | "scoop");
+    if dev && policy.disable_developer_mode {
+        return Err("Režim Vývojář zakázala vaše organizace (zásady HubGetu)".into());
+    }
+    if policy.allowed_sources.as_ref().is_some_and(|sources| !sources.iter().any(|s| s == source)) {
+        return Err(format!("Správce {source} zakázala vaše organizace (zásady HubGetu)"));
+    }
+    Ok(())
+}
+
 fn check_with(policy: &OrgPolicy, source: &str, kind: Kind, package_id: &str) -> Result<(), String> {
     if !matches!(kind, Kind::Install | Kind::Update) {
         return Ok(());
     }
     let source = source.to_lowercase();
-    let dev = !matches!(source.as_str(), "winget" | "chocolatey" | "scoop");
-    if dev && policy.disable_developer_mode {
-        return Err("Režim Vývojář zakázala vaše organizace (zásady HubGetu)".into());
-    }
-    if let Some(sources) = &policy.allowed_sources {
-        if !sources.contains(&source) {
-            return Err(format!("Správce {source} zakázala vaše organizace (zásady HubGetu)"));
-        }
-    }
+    check_source(policy, &source)?;
     if kind == Kind::Install {
         if let Some(apps) = &policy.allowed_apps {
             let id = package_id.to_lowercase();
@@ -187,6 +205,30 @@ mod tests {
         assert_eq!(policy.allowed_sources, Some(vec!["winget".to_string(), "scoop".to_string()]));
         assert!(policy.force_automatic_updates && policy.disable_sign_in);
         assert_eq!(policy.minimum_update_age_days, Some(365));
+    }
+
+    #[test]
+    fn prazdny_seznam_zdroju_nepovoluje_nic() {
+        for empty in ["", " ; , "] {
+            let policy = from_values(&[&Map(HashMap::from([("AllowedSources", empty)])), &Map(HashMap::from([("AllowedSources", "winget")]))]);
+            assert_eq!(policy.allowed_sources, Some(vec![]), "{empty:?}");
+            assert!(policy.managed);
+            assert!(check_with(&policy, "winget", Kind::Install, "VideoLAN.VLC").is_err());
+            assert!(check_with(&policy, "winget", Kind::Update, "VideoLAN.VLC").is_err());
+            assert!(check_source(&policy, "scoop").is_err());
+        }
+        // Chybějící hodnota = bez omezení
+        let policy = from_values(&[&Map::default()]);
+        assert_eq!(policy.allowed_sources, None);
+        assert!(check_source(&policy, "chocolatey").is_ok() && check_source(&policy, "npm").is_ok());
+    }
+
+    #[test]
+    fn zprovozneni_spravce() {
+        let policy = OrgPolicy { allowed_sources: Some(vec!["winget".into(), "npm".into()]), disable_developer_mode: true, ..Default::default() };
+        assert!(check_source(&policy, "winget").is_ok());
+        assert!(check_source(&policy, "chocolatey").is_err());
+        assert!(check_source(&policy, "npm").is_err(), "režim Vývojář je zakázaný");
     }
 
     #[test]

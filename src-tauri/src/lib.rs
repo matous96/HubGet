@@ -30,6 +30,7 @@
 //!
 //! Správci pro vývojáře přibudou ve stejné podobě.
 
+mod admin_task;
 mod apps;
 mod arp;
 mod caches;
@@ -37,6 +38,7 @@ mod cli;
 mod choco;
 mod dev;
 mod disk;
+mod dll_search;
 mod download;
 mod drivers;
 mod elevation;
@@ -66,6 +68,7 @@ mod scoop;
 mod secure_store;
 mod shortcut;
 mod security;
+mod sensor_access;
 mod settings_backup;
 mod settings_transfer;
 mod signatures;
@@ -77,6 +80,8 @@ mod usage;
 mod version_info;
 mod winget;
 
+pub use admin_task::{helper_main as admin_helper_main, manage_main as admin_task_main, ADMIN_HELPER_FLAG, ADMIN_TASK_FLAG};
+pub use dll_search::restrict_dll_search;
 pub use elevation::{helper_main as elevated_main, session_main as elevated_session_main, ELEVATED_FLAG, ELEVATED_SESSION_FLAG};
 pub use leftovers::{elevated_cleanup_main, ELEVATED_CLEANUP_FLAG};
 pub use startup::{elevated_startup_main, ELEVATED_STARTUP_FLAG};
@@ -86,8 +91,36 @@ pub use cli::{cli_main, CLI_FLAG};
 /// Příznak spuštění při startu Windows (zapisuje ho tauri-plugin-autostart do registru).
 const AUTOSTART_FLAG: &str = "--autostart";
 
+/// Smí okno HubGetu otevřít adresu? Jen samotnou aplikaci (ve vývojové verzi i server z `devUrl`)
+/// a stránku hry ve Steamu – cizí stránka by v okně měla přístup k příkazům HubGetu. Odkazy na web
+/// otevírá frontend v prohlížeči.
+fn navigation_allowed(url: &tauri::Url, dev_url: Option<&tauri::Url>) -> bool {
+    let app = match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => url.host_str() == Some("tauri.localhost") && url.port().is_none(),
+        _ => false,
+    };
+    let dev = dev_url.is_some_and(|dev| matches!(dev.scheme(), "http" | "https") && url.origin() == dev.origin());
+    let steam = url.as_str().strip_prefix("steam://nav/games/details/").is_some_and(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()));
+    ((app || dev) && url.username().is_empty() && url.password().is_none()) || steam || url.as_str() == "about:blank"
+}
+
+/// Ochrana okna: nastavení oprávnění načtené dřív, než okno vznikne, a jen povolené adresy.
+fn guard_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    use tauri::Manager;
+    tauri::plugin::Builder::new("hubget-guard")
+        .setup(|app, _| {
+            security::load(app);
+            Ok(())
+        })
+        .on_navigation(|webview, url| navigation_allowed(url, webview.config().build.dev_url.as_ref().filter(|_| tauri::is_dev())))
+        .build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(windows)]
+    dll_search::enable_common_controls();
     tauri::Builder::default()
         // Musí být první: druhé spuštění HubGetu jen ukáže už běžící okno
         // (odkaz unibox://, kterým bylo spuštěné, předá běžícímu přes deep-link; příkaz z terminálu – cli.rs)
@@ -96,6 +129,7 @@ pub fn run() {
             tray::show_main_window(app)
         }))
         .manage(cli::PendingCommands::default())
+        .plugin(guard_plugin())
         // Odkazy unibox:// z webu a sdílených sad – zpracuje je frontend (lib/deepLink.ts)
         .plugin(tauri_plugin_deep_link::init())
         // Otevírání odkazů v systémovém prohlížeči a e-mailovém klientovi
@@ -171,6 +205,7 @@ pub fn run() {
             secure_store::secure_set,
             secure_store::secure_remove,
             files::save_text_file,
+            files::reveal_path,
             leftovers::leftover_scan,
             leftovers::remove_leftovers,
             winget::winget_status,
@@ -238,6 +273,11 @@ pub fn run() {
             shortcut::set_global_shortcut,
             signatures::check_signatures,
             usage::app_last_used,
+            usage::offload_signals,
+            sensor_access::sensor_access,
+            sensor_access::open_sensor_settings,
+            admin_task::admin_updates_status,
+            admin_task::set_admin_updates,
             running::app_processes,
             running::app_file_users,
             running::app_blockers,
@@ -273,4 +313,46 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("HubGet se nepodařilo spustit");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn povolene_adresy_okna() {
+        let url = |text: &str| tauri::Url::parse(text).unwrap();
+        let dev = url("http://localhost:1420");
+        for good in ["http://tauri.localhost/", "https://tauri.localhost/index.html#/search?q=x", "tauri://localhost/", "steam://nav/games/details/730", "about:blank"] {
+            assert!(navigation_allowed(&url(good), None), "{good}");
+        }
+        for bad in [
+            "https://example.com/",
+            "http://tauri.localhost.evil.com/",
+            "http://evil.com/tauri.localhost",
+            "http://tauri.localhost:8080/",
+            "http://user@tauri.localhost/",
+            "http://icon.localhost/remote?u=x",
+            "http://ipc.localhost/",
+            "http://localhost:1420/",
+            "tauri://evil/",
+            "file:///C:/Windows/win.ini",
+            "data:text/html,<script>1</script>",
+            "javascript:alert(1)",
+            "about:srcdoc",
+            "hubget://install",
+            "steam://run/730",
+            "steam://nav/games/details/",
+            "steam://nav/games/details/730/..",
+            "steam://nav/games/details/730?x=1",
+            "steam://nav/games/details/7a",
+            "ms-settings:",
+        ] {
+            assert!(!navigation_allowed(&url(bad), None), "{bad}");
+        }
+        // Vývojový server jen ve vývojové verzi a jen přesně podle nastavení
+        assert!(navigation_allowed(&url("http://localhost:1420/#/home"), Some(&dev)));
+        assert!(!navigation_allowed(&url("http://localhost:1421/"), Some(&dev)) && !navigation_allowed(&url("https://localhost:1420/"), Some(&dev)));
+        assert!(!navigation_allowed(&url("https://example.com/"), Some(&dev)));
+    }
 }

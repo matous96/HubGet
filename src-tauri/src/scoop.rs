@@ -264,6 +264,8 @@ pub async fn scoop_refresh_buckets() -> Result<bool, String> {
 /// uživatele – bez práv správce (Scoop je odmítá).
 #[tauri::command]
 pub async fn scoop_setup() -> Result<(), String> {
+    // Firemní zásady: povolené zdroje (org_policy.rs)
+    crate::org_policy::check_setup("scoop")?;
     background(|| {
         const SCRIPT: &str = "[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; \
             $installer = Join-Path $env:TEMP 'install-scoop.ps1'; \

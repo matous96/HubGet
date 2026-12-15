@@ -3,13 +3,16 @@
 // a verze v důvěryhodném komentáři – s requireSignedVersion aplikace podpis
 // bez verze odmítne (MissingSignedVersion) a aktualizace se nenainstaluje.
 // Používají ho workflow Vydání a Podpis aktualizace:
-//   node scripts/check-updater-signature.mjs <instalátor> <verze>
+//   node scripts/check-updater-signature.mjs <instalátor> <verze> [--any-version]
+// --any-version: jen jestli soubor podepsal náš klíč (nový podpis staršího vydání, kde verze
+// v podpisu chybí) – verze, která v podpisu je, ale sedět musí.
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [installer, version] = process.argv.slice(2);
+const anyVersion = process.argv.includes("--any-version");
+const [installer, version] = process.argv.slice(2).filter((arg) => arg !== "--any-version");
 if (!installer || !version) throw new Error("Použití: node scripts/check-updater-signature.mjs <instalátor> <verze>");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,7 +35,9 @@ if (!verify(null, Buffer.concat([sig.subarray(10), Buffer.from(trusted)]), key, 
   problems.push("podpis důvěryhodného komentáře neplatí");
 }
 const signed = trusted.split("\t").find((field) => field.startsWith("version:"))?.slice("version:".length);
-if (signed !== version) problems.push(`důvěryhodný komentář nemá verzi ${version} (${signed ? `má ${signed}` : "verze chybí – podepsat s --app-version"})`);
+// Bez verze v podpisu aspoň podle podepsaného názvu souboru – starý instalátor nejde vydávat za novější
+const named = trusted.split("\t").find((field) => field.startsWith("file:"))?.includes(`_${version}_`);
+if (signed !== version && !(anyVersion && !signed && named)) problems.push(`důvěryhodný komentář nemá verzi ${version} (${signed ? `má ${signed}` : "verze chybí – podepsat s --app-version"})`);
 
 if (problems.length) {
   console.error(`Podpis aktualizace ${installer}:\n- ${problems.join("\n- ")}`);

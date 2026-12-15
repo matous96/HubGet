@@ -52,10 +52,10 @@ pub fn verdict(code: i32, output: &str) -> Verdict {
 
 /// Prověří soubor Defenderem; zrušení operace sken ukončí.
 pub fn scan(file: &Path, cancel: &CancelToken) -> Verdict {
-    let program = std::env::var_os("ProgramFiles")
-        .map(|dir| Path::new(&dir).join(r"Windows Defender\MpCmdRun.exe"))
-        .filter(|path| path.is_file());
-    let Some(program) = program else { return Verdict::Unavailable("MpCmdRun.exe".into()) };
+    let program = crate::process::program_files().join(r"Windows Defender\MpCmdRun.exe");
+    if !program.is_file() {
+        return Verdict::Unavailable("MpCmdRun.exe".into());
+    }
     let mut command = crate::process::hidden_command(&program.to_string_lossy());
     command.arg("-Scan").arg("-ScanType").arg("3").arg("-File").arg(file).arg("-DisableRemediation");
     let mut output = String::new();

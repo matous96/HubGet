@@ -1,13 +1,16 @@
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { AlertTriangle, FileQuestion } from "lucide-react";
-import { useDeferredValue, useMemo } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Trans } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { queryKeys } from "@/app/queryClient";
 import { DevSourceOverview } from "@/components/home/DevSourceOverview";
 import { ArchFilter, ArchHiddenNote } from "@/components/package/ArchFilter";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { useRatingSummaries } from "@/components/package/RatingsSection";
 import { CommandResults } from "@/components/search/CommandResults";
+import { FiltersButton, SearchFilters, useSearchFilters } from "@/components/search/SearchFilters";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { EmptyState, PageHeader, Spinner } from "@/components/ui/States";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -20,7 +23,6 @@ import {
   useArchFilter,
   useCatalog,
   useSourceIndex,
-  type SearchRecord,
 } from "@/hooks/usePackages";
 import { ARCH_LABEL } from "@/lib/arch";
 import { countForExtension, extensionQuery } from "@/lib/openWith";
@@ -33,34 +35,9 @@ import { inLockedSource, isDevLock, useSourceScope } from "@/store/sourceLock";
 import type { CatalogEntry, PackageSource, RepoSearchResult } from "@/types";
 import { intentTerms, matchesIntent } from "@/lib/searchIntents";
 import { communityAvailable } from "@/services/community";
-
-/**
- * Relevance výsledku: shoda na začátku názvu > v názvu > v id/vydavateli > ve štítcích
- * a popisu. 0 = neodpovídá. Texty jsou předem normalizované (catalogSearchIndex).
- */
-function score(record: SearchRecord, q: string): number {
-  if (record.name.startsWith(q)) return 4;
-  if (record.name.includes(q)) return 3;
-  if (record.idPublisher.includes(q)) return 2;
-  if (record.extra.includes(q)) return 1;
-  return 0;
-}
-
-interface Match {
-  p: CatalogEntry;
-  s: number;
-  verified: boolean;
-}
-
-/**
- * Pořadí výsledků: nejdřív shody v názvu, v nich ověřené aplikace (fajka) nahoře,
- * pak relevance a popularita. Shody jen v popisu zůstanou pod nimi (i tam ověřené
- * první) – jinak by třeba „obs“ ukázalo GitLab Runner nad Obsidianem.
- */
-function byRelevance(a: Match, b: Match): number {
-  const inName = (m: Match) => (m.s >= 3 ? 1 : 0);
-  return inName(b) - inName(a) || Number(b.verified) - Number(a.verified) || b.s - a.s || b.p.popularity - a.p.popularity;
-}
+import { NO_FILTERS, filterCount, filtersActive, matchesFilters } from "@/lib/searchFilters";
+import { suggestQuery } from "@/lib/searchSuggest";
+import { byRelevance, score, type Match } from "@/lib/searchRank";
 
 /** Výsledky hledání od všech správců v pořadí podle priority (stabilní funkce – výsledek se sdílí). */
 function combineSearches(results: UseQueryResult<RepoSearchResult[]>[]) {
@@ -89,9 +66,9 @@ export function SearchPage() {
   const { enabled, preferred, lock } = useSourceScope();
 
   // 1) Okamžité výsledky z katalogu
-  const catalogResults = useMemo(() => {
+  const { catalogResults, suggestion } = useMemo(() => {
     const q = normalize(deferredQuery);
-    if (!q || !catalogData) return [];
+    if (!q || !catalogData) return { catalogResults: [] as CatalogEntry[], suggestion: null };
     // Hledání podle účelu česky („stříhání videa“ → video editor – lib/searchIntents.ts)
     const terms = intentTerms(q);
     const matches: Match[] = [];
@@ -100,8 +77,18 @@ export function SearchPage() {
       const s = score(record, q) || (terms.length && matchesIntent(record, terms) ? 0.5 : 0);
       if (s > 0 && inLockedSource(record.entry, lock)) matches.push({ p: record.entry, s, verified: isVerified(record.entry) });
     }
-    return matches.sort(byRelevance).map((x) => x.p);
+    // Nic nenalezeno ani v popisu či podle účelu – „Měli jste na mysli…“ (překlep: „fierfox“ → firefox)
+    const suggestion = matches.length ? null : suggestQuery(q, catalogSearchIndex(catalogData));
+    return { catalogResults: matches.sort(byRelevance).map((x) => x.p), suggestion };
   }, [catalogData, deferredQuery, lock]);
+
+  // Filtry výsledků (kategorie, licence, hodnocení, ověření) – lib/searchFilters
+  const [filters, setFilters] = useSearchFilters();
+  const filtering = filtersActive(filters);
+  const ratings = useRatingSummaries();
+  // Lišta filtrů: zavřená, dokud ji uživatel neotevře nebo filtr neplatí (z odkazu)
+  const [filtersOpen, setFiltersOpen] = useState<boolean | null>(null);
+  const showFilters = filtersOpen ?? filtering;
 
   // 2) Průběžné výsledky přímo od všech zapnutých správců (balíčky, které katalog nezná).
   // Každý správce zvlášť: rychlé (WinGet, Scoop ~0,1 s) se ukážou hned, nečekají na pomalé (Chocolatey ~3 s).
@@ -145,11 +132,14 @@ export function SearchPage() {
     // Filtr platformy: verze pro jiné procesory (např. „Discord.Discord.arm64“) skrýt, ale spočítat
     const catalogAll = [...catalogResults, ...added].map(withExtra);
     const repoAll = mergeRepoResults(rest);
-    const shownCatalog = catalogAll.filter(fits);
-    const repoResults = repoAll.filter(fits);
-    const hiddenByArch = catalogAll.length + repoAll.length - shownCatalog.length - repoResults.length;
+    const archCatalog = catalogAll.filter(fits);
+    const archRepo = repoAll.filter(fits);
+    const hiddenByArch = catalogAll.length + repoAll.length - archCatalog.length - archRepo.length;
+    // Balíčky přímo od správců kategorii, licenci ani hodnocení neznají – při filtru se skryjí
+    const shownCatalog = filtering ? archCatalog.filter((p) => matchesFilters(p, filters, ratings)) : archCatalog;
+    const repoResults = filtering ? [] : archRepo;
     return { shownCatalog, repoResults, hiddenByArch };
-  }, [repo, sourceIndex, catalogData, catalogResults, fits]);
+  }, [repo, sourceIndex, catalogData, catalogResults, fits, filtering, filters, ratings]);
 
   if (!query) {
     // Zámek na správce pro vývojáře: místo prázdné stránky jeho přehled a oblíbené balíčky
@@ -163,7 +153,7 @@ export function SearchPage() {
   }
 
   const searchingRepo = isFetching || query !== debounced;
-  const nothing = shownCatalog.length === 0 && repoResults.length === 0 && !searchingRepo;
+  const nothing = shownCatalog.length === 0 && repoResults.length === 0 && (filtering || !searchingRepo);
   // Správci, u kterých hledání selhalo (neodpovídá, nečekaný výstup) – výsledky ostatních platí dál
   const failedNames = searched.filter((_, i) => failed[i]).map((id) => getSource(id).label);
   const failedNote = failedNames.length > 0 && !searchingRepo && (
@@ -175,7 +165,32 @@ export function SearchPage() {
 
   return (
     <>
-      <PageHeader title={t("search.resultsFor", { query })} actions={<ArchFilter />} />
+      <PageHeader
+        title={t("search.resultsFor", { query })}
+        actions={<FiltersButton open={showFilters} count={filterCount(filters) + (archFilter !== "all" ? 1 : 0)} onClick={() => setFiltersOpen(!showFilters)} />}
+      />
+      {showFilters && (
+        <SearchFilters
+          filters={filters}
+          // Po zrušení posledního filtru lišta nezmizí pod rukama
+          onChange={(next) => {
+            setFiltersOpen(true);
+            setFilters(next);
+          }}
+        >
+          <ArchFilter />
+        </SearchFilters>
+      )}
+      {/* „Měli jste na mysli…“ – oprava překlepu (lib/searchSuggest) */}
+      {suggestion && query === deferredQuery && (
+        <p className="mb-5 text-sm">
+          <Trans
+            i18nKey="search.didYouMean"
+            values={{ suggestion }}
+            components={{ link: <Link to={withQuery(params, suggestion)} className="font-semibold text-accent hover:underline" /> }}
+          />
+        </p>
+      )}
       {/* Akce HubGetu („aktual“ → Aktualizovat vše, „proto“ → Protokoly…) */}
       <CommandResults query={query} />
       {/* „.psd“ – aplikace, které soubor otevřou */}
@@ -184,13 +199,25 @@ export function SearchPage() {
       {!nothing && <ArchHiddenNote hidden={hiddenByArch} />}
       {nothing ? (
         <EmptyState
-          message={hiddenByArch > 0 && archFilter !== "all" ? t("filters.emptyForArch", { arch: ARCH_LABEL[archFilter] }) : t("search.empty")}
+          message={
+            filtering
+              ? t("searchFilters.empty")
+              : hiddenByArch > 0 && archFilter !== "all"
+                ? t("filters.emptyForArch", { arch: ARCH_LABEL[archFilter] })
+                : t("search.empty")
+          }
           action={
-            // Aplikace chybí – navrhnout ji (Navržené aplikace, hlasování ostatních)
-            communityAvailable() && (
+            // Filtrům nic neodpovídá – zrušit je; jinak aplikace chybí – navrhnout ji (Navržené aplikace)
+            filtering ? (
+              <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-semibold text-accent hover:underline">
+                {t("searchFilters.clear")}
+              </button>
+            ) : (
+              communityAvailable() && (
               <Link to={`/requests?name=${encodeURIComponent(query)}`} className="text-sm font-semibold text-accent hover:underline">
                 {t("requests.missing")}
               </Link>
+              )
             )
           }
         />
@@ -206,17 +233,21 @@ export function SearchPage() {
             </section>
           )}
 
-          <section>
-            <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
-              {t("search.fromRepo")}
-              {searchingRepo && <Spinner className="size-4" />}
-            </h2>
-            {searchingRepo && repoResults.length === 0 ? (
-              <p className="text-sm text-muted">{t("search.searchingRepo")}</p>
-            ) : (
-              repoResults.length > 0 && <PackageCollection packages={repoResults} />
-            )}
-          </section>
+          {filtering ? (
+            <p className="text-sm text-muted">{t("searchFilters.repoHidden")}</p>
+          ) : (
+            <section>
+              <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
+                {t("search.fromRepo")}
+                {searchingRepo && <Spinner className="size-4" />}
+              </h2>
+              {searchingRepo && repoResults.length === 0 ? (
+                <p className="text-sm text-muted">{t("search.searchingRepo")}</p>
+              ) : (
+                repoResults.length > 0 && <PackageCollection packages={repoResults} />
+              )}
+            </section>
+          )}
           {communityAvailable() && (
             <p className="mt-8 text-sm text-muted">
               {t("requests.notFound")}{" "}
@@ -229,6 +260,13 @@ export function SearchPage() {
       )}
     </>
   );
+}
+
+/** Adresa hledání s jiným dotazem a stejnými filtry. */
+function withQuery(params: URLSearchParams, q: string): string {
+  const next = new URLSearchParams(params);
+  next.set("q", q);
+  return `/search?${next}`;
 }
 
 /** Hledání přípony souboru („.psd“): odkaz na aplikace, které takový soubor otevřou. */

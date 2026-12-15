@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button, IconButton } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { usePackageState } from "@/hooks/usePackages";
+import { cn } from "@/lib/utils";
 import { isWebOnly } from "@/lib/webOnly";
 import { getSource } from "@/services/managers";
 import { useJobs } from "@/store/jobs";
@@ -13,6 +14,8 @@ interface UninstallButtonProps {
   entry: CatalogEntry;
   /** "icon" = jen ikona (seznamy), "full" = tlačítko s popiskem (detail). */
   variant?: "icon" | "full";
+  /** Ikona až po najetí na kartu nebo řádek (`group`) či s fokusem z klávesnice; na dotykové obrazovce vždy. */
+  onHover?: boolean;
 }
 
 /**
@@ -23,7 +26,7 @@ interface UninstallButtonProps {
  * (DaVinci Resolve) HubGet nespravuje – odinstaluje se ve Windows. Hru z Epic Games
  * (záznam v registru nemá) odinstaluje jen Epic Games Launcher.
  */
-export function UninstallButton({ entry, variant = "icon" }: UninstallButtonProps) {
+export function UninstallButton({ entry, variant = "icon", onHover }: UninstallButtonProps) {
   const { t } = useTranslation();
   const { installed, job } = usePackageState(entry.id);
   const enqueue = useJobs((s) => s.enqueue);
@@ -44,7 +47,7 @@ export function UninstallButton({ entry, variant = "icon" }: UninstallButtonProp
           aria-label={t("package.uninstall")}
           title={t("package.uninstall")}
           onClick={open}
-          className="relative z-10 hover:text-danger"
+          className={cn("relative z-10 hover:text-danger", onHover && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100")}
         >
           <Trash2 className="size-4" />
         </IconButton>

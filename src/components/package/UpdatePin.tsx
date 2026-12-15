@@ -1,16 +1,17 @@
 /**
  * Ignorování, přeskočení a odložení aktualizací (store/updatePins.ts):
  *  - useUpdatePin – akce pro kontextovou nabídku karty,
- *  - UpdatePinBar – řádek v detailu aplikace: „Přeskočit verzi X“ /
+ *  - UpdatePinBar – nabídka v detailu aplikace: „Přeskočit verzi X“ /
  *    „Odložit“ / „Ignorovat aktualizace“, u zamčené aplikace stav a zrušení.
  *    Aktualizaci podrženou pravidly (minimální stáří, neprojevená aktualizace,
  *    aplikace, která se aktualizuje sama – store/updateRules.ts) jde nabídnout hned / znovu.
  */
-import { AlarmClock, ChevronDown, CircleSlash, Hourglass, Lock, LockOpen, RefreshCw, RefreshCwOff, ShieldAlert, SkipForward, TriangleAlert } from "lucide-react";
-import { useRef, useState } from "react";
+import { AlarmClock, ChevronDown, CircleSlash, Hourglass, Lock, LockOpen, RefreshCw, RefreshCwOff, ShieldAlert, SkipForward, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useMenu } from "@/hooks/useMenu";
 import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
+import { cn } from "@/lib/utils";
 import { useAutoUpdates } from "@/store/autoUpdates";
 import { useInstallerHostChange } from "@/store/installerUrls";
 import { useSigners } from "@/store/signers";
@@ -151,8 +152,9 @@ export function InstallerHostWarning({ installed }: { installed: InstalledPackag
 }
 
 /**
- * Instalátor nové verze podepsal jiný vydavatel než minulý (nebo nemá podpis) – HubGet ho
- * nespustil (store/signers.ts, signatures.rs). Po kontrole jde změnu přijmout a aktualizovat.
+ * Instalátor nové verze podepsal jiný vydavatel než minulý (nebo nemá podpis, nebo ho nešlo
+ * ověřit) – HubGet ho nespustil (store/signers.ts, signatures.rs). Po kontrole jde změnu přijmout
+ * a aktualizovat.
  */
 export function InstallerSignerWarning({ installed, onTrust }: { installed: InstalledPackage | undefined; onTrust: () => void }) {
   const { t } = useTranslation();
@@ -164,11 +166,15 @@ export function InstallerSignerWarning({ installed, onTrust }: { installed: Inst
     <div className="flex max-w-xl gap-2.5 rounded-xl border border-danger/30 bg-danger/8 px-3 py-2.5 text-xs">
       <ShieldAlert className="mt-0.5 size-4 shrink-0 text-danger" />
       <div className="min-w-0">
-        <p className="font-semibold">{change.to ? t("signer.changedTitle") : t("signer.missingTitle")}</p>
+        <p className="font-semibold">
+          {change.unverified ? t("signer.unverifiedTitle") : change.to ? t("signer.changedTitle") : t("signer.missingTitle")}
+        </p>
         <p className="mt-0.5">
-          {change.to
-            ? t("signer.changedText", { from: change.from, to: change.to, version: change.version ?? "" })
-            : t("signer.missingText", { from: change.from, version: change.version ?? "" })}
+          {change.unverified
+            ? t("signer.unverifiedText", { from: change.from, version: change.version ?? "" })
+            : change.to
+              ? t("signer.changedText", { from: change.from, to: change.to, version: change.version ?? "" })
+              : t("signer.missingText", { from: change.from, version: change.version ?? "" })}
         </p>
         <button
           type="button"
@@ -178,7 +184,7 @@ export function InstallerSignerWarning({ installed, onTrust }: { installed: Inst
           }}
           className="mt-1.5 cursor-pointer font-semibold text-danger hover:underline"
         >
-          {t("signer.trust")}
+          {t(change.unverified ? "signer.allowOnce" : "signer.trust")}
         </button>
       </div>
     </div>
@@ -227,54 +233,52 @@ export function UpdatePinBar({ installed, appName }: { installed: InstalledPacka
   }
 
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-      {pin.offered && (
-        <>
-          <button type="button" onClick={pin.skip} className={link}>
-            <SkipForward className="size-3.5" />
-            {t("pins.skip", { version: pin.offered })}
+    <RulesMenu>
+      {(close) => {
+        const item = (label: string, Icon: LucideIcon, run: () => void, title?: string) => (
+          <button
+            key={label}
+            type="button"
+            role="menuitem"
+            title={title}
+            onClick={() => {
+              close();
+              run();
+            }}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-fg outline-none transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
+          >
+            <Icon className="size-3.5 shrink-0 text-muted" />
+            {label}
           </button>
-          <SnoozeButton onSnooze={pin.snooze} />
-        </>
-      )}
-      <button type="button" onClick={pin.lock} className={link} title={t("pins.lockHint")}>
-        <Lock className="size-3.5" />
-        {t("pins.lock")}
-      </button>
-    </p>
+        );
+        return (
+          <>
+            {pin.offered && item(t("pins.skip", { version: pin.offered }), SkipForward, pin.skip)}
+            {pin.offered && SNOOZE_DAYS.map((days) => item(t(`pins.snoozeFor.${days}`), AlarmClock, () => pin.snooze(days)))}
+            {item(t("pins.lock"), Lock, pin.lock, t("pins.lockHint"))}
+          </>
+        );
+      }}
+    </RulesMenu>
   );
 }
 
-/** „Odložit“ s nabídkou délky (den, týden, měsíc). */
-function SnoozeButton({ onSnooze }: { onSnooze: (days: SnoozeDays) => void }) {
+/** „Pravidla aktualizací“ – nabídka: přeskočit verzi, odložit, ignorovat. */
+function RulesMenu({ children }: { children: (close: () => void) => ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  useDismiss(ref, open, () => setOpen(false));
-
+  useMenu(ref, open, () => setOpen(false));
   return (
-    <span ref={ref} className="relative">
+    <span ref={ref} className="relative self-start text-xs">
       <button type="button" onClick={() => setOpen((o) => !o)} className={link} aria-haspopup="menu" aria-expanded={open}>
         <AlarmClock className="size-3.5" />
-        {t("pins.snooze")}
-        <ChevronDown className="size-3" />
+        {t("pins.rules")}
+        <ChevronDown className={cn("size-3 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <span role="menu" className="absolute top-full left-0 z-30 mt-1.5 flex w-44 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg">
-          {SNOOZE_DAYS.map((days) => (
-            <button
-              key={days}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                onSnooze(days);
-              }}
-              className="rounded-lg px-3 py-2 text-left text-xs font-medium text-fg transition-colors hover:bg-surface-2"
-            >
-              {t(`pins.snoozeFor.${days}`)}
-            </button>
-          ))}
+        <span role="menu" className="absolute top-full left-0 z-30 mt-1.5 flex w-64 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg">
+          {children(() => setOpen(false))}
         </span>
       )}
     </span>

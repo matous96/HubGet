@@ -388,6 +388,11 @@ export interface InstallOptions {
    */
   expectedSigner?: string;
   /**
+   * Uživatel povolil instalátor, jehož podpis HubGet nemohl ověřit (nešel předem stáhnout) –
+   * když podpis přečíst jde, jiný vydavatel se zastaví dál (store/signers.ts, doplní fronta úloh).
+   */
+  allowUnverified?: boolean;
+  /**
    * Opakování po chybě „soubory aplikace drží jiný program“ (store/jobs.ts → retryAfterClosing):
    * backend po celou operaci ukončuje pomocné procesy bez okna, které soubory aplikace znovu
    * načtou (služba kamery v Edgi a Claude se po ukončení do pár sekund spustí znovu).
@@ -482,6 +487,8 @@ export interface Job {
   targetVersion?: string;
   /** Uvolnit aplikaci: odinstalace se zálohou nastavení, bez úklidu zbytků (store/offloaded). */
   offload?: boolean;
+  /** Automatické uvolnění: bez uložené zálohy nastavení (chyba, příliš velké, neznámá verze) neodinstalovat. */
+  requireBackup?: boolean;
   /**
    * Běžet samostatně: opakování po chybě „probíhá jiná instalace“, když souběžně běžela jiná
    * operace (MSI dovolí jen jednu instalaci najednou) – lib/jobConcurrency.ts.

@@ -1,21 +1,23 @@
 /**
  * Přehled před „Aktualizovat vše“ (Nainstalované → Dostupné aktualizace): co se aktualizuje,
- * z jaké na jakou verzi, štítky Bezpečnostní a Velká, první věta novinek, velikost instalátorů
+ * z jaké na jakou verzi, varování před jiným serverem instalátoru, štítky Bezpečnostní a Velká, první věta novinek, velikost instalátorů
  * a celkem ke stažení; zaškrtnutím jde vybrat jen některé. Vypnout jde v Nastavení →
  * Aktualizace balíčků (nebo zaškrtnutím „Příště neukazovat“).
  */
-import { ArrowRight, RefreshCw, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowRight, RefreshCw, ShieldAlert, Sparkles, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { Spinner } from "@/components/ui/States";
 import { useUpdates, type InstalledItem } from "@/hooks/useInstalledItems";
 import { isSecurityUpdate } from "@/hooks/useSecurityUpdates";
 import { isMajorUpdate, notesTeaser } from "@/lib/majorUpdate";
 import { formatSizeText } from "@/lib/utils";
 import { useAutoUpdates } from "@/store/autoUpdates";
+import { useCheckingHosts, useInstallerHostChanges } from "@/store/installerUrls";
 import { useBusyAppIds } from "@/store/jobs";
 import { useSettings } from "@/store/settings";
 
@@ -46,6 +48,8 @@ function Overview() {
   const close = useUpdatesOverview((s) => s.close);
   const { updatable, updateItems } = useUpdates();
   const busy = useBusyAppIds();
+  const hostChanges = useInstallerHostChanges(updatable);
+  const checkingHosts = useCheckingHosts(updatable);
   // Bezpečnostní první, pak velké, pak podle názvu
   const items = useMemo(
     () =>
@@ -100,12 +104,19 @@ function Overview() {
       <p className="mb-3 text-sm text-muted">
         {total > 0 ? t(unknown ? "updatesOverview.sizeAtLeast" : "updatesOverview.size", { size: formatSizeText(total, language) }) : t("updatesOverview.sizeUnknown")}
       </p>
+      {checkingHosts && (
+        <p role="status" className="mb-3 flex items-center gap-2 text-xs text-muted">
+          <Spinner className="size-3.5" />
+          {t("updatesOverview.checkingHosts")}
+        </p>
+      )}
       <ul className="-mx-2 max-h-[55vh] overflow-y-auto">
         {items.map(({ item, security, major }) => {
           const { entry, pkg } = item;
           const size = installerSize(item);
           const teaser = entry.latestVersion === pkg.availableVersion ? notesTeaser(entry.releaseNotes, 120) : null;
           const checked = !unchecked.has(entry.id);
+          const host = hostChanges.get(entry.id);
           return (
             <li key={entry.id}>
               <label className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 hover:bg-surface-2">
@@ -133,6 +144,12 @@ function Overview() {
                     <span className="font-semibold text-accent">{pkg.availableVersion}</span>
                     {size !== null && <span>· {formatSizeText(size, language)}</span>}
                   </span>
+                  {host && (
+                    <span className="mt-0.5 flex items-start gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      <TriangleAlert className="mt-px size-3.5 shrink-0" />
+                      {t("hostChange.title", { from: host.from, to: host.to })}
+                    </span>
+                  )}
                   {teaser && <span className="mt-0.5 line-clamp-2 block text-xs text-fg/80">{teaser}</span>}
                 </span>
               </label>

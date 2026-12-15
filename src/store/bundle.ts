@@ -5,6 +5,7 @@
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { cleanName, validPackage } from "@/lib/packageTrust";
 import { isSourceId } from "@/services/managers/sources";
 import type { InstallOptions, SourceId } from "@/types";
 import { sanitizeImportedOptions } from "./security";
@@ -107,10 +108,10 @@ export const useBundle = create<BundleState>()(
     }),
     {
       name: "unibox-bundle",
-      // Položky se zdrojem, který HubGet už nepodporuje, zahodit
+      // Položky se zdrojem, který HubGet už nepodporuje, a s neplatným id nebo verzí zahodit
       merge: (persisted, current) => {
         const saved = persisted as Partial<BundleState> | undefined;
-        const items = (saved?.items ?? []).filter((i) => isSourceId(i.source));
+        const items = (saved?.items ?? []).filter((i) => isSourceId(i.source) && validPackage(i.source, i.packageId, i.version));
         const ids = new Set(items.map((i) => i.appId));
         return { ...current, ...saved, items, selected: (saved?.selected ?? []).filter((id) => ids.has(id)) };
       },
@@ -118,22 +119,25 @@ export const useBundle = create<BundleState>()(
   ),
 );
 
-/** Ověří a načte obsah souboru sady; při chybném formátu vyhodí výjimku. */
+/**
+ * Ověří a načte obsah souboru sady; při chybném formátu vyhodí výjimku. Soubor může poslat kdokoli:
+ * z položky se převezmou jen známá pole, neplatná id a verze se vynechají (lib/packageTrust.ts).
+ */
 export function parseBundleFile(text: string): BundleFile {
   const data = JSON.parse(text) as Partial<BundleFile>;
   if (data.format !== "unibox-bundle" || !Array.isArray(data.packages)) throw new Error("invalid bundle");
   const packages = data.packages
     .filter(
       (p): p is BundleItem =>
-        !!p && typeof p.appId === "string" && typeof p.packageId === "string" && typeof p.source === "string" && isSourceId(p.source),
+        !!p && typeof p.appId === "string" && typeof p.source === "string" && isSourceId(p.source) && validPackage(p.source, p.packageId, p.version),
     )
     // Vlastní argumenty a příkazy ze sady jen s povolením importu (Nastavení → Oprávnění správce)
-    .map(({ options, ...p }) => {
+    .map(({ options, appId, name, source, packageId, version }): BundleItem => {
       const safe = sanitizeImportedOptions(options && typeof options === "object" ? options : undefined);
-      return safe ? { ...p, options: safe } : p;
+      return { appId: appId.slice(0, 300), name: cleanName(name, packageId), source, packageId, ...(version && { version }), ...(safe && { options: safe }) };
     });
   const config = parseProfileConfig(data.config);
-  return { format: "unibox-bundle", version: 1, name: data.name ?? "", createdAt: data.createdAt ?? "", packages, ...(config ? { config } : {}) };
+  return { format: "unibox-bundle", version: 1, name: cleanName(data.name), createdAt: typeof data.createdAt === "string" ? data.createdAt : "", packages, ...(config ? { config } : {}) };
 }
 
 /** Nastavení ze souboru profilu – jen platné položky, jinak undefined. */

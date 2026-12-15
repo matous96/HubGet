@@ -115,17 +115,20 @@ fn parse_manifest(text: &str) -> ManifestInfo {
     info
 }
 
-/// `%` se v dávkovém souboru zdvojuje.
+/// `%` se v dávkovém souboru zdvojuje; řídicí znaky (nový řádek by začal další příkaz) na mezery.
 fn cmd_escape(text: &str) -> String {
-    text.replace('%', "%%")
+    text.replace(char::is_control, " ").replace('%', "%%")
 }
 
-/// Text za `echo`: navíc znaky, které by cmd bral jako příkaz (`&`, `|`, přesměrování) –
-/// název sady „Práce & škola“ by jinak spustil „škola“.
-fn echo_escape(text: &str) -> String {
+/// Text mimo uvozovky: navíc znaky, které by cmd bral jako příkaz (`&`, `|`, přesměrování). Uvnitř
+/// uvozovek je cmd bere doslova (i stříšku) – proto se počítá, jestli jsou právě otevřené.
+fn operator_escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
+    let mut quoted = false;
     for c in cmd_escape(text).chars() {
-        if matches!(c, '^' | '&' | '|' | '<' | '>') {
+        if c == '"' {
+            quoted = !quoted;
+        } else if !quoted && matches!(c, '^' | '&' | '|' | '<' | '>') {
             out.push('^');
         }
         out.push(c);
@@ -133,8 +136,34 @@ fn echo_escape(text: &str) -> String {
     out
 }
 
+/// Text za `echo` (název aplikace či sady – „Práce & škola“ by jinak spustil „škola“). Uvozovky na
+/// apostrofy: lichá by změnila význam zbytku řádku.
+fn echo_escape(text: &str) -> String {
+    operator_escape(&text.replace('"', "'"))
+}
+
+/// Text v apostrofech PowerShellu: zdvojit každý znak, který PowerShell bere jako apostrof
+/// (i typografické ‘ ’ ‚ ‛).
+fn powershell_quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('\'');
+    for c in text.chars() {
+        if matches!(c, '\'' | '\u{2018}'..='\u{201B}') {
+            out.push(c);
+        }
+        out.push(c);
+    }
+    out.push('\'');
+    out
+}
+
 /// Řádek install.cmd pro instalátor (cesta relativně ke složce skriptu); None = ručně.
+/// Název souboru je v uvozovkách – takový, který by z nich mohl vystoupit (Windows ho ani
+/// nedovolí), skript nespustí.
 fn install_line(file: &str, info: &ManifestInfo) -> Option<String> {
+    if file.contains(|c: char| c == '"' || c.is_control()) {
+        return None;
+    }
     let silent = |default: &str| info.silent.clone().unwrap_or_else(|| default.to_string());
     let custom = info.custom.as_deref().map(|c| format!(" {c}")).unwrap_or_default();
     let line = match info.installer_type.as_str() {
@@ -145,12 +174,12 @@ fn install_line(file: &str, info: &ManifestInfo) -> Option<String> {
         // Obecný EXE: tiché přepínače jen z manifestu, jinak se instalátor ukáže
         "exe" => format!("start \"\" /wait \"{file}\"{}{custom}", info.silent.as_deref().map(|s| format!(" {s}")).unwrap_or_default()),
         "msix" | "appx" => format!(
-            "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"Add-AppxPackage -Path '{}'\"",
-            file.replace('\'', "''")
+            "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"Add-AppxPackage -Path {}\"",
+            powershell_quote(file)
         ),
         _ => return None,
     };
-    Some(cmd_escape(&line))
+    Some(operator_escape(&line))
 }
 
 /// Stažený instalátor a manifest ve složce aplikace.
@@ -186,7 +215,9 @@ fn download_one(root: &Path, package: &OfflinePackage) -> Result<(String, Option
 }
 
 fn script(texts: &OfflineTexts, lines: &[(String, String)]) -> String {
-    let mut out = String::from("@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n");
+    // Bez odloženého rozvoje proměnných (jde zapnout v registru) – „!“ v názvu ani v parametrech
+    // instalátoru (/MERGETASKS=!runcode) by jinak zmizel nebo se nahradil proměnnou
+    let mut out = String::from("@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n");
     out += &format!("echo HubGet - {}\r\necho {}\r\necho.\r\n", echo_escape(&texts.title), echo_escape(&texts.admin_hint));
     for (i, (name, line)) in lines.iter().enumerate() {
         out += &format!("echo [{}/{}] {}\r\n{line}\r\n", i + 1, lines.len(), echo_escape(name));
@@ -310,6 +341,60 @@ mod tests {
         }
     }
 
+    /// Název aplikace ani sady nespustí nic vlastního – ani přes nový řádek, uvozovky a apostrofy.
+    #[test]
+    fn nazvy_nevlozi_prikaz() {
+        assert_eq!(echo_escape("VLC\r\ncalc.exe\tx\u{0}\u{1b}"), "VLC  calc.exe x  ");
+        assert_eq!(echo_escape("100% ^ & | < >"), "100%% ^^ ^& ^| ^< ^>");
+        assert_eq!(echo_escape("a\" & calc & \"b"), "a' ^& calc ^& 'b");
+        assert_eq!(echo_escape("Wow! %PATH%"), "Wow! %%PATH%%");
+        let texts = |value: &str| OfflineTexts { title: value.into(), admin_hint: value.into(), done: value.into(), manual: value.into(), readme: value.into() };
+        let evil = "x\r\ncalc.exe\n& calc.exe \"& calc.exe";
+        let text = script(&texts(evil), &[(evil.into(), "start \"\" /wait x".into())]);
+        // Pevné řádky skriptu a jeden na název – žádný další
+        assert_eq!(text.lines().count(), 12, "{text}");
+        for line in text.lines() {
+            assert!(!line.trim_start().to_lowercase().starts_with("calc") && !line.contains("\" &"), "{line}");
+            assert!(line.match_indices('&').all(|(i, _)| line[..i].ends_with('^')), "{line}");
+        }
+
+        // MSIX: apostrofy, které PowerShell bere jako konec textu, zdvojené
+        let msix = ManifestInfo { installer_type: "msix".into(), ..Default::default() };
+        let line = install_line("A\u{2019}; calc; \u{2018}b'\u{201A}\u{201B}\\x.msix", &msix).unwrap();
+        assert!(line.ends_with("-Path 'A\u{2019}\u{2019}; calc; \u{2018}\u{2018}b''\u{201A}\u{201A}\u{201B}\u{201B}\\x.msix'\""), "{line}");
+        // Název souboru nevystoupí z uvozovek; & a ^ uvnitř nich jsou doslova
+        assert_eq!(install_line("A & B^\\100%.exe", &ManifestInfo { installer_type: "nullsoft".into(), ..Default::default() }).unwrap(), r#"start "" /wait "A & B^\100%%.exe" /S"#);
+        for bad in ["x\" & calc & \".exe", "x\r\ncalc.exe", "x\n.msi"] {
+            for kind in ["msi", "exe", "nullsoft", "msix"] {
+                assert!(install_line(bad, &ManifestInfo { installer_type: kind.into(), ..Default::default() }).is_none(), "{bad:?}");
+            }
+        }
+        // Přepínače z manifestu: mimo uvozovky bez operátorů cmd, uvnitř beze změny
+        let exe = ManifestInfo { installer_type: "exe".into(), silent: Some("/S & calc > x".into()), custom: Some("/T=\"a & b\"\r\ncalc".into()) };
+        assert_eq!(install_line("a.exe", &exe).unwrap(), "start \"\" /wait \"a.exe\" /S ^& calc ^> x /T=\"a & b\"  calc");
+    }
+
+    /// Skutečný cmd.exe: názvy s nebezpečnými znaky se jen vypíšou.
+    #[cfg(windows)]
+    #[test]
+    fn skript_ve_skutecnem_cmd() {
+        let dir = std::env::temp_dir().join(format!("hubget-offline-cmd-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let evil = "Wow! & echo INJECTED>injected.txt \"& echo INJECTED>injected.txt\r\necho INJECTED>injected.txt %OS% ^";
+        let texts = OfflineTexts { title: evil.into(), admin_hint: evil.into(), done: evil.into(), manual: String::new(), readme: String::new() };
+        let text = script(&texts, &[(evil.into(), "rem".into())]).replace("\r\npause\r\n", "\r\n");
+        std::fs::write(dir.join("install.cmd"), text).unwrap();
+        // /V:ON = odložený rozvoj proměnných zapnutý jako v registru
+        let mut command = hidden_command(&process::system_tool("cmd.exe").to_string_lossy());
+        command.args(["/D", "/V:ON", "/C"]).arg(dir.join("install.cmd"));
+        let output = process::run(command, Duration::from_secs(30)).unwrap();
+        let injected = dir.join("injected.txt").exists();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(!injected, "{}", output.stdout);
+        assert_eq!(output.stdout.matches("Wow! & echo INJECTED>injected.txt '& echo").count(), 4, "{}", output.stdout);
+        assert!(output.stdout.contains("%OS% ^"), "{}", output.stdout);
+    }
+
     /// Skutečné `winget download` (síť, ~2 MB): `cargo test --lib offline_7zip -- --ignored`.
     #[test]
     #[ignore = "stahuje instalátor 7-Zipu"]
@@ -335,7 +420,7 @@ mod tests {
             readme: "Úvod".into(),
         };
         let text = script(&texts, &[("7-Zip".into(), "start \"\" /wait x".into())]);
-        assert!(text.starts_with("@echo off\r\nchcp 65001"));
+        assert!(text.starts_with("@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001"));
         assert!(text.contains("echo HubGet - Nový počítač 100%%"));
         assert_eq!(echo_escape("Práce & škola <3"), "Práce ^& škola ^<3");
         assert!(text.contains("echo [1/1] 7-Zip\r\nstart \"\" /wait x\r\n"));

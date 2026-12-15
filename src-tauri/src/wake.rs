@@ -7,15 +7,20 @@
 
 use serde::Serialize;
 
-/// Název úlohy v Plánovači úloh – v kořeni (složka by po smazání úlohy zůstala prázdná), se jménem
-/// uživatele (úlohy jsou pro celý počítač – dva účty by si ji jinak přepisovaly).
-fn task_name() -> String {
+/// Přípona názvů úloh se jménem uživatele (úlohy jsou pro celý počítač – dva účty by si je jinak
+/// přepisovaly): „ Jan“, jen písmena, číslice, „_“ a „-“, nejvýš 40 znaků; neznámé jméno = „“.
+pub(crate) fn user_suffix() -> String {
     let user: String = std::env::var("USERNAME").unwrap_or_default().chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').take(40).collect();
     if user.is_empty() {
-        "HubGet WakeForUpdates".into()
+        String::new()
     } else {
-        format!("HubGet WakeForUpdates {user}")
+        format!(" {user}")
     }
+}
+
+/// Název úlohy v Plánovači úloh – v kořeni (složka by po smazání úlohy zůstala prázdná).
+fn task_name() -> String {
+    format!("HubGet WakeForUpdates{}", user_suffix())
 }
 
 /// Čas „HH:MM“ (00:00–23:59).

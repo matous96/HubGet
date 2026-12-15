@@ -4,6 +4,8 @@
  * v názvu akce v jazyce aplikace i v angličtině (zkratky fungují v obou).
  */
 import {
+  Award,
+  MessageSquareText,
   Bell,
   Gauge,
   Download,
@@ -26,6 +28,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { queryClient, queryKeys } from "@/app/queryClient";
+import { ratingsEnabled } from "@/components/package/RatingsSection";
 import { useUpdates } from "@/hooks/useInstalledItems";
 import i18n from "@/i18n";
 import { isTauri } from "@/lib/tauri";
@@ -77,6 +80,9 @@ export function CommandResults({ query }: { query: string }) {
       { id: "recent", key: "nav.recent", icon: History, run: go("/recent"), label: "" },
       { id: "categories", key: "nav.categories", icon: LayoutGrid, run: go("/categories"), label: "" },
       { id: "top", key: "nav.top", icon: TrendingUp, run: go("/top"), label: "" },
+      { id: "editors-choice", key: "nav.editorsChoice", icon: Award, run: go("/editors-choice"), label: "" },
+      // Jen se skutečnými hodnoceními (Supabase) – bez nich by stránka ukazovala ukázková data
+      ...(ratingsEnabled ? [{ id: "my-reviews", key: "myReviews.title", icon: MessageSquareText, run: go("/my-reviews"), label: "" }] : []),
       ...(isTauri() ? [{ id: "startup", key: "nav.startup", icon: Power, run: go("/startup"), label: "" }] : []),
       ...(isTauri() ? [{ id: "overview", key: "nav.overview", icon: Gauge, run: go("/overview"), label: "" }] : []),
       { id: "publish", key: "nav.publish", icon: Upload, run: go("/publish"), label: "" },

@@ -5,6 +5,10 @@
  */
 import { isSourceId } from "@/services/managers/sources";
 import type { BundleFile, BundleItem } from "@/store/bundle";
+import { cleanName, validPackage } from "./packageTrust";
+
+/** Nejvíc aplikací z jednoho odkazu (odkaz může poslat kdokoli). */
+const MAX_ITEMS = 300;
 
 /** Kompaktní tvar: n = název, p = [zdroj, id balíčku, id aplikace, název, verze]. */
 type Payload = { n: string; p: [string, string, string, string, string][] };
@@ -25,18 +29,22 @@ export function encodeBundle(name: string, items: BundleItem[]): string {
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
-/** Rozkóduje sadu z odkazu; při neplatných datech vyhodí výjimku. */
+/**
+ * Rozkóduje sadu z odkazu; při neplatných datech vyhodí výjimku. Odkaz může vytvořit kdokoli:
+ * neplatná id a verze se vynechají, názvy se pročistí (lib/packageTrust.ts).
+ */
 export function decodeBundle(data: string): BundleFile {
   const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(data))) as Payload;
   if (!Array.isArray(payload.p)) throw new Error("invalid bundle link");
   const packages: BundleItem[] = payload.p
-    .filter(([source, packageId, appId]) => isSourceId(source) && typeof packageId === "string" && typeof appId === "string")
+    .filter((p) => Array.isArray(p) && isSourceId(p[0]) && validPackage(p[0], p[1], p[4]) && typeof p[2] === "string")
+    .slice(0, MAX_ITEMS)
     .map(([source, packageId, appId, name, version]) => ({
       source: source as BundleItem["source"],
       packageId,
       appId,
-      name: name || packageId,
+      name: cleanName(name, packageId),
       version: version || undefined,
     }));
-  return { format: "unibox-bundle", version: 1, name: payload.n ?? "", createdAt: "", packages };
+  return { format: "unibox-bundle", version: 1, name: cleanName(payload.n), createdAt: "", packages };
 }

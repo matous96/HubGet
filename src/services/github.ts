@@ -85,14 +85,6 @@ export async function fetchGithubStars(repo: string): Promise<number | null> {
   return stars;
 }
 
-/** Známý počet hvězdiček bez požadavku na síť: mezipaměť z detailu, jinak katalog (karty). */
-export function knownGithubStars(entry: CatalogEntry): number | null {
-  const repo = githubRepoOf(entry);
-  if (!repo) return null;
-  const cached = cachedGithubStars(repo);
-  return cached !== undefined ? cached : (entry.githubStars ?? null);
-}
-
 /**
  * Hvězdičky aplikace na GitHubu. `live` = stáhnout aktuální počet (detail),
  * jinak jen z katalogu a mezipaměti (karty – stovky karet by vyčerpaly limit API).
