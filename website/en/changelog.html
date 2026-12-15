@@ -78,7 +78,7 @@
         <div class="page-head__inner reveal">
           <p class="eyebrow" data-t="t1">What’s new</p>
           <h1 data-t="t2">What’s new in&nbsp;HubGet</h1>
-          <p class="lead" data-t="t3">What each series of HubGet versions brought, newest first. <!--obsah:updates-words-capital-->Thirty-two<!--/obsah:updates-words-capital--> updates have shipped since the first version 0.1.0 came out on October&nbsp;21.</p>
+          <p class="lead" data-t="t3">What each series of HubGet versions brought, newest first. <!--obsah:updates-words-capital-->Thirty-three<!--/obsah:updates-words-capital--> updates have shipped since the first version 0.1.0 came out on October&nbsp;21.</p>
           <nav class="versions-nav" aria-label="Jump to version">
             <!--obsah:versions-->
             <a class="chip" href="#v0-3">0.3</a>
@@ -88,8 +88,8 @@
           </nav>
         </div>
         <dl class="stats reveal">
-          <div><dt data-t="t4">Current version</dt><dd><!--obsah:version-->0.3.6<!--/obsah:version--></dd></div>
-          <div><dt data-t="t5">Updates since 0.1.0</dt><dd><!--obsah:updates-->32<!--/obsah:updates--></dd></div>
+          <div><dt data-t="t4">Current version</dt><dd><!--obsah:version-->0.3.7<!--/obsah:version--></dd></div>
+          <div><dt data-t="t5">Updates since 0.1.0</dt><dd><!--obsah:updates-->33<!--/obsah:updates--></dd></div>
           <div><dt data-t="t6">Apps in the catalog</dt><dd data-t="t7">25,100+</dd></div>
           <div><dt data-t="t8">Package managers for real</dt><dd data-t="t9">WinGet · Chocolatey · Scoop + 8 for developers</dd></div>
         </dl>
@@ -185,17 +185,22 @@
           <article class="release" id="v0-3">
             <div class="release__meta">
               <span class="release__ver">0.3</span>
-              <time class="release__date" datetime="2026-12-09">Dec 9, 2026</time>
+              <time class="release__date" datetime="2026-12-15">Dec 15, 2026</time>
             </div>
             <div class="card release__body">
               <div class="release__head">
                 <h2>PC overview, games from every store and security updates first</h2>
                 <span class="badge badge--live">Latest</span>
               </div>
-              <p class="release__lead">Versions 0.3.0 to 0.3.6 (Nov 19 – Dec 9, 2026).</p>
+              <p class="release__lead">Versions 0.3.0 to 0.3.7 (Nov 19 – Dec 15, 2026).</p>
               <div class="changes changes--new">
                 <h3>New</h3>
                 <ul>
+                  <li><strong>Administrator updates without asking</strong> (0.3.7) – after one confirmation HubGet installs them on its own, even in the background; only updates from the official winget source, off by default.</li>
+                  <li><strong>Search like in app stores</strong> (0.3.7) – app suggestions as you type, typo correction and filters by category, license, rating and verified publisher.</li>
+                  <li><strong>Editors’ choice and developer page</strong> (0.3.7) – recommended apps with a short reason and all apps from the same publisher in one place; review sorting and My reviews.</li>
+                  <li><strong>Camera, microphone and location</strong> (0.3.7) – which apps used them last, in the PC overview and on the app page.</li>
+                  <li><strong>Offloading unused apps automatically</strong> (0.3.7) – after 3, 6 or 12 months, settings and data stay; off by default.</li>
                   <li><strong>Several updates at once</strong> (0.3.6) – up to 4 operations in parallel (3 by default); MSI installs take turns on their own, Chocolatey and Scoop run one at a time.</li>
                   <li><strong>Updates from sleep</strong> (0.3.6) – Windows Task Scheduler wakes the PC at night, HubGet updates and puts it back to sleep; never on battery.</li>
                   <li><strong>Apps in your language</strong> (0.3.6) – Firefox, Firefox ESR and Thunderbird install right away in HubGet’s language.</li>
@@ -242,6 +247,8 @@
               <div class="changes changes--better">
                 <h3>Improved</h3>
                 <ul>
+                  <li>A cleaner interface: fewer banners and badges, less common actions in menus, a sidebar that adapts to the window height and a larger interface in a maximized window (0.3.7).</li>
+                  <li>Better protection: stricter checks of what runs as administrator, protection against planted libraries and a warning before Update all when an installer comes from a different host (0.3.7).</li>
                   <li>Taskbar quick actions show the number of updates and gained Installed and Search; hubget search without text opens search (0.3.4).</li>
                   <li>Apps that update themselves (Chrome, Firefox, Discord…) get 14 days to update on their own (3 days for a security fix) before HubGet offers the update (0.3.2).</li>
                   <li>Search understands purpose too – “video editing”, “password manager”, “edit pdf” (0.3.2).</li>
@@ -262,6 +269,7 @@
               <div class="changes changes--fix">
                 <h3>Fixed</h3>
                 <ul>
+                  <li>HubGet started from PowerShell 7 couldn’t read an installer’s digital signature (0.3.7).</li>
                   <li>The Defender installer scan delayed installs of large apps (like ChatGPT) by several minutes – it’s now off by default and can be cancelled when on (0.3.5).</li>
                   <li>OBS updates failed when a PC maker tool or the virtual camera service held its files – HubGet now closes them and finishes the update (0.3.4).</li>
                   <li>The ChatGPT update stayed unfinished while the app was running – HubGet now finishes it right away (0.3.4).</li>

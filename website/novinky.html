@@ -78,7 +78,7 @@
         <div class="page-head__inner reveal">
           <p class="eyebrow" data-t="t1">Novinky</p>
           <h1 data-t="t2">Co je nového v&nbsp;HubGetu</h1>
-          <p class="lead" data-t="t3">Co přinesly jednotlivé řady verzí HubGetu, nejnovější nahoře. Od první veřejné verze 0.1.0 z&nbsp;21.&nbsp;10. vyšlo <!--obsah:updates-words-->dvaatřicet<!--/obsah:updates-words--> aktualizací.</p>
+          <p class="lead" data-t="t3">Co přinesly jednotlivé řady verzí HubGetu, nejnovější nahoře. Od první veřejné verze 0.1.0 z&nbsp;21.&nbsp;10. vyšlo <!--obsah:updates-words-->třiatřicet<!--/obsah:updates-words--> aktualizací.</p>
           <nav class="versions-nav" aria-label="Přejít na verzi">
             <!--obsah:versions-->
             <a class="chip" href="#v0-3">0.3</a>
@@ -88,8 +88,8 @@
           </nav>
         </div>
         <dl class="stats reveal">
-          <div><dt data-t="t4">Aktuální verze</dt><dd><!--obsah:version-->0.3.6<!--/obsah:version--></dd></div>
-          <div><dt data-t="t5">Aktualizací od verze 0.1.0</dt><dd><!--obsah:updates-->32<!--/obsah:updates--></dd></div>
+          <div><dt data-t="t4">Aktuální verze</dt><dd><!--obsah:version-->0.3.7<!--/obsah:version--></dd></div>
+          <div><dt data-t="t5">Aktualizací od verze 0.1.0</dt><dd><!--obsah:updates-->33<!--/obsah:updates--></dd></div>
           <div><dt data-t="t6">Aplikací v&nbsp;katalogu</dt><dd data-t="t7">25&nbsp;100+</dd></div>
           <div><dt data-t="t8">Správci naostro</dt><dd data-t="t9">WinGet · Chocolatey · Scoop + 8 pro vývojáře</dd></div>
         </dl>
@@ -185,17 +185,22 @@
           <article class="release" id="v0-3">
             <div class="release__meta">
               <span class="release__ver">0.3</span>
-              <time class="release__date" datetime="2026-12-09">9. 12. 2026</time>
+              <time class="release__date" datetime="2026-12-15">15. 12. 2026</time>
             </div>
             <div class="card release__body">
               <div class="release__head">
                 <h2>Přehled počítače, hry ze všech obchodů a&nbsp;bezpečnostní aktualizace napřed</h2>
                 <span class="badge badge--live">Nejnovější</span>
               </div>
-              <p class="release__lead">Verze 0.3.0 až 0.3.6 (19. 11. – 9. 12. 2026).</p>
+              <p class="release__lead">Verze 0.3.0 až 0.3.7 (19. 11. – 15. 12. 2026).</p>
               <div class="changes changes--new">
                 <h3>Nové</h3>
                 <ul>
+                  <li><strong>Aktualizace s&nbsp;právy správce bez ptaní</strong> (0.3.7) – po jednom potvrzení je HubGet nainstaluje sám i&nbsp;na pozadí; jen aktualizace z&nbsp;oficiálního zdroje wingetu, výchozí vypnuto.</li>
+                  <li><strong>Hledání jako v&nbsp;obchodech</strong> (0.3.7) – návrhy aplikací při psaní, oprava překlepů a&nbsp;filtry podle kategorie, licence, hodnocení a&nbsp;ověřeného vydavatele.</li>
+                  <li><strong>Výběr redakce a&nbsp;stránka vývojáře</strong> (0.3.7) – doporučené aplikace s&nbsp;krátkým zdůvodněním a&nbsp;všechny aplikace stejného vydavatele na jednom místě; řazení recenzí a&nbsp;Moje recenze.</li>
+                  <li><strong>Kamera, mikrofon a&nbsp;poloha</strong> (0.3.7) – které aplikace je naposledy použily, v&nbsp;Přehledu počítače i&nbsp;v&nbsp;detailu aplikace.</li>
+                  <li><strong>Automatické uvolnění nepoužívaných aplikací</strong> (0.3.7) – po 3, 6 nebo 12 měsících, nastavení a&nbsp;data zůstanou; výchozí vypnuto.</li>
                   <li><strong>Víc aktualizací najednou</strong> (0.3.6) – souběžně až 4 operace (výchozí 3); instalace MSI se samy vystřídají, Chocolatey a&nbsp;Scoop běží po jedné.</li>
                   <li><strong>Aktualizace ze spánku</strong> (0.3.6) – Plánovač úloh Windows počítač v&nbsp;noci probudí, HubGet aktualizuje a&nbsp;zase ho uspí; na baterii ho nebudí.</li>
                   <li><strong>Aplikace v&nbsp;češtině</strong> (0.3.6) – Firefox, Firefox ESR a&nbsp;Thunderbird se nainstalují rovnou v&nbsp;jazyce HubGetu.</li>
@@ -242,6 +247,8 @@
               <div class="changes changes--better">
                 <h3>Vylepšeno</h3>
                 <ul>
+                  <li>Čistší rozhraní: míň pruhů a&nbsp;štítků, méně časté akce v&nbsp;nabídkách, boční panel podle výšky okna a&nbsp;větší rozhraní v&nbsp;maximalizovaném okně (0.3.7).</li>
+                  <li>Lepší ochrana: přísnější kontrola toho, co se spouští s&nbsp;právy správce, ochrana proti podstrčeným knihovnám a&nbsp;varování před Aktualizovat vše, když se instalátor stahuje z&nbsp;jiného serveru (0.3.7).</li>
                   <li>Rychlé akce na ikoně v&nbsp;hlavním panelu ukazují počet aktualizací a&nbsp;přibyly Nainstalované a&nbsp;Hledat; příkaz hubget search bez textu otevře hledání (0.3.4).</li>
                   <li>Aplikace, které se aktualizují samy (Chrome, Firefox, Discord…), dostanou na vlastní aktualizaci 14 dní (bezpečnostní opravu 3 dny), než ji nabídne HubGet (0.3.2).</li>
                   <li>Hledání rozumí i&nbsp;účelu – „střih videa“, „správce hesel“, „upravit pdf“ (0.3.2).</li>
@@ -262,6 +269,7 @@
               <div class="changes changes--fix">
                 <h3>Opraveno</h3>
                 <ul>
+                  <li>HubGet spuštěný z&nbsp;PowerShellu 7 nepřečetl digitální podpis instalátoru (0.3.7).</li>
                   <li>Kontrola instalátoru Defenderem zdržela instalaci velkých aplikací (třeba ChatGPT) i&nbsp;o&nbsp;několik minut – teď je výchozí vypnutá a&nbsp;zapnutou jde zrušit (0.3.5).</li>
                   <li>Aktualizace OBS selhávala, když její soubory držel nástroj výrobce počítače nebo služba virtuální kamery – teď je HubGet zavře a&nbsp;aktualizaci dokončí (0.3.4).</li>
                   <li>Aktualizace ChatGPT zůstala nedokončená, dokud aplikace běžela – teď ji HubGet dokončí hned (0.3.4).</li>
