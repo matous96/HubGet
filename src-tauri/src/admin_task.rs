@@ -2622,7 +2622,12 @@ mod tests {
         }
         let windows = trusted::windows_dir().expect("Windows");
         assert!(acl::admin_only(&windows.join("System32")));
-        assert!(acl::trusted_file(&windows.join(r"System32\cmd.exe")));
+        assert!(acl::admin_file(&windows.join(r"System32\cmd.exe")));
+        // Na upravených Windows (obrazy GitHub Actions) bývá v některé složce soubor, který správce
+        // přidal pod svým účtem – taková složka právem neprojde, aspoň jedna ale musí
+        let folders = ["System32", r"System32\wbem", r"System32\WindowsPowerShell\v1.0"].map(|dir| (dir, acl::trusted_folder(&windows.join(dir))));
+        println!("{folders:?}");
+        assert!(folders.iter().any(|(_, ok)| *ok), "{folders:?}");
         assert!(!acl::trusted_location(&windows.join(r"System32\cmd.exe")), "soubor není složka");
         // Dočasná složka uživatele mu patří – aplikaci v ní by pomocník neaktualizoval
         let temp = std::env::temp_dir();
@@ -2642,9 +2647,12 @@ mod tests {
                 println!("{app}: {} ({} ms)", acl::trusted_location(&dir), started.elapsed().as_millis());
             }
         }
-        let started = std::time::Instant::now();
-        assert!(acl::trusted_location(&windows.join(r"System32\WindowsPowerShell")));
-        println!("WindowsPowerShell: {} ms", started.elapsed().as_millis());
+        let trees = [r"System32\WindowsPowerShell", r"System32\wbem", r"System32\oobe", r"System32\Dism"].map(|dir| {
+            let started = std::time::Instant::now();
+            (dir, acl::trusted_location(&windows.join(dir)), started.elapsed().as_millis())
+        });
+        println!("{trees:?}");
+        assert!(trees.iter().any(|(_, ok, _)| *ok), "{trees:?}");
 
         let env = trusted::child_env(&temp).expect("prostředí");
         let get = |name: &str| env.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone());

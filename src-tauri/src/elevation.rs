@@ -1540,7 +1540,10 @@ mod tests {
     #[test]
     fn chraneny_profil() {
         let sid = crate::startup::current_user_sid().unwrap();
-        let root = std::env::temp_dir().join(format!("hubget-profil-{}", std::process::id()));
+        // Dlouhý tvar cesty: .NET krátké jméno (C:\Users\RUNNER~1) v GetTempPath rozepíše
+        let temp = std::fs::canonicalize(std::env::temp_dir()).unwrap();
+        let temp = PathBuf::from(temp.to_string_lossy().trim_start_matches(r"\\?\"));
+        let root = temp.join(format!("hubget-profil-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let workspace = Workspace::create_in(&root, &format!("D:P(A;OICI;FA;;;{sid})")).expect("složka");
         let local = workspace.dir.join(r"AppData\Local");

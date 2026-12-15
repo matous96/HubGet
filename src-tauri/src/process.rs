@@ -72,9 +72,14 @@ pub fn find_in_path(file: &str) -> Option<std::path::PathBuf> {
 }
 
 /// Příkaz bez okna konzole se zachyceným výstupem a bez vstupu.
+///
+/// Bez zděděné proměnné PSModulePath: HubGet spuštěný z PowerShellu 7 (i příkazem `hubget`) ji má
+/// se složkami modulů pro PowerShell 7 a Windows PowerShell 5.1 pak nenačte ani vlastní moduly –
+/// nepřečte třeba podpis instalátoru. Bez ní si každý PowerShell složí výchozí cesty sám z registru.
 pub fn hidden_command(program: &str) -> Command {
     let mut command = Command::new(program);
     command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    command.env_remove("PSModulePath");
     #[cfg(windows)]
     command.creation_flags(CREATE_NO_WINDOW);
     command
@@ -339,6 +344,12 @@ fn skip_escape(chars: &mut Peekable<Chars>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Složky modulů pro PowerShell 7 se ke spouštěným programům nedostanou (viz `hidden_command`).
+    #[test]
+    fn bez_modulu_z_jineho_powershellu() {
+        assert!(hidden_command("cmd").get_envs().any(|(name, value)| name.eq_ignore_ascii_case("PSModulePath") && value.is_none()));
+    }
 
     #[cfg(windows)]
     #[test]
