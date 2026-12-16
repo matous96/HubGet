@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Features – HubGet</title>
   <meta name="description" content="One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.">
@@ -36,6 +38,7 @@
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
     try { const t = localStorage.getItem("unibox-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+    try { if (top !== self) void top.location.href; } catch { document.documentElement.hidden = true; }
   </script>
 </head>
 <body>
@@ -193,11 +196,11 @@
               <span class="startup__stat" data-t="t52"><b>1</b>with high impact</span>
             </div>
             <ul class="cleanup__list">
-              <li><span class="startup__icon" style="--c:#5865f2" data-t="t53">D</span><span class="startup__name"><b data-t="t54">Discord</b><small data-t="t55">Registry (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">High</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" style="--c:#1ed760" data-t="t57">S</span><span class="startup__name"><b data-t="t58">Spotify</b><small data-t="t59">Store app</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Medium</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" style="--c:#0a74da" data-t="t61">O</span><span class="startup__name"><b data-t="t62">Microsoft OneDrive</b><small data-t="t63">Task Scheduler</small></span><span class="startup__impact startup__impact--low" data-t="t64">Low</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" style="--c:#f97316" data-t="t65">B</span><span class="startup__name"><b data-t="t66">Bitwarden</b><small data-t="t67">Startup folder</small></span><span class="startup__impact startup__impact--low" data-t="t68">Low</span><span class="startup__switch startup__switch--on"></span></li>
-              <li class="startup__off"><span class="startup__icon" style="--c:#64748b" data-t="t69">A</span><span class="startup__name"><b data-t="t70">Adobe Acrobat Update</b><small data-t="t71">Task Scheduler</small></span><span class="startup__admin cleanup__admin" title="Requires administrator rights"></span><span class="startup__impact startup__impact--none" data-t="t72">None</span><span class="startup__switch"></span></li>
+              <li><span class="startup__icon" data-t="t53">D</span><span class="startup__name"><b data-t="t54">Discord</b><small data-t="t55">Registry (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">High</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><span class="startup__icon" data-t="t57">S</span><span class="startup__name"><b data-t="t58">Spotify</b><small data-t="t59">Store app</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Medium</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><span class="startup__icon" data-t="t61">O</span><span class="startup__name"><b data-t="t62">Microsoft OneDrive</b><small data-t="t63">Task Scheduler</small></span><span class="startup__impact startup__impact--low" data-t="t64">Low</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><span class="startup__icon" data-t="t65">B</span><span class="startup__name"><b data-t="t66">Bitwarden</b><small data-t="t67">Startup folder</small></span><span class="startup__impact startup__impact--low" data-t="t68">Low</span><span class="startup__switch startup__switch--on"></span></li>
+              <li class="startup__off"><span class="startup__icon" data-t="t69">A</span><span class="startup__name"><b data-t="t70">Adobe Acrobat Update</b><small data-t="t71">Task Scheduler</small></span><span class="startup__admin cleanup__admin" title="Requires administrator rights"></span><span class="startup__impact startup__impact--none" data-t="t72">None</span><span class="startup__switch"></span></li>
             </ul>
             <p class="cleanup__note" data-t="t73">A disabled program won’t start but stays in the list.</p>
           </div>
@@ -219,11 +222,11 @@
             <div class="rating__summary">
               <div class="rating__score"><b data-t="t80">4.7</b><span data-t="t81">1,284 ratings</span></div>
               <div class="rating__bars">
-                <span class="rating__row"><span class="rating__stars" data-t="t82">★★★★★</span><span class="rating__bar"><i style="width:100%"></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t83">★★★★</span><span class="rating__bar"><i style="width:22%"></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t84">★★★</span><span class="rating__bar"><i style="width:7%"></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t85">★★</span><span class="rating__bar"><i style="width:3%"></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t86">★</span><span class="rating__bar"><i style="width:4%"></i></span></span>
+                <span class="rating__row"><span class="rating__stars" data-t="t82">★★★★★</span><span class="rating__bar"><i></i></span></span>
+                <span class="rating__row"><span class="rating__stars" data-t="t83">★★★★</span><span class="rating__bar"><i></i></span></span>
+                <span class="rating__row"><span class="rating__stars" data-t="t84">★★★</span><span class="rating__bar"><i></i></span></span>
+                <span class="rating__row"><span class="rating__stars" data-t="t85">★★</span><span class="rating__bar"><i></i></span></span>
+                <span class="rating__row"><span class="rating__stars" data-t="t86">★</span><span class="rating__bar"><i></i></span></span>
               </div>
             </div>
             <p class="cleanup__group" data-t="t87">Most helpful reviews</p>

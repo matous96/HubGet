@@ -42,7 +42,7 @@ on:
   push:
     branches: [main]
     # Změna pipeline (i kódu, který sdílí s aplikací) vygeneruje nový katalog hned – ne až v noci
-    paths: ["website/**", "scripts/website-content.mjs", "scripts/website-texts.mjs", ".github/workflows/catalog.yml", "data-pipeline/**", "src/lib/verified.ts", "src/lib/wingetVariant.ts"]
+    paths: ["website/**", "scripts/website-content.mjs", "scripts/website-texts.mjs", "scripts/website-security.mjs", ".github/workflows/catalog.yml", "data-pipeline/**", "src/lib/verified.ts", "src/lib/wingetVariant.ts"]
 
 permissions:
   contents: read

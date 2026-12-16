@@ -300,7 +300,8 @@ kbd {
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 .dot--green { background: var(--green); box-shadow: 0 0 0 4px rgb(16 185 129 / 0.18); }
 .progress { width: 72px; height: 6px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
-.progress span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+/* Šířky a barvy ukázek jsou tady, ne v HTML – atribut style zakazuje Content-Security-Policy */
+.progress span { display: block; width: 68%; height: 100%; background: var(--accent); border-radius: inherit; }
 @keyframes float { 50% { transform: translateY(-8px); } }
 
 /* ---------- Statistiky ---------- */
@@ -481,6 +482,11 @@ kbd {
 }
 .startup__switch--on { background: var(--accent); }
 .startup__switch--on::after { left: 17px; }
+li:nth-child(1) > .startup__icon { --c: #5865f2; }
+li:nth-child(2) > .startup__icon { --c: #1ed760; }
+li:nth-child(3) > .startup__icon { --c: #0a74da; }
+li:nth-child(4) > .startup__icon { --c: #f97316; }
+li:nth-child(5) > .startup__icon { --c: #64748b; }
 .cleanup__list li.startup__off .startup__icon, .cleanup__list li.startup__off .startup__name { opacity: 0.55; }
 
 /* Ukázka hodnocení a recenzí (detail aplikace) – rám stejný jako .cleanup */
@@ -495,6 +501,11 @@ kbd {
 .rating__row .rating__stars { width: 58px; flex: none; text-align: right; font-size: 0.62rem; opacity: 0.7; }
 .rating__bar { flex: 1; height: 4px; border-radius: 99px; background: rgb(100 116 139 / 0.25); overflow: hidden; }
 .rating__bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); opacity: 0.7; }
+.rating__row:nth-child(1) i { width: 100%; }
+.rating__row:nth-child(2) i { width: 22%; }
+.rating__row:nth-child(3) i { width: 7%; }
+.rating__row:nth-child(4) i { width: 3%; }
+.rating__row:nth-child(5) i { width: 4%; }
 .rating__review { padding: 14px 16px; border-radius: 14px; background: var(--bg-alt); border: 1px solid var(--border); }
 .rating__review b { font-weight: 650; }
 .rating__review p { margin: 8px 0 0; font-size: 0.86rem; }
@@ -911,7 +922,7 @@ legend.field__label { margin-bottom: 8px; }
 .src--choco { background: var(--orange); }
 .src--scoop { background: var(--green); }
 .vs-progress { height: 6px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
-.vs-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.vs-progress span { display: block; width: 72%; height: 100%; border-radius: inherit; background: var(--accent); }
 .vs-code {
   margin: 0; padding: 14px;
   border-radius: 12px;
@@ -1183,5 +1194,6 @@ legend.field__label { margin-bottom: 8px; }
 
 /* ---------- Otevřít v HubGetu (aplikace.html) ---------- */
 .app-open__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+.app-open__id { margin-top: -8px; color: var(--muted); overflow-wrap: anywhere; }
 .app-open__hint { font-size: 0.95rem; color: var(--muted); max-width: 34em; }
 .app-open__badges { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }

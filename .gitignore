@@ -12,6 +12,8 @@ public/catalog.json
 .env.local
 # Místní nastavení Claude Code (náhledové servery, oprávnění)
 .claude/
+# Místní stav nástrojů (ve složce website/ by se jinak zveřejnil s webem)
+.omc/
 # Certifikáty pro podpis kódu a klíče nikdy do repozitáře (README.cs.md → Podpis kódu)
 *.pfx
 *.p12

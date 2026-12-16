@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { enforceWebsite, isSafeHref, rejectLink } from "./website-security.mjs";
 
 /** Jazyky webu → složka stránek ve website/. */
 const LANGS = { cs: "", en: "en/" };
@@ -227,7 +228,9 @@ function render(text, fragments, lang, verbatim) {
     .replace(/\[([^\]]+)\]\(([^)\s"]+)\)/g, (_, label, href) =>
       href.startsWith("@")
         ? `<a data-link="${href.slice(1)}" href="#">${label}</a>`
-        : `<a href="${href}"${/^https?:/.test(href) ? ' rel="noopener"' : ""}>${label}</a>`,
+        : isSafeHref(href)
+          ? `<a href="${href}"${/^https?:/.test(href) ? ' rel="noopener"' : ""}>${label}</a>`
+          : rejectLink(label, href),
     );
   if (!verbatim) {
     s = s.replace(/\n/g, "<br>");
@@ -253,8 +256,8 @@ function render(text, fragments, lang, verbatim) {
 /** Nastaví (nebo přidá) atribut v otevírací značce. */
 function setAttr(openTag, name, value) {
   const re = new RegExp(`(\\s${name}\\s*=\\s*)("[^"]*"|'[^']*'|[^\\s"'=<>\`]+)`);
-  if (re.test(openTag)) return openTag.replace(re, `$1"${value}"`);
-  return openTag.replace(/\s*(\/?)>$/, ` ${name}="${value}"$1>`);
+  if (re.test(openTag)) return openTag.replace(re, (_, before) => `${before}"${value}"`);
+  return openTag.replace(/\s*(\/?)>$/, (_, slash) => ` ${name}="${value}"${slash}>`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -410,7 +413,9 @@ function scriptTexts(source) {
 }
 function writeScriptTexts(source, texts) {
   const lang = (l) => [`  ${l}: {`, ...Object.entries(texts[l]).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`), "  },"];
-  return source.replace(SCRIPT_TEXTS, ["const TEXTS = {", ...Object.keys(texts).flatMap(lang), "};"].join("\n"));
+  // Funkcí – „$“ v textu by jinak replace bral jako odkaz na nalezenou část a skript by rozbil
+  const next = ["const TEXTS = {", ...Object.keys(texts).flatMap(lang), "};"].join("\n");
+  return source.replace(SCRIPT_TEXTS, () => next);
 }
 
 /**
@@ -661,4 +666,6 @@ if (resolve(process.argv[1] ?? "").toLowerCase() === fileURLToPath(import.meta.u
   const { warnings, texts } = syncTexts(root, { render: renderOnly });
   console.log(`Web: ${texts} textů stránek ${renderOnly ? "vepsáno z" : "sladěno s"} website/content/texty/.`);
   for (const { file, message } of warnings) console.warn(process.env.GITHUB_ACTIONS ? `::warning file=${file}::${message}` : `! ${file}: ${message}`);
+  // Pravidla zabezpečení zapsat do stránek, při zveřejnění jen zkontrolovat
+  enforceWebsite(root, { write: !renderOnly });
 }

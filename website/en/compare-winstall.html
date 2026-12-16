@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HubGet vs Winstall.app – comparison</title>
   <meta name="description" content="HubGet vs Winstall.app: a desktop app that installs, updates and uninstalls apps from WinGet, Chocolatey and Scoop, or a web-based WinGet command generator?">
@@ -36,6 +38,7 @@
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
     try { const t = localStorage.getItem("unibox-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+    try { if (top !== self) void top.location.href; } catch { document.documentElement.hidden = true; }
   </script>
 </head>
 <body>
@@ -101,7 +104,7 @@
               <span class="vs-app__text"><strong data-t="t14">7-Zip</strong><span data-t="t15">Update available</span></span>
               <span class="vs-app__btn vs-app__btn--ghost" data-t="t16">Update</span>
             </div>
-            <div class="vs-progress"><span style="width:72%"></span></div>
+            <div class="vs-progress"><span></span></div>
             <p class="vs-visual__note" data-t="t17">Installing VLC… 72&nbsp;%</p>
           </div>
           <span class="vs-visual__vs" data-t="t18">vs</span>

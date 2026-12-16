@@ -26,6 +26,7 @@ import { writeUpdaterManifest } from "./updater-manifest.mjs";
 import { updateContent } from "./website-content.mjs";
 import { updateWebsite } from "./website-release.mjs";
 import { syncTexts } from "./website-texts.mjs";
+import { enforceWebsite } from "./website-security.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -81,6 +82,7 @@ const content = updateContent(root);
 console.log(`Web: Novinky (${content.versions.length} verzí) a Co chystáme vygenerované z website/content/.`);
 for (const { file, message } of content.warnings) console.warn(`! ${file}: ${message}`);
 if (!content.versions.includes(current)) console.warn(`! V Novinkách chybí verze ${current} – přidejte ji v Pages CMS (website/content/novinky/).`);
+enforceWebsite(root, { write: true });
 if (!updater) process.exit(0);
 
 // 4. latest.json pro GitHub Releases

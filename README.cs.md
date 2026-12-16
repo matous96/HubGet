@@ -735,6 +735,14 @@ stránek“ – ručně se upravuje jen část nad ní). Rozvržení stránek (n
 dál mění v HTML; po úpravě stačí `pnpm website:content`. Workflow Katalog spouští
 `website-texts.mjs --render`, které jen vepíše data do HTML.
 
+GitHub Pages neumí vlastní hlavičky HTTP, zabezpečení webu proto nesou samy stránky:
+`scripts/website-security.mjs` do nich při `pnpm website:content` zapíše
+Content-Security-Policy a při zveřejnění zkontroluje, že v nich ani v ostatních souborech
+webu není cizí skript, atribut `on…` či `style`, vložený rám, přesměrování nebo odkaz
+`javascript:` – jinak se web nezveřejní. Po úpravě vloženého skriptu v `<head>` změňte
+i jeho znění ve `website-security.mjs` (prohlížeč pouští jen skripty se známým otiskem).
+Konkrétní útoky zkouší `scripts/website-security.test.mjs` (`pnpm test`).
+
 Web je rozdělený do podstránek podle horní navigace – domovská stránka nese jen úvod,
 novinky, pilíře, rozcestník, „Zdarma“ a stažení:
 

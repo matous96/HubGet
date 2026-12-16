@@ -20,6 +20,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { enforceWebsite, isSafeHref, rejectLink } from "./website-security.mjs";
 
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -66,7 +67,7 @@ function inline(text, lang) {
   return typography(escapeHtml(text.trim()), lang)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\[([^\]]+)\]\(([^)\s"]+)\)/g, (_, label, href) =>
-      href.startsWith("@") ? `<a data-link="${href.slice(1)}" href="#">${label}</a>` : `<a href="${href}">${label}</a>`,
+      href.startsWith("@") ? `<a data-link="${href.slice(1)}" href="#">${label}</a>` : isSafeHref(href) ? `<a href="${href}">${label}</a>` : rejectLink(label, href),
     )
     .replaceAll(" ", "&nbsp;");
 }
@@ -301,4 +302,6 @@ if (resolve(process.argv[1] ?? "").toLowerCase() === fileURLToPath(import.meta.u
   for (const { file, message } of warnings) {
     console.warn(process.env.GITHUB_ACTIONS ? `::warning file=${file}::${message}` : `! ${file}: ${message}`);
   }
+  // Nebezpečný obsah stránky (vložený skript…) zveřejnění zastaví
+  enforceWebsite(root);
 }

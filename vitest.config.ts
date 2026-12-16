@@ -9,7 +9,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    // scripts/ – kontrola zabezpečení webu (útoky na stránky a texty z Pages CMS)
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
     setupFiles: ["src/test/setup.ts"],
     environment: "node",
   },

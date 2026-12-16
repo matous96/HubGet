@@ -76,17 +76,27 @@ const appLink = document.querySelector("[data-app-link]");
 if (appLink) {
   const params = new URLSearchParams(location.search);
   const id = params.get("id") ?? "";
-  const name = (params.get("name") ?? "").trim().slice(0, 100);
+  // Jméno je z odkazu, může v něm být cokoli – bez řídicích znaků a znaků obracejících směr textu
+  const name = (params.get("name") ?? "").replace(/[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, 100);
   // Id z katalogu („videolan-vlc“) nebo balíček se zdrojem („winget:VideoLAN.VLC“)
   if (/^[A-Za-z0-9][\w.+:\/-]{0,199}$/.test(id)) {
     appLink.href = `unibox://app/${encodeURIComponent(id)}`;
     const heading = document.querySelector("[data-app-name]");
-    if (heading) heading.textContent = name || id;
+    if (heading) {
+      heading.textContent = name || id;
+      // Skutečné id vždy vedle jména – odkaz se nesmí vydávat za jinou aplikaci
+      if (name) {
+        const source = document.createElement("code");
+        source.className = "app-open__id";
+        source.textContent = id;
+        heading.after(source);
+      }
+    }
     if (name) document.title = `${name} – HubGet`;
     // Jazyk přepnout i s aplikací
     for (const el of document.querySelectorAll("[data-lang-switch]")) el.href = el.href.split("?")[0] + location.search;
     // Rovnou zkusit otevřít (bez HubGetu prohlížeč nic neudělá – zůstanou tlačítka)
-    setTimeout(() => { location.href = appLink.href; }, 300);
+    if (!document.documentElement.hidden) setTimeout(() => { location.href = appLink.href; }, 300);
   }
 }
 
@@ -238,8 +248,16 @@ if (contactForm && contactDone) {
     return result?.message ? `${T.contactFailed} ${T.contactReason}: ${result.message}` : T.contactFailed;
   };
 
+  // Nejvýš jedna zpráva za půl minuty – klíč služby má společný měsíční limit s aplikací
+  const SEND_PAUSE = 30000;
+  let lastSent = -Infinity;
+
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (performance.now() - lastSent < SEND_PAUSE) {
+      status.textContent = T.contactRateLimit;
+      return;
+    }
     const data = new FormData(contactForm);
     const topic = TOPICS[data.get("topic")] || TOPICS.other;
     const name = String(data.get("name") || "").trim();
@@ -265,6 +283,7 @@ if (contactForm && contactDone) {
       status.textContent = error;
       return;
     }
+    lastSent = performance.now();
     contactDone.querySelector("[data-email]").textContent = email;
     contactForm.reset();
     contactForm.hidden = true;
