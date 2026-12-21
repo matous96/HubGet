@@ -6,12 +6,12 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HubGet vs Ninite – srovnání</title>
-  <meta name="description" content="Srovnání HubGetu a Ninite: přes 25 000 aplikací s instalací, aktualizacemi i odinstalací přímo v aplikaci, nebo zhruba 150 vybraných aplikací v jednom instalátoru?">
+  <meta name="description" content="Srovnání HubGetu a Ninite: přes 25 000 aplikací s instalací, aktualizacemi i odinstalací přímo v aplikaci, nebo zhruba 190 vybraných aplikací v jednom instalátoru?">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="HubGet vs Ninite – srovnání">
-  <meta property="og:description" content="Obchod s 25 000+ aplikacemi, nebo instalátor zhruba 150 vybraných aplikací? Srovnání funkcí HubGetu a Ninite.">
+  <meta property="og:description" content="Obchod s 25 000+ aplikacemi, nebo instalátor zhruba 190 vybraných aplikací? Srovnání funkcí HubGetu a Ninite.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="cs_CZ">
   <!-- Jazykové verze stránky; po spuštění webu nahradit relativní adresy absolutními (s doménou) -->
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/compare-ninite.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -77,8 +77,8 @@
   <main id="obsah">
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
-      <div class="wrap compare-head">
-        <div class="compare-head__copy reveal">
+      <div class="wrap">
+        <div class="page-head__inner">
           <nav class="compare-nav" aria-label="Další srovnání">
             <a class="chip" href="srovnani-ninite.html" aria-current="page" data-t="t1">vs Ninite</a>
             <a class="chip" href="srovnani-unigetui.html" data-t="t2">vs UniGetUI</a>
@@ -91,56 +91,91 @@
             <a class="btn btn--ghost btn--lg" href="#tabulka" data-t="t7">Porovnat funkce</a>
           </div>
         </div>
-        <div class="vs-visual vs-visual--large reveal" aria-hidden="true">
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t8"><img src="assets/unibox-mark.svg" alt="" width="18" height="18"> HubGet</p>
-            <div class="vs-app">
-              <span class="vs-app__icon" data-t="t9">VLC</span>
-              <span class="vs-app__text"><strong data-t="t10">VLC media player</strong><span data-t="t11">Nainstalováno · dostupná aktualizace</span></span>
-              <span class="vs-app__btn" data-t="t12">Aktualizovat</span>
+      </div>
+    </section>
+
+    <!-- ============ VEDLE SEBE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="versus panel--teal">
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><b data-t="t124">HubGet</b><i></i></div>
+              <div class="frame__shot">
+                <img class="shot__img shot__img--light" src="img/screens/domov-svetly.webp" alt="" loading="lazy" data-t="i1">
+                <img class="shot__img shot__img--dark" src="img/screens/domov.webp" alt="" loading="lazy" data-t="i2">
+              </div>
             </div>
-            <div class="vs-app">
-              <span class="vs-app__icon vs-app__icon--b" data-t="t13">7z</span>
-              <span class="vs-app__text"><strong data-t="t14">7-Zip</strong><span data-t="t15">Nainstalováno</span></span>
-              <span class="vs-app__btn vs-app__btn--ghost" data-t="t16">Odinstalovat</span>
-            </div>
-            <p class="vs-visual__note" data-t="t17">25&nbsp;000+ aplikací z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu</p>
+            <h2 data-t="t125">HubGet</h2>
+            <p data-t="t126"><b>Obchod s&nbsp;aplikacemi.</b> Přes 25&nbsp;000 aplikací. Rovnou je nainstalujete, aktualizujete i&nbsp;odinstalujete.</p>
           </div>
-          <span class="vs-visual__vs" data-t="t18">vs</span>
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t19">Ninite</p>
-            <ul class="vs-checklist">
-              <li class="is-on" data-t="t20">Chrome</li>
-              <li data-t="t21">Firefox</li>
-              <li class="is-on" data-t="t22">VLC</li>
-              <li class="is-on" data-t="t23">7-Zip</li>
-              <li data-t="t24">GIMP</li>
-              <li data-t="t25">Notepad++</li>
-            </ul>
-            <span class="vs-cta" data-t="t26">Získat instalátor</span>
-            <p class="vs-visual__note" data-t="t27">Zhruba 150 vybraných aplikací</p>
+          <span class="versus__badge" aria-hidden="true" data-t="t127">vs</span>
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><span class="frame__url" data-t="t128">ninite.com</span><i></i></div>
+              <div class="frame__body">
+                <ul class="pick">
+                  <li class="is-on" data-t="t129"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy">Firefox</li>
+                  <li data-t="t130"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy">Discord</li>
+                  <li class="is-on" data-t="t131"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy">VLC</li>
+                  <li class="is-on" data-t="t132"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy">7-Zip</li>
+                  <li data-t="t133"><img src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" loading="lazy">Zoom</li>
+                  <li data-t="t134"><img src="img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy">Steam</li>
+                  <li class="is-on" data-t="t135"><img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" loading="lazy">LibreOffice</li>
+                  <li data-t="t136"><img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy">Blender</li>
+                  <li data-t="t137"><img src="img/apps/sharex-sharex.webp" alt="" width="128" height="128" loading="lazy">ShareX</li>
+                </ul>
+                <span class="frame__btn" data-t="t138">Získat instalátor</span>
+              </div>
+            </div>
+            <h2 data-t="t139">Ninite</h2>
+            <p data-t="t140"><b>Instalátor na míru.</b> Zaškrtnete aplikace, stáhnete jeden soubor a&nbsp;spustíte ho.</p>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ============ KDY KTERÝ ============ -->
+    <section class="section" id="kdy-ktery">
       <div class="wrap">
-        <dl class="stats reveal">
-          <div><dt data-t="t28">Aplikací v&nbsp;nabídce</dt><dd data-t="t29">25&nbsp;000+ vs ~150</dd></div>
-          <div><dt data-t="t30">Odinstalace</dt><dd data-t="t31">V&nbsp;aplikaci vs jen Ninite Pro</dd></div>
-          <div><dt data-t="t32">Přehled nainstalovaných</dt><dd data-t="t33">Ano vs ne</dd></div>
-          <div><dt data-t="t34">Cena</dt><dd data-t="t35">Zdarma vs zdarma doma</dd></div>
-        </dl>
+        <h2 data-t="t95">Každý se hodí na něco jiného.</h2>
+        <div class="choose">
+          <article class="choose__card choose__card--us">
+            <h3 data-t="t123">HubGet se hodí, když…</h3>
+            <ul class="ticks">
+              <li data-t="t97">potřebujete i&nbsp;aplikace, které v&nbsp;nabídce Ninite nejsou</li>
+              <li data-t="t98">chcete aplikace nejen instalovat, ale i&nbsp;aktualizovat a&nbsp;odinstalovat na jednom místě</li>
+              <li data-t="t99">chcete mít přehled o&nbsp;všech aplikacích v&nbsp;počítači</li>
+              <li data-t="t100">potřebujete konkrétní verzi nebo vlastní nastavení instalace</li>
+            </ul>
+          </article>
+          <article class="choose__card">
+            <h3 data-t="t101">Ninite se hodí, když…</h3>
+            <ul class="ticks ticks--muted">
+              <li data-t="t102">chcete rychle nainstalovat pár nejběžnějších aplikací bez dalšího programu</li>
+              <li data-t="t103">používáte starší Windows 7 nebo 8</li>
+              <li data-t="t104">stačí vám jednou nainstalovat a&nbsp;aktualizovat opětovným spuštěním instalátoru</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ============ TABULKA ============ -->
     <section class="section" id="tabulka">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t36">Funkce</p>
-          <h2 data-t="t37">Srovnání funkcí</h2>
+        <div class="cmp-head">
+          <div>
+            <h2 data-t="t37">Srovnání funkcí</h2>
           <p class="section__lead" data-t="t38">HubGet vedle bezplatného Ninite pro domácí použití.</p>
+          </div>
+          <!-- Přepínač zobrazí main.js; bez skriptu je vidět celá tabulka -->
+          <div class="seg" role="group" aria-label="Co v tabulce ukázat" hidden>
+            <button type="button" data-rows="diff" aria-pressed="true" data-t="t121">Jen rozdíly</button>
+            <button type="button" data-rows="all" aria-pressed="false" data-t="t122">Všechno</button>
+          </div>
         </div>
-        <div class="cmp-wrap reveal">
+        <div class="cmp-wrap">
           <table class="cmp">
             <thead>
               <tr>
@@ -158,7 +193,7 @@
               <tr>
                 <th scope="row" data-t="t45">Nabídka aplikací</th>
                 <td data-label="HubGet" data-t="t46"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Přes 25&nbsp;000 aplikací z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu</td>
-                <td data-label="Ninite" data-t="t47"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Zhruba 150 vybraných populárních aplikací</td>
+                <td data-label="Ninite" data-t="t141"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Zhruba 190 vybraných populárních aplikací</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t48">Instalace více aplikací</th>
@@ -232,53 +267,21 @@
               </tr>
             </tbody>
           </table>
-          <p class="cmp-legend">
+        </div>
+        <p class="cmp-legend">
             <span data-t="t90"><span class="mark mark--yes"></span>Umí</span>
             <span data-t="t91"><span class="mark mark--part"></span>Částečně nebo s&nbsp;výhradou</span>
             <span data-t="t92"><span class="mark mark--no"></span>Neumí</span>
             <span data-t="t93"><span class="mark mark--info"></span>Informace</span>
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ KDY KTERÝ ============ -->
-    <section class="section section--alt" id="kdy-ktery">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t94">Který si vybrat</p>
-          <h2 data-t="t95">Každý se hodí na něco jiného.</h2>
-        </div>
-        <div class="choose">
-          <article class="card choose__card choose__card--us reveal">
-            <p class="compare-card__title" data-t="t96"><img src="assets/unibox-mark.svg" alt="" width="22" height="22"> HubGet se hodí, když…</p>
-            <ul class="ticks">
-              <li data-t="t97">potřebujete i&nbsp;aplikace, které v&nbsp;nabídce Ninite nejsou</li>
-              <li data-t="t98">chcete aplikace nejen instalovat, ale i&nbsp;aktualizovat a&nbsp;odinstalovat na jednom místě</li>
-              <li data-t="t99">chcete mít přehled o&nbsp;všech aplikacích v&nbsp;počítači</li>
-              <li data-t="t100">potřebujete konkrétní verzi nebo vlastní nastavení instalace</li>
-            </ul>
-          </article>
-          <article class="card choose__card reveal">
-            <p class="compare-card__title" data-t="t101">Ninite se hodí, když…</p>
-            <ul class="ticks ticks--muted">
-              <li data-t="t102">chcete rychle nainstalovat pár nejběžnějších aplikací bez dalšího programu</li>
-              <li data-t="t103">používáte starší Windows 7 nebo 8</li>
-              <li data-t="t104">stačí vám jednou nainstalovat a&nbsp;aktualizovat opětovným spuštěním instalátoru</li>
-            </ul>
-          </article>
-        </div>
       </div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="section" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t105">Otázky a&nbsp;odpovědi</p>
-          <h2 data-t="t106">Časté otázky</h2>
-        </div>
-        <div class="faq reveal">
+      <div class="wrap wrap--narrow faq-section">
+        <h2 data-t="t106">Časté otázky</h2>
+        <div class="faq">
           <details>
             <summary data-t="t107">Je HubGet dobrou alternativou k&nbsp;Ninite?</summary>
             <p data-t="t108">Ano, zvlášť pokud chcete víc než jednorázovou instalaci. HubGet stejně jako Ninite instaluje bez průvodců a&nbsp;přibalených doplňků, ale nabízí přes 25&nbsp;000 aplikací, ukáže všechny aplikace v&nbsp;počítači, hlídá jejich aktualizace a&nbsp;umí je i&nbsp;odinstalovat.</p>
@@ -293,20 +296,22 @@
           </details>
           <details>
             <summary data-t="t113">Proč se HubGet instaluje, když Ninite stačí stáhnout?</summary>
-            <p data-t="t114">HubGet je desktopová aplikace – jen tak může ukázat, co máte v&nbsp;počítači nainstalované, hlídat aktualizace a&nbsp;nechat instalace doběhnout na pozadí. Instalátor má zhruba 6&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
+            <p data-t="t114">HubGet je desktopová aplikace – jen tak může ukázat, co máte v&nbsp;počítači nainstalované, hlídat aktualizace a&nbsp;nechat instalace doběhnout na pozadí. Instalátor má necelých 9&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
           </details>
         </div>
+      </div>
+    </section>
 
-        <div class="changelog-cta reveal">
-          <h2 data-t="t115">Vyzkoušejte HubGet</h2>
-          <p data-t="t116">Zdarma, open source a&nbsp;bez reklam. Instalátor má zhruba 6&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
-          <div class="changelog-cta__actions">
-            <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t117">Stáhnout HubGet</a>
-            <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t118">Další srovnání</a>
-          </div>
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t115">Vyzkoušejte HubGet</h2>
+        <p class="lead" data-t="t116">Zdarma, open source a&nbsp;bez reklam. Instalátor má necelých 9&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t117">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t118">Další srovnání</a>
         </div>
-
-        <p class="cmp-source" data-t="t119">Údaje o&nbsp;Ninite vychází z&nbsp;webu ninite.com (stav k&nbsp;25.&nbsp;10.&nbsp;2026). HubGet není se službou Ninite ani s&nbsp;jejím provozovatelem nijak spojen. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
+        <p class="cmp-source" data-t="t119">Údaje o&nbsp;Ninite vychází z&nbsp;webu ninite.com (stav k&nbsp;21.&nbsp;12.&nbsp;2026). HubGet není se službou Ninite ani s&nbsp;jejím provozovatelem nijak spojen. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
       </div>
     </section>
   </main>
@@ -318,14 +323,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/compare-ninite.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/compare-ninite.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

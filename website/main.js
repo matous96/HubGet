@@ -61,6 +61,44 @@ for (const el of document.querySelectorAll("[data-link]")) {
   }
 }
 
+// ---------- Otázky: varování nanečisto – klik na zvýrazněné tlačítko ukáže další krok ----------
+for (const guide of document.querySelectorAll(".guide")) {
+  const screens = [...guide.querySelectorAll("[data-screen]")];
+  const steps = [...guide.querySelectorAll(".guide__steps li")];
+  screens.forEach((screen, i) => {
+    screen.querySelector("[data-next]").addEventListener("click", () => {
+      const next = (i + 1) % screens.length;
+      guide.classList.add("is-used");
+      screens.forEach((el, n) => { el.hidden = n !== next; });
+      steps.forEach((el, n) => {
+        el.classList.toggle("is-done", n < next);
+        if (n === next) el.setAttribute("aria-current", "step");
+        else el.removeAttribute("aria-current");
+      });
+      screens[next].querySelector("[data-next]").focus({ preventScroll: true });
+    });
+  });
+}
+
+// ---------- Soukromí: rozbalit / sbalit celou skupinu ----------
+for (const button of document.querySelectorAll(".data__all")) {
+  const items = [...button.closest(".data").querySelectorAll("details")];
+  const update = () => button.setAttribute("aria-expanded", String(items.every((el) => el.open)));
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    for (const el of items) el.open = open;
+  });
+  for (const el of items) el.addEventListener("toggle", update);
+}
+
+// Odkaz přímo na otázku (#faq-…) ji rovnou rozbalí
+const openLinked = () => {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+};
+addEventListener("hashchange", openLinked);
+openLinked();
+
 // ---------- Přepínač jazyka: zapamatovat volbu a zůstat na stejném místě stránky ----------
 // Uložená volba má přednost před jazykem prohlížeče (viz skript v <head>).
 for (const el of document.querySelectorAll("[data-lang-switch]")) {
@@ -84,6 +122,10 @@ if (appLink) {
     const heading = document.querySelector("[data-app-name]");
     if (heading) {
       heading.textContent = name || id;
+      // Místo obecné ikony první písmeno aplikace
+      const tile = document.querySelector("[data-app-tile]");
+      const letter = (name || id.replace(/^\w+:/, "")).match(/[\p{L}\p{N}]/u);
+      if (tile && letter) tile.textContent = letter[0].toUpperCase();
       // Skutečné id vždy vedle jména – odkaz se nesmí vydávat za jinou aplikaci
       if (name) {
         const source = document.createElement("code");
@@ -173,7 +215,7 @@ if (menu) {
   const narrow = matchMedia("(max-width: 640px)");
   const place = () => {
     if (narrow.matches) tools.append(...movable);
-    else movable.forEach((el, i) => actions.insertBefore(el, homes[i]));
+    else for (let i = movable.length - 1; i >= 0; i--) actions.insertBefore(movable[i], homes[i]); // od konce: další prvek už musí být zpátky
   };
   narrow.addEventListener("change", place);
   place();
@@ -189,11 +231,151 @@ if (menu) {
   menu.addEventListener("click", (e) => e.target.closest("a") && setOpen(false));
   addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
   document.addEventListener("click", (e) => !nav.contains(e.target) && setOpen(false));
-  matchMedia("(min-width: 861px)").addEventListener("change", (e) => e.matches && setOpen(false));
+  matchMedia("(min-width: 981px)").addEventListener("change", (e) => e.matches && setOpen(false));
 }
 
-// ---------- Ukázka příkazů CLI (jen na úvodní stránce) ----------
-const tabs = document.querySelectorAll(".term__tabs [role=tab]");
+// ---------- Pohyb: stěna ikon, sady a ukázky funkcí (vzhled je v styles.css, část Pohyb) ----------
+const wall = document.querySelector(".wall");
+if (wall && !reducedMotion.matches) {
+  // Nekonečná smyčka: každý sloupec má ikony dvakrát za sebou
+  for (const column of wall.querySelectorAll(".wall__col")) column.append(...[...column.children].map((icon) => icon.cloneNode()));
+  wall.classList.add("is-looping");
+  new IntersectionObserver(([entry]) => wall.classList.toggle("is-paused", !entry.isIntersecting)).observe(wall);
+}
+const sets = document.querySelectorAll(".set, .demo, .panel, .reason, .merge, .latest, .release, .rival, .versus, .plan, .done, .guide, .answer");
+if (sets.length && !reducedMotion.matches) {
+  const seen = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add("is-playing");
+      seen.unobserve(target);
+    }
+  }, { threshold: 0.4 });
+  for (const set of sets) {
+    set.classList.add("is-ready");
+    seen.observe(set);
+  }
+}
+
+// ---------- Hromadná instalace v HubGetu (unibox://import, src/lib/deepLink.ts) ----------
+// HubGet otevře předvyplněný seznam, instalaci potvrdí uživatel tam. Mimo Windows odkaz
+// nemá co otevřít – tlačítka vedou ke stažení.
+const importLink = (ids, name) =>
+  navigator.userAgent.includes("Windows")
+    ? `unibox://import?apps=${ids.map(encodeURIComponent).join(",")}&name=${encodeURIComponent(name)}`
+    : "#stahnout";
+for (const link of document.querySelectorAll("[data-apps]")) link.href = importLink(link.dataset.apps.split(","), link.dataset.setName);
+
+// ---------- Výběr aplikací na nový počítač (jen domovská stránka) ----------
+const picker = document.getElementById("vyber");
+if (picker) {
+  const open = document.getElementById("picker-open");
+  const chosen = picker.querySelector(".picker__chosen");
+  const label = picker.querySelector(".picker__count");
+  const [empty, one, few, many] = picker.dataset.count.split("|");
+  const buttons = [...picker.querySelectorAll("[data-app]")];
+  const update = () => {
+    const on = buttons.filter((button) => button.getAttribute("aria-pressed") === "true");
+    const n = on.length;
+    label.textContent = n === 0 ? empty : `${n} ${n === 1 ? one : n < 5 ? few : many}`;
+    chosen.replaceChildren(...on.map((button) => button.querySelector("img").cloneNode()));
+    if (n === 0) {
+      open.setAttribute("aria-disabled", "true");
+      open.removeAttribute("href");
+    } else {
+      open.removeAttribute("aria-disabled");
+      open.href = importLink(on.map((button) => button.dataset.app), picker.dataset.setName);
+    }
+  };
+  /** Ikona přeletí z řádku seznamu na své místo mezi vybranými. */
+  const fly = (button) => {
+    const position = buttons.filter((b) => b.getAttribute("aria-pressed") === "true").indexOf(button);
+    const target = chosen.children[position];
+    const from = button.querySelector("img").getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    // Mimo obrazovku (telefon odrolovaný níž v seznamu) by let nebyl vidět
+    if (to.bottom < 0 || to.top > innerHeight) return;
+    target.animate(
+      [
+        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, transformOrigin: "0 0" },
+        { transform: "none", transformOrigin: "0 0" },
+      ],
+      { duration: 480, easing: "cubic-bezier(0.3, 1.1, 0.4, 1)" },
+    );
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const added = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(added));
+      update();
+      if (added && !reducedMotion.matches) fly(button);
+    });
+  }
+  update();
+}
+
+// ---------- Obrazovky HubGetu (jen domovská stránka) ----------
+const tour = document.querySelector(".tour__tabs");
+if (tour) {
+  const tabs = [...tour.children];
+  /** Bílý jezdec pod vybranou položku. */
+  const slide = () => {
+    const tab = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+    tour.style.setProperty("--left", `${tab.offsetLeft}px`);
+    tour.style.setProperty("--width", `${tab.offsetWidth}px`);
+  };
+  new ResizeObserver(slide).observe(tour);
+  const select = (tab) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    }
+    slide();
+  };
+  for (const tab of tabs) tab.addEventListener("click", () => select(tab));
+  tour.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length];
+    select(next);
+    next.focus();
+  });
+}
+
+// ---------- Srovnání: jen rozdíly / celá tabulka ----------
+const seg = document.querySelector(".seg");
+if (seg) {
+  const table = document.querySelector(".cmp");
+  // Stejný řádek = oba nástroje to umí
+  for (const row of table.tBodies[0].rows) row.classList.toggle("is-same", row.querySelectorAll(".mark--yes").length === 2);
+  const show = (button) => {
+    for (const b of seg.children) b.setAttribute("aria-pressed", String(b === button));
+    table.classList.toggle("is-diff", button.dataset.rows === "diff");
+  };
+  for (const button of seg.children) button.addEventListener("click", () => show(button));
+  seg.hidden = false;
+  show(seg.children[0]);
+}
+
+// ---------- Odkud aplikaci nainstalovat (stránka Správci balíčků) ----------
+const merge = document.querySelector(".merge");
+if (merge) {
+  const sources = [...merge.querySelectorAll("[data-run]")];
+  const choose = (button) => {
+    merge.dataset.source = button.dataset.source;
+    for (const b of sources) b.setAttribute("aria-pressed", String(b === button));
+    document.getElementById("merge-name").textContent = button.dataset.name;
+    document.getElementById("merge-run").textContent = button.dataset.run;
+  };
+  for (const button of sources) button.addEventListener("click", () => choose(button));
+  choose(sources[0]);
+}
+
+// ---------- Příkazy nástrojů pro vývojáře (stránka Správci balíčků) ----------
+const tabs = document.querySelectorAll("[role=tab][data-cmd]");
 const cmd = document.getElementById("term-cmd");
 const copyBtn = document.getElementById("term-copy");
 if (cmd && copyBtn) {
@@ -226,6 +408,10 @@ if (contactForm && contactDone) {
   const sendLabel = submitLabel.textContent;
   // E-mail čte autor – téma vždy česky, bez ohledu na jazyk stránky
   const TOPICS = { question: "Dotaz", bug: "Chyba", idea: "Nápad", collaboration: "Spolupráce", other: "Jiné" };
+
+  // Odkaz s tématem (kontakt.html#idea) ho rovnou vybere
+  const linked = [...contactForm.elements.topic].find((el) => el.id === location.hash.slice(1));
+  if (linked) linked.checked = true;
 
   // Vrátí text chyby, nebo null po úspěšném odeslání
   const send = async (body) => {
@@ -296,20 +482,4 @@ if (contactForm && contactDone) {
     contactForm.hidden = false;
     contactForm.querySelector("textarea").focus();
   });
-}
-
-// ---------- Plynulé objevování sekcí ----------
-const reveals = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (e.isIntersecting) {
-        e.target.classList.add("is-visible");
-        io.unobserve(e.target);
-      }
-    }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  reveals.forEach((el) => io.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add("is-visible"));
 }

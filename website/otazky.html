@@ -8,8 +8,8 @@
   <title>Časté otázky – HubGet</title>
   <meta name="description" content="Odpovědi na časté otázky o HubGetu: varování SmartScreenu, účet, bezpečnost, práva správce a instalátory EXE a MSI.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Časté otázky – HubGet">
   <meta property="og:description" content="Odpovědi na časté otázky o HubGetu: varování SmartScreenu, účet, bezpečnost, práva správce a instalátory EXE a MSI.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/faq.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -78,55 +78,136 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Otázky a&nbsp;odpovědi</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Časté otázky</h1>
+          <p class="lead" data-t="t21">Varuje vás Edge nebo Windows? Projděte si to nejdřív nanečisto.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ FAQ ============ -->
+    <!-- ============ VAROVÁNÍ PŘI STAHOVÁNÍ A SPUŠTĚNÍ ============ -->
     <section class="section" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="faq reveal">
-          <details id="faq-edge">
-            <summary data-t="t3">Edge při stahování hlásí, že se instalátor „běžně nestahuje“. Co s&nbsp;tím?</summary>
-            <p data-t="t4">Edge posuzuje reputaci stahovaných souborů. Nový instalátor, který zatím není digitálně podepsaný a&nbsp;stáhlo ho jen málo lidí, ji ještě nemá – proto varuje. Neznamená to, že je v&nbsp;souboru virus. HubGet stahujte jen z&nbsp;tohoto webu nebo z&nbsp;<a data-link="releases" href="#">oficiálních vydání na GitHubu</a>. V&nbsp;Edgi najeďte na stahovaný soubor a&nbsp;klikněte na <strong>…</strong> → <strong>Ponechat</strong> → <strong>Zobrazit další</strong> → <strong>Přesto ponechat</strong>. Při spuštění pak může ještě varovat SmartScreen – viz další otázka. Bezplatný digitální podpis pro open source (SignPath Foundation) připravujeme; s&nbsp;ním by varování mělo časem zmizet.</p>
-          </details>
-          <details id="faq-smartscreen">
-            <summary data-t="t5">Windows při spuštění instalátoru hlásí varování SmartScreenu. Je to v&nbsp;pořádku?</summary>
-            <p data-t="t6">Instalátor HubGetu zatím není digitálně podepsaný, a&nbsp;Windows proto zobrazí okno „Systém Windows ochránil váš počítač“. Klikněte na <strong>Další informace</strong> a&nbsp;potom na <strong>Přesto spustit</strong>. Podepsaný instalátor je mezi věcmi, které chystáme.</p>
+      <div class="wrap">
+        <div class="panels">
+        <article class="panel panel--teal guide" id="faq-edge">
+          <div class="panel__copy">
+            <h2 data-t="t22">Edge nechce soubor stáhnout</h2>
+            <p data-t="t23">Najeďte ve stažených souborech na instalátor a&nbsp;pokračujte takhle:</p>
+            <ol class="guide__steps">
+              <li aria-current="step"><span data-t="t24">Klikněte na <strong>…</strong></span></li>
+              <li><span data-t="t25">Vyberte <strong>Ponechat</strong></span></li>
+              <li><span data-t="t26">Rozbalte <strong>Zobrazit další</strong></span></li>
+              <li><span data-t="t27">Potvrďte <strong>Přesto ponechat</strong></span></li>
+            </ol>
+          </div>
+          <div class="guide__demo">
+            <div class="guide__screen" data-screen>
+              <b class="guide__title" data-t="t28">Stažené soubory</b><div class="guide__file"><span class="guide__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span><b data-t="t29">Instalátor HubGetu</b><small data-t="t30">Běžně se nestahuje</small></span><button class="guide__dots is-target" type="button" data-next aria-label="Další možnosti" data-t="t31">…</button></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t32">Stažené soubory</b><div class="guide__file"><span class="guide__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span><b data-t="t33">Instalátor HubGetu</b><small data-t="t34">Běžně se nestahuje</small></span></div><div class="guide__menu"><span data-t="t35">Odstranit</span><button class="is-target" type="button" data-next data-t="t36">Ponechat</button></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t37">Instalátor HubGetu</b><p data-t="t38">Než soubor otevřete, ujistěte se, že mu věříte.</p><button class="guide__link is-target" type="button" data-next data-t="t39">Zobrazit další</button>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t40">Instalátor HubGetu</b><p data-t="t41">Než soubor otevřete, ujistěte se, že mu věříte.</p><button class="guide__link is-target" type="button" data-next data-t="t42">Přesto ponechat</button>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <div class="guide__done"><span class="guide__check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b data-t="t43">Staženo</b><p data-t="t44">Teď ho můžete otevřít.</p><button class="guide__link" type="button" data-next data-t="t45">Zkusit znovu</button></div>
+            </div>
+            <p class="guide__note" data-t="t46">Zjednodušená ukázka, klikněte si</p>
+          </div>
+        </article>
+        <article class="panel panel--blue guide" id="faq-smartscreen">
+          <div class="panel__copy">
+            <h2 data-t="t47">Windows nechce instalátor spustit</h2>
+            <p data-t="t48">Místo instalace se objeví okno SmartScreenu. Pokračujte takhle:</p>
+            <ol class="guide__steps">
+              <li aria-current="step"><span data-t="t49">Klikněte na <strong>Další informace</strong></span></li>
+              <li><span data-t="t50">Potvrďte <strong>Přesto spustit</strong></span></li>
+            </ol>
+          </div>
+          <div class="guide__demo">
+            <div class="guide__screen" data-screen>
+              <b class="guide__title" data-t="t51">Systém Windows ochránil váš počítač</b><p data-t="t52">SmartScreen zabránil spuštění neznámé aplikace.</p><button class="guide__link is-target" type="button" data-next data-t="t53">Další informace</button><div class="guide__row"><span class="guide__off" data-t="t54">Nespouštět</span></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t55">Systém Windows ochránil váš počítač</b><p data-t="t56">SmartScreen zabránil spuštění neznámé aplikace.</p><p data-t="t57">Vydavatel: neznámý</p><div class="guide__row"><button class="guide__on is-target" type="button" data-next data-t="t58">Přesto spustit</button><span class="guide__off" data-t="t59">Nespouštět</span></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <div class="guide__done"><span class="guide__check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b data-t="t60">Instalace začíná</b><p data-t="t61">Dál vás provede průvodce HubGetu.</p><button class="guide__link" type="button" data-next data-t="t62">Zkusit znovu</button></div>
+            </div>
+            <p class="guide__note" data-t="t63">Zjednodušená ukázka, klikněte si</p>
+          </div>
+        </article>
+        </div>
+        <p class="guide-why" data-t="t64">Proč to varuje? Instalátor zatím nemá digitální podpis a&nbsp;stáhlo ho málo lidí. Neznamená to, že je v&nbsp;něm virus. Stahujte ho jen odsud nebo z&nbsp;<a data-link="releases" href="#">GitHubu</a>. <a href="co-chystame.html">Podpis chystáme</a>.</p>
+      </div>
+    </section>
+
+    <!-- ============ KRÁTKÉ ODPOVĚDI ============ -->
+    <section class="section">
+      <div class="wrap">
+        <h2 data-t="t65">Krátké odpovědi</h2>
+        <div class="answers">
+          <article class="answer answer--yes">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg></span>
+            <h3 data-t="t66">Je HubGet zdarma?</h3>
+            <strong class="answer__word" data-t="t67">Ano</strong>
+            <p data-t="t68">Bez reklam a&nbsp;přibalených doplňků. Je to open source pod licencí MIT, kód je na <a data-link="github" href="#">GitHubu</a>.</p>
+          </article>
+          <article class="answer answer--no">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+            <h3 data-t="t69">Potřebuji účet?</h3>
+            <strong class="answer__word" data-t="t70">Ne</strong>
+            <p data-t="t71">Přihlášení přes GitHub je jen pro recenze, snímky a&nbsp;synchronizaci. Co se ukládá, popisují <a href="soukromi.html">zásady soukromí</a>.</p>
+          </article>
+          <article class="answer answer--no">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+            <h3 data-t="t72">Potřebuji práva správce?</h3>
+            <strong class="answer__word" data-t="t73">Ne</strong>
+            <p data-t="t74">Instalátor EXE je nechce. Když je potřebuje některá aplikace, HubGet si o&nbsp;ně řekne sám.</p>
+          </article>
+          <article class="answer answer--yes">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+            <h3 data-t="t75">Uvidím i&nbsp;dřív nainstalované aplikace?</h3>
+            <strong class="answer__word" data-t="t76">Ano</strong>
+            <p data-t="t77">Také ty z&nbsp;Microsoft Storu a&nbsp;hry ze Steamu. Můžete je aktualizovat, odinstalovat i&nbsp;spustit.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PODROBNĚJI ============ -->
+    <section class="section faq-section">
+      <div class="wrap">
+        <h2 data-t="t78">Trochu podrobněji</h2>
+        <div class="faq">
+          <details>
+            <summary data-t="t13">Odkud HubGet aplikace stahuje? Je to bezpečné?</summary>
+            <p data-t="t14">Jen z&nbsp;oficiálních repozitářů správců balíčků. HubGet instalátor stáhne a&nbsp;WinGet ho před spuštěním ověří kontrolním součtem SHA-256 – pokud by se soubor lišil od zveřejněného, instalace neproběhne.</p>
           </details>
           <details id="faq-preview">
             <summary data-t="t7">Co znamená „preview“ verze?</summary>
             <p data-t="t8">HubGet je zatím v&nbsp;rané fázi vývoje – první veřejná verze 0.1.0 vyšla v&nbsp;říjnu 2026 a&nbsp;od té doby přibývají aktualizace (viz <a href="novinky.html">Novinky</a>). Naostro fungují WinGet, Chocolatey, Scoop i&nbsp;správci pro vývojáře (npm, pip, Cargo a&nbsp;další) – hledání, instalace, aktualizace i&nbsp;odinstalace. Občas můžete narazit na chybu.</p>
           </details>
           <details>
-            <summary data-t="t9">Je HubGet zdarma?</summary>
-            <p data-t="t10">Ano. HubGet je open source pod licencí MIT – zdarma, bez reklam a&nbsp;bez přibalených doplňků. Zdrojový kód najdete na <a data-link="github" href="#">GitHubu</a>.</p>
-          </details>
-          <details>
-            <summary data-t="t11">Potřebuji účet?</summary>
-            <p data-t="t12">Ne. Přihlášení přes GitHub je dobrovolné a&nbsp;hodí se jen pro hodnocení, recenze, přidávání snímků obrazovky a&nbsp;synchronizaci mezi počítači. Instalace, aktualizace i&nbsp;odinstalace fungují bez účtu. Co se při přihlášení ukládá, popisují <a href="soukromi.html">zásady ochrany soukromí</a>.</p>
-          </details>
-          <details>
-            <summary data-t="t13">Odkud HubGet aplikace stahuje? Je to bezpečné?</summary>
-            <p data-t="t14">Jen z&nbsp;oficiálních repozitářů správců balíčků. HubGet instalátor stáhne a&nbsp;WinGet ho před spuštěním ověří kontrolním součtem SHA-256 – pokud by se soubor lišil od zveřejněného, instalace neproběhne.</p>
-          </details>
-          <details>
-            <summary data-t="t15">Uvidím v&nbsp;HubGetu i&nbsp;aplikace, které jsem instaloval dřív?</summary>
-            <p data-t="t16">Ano. Přehled nainstalovaných ukáže i&nbsp;programy instalované mimo WinGet, aplikace z&nbsp;Microsoft Storu a&nbsp;hry ze Steamu. Můžete je aktualizovat, odinstalovat nebo spustit tlačítkem Otevřít.</p>
-          </details>
-          <details>
-            <summary data-t="t17">Potřebuji práva správce?</summary>
-            <p data-t="t18">K&nbsp;instalaci HubGetu ne – instalátor EXE instaluje pro aktuálního uživatele. Pokud nějaká instalace aplikace práva správce vyžaduje, HubGet ji sám zopakuje s&nbsp;jejich vyžádáním (UAC).</p>
-          </details>
-          <details>
             <summary data-t="t19">Jaký je rozdíl mezi instalátorem EXE a&nbsp;MSI?</summary>
             <p data-t="t20">EXE je doporučený pro většinu lidí, instaluje bez práv správce a&nbsp;nabízí češtinu i&nbsp;angličtinu. MSI se hodí pro hromadné nasazení ve firmách.</p>
           </details>
         </div>
-        <p class="faq-more" data-t="t21">Nenašli jste odpověď? <a href="kontakt.html">Napište nám</a>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t79">Nenašli jste odpověď?</h2>
+        <p class="lead" data-t="t80">Napište nám, co vás zajímá.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="kontakt.html" data-t="t81">Napsat nám</a>
+          <a class="btn btn--ghost btn--lg" href="index.html#stahnout" data-t="t82">Stáhnout HubGet</a>
+        </div>
       </div>
     </section>
   </main>
@@ -138,14 +219,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/faq.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" aria-current="page" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/faq.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

@@ -6,12 +6,12 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Package managers – HubGet</title>
-  <meta name="description" content="HubGet is in early development. We’re upfront about what it can already do and what is still on the way.">
+  <meta name="description" content="HubGet brings the WinGet, Chocolatey and Scoop catalogs together in one app store for Windows.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Package managers – HubGet">
-  <meta property="og:description" content="HubGet is in early development. We’re upfront about what it can already do and what is still on the way.">
+  <meta property="og:description" content="HubGet brings the WinGet, Chocolatey and Scoop catalogs together in one app store for Windows.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <!-- Jazykové verze stránky; po spuštění webu nahradit relativní adresy absolutními (s doménou) -->
@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="../spravci.html" hreflang="cs" lang="cs" data-lang-switch title="Česky" aria-label="Přepnout do češtiny" data-t="s10">CZ</a>
         <a class="icon-btn nav__mail" href="contact.html" aria-label="Write to us" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light / dark theme" title="Theme">
@@ -78,78 +78,146 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Package managers</p>
-          <h1 data-t="t2">What works for real in version <!--release:version-->0.3.7<!--/release:version-->.</h1>
-          <p class="lead" data-t="t3">HubGet is in early development. We’re upfront about what it can already do and what is still on the way.</p>
+        <div class="page-head__inner">
+          <h1 data-t="t33">Three sources. One store.</h1>
+          <p class="lead" data-t="t34">Three big catalogs collect apps for Windows: WinGet, Chocolatey and Scoop. HubGet brings them together, so you don’t have to work out where to look.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ SPRÁVCI ============ -->
+    <!-- ============ TŘI ZDROJE → JEDNA KARTA ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="merge">
+          <div class="merge__copy">
+            <h2 data-t="t35">One app, one page</h2>
+            <p data-t="t36">When an app comes from several sources, HubGet shows it just once and you choose where to install it from. The catalog has more than 5,000 apps like that.</p>
+          </div>
+          <div class="merge__flow">
+            <div class="merge__sources" role="group" aria-label="Source for VLC">
+              <button type="button" data-source="winget" data-name="WinGet" data-run="winget install -e --id VideoLAN.VLC" aria-pressed="true" data-t="t83"><span class="src-tile src-tile--winget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/></svg></span>WinGet</button>
+              <button type="button" data-source="choco" data-name="Chocolatey" data-run="choco install vlc -y" aria-pressed="false" data-t="t84"><span class="src-tile src-tile--choco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span>Chocolatey</button>
+              <button type="button" data-source="scoop" data-name="Scoop" data-run="scoop install extras/vlc" aria-pressed="false" data-t="t85"><span class="src-tile src-tile--scoop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17c5 0 8-2.69 8-6H4c0 3.31 3 6 8 6m-4 4h8m-4-3v3M5.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M12.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M15.5 6.5a3.5 3.5 0 1 0-7 0"/></svg></span>Scoop</button>
+            </div>
+            <svg class="merge__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="to-winget" d="M0 14.5C60 14.5 40 50 100 50"/><path class="to-choco" d="M0 50H100"/><path class="to-scoop" d="M0 85.5C60 85.5 40 50 100 50"/></svg>
+            <img class="merge__hub" src="../assets/unibox-logo.svg" alt="HubGet" width="128" height="128">
+            <svg class="merge__lines merge__lines--out" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-out" d="M0 50H100"/></svg>
+            <div class="merge__app">
+              <img src="../img/apps/videolan-vlc.webp" alt="" width="128" height="128" data-t="i4">
+              <h3 data-t="t86">VLC media player</h3>
+              <p class="merge__via" role="status" data-t="t87"><i class="src"></i>Install via <b id="merge-name">WinGet</b></p>
+              <p class="merge__run" data-t="t88">HubGet runs this for you<code id="merge-run">winget install -e --id VideoLAN.VLC</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ZDROJE ============ -->
+    <!-- Počty jsou zaokrouhlené podle hubget.eu/catalog.json, ať nezastarají s každou aktualizací -->
     <section class="section" id="spravci">
       <div class="wrap">
-        <div class="managers reveal">
-          <article class="card manager manager--live">
-            <div class="manager__head">
-              <h3 data-t="t4">WinGet</h3>
-              <span class="badge badge--live" data-t="t5">Fully working</span>
+        <h2 data-t="t43">Where the apps come from</h2>
+        <div class="origins">
+          <article class="set set--winget">
+            <svg class="symbols" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="z-winget-0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></g><g id="z-winget-1"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="z-winget-2"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g><g id="z-winget-3"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g><g id="z-winget-4"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></g><g id="z-winget-5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></defs><use href="#z-winget-0" transform="translate(70 46) rotate(-19) scale(2.21) translate(-12 -12)"/><use href="#z-winget-3" transform="translate(183 80) rotate(4) scale(2.50) translate(-12 -12)"/><use href="#z-winget-4" transform="translate(323 61) rotate(-9) scale(3.32) translate(-12 -12)"/><use href="#z-winget-3" transform="translate(404 42) rotate(17) scale(3.15) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(537 62) rotate(-4) scale(3.12) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(94 143) rotate(-9) scale(2.37) translate(-12 -12)"/><use href="#z-winget-2" transform="translate(177 182) rotate(-6) scale(2.58) translate(-12 -12)"/><use href="#z-winget-0" transform="translate(332 166) rotate(-19) scale(2.37) translate(-12 -12)"/><use href="#z-winget-4" transform="translate(405 169) rotate(-20) scale(2.47) translate(-12 -12)"/><use href="#z-winget-0" transform="translate(574 170) rotate(-8) scale(2.68) translate(-12 -12)"/><use href="#z-winget-5" transform="translate(89 253) rotate(-9) scale(3.51) translate(-12 -12)"/><use href="#z-winget-3" transform="translate(157 257) rotate(-9) scale(3.50) translate(-12 -12)"/><use href="#z-winget-2" transform="translate(326 290) rotate(-8) scale(3.33) translate(-12 -12)"/><use href="#z-winget-2" transform="translate(401 294) rotate(-17) scale(2.59) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(570 265) rotate(-14) scale(3.29) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(40 395) rotate(20) scale(2.49) translate(-12 -12)"/><use href="#z-winget-4" transform="translate(201 374) rotate(-3) scale(2.58) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(335 408) rotate(-14) scale(2.93) translate(-12 -12)"/><use href="#z-winget-1" transform="translate(453 385) rotate(-20) scale(2.70) translate(-12 -12)"/><use href="#z-winget-5" transform="translate(526 403) rotate(-24) scale(2.95) translate(-12 -12)"/><use href="#z-winget-2" transform="translate(49 513) rotate(-7) scale(2.98) translate(-12 -12)"/><use href="#z-winget-2" transform="translate(148 523) rotate(-20) scale(2.34) translate(-12 -12)"/><use href="#z-winget-4" transform="translate(332 521) rotate(-22) scale(2.48) translate(-12 -12)"/><use href="#z-winget-3" transform="translate(385 521) rotate(16) scale(3.03) translate(-12 -12)"/><use href="#z-winget-0" transform="translate(567 512) rotate(-16) scale(3.48) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t44">WinGet</h3>
+              <p class="set__count" data-t="t45">More than 17,000 packages</p>
+              <p data-t="t46">Microsoft’s official package manager. It has the largest selection of the three.</p>
             </div>
-            <p data-t="t6">Listing installed apps, search, install, update, uninstall and installer download.</p>
-            <p class="manager__count" data-t="t7">15,776 packages in the catalog</p>
+            <div class="set__icons" aria-hidden="true">
+              <span class="src-tile src-tile--winget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/></svg></span>
+              <img src="../img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy" data-t="i5">
+              <img src="../img/apps/microsoft-powertoys.webp" alt="" width="128" height="128" loading="lazy" data-t="i6">
+              <img src="../img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" loading="lazy" data-t="i7">
+              <img src="../img/apps/zoom-zoom.webp" alt="" width="128" height="128" loading="lazy" data-t="i8">
+            </div>
           </article>
-          <article class="card manager manager--live">
-            <div class="manager__head">
-              <h3 data-t="t8">Chocolatey</h3>
-              <span class="badge badge--live" data-t="t9">Fully working</span>
+          <article class="set set--choco">
+            <svg class="symbols" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="z-choco-0"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="z-choco-1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g><g id="z-choco-2"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></g><g id="z-choco-3"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g><g id="z-choco-4"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></g><g id="z-choco-5"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></g></defs><use href="#z-choco-1" transform="translate(80 63) rotate(10) scale(2.51) translate(-12 -12)"/><use href="#z-choco-5" transform="translate(159 63) rotate(-15) scale(2.29) translate(-12 -12)"/><use href="#z-choco-5" transform="translate(328 73) rotate(-21) scale(3.46) translate(-12 -12)"/><use href="#z-choco-4" transform="translate(411 34) rotate(-18) scale(2.33) translate(-12 -12)"/><use href="#z-choco-2" transform="translate(559 37) rotate(16) scale(3.42) translate(-12 -12)"/><use href="#z-choco-3" transform="translate(67 173) rotate(-25) scale(3.46) translate(-12 -12)"/><use href="#z-choco-4" transform="translate(155 190) rotate(-1) scale(2.55) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(319 191) rotate(17) scale(2.59) translate(-12 -12)"/><use href="#z-choco-1" transform="translate(416 183) rotate(-5) scale(3.53) translate(-12 -12)"/><use href="#z-choco-4" transform="translate(532 173) rotate(2) scale(2.87) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(44 261) rotate(3) scale(3.19) translate(-12 -12)"/><use href="#z-choco-3" transform="translate(159 257) rotate(-9) scale(2.75) translate(-12 -12)"/><use href="#z-choco-5" transform="translate(314 292) rotate(-20) scale(3.33) translate(-12 -12)"/><use href="#z-choco-4" transform="translate(385 302) rotate(-8) scale(2.79) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(561 277) rotate(24) scale(2.68) translate(-12 -12)"/><use href="#z-choco-3" transform="translate(53 372) rotate(19) scale(3.29) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(204 380) rotate(-14) scale(2.36) translate(-12 -12)"/><use href="#z-choco-3" transform="translate(290 414) rotate(-21) scale(2.62) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(418 410) rotate(24) scale(2.34) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(553 380) rotate(-12) scale(3.20) translate(-12 -12)"/><use href="#z-choco-2" transform="translate(47 487) rotate(-20) scale(3.16) translate(-12 -12)"/><use href="#z-choco-1" transform="translate(166 487) rotate(-15) scale(3.48) translate(-12 -12)"/><use href="#z-choco-0" transform="translate(289 525) rotate(1) scale(2.20) translate(-12 -12)"/><use href="#z-choco-4" transform="translate(411 508) rotate(-13) scale(3.00) translate(-12 -12)"/><use href="#z-choco-3" transform="translate(569 522) rotate(12) scale(3.36) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t47">Chocolatey</h3>
+              <p class="set__count" data-t="t48">Almost 12,000 packages</p>
+              <p data-t="t49">A catalog run by its community. If you don’t have Chocolatey, HubGet installs it in one click.</p>
             </div>
-            <p data-t="t10">Search, install, update and uninstall right in the app, including an overview of available updates. If Chocolatey is missing, HubGet installs it in one click.</p>
-            <p class="manager__count" data-t="t11">12,027 apps in the catalog</p>
+            <div class="set__icons" aria-hidden="true">
+              <span class="src-tile src-tile--choco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span>
+              <img src="../img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy" data-t="i9">
+              <img src="../img/apps/docker-dockerdesktop.webp" alt="" width="128" height="128" loading="lazy" data-t="i10">
+              <img src="../img/apps/notion-notion.webp" alt="" width="128" height="128" loading="lazy" data-t="i11">
+              <img src="../img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy" data-t="i12">
+            </div>
           </article>
-          <article class="card manager manager--live">
-            <div class="manager__head">
-              <h3 data-t="t12">Scoop</h3>
-              <span class="badge badge--live" data-t="t13">Fully working</span>
+          <article class="set set--scoop">
+            <svg class="symbols" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="z-scoop-0"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g><g id="z-scoop-1"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></g><g id="z-scoop-2"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></g><g id="z-scoop-3"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g><g id="z-scoop-4"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></g><g id="z-scoop-5"><path d="M14.086 18.412A2 2 0 0112.67 19H5v-7.672a2 2 0 01.586-1.414L11.75 3.75a6 6 0 118.49 8.49z"/><path d="M16 8 2 22"/><path d="M17.488 15H9"/></g></defs><use href="#z-scoop-4" transform="translate(37 51) rotate(14) scale(2.96) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(164 68) rotate(23) scale(3.37) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(322 54) rotate(12) scale(2.45) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(418 44) rotate(22) scale(3.56) translate(-12 -12)"/><use href="#z-scoop-3" transform="translate(508 62) rotate(21) scale(3.66) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(53 157) rotate(1) scale(2.34) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(185 180) rotate(-14) scale(2.90) translate(-12 -12)"/><use href="#z-scoop-3" transform="translate(272 163) rotate(-23) scale(2.71) translate(-12 -12)"/><use href="#z-scoop-2" transform="translate(407 159) rotate(17) scale(3.27) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(552 186) rotate(-14) scale(3.33) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(25 257) rotate(-10) scale(2.64) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(202 275) rotate(-5) scale(3.42) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(299 283) rotate(-15) scale(2.40) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(413 273) rotate(9) scale(3.24) translate(-12 -12)"/><use href="#z-scoop-1" transform="translate(550 300) rotate(2) scale(2.30) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(74 383) rotate(1) scale(2.24) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(195 371) rotate(9) scale(3.53) translate(-12 -12)"/><use href="#z-scoop-4" transform="translate(296 373) rotate(16) scale(2.60) translate(-12 -12)"/><use href="#z-scoop-2" transform="translate(446 393) rotate(-22) scale(3.02) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(563 415) rotate(0) scale(2.91) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(59 483) rotate(-20) scale(2.83) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(208 498) rotate(12) scale(3.18) translate(-12 -12)"/><use href="#z-scoop-1" transform="translate(276 530) rotate(-13) scale(3.33) translate(-12 -12)"/><use href="#z-scoop-0" transform="translate(413 498) rotate(-18) scale(2.38) translate(-12 -12)"/><use href="#z-scoop-5" transform="translate(560 490) rotate(0) scale(3.27) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t50">Scoop</h3>
+              <p class="set__count" data-t="t51">More than 4,800 packages</p>
+              <p data-t="t52">It works without admin rights. HubGet adds Scoop and its catalogs for you if they’re missing.</p>
             </div>
-            <p data-t="t14">Search, install, update and uninstall without admin rights. HubGet adds a missing Scoop, Git and buckets by itself.</p>
-            <p class="manager__count" data-t="t15">4,702 apps in the catalog</p>
-          </article>
-          <article class="card manager manager--live">
-            <div class="manager__head">
-              <h3 data-t="t16">For developers</h3>
-              <span class="badge badge--live" data-t="t17">Working</span>
+            <div class="set__icons" aria-hidden="true">
+              <span class="src-tile src-tile--scoop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17c5 0 8-2.69 8-6H4c0 3.31 3 6 8 6m-4 4h8m-4-3v3M5.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M12.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M15.5 6.5a3.5 3.5 0 1 0-7 0"/></svg></span>
+              <img src="../img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" loading="lazy" data-t="i13">
+              <img src="../img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy" data-t="i14">
+              <img src="../img/apps/obsidian-obsidian.webp" alt="" width="128" height="128" loading="lazy" data-t="i15">
+              <img src="../img/apps/inkscape-inkscape.webp" alt="" width="128" height="128" loading="lazy" data-t="i16">
             </div>
-            <p data-t="t18">npm, Bun, pip, Cargo, vcpkg, .NET Tool, PowerShell 7 / 5 – search, install, update and uninstall in Developer mode. If Node.js, Python, Rust, the .NET SDK or PowerShell 7 is missing, HubGet installs it via WinGet.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ============ PRO VÝVOJÁŘE / CLI ============ -->
-    <section class="section section--alt" id="vyvojari">
-      <div class="wrap feature reveal">
-        <div class="feature__copy">
-          <p class="eyebrow" data-t="t19">For power users and developers</p>
-          <h2 data-t="t20">Developer mode and copy-ready commands.</h2>
-          <p data-t="t21">Switch to “Developer” mode to manage libraries and developer tools too – search, install, update and uninstall right in HubGet. Every app comes with ready-made commands for WinGet, Chocolatey, Scoop and more – copy them in one click. Export bundles as a PowerShell script.</p>
-          <ul class="ticks">
-            <li data-t="t22">npm, Bun, pip, Cargo, vcpkg, .NET Tool and PowerShell for real</li>
-            <li data-t="t23">Installs a missing Node.js, Python or Rust in one click</li>
-            <li data-t="t24">An overview of terminal commands for every manager, with explanations</li>
-            <li data-t="t25">Profile export and import</li>
-          </ul>
-        </div>
-        <div class="term">
-          <div class="term__tabs" role="tablist" aria-label="Package manager">
-            <button role="tab" aria-selected="true" data-cmd="winget install --id Microsoft.VisualStudioCode -e" data-t="t26">WinGet</button>
-            <button role="tab" aria-selected="false" data-cmd="choco install vscode" data-t="t27">Chocolatey</button>
-            <button role="tab" aria-selected="false" data-cmd="scoop install extras/vscode" data-t="t28">Scoop</button>
+    <!-- ============ PRO VÝVOJÁŘE ============ -->
+    <section class="section" id="vyvojari">
+      <div class="wrap panels">
+        <article class="panel panel--dev">
+          <div class="panel__copy">
+            <h2 data-t="t53">Developer mode</h2>
+            <p data-t="t89">Switch modes to manage libraries and tools in HubGet too. Every package and app comes with a command ready to copy.</p>
           </div>
-          <div class="term__body">
-            <code><span class="term__prompt" data-t="t29">PS&gt;</span> <span id="term-cmd" data-t="t30">winget install --id Microsoft.VisualStudioCode -e</span></code>
-            <button class="term__copy" id="term-copy" type="button" data-t="t31">Copy</button>
+          <div class="console">
+            <div class="dev" role="tablist" aria-label="Tools in Developer mode">
+              <button type="button" role="tab" aria-selected="true" data-cmd="npm install -g typescript" data-t="t90"><span class="dev__icon" aria-hidden="true">npm</span>npm</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="bun add -g prettier@latest" data-t="t91"><span class="dev__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/></svg></span>Bun</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="python -m pip install black" data-t="t92"><span class="dev__icon" aria-hidden="true">py</span>pip</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="cargo install ripgrep" data-t="t93"><span class="dev__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg></span>Cargo</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="vcpkg install fmt" data-t="t94"><span class="dev__icon" aria-hidden="true">C++</span>vcpkg</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="dotnet tool install --global dotnet-ef" data-t="t95"><span class="dev__icon" aria-hidden="true">.NET</span>.NET Tool</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="Install-PSResource -Name posh-git" data-t="t96"><span class="dev__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span>PowerShell 7</button>
+              <button type="button" role="tab" aria-selected="false" data-cmd="Install-Module -Name posh-git -Scope CurrentUser" data-t="t97"><span class="dev__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg></span>PowerShell 5</button>
+            </div>
+            <div class="console__line">
+              <code><span aria-hidden="true" data-t="t98">PS&gt;</span><span id="term-cmd" data-t="t99">npm install -g typescript</span></code>
+              <button class="btn btn--light btn--sm" id="term-copy" type="button" data-t="t100">Copy</button>
+            </div>
           </div>
-          <p class="term__note" data-t="t32">Example commands HubGet shows for Visual Studio Code.</p>
+        </article>
+        <article class="demo demo--wide">
+          <div class="demo__copy">
+            <h2 data-t="t65">HubGet installs what’s missing</h2>
+            <p data-t="t66">There’s nothing to set up. HubGet adds missing package managers and developer runtimes in one click.</p>
+          </div>
+          <div class="cleanup" role="img" aria-label="Example: HubGet has installed Chocolatey, Scoop, Node.js and PowerShell 7">
+            <ul class="cleanup__list">
+              <li><span class="src-tile src-tile--choco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span><span class="startup__name"><b data-t="t67">Chocolatey</b><small data-t="t68">Package manager</small></span><span class="ready" data-t="t69"><span class="cleanup__check"></span>Ready</span></li>
+              <li><span class="src-tile src-tile--scoop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17c5 0 8-2.69 8-6H4c0 3.31 3 6 8 6m-4 4h8m-4-3v3M5.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M12.14 11a3.5 3.5 0 1 1 6.71 0"/><path d="M15.5 6.5a3.5 3.5 0 1 0-7 0"/></svg></span><span class="startup__name"><b data-t="t70">Scoop</b><small data-t="t71">Package manager</small></span><span class="ready" data-t="t72"><span class="cleanup__check"></span>Ready</span></li>
+              <li><img class="startup__icon" src="../img/apps/openjs-nodejs-lts.webp" alt="" width="128" height="128" loading="lazy" data-t="i2"><span class="startup__name"><b data-t="t73">Node.js</b><small data-t="t74">Runtime for npm</small></span><span class="ready" data-t="t75"><span class="cleanup__check"></span>Ready</span></li>
+              <li><img class="startup__icon" src="../img/apps/microsoft-windowsterminal.webp" alt="" width="128" height="128" loading="lazy" data-t="i3"><span class="startup__name"><b data-t="t76">PowerShell 7</b><small data-t="t77">Terminal</small></span><span class="ready" data-t="t78"><span class="cleanup__check"></span>Ready</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t79">Try it yourself</h2>
+        <p class="lead" data-t="t80">Free, no account and no ads.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t81">Download HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="features.html" data-t="t82">All features</a>
         </div>
       </div>
     </section>
@@ -162,14 +230,26 @@
         <p data-t="s12">The app store for Windows. Open source, MIT license.</p>
       </div>
       <nav class="footer__links" aria-label="Links">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="changelog.html" data-t="s5">What’s new</a>
-        <a href="compare.html" data-t="s6">Compare</a>
-        <a data-link="releases" href="#" data-t="s14">All releases</a>
-        <a href="contact.html" data-t="s9">Contact</a>
-        <a href="privacy.html" data-t="s15">Privacy</a>
-        <a href="code-signing.html" data-t="s16">Code signing</a>
-        <a href="../spravci.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a>
+        <ul>
+          <li><a href="features.html" data-t="s3">Features</a></li>
+          <li><a href="package-managers.html" aria-current="page" data-t="s4">Package managers</a></li>
+          <li><a href="compare.html" data-t="s6">Compare</a></li>
+        </ul>
+        <ul>
+          <li><a href="changelog.html" data-t="s5">What’s new</a></li>
+          <li><a href="roadmap.html" data-t="s7">Roadmap</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">All releases</a></li>
+        </ul>
+        <ul>
+          <li><a href="faq.html" data-t="s8">FAQ</a></li>
+          <li><a href="contact.html" data-t="s9">Contact</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="privacy.html" data-t="s15">Privacy</a></li>
+          <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
+          <li><a href="../spravci.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

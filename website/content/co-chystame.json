@@ -1,24 +1,48 @@
 {
   "lead": {
-    "cs": "Hodnocení, recenze, synchronizace i publikování fungují od verze 0.1.14. Zbývá digitální podpis instalátoru – také zdarma a open source.",
-    "en": "Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too."
+    "cs": "Zbývá poslední velký krok z původního plánu: digitálně podepsaný instalátor. Všechno ostatní už funguje.",
+    "en": "One big step from the original plan is left: a digitally signed installer. Everything else already works."
   },
   "items": [
     {
       "status": "wait",
+      "icon": "signature",
+      "steps": [
+        {
+          "done": true,
+          "cs": "Sestavení s podpisem je připravené",
+          "en": "The build with signing is ready"
+        },
+        {
+          "done": true,
+          "cs": "Zásady podepisování jsou zveřejněné",
+          "en": "The code signing policy is published"
+        },
+        {
+          "done": false,
+          "cs": "Certifikát od SignPath Foundation",
+          "en": "A certificate from SignPath Foundation"
+        },
+        {
+          "done": false,
+          "cs": "První podepsaná verze",
+          "en": "The first signed version"
+        }
+      ],
       "cs": {
         "title": "Digitálně podepsaný instalátor",
-        "text": "Bez varování SmartScreenu při prvním spuštění. Sestavení s bezplatným podpisem přes SignPath Foundation i [zásady podepisování](podpis-kodu.html) jsou hotové.",
+        "text": "Windows ukáže, kdo instalátor vydal, a nikdo ho nebude moct cestou změnit. Varování při prvním spuštění má postupně zmizet, jak si podpis získá důvěru. [Jak podepisujeme](podpis-kodu.html)",
         "label": "Čeká na certifikát"
       },
       "en": {
         "title": "Digitally signed installer",
-        "text": "No SmartScreen warning on first launch. The build with free signing by SignPath Foundation and the [code signing policy](code-signing.html) are ready.",
+        "text": "Windows will show who published the installer, and nobody will be able to tamper with it along the way. The first-launch warning should fade as the signature earns trust. [How we sign](code-signing.html)",
         "label": "Waiting for the certificate"
       }
     },
     {
       "status": "ready",
+      "icon": "star",
       "cs": {
         "title": "Hodnocení, recenze a snímky",
         "text": "Hvězdičky, textové recenze a aktuální snímky obrazovky od uživatelů – recenzi jde upravit, smazat i nahlásit.",
@@ -32,6 +56,7 @@
     },
     {
       "status": "ready",
+      "icon": "upload",
       "cs": {
         "title": "Publikování aplikací vývojáři",
         "text": "Průvodce z adresy instalátoru připraví manifest WinGetu, ověří ho a pomůže ho odeslat. Po schválení se aplikace objeví v HubGetu.",
@@ -45,6 +70,7 @@
     },
     {
       "status": "ready",
+      "icon": "cloud",
       "cs": {
         "title": "Přihlášení a synchronizace",
         "text": "Přihlášení přes GitHub. Oblíbené, sada balíčků a předvolby napříč počítači – každou oblast jde vypnout a data z účtu kdykoli smazat.",

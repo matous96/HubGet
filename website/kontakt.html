@@ -8,8 +8,8 @@
   <title>Kontakt – HubGet</title>
   <meta name="description" content="Napište autorovi HubGetu – dotaz, chyba, nápad nebo nabídka spolupráce. Odpovíme e-mailem.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Kontakt – HubGet">
   <meta property="og:description" content="Napište autorovi HubGetu – dotaz, chyba, nápad nebo nabídka spolupráce. Odpovíme e-mailem.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/contact.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-current="page" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -78,29 +78,52 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Kontakt</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Napište nám</h1>
-          <p class="lead" data-t="t3">Máte dotaz, narazili jste na chybu, nebo máte nápad či nabídku spolupráce? Odpovíme vám e-mailem.</p>
+          <p class="lead" data-t="t20">Vyberte téma a&nbsp;napište. Odpovíme vám e-mailem.</p>
         </div>
       </div>
     </section>
 
     <!-- ============ FORMULÁŘ ============ -->
     <!-- Odesílání obsluhuje main.js (Web3Forms, stejný klíč jako formulář v aplikaci) -->
-    <section class="section section--contact">
+    <section class="section">
       <div class="wrap contact">
-        <form class="card contact-form" id="contact-form">
-          <fieldset class="field">
-            <legend class="field__label" data-t="t4">Téma</legend>
-            <div class="topics">
-              <label class="topic"><input type="radio" name="topic" value="question" checked><span data-t="t5">Dotaz</span></label>
-              <label class="topic"><input type="radio" name="topic" value="bug"><span data-t="t6">Chyba</span></label>
-              <label class="topic"><input type="radio" name="topic" value="idea"><span data-t="t7">Nápad</span></label>
-              <label class="topic"><input type="radio" name="topic" value="collaboration"><span data-t="t8">Spolupráce</span></label>
-              <label class="topic"><input type="radio" name="topic" value="other"><span data-t="t9">Jiné</span></label>
-            </div>
+        <form class="contact-form" id="contact-form">
+          <fieldset class="topics">
+            <legend data-t="t21">O&nbsp;čem to bude?</legend>
+            <label class="topic">
+              <input type="radio" name="topic" value="question" id="question" checked>
+              <span class="topic__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+              <span class="topic__text"><b data-t="t22">Dotaz</b><small data-t="t23">S&nbsp;něčím si nevím rady</small></span>
+            </label>
+            <label class="topic">
+              <input type="radio" name="topic" value="bug" id="bug">
+              <span class="topic__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></svg></span>
+              <span class="topic__text"><b data-t="t24">Chyba</b><small data-t="t25">Něco nefunguje</small></span>
+            </label>
+            <label class="topic">
+              <input type="radio" name="topic" value="idea" id="idea">
+              <span class="topic__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+              <span class="topic__text"><b data-t="t26">Nápad</b><small data-t="t27">HubGet by mohl umět…</small></span>
+            </label>
+            <label class="topic">
+              <input type="radio" name="topic" value="collaboration" id="collaboration">
+              <span class="topic__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span>
+              <span class="topic__text"><b data-t="t28">Spolupráce</b><small data-t="t29">Chci se zapojit</small></span>
+            </label>
+            <label class="topic">
+              <input type="radio" name="topic" value="other" id="other">
+              <span class="topic__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></span>
+              <span class="topic__text"><b data-t="t30">Jiné</b><small data-t="t31">Cokoli dalšího</small></span>
+            </label>
           </fieldset>
+          <div class="contact-form__card">
+            <p class="contact-form__tip" data-for="question" data-t="t32">Napište, co zkoušíte udělat a&nbsp;kde jste se zasekli.</p>
+            <p class="contact-form__tip" data-for="bug" data-t="t33">Napište, co jste dělali, co se stalo a&nbsp;jakou máte verzi HubGetu.</p>
+            <p class="contact-form__tip" data-for="idea" data-t="t34">Napište, co vám chybí a&nbsp;k&nbsp;čemu byste to použili.</p>
+            <p class="contact-form__tip" data-for="collaboration" data-t="t35">Napište, kdo jste a&nbsp;co máte na mysli.</p>
+            <p class="contact-form__tip" data-for="other" data-t="t36">Napište, co máte na srdci.</p>
           <div class="contact-form__row">
             <label class="field">
               <span class="field__label" data-t="t10">Jméno <span class="field__opt">(nepovinné)</span></span>
@@ -117,18 +140,50 @@
           </label>
           <!-- Past na roboty (Web3Forms): skryté pole, které člověk nevyplní -->
           <input class="contact-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <p class="contact-form__hint" data-t="t14">Snímek obrazovky s&nbsp;chybou přiložíte ve formuláři přímo v&nbsp;aplikaci (Nastavení → Kontaktovat HubGet) po přihlášení.</p>
           <div class="contact-form__foot">
             <p class="contact-form__privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="t15">Zprávu doručí služba Web3Forms. Váš e-mail použijeme jen k&nbsp;odpovědi.</span></p>
             <button class="btn btn--primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.2 1.2zM21.9 2.1 10.9 13.1"/></svg><span data-t="t16">Odeslat</span></button>
           </div>
           <p class="contact-form__status" role="status"></p>
+          </div>
         </form>
-        <div class="card contact-done" id="contact-done" hidden>
+        <div class="contact-done" id="contact-done" hidden>
           <span class="contact-done__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
           <h2 tabindex="-1" data-t="t17">Zpráva je odeslaná</h2>
           <p data-t="t18">Děkujeme! Odpověď přijde na <strong data-email></strong>.</p>
           <button class="btn btn--ghost" type="button" data-t="t19">Napsat další zprávu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RYCHLEJŠÍ CESTY ============ -->
+    <section class="section">
+      <div class="wrap">
+        <h2 data-t="t37">Možná to půjde rychleji</h2>
+        <div class="extras">
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></span>
+            <div>
+              <h3 data-t="t38">Časté otázky</h3>
+              <p data-t="t39">Varování při stahování, účet, práva správce.</p>
+              <p><a href="otazky.html" data-t="t40">Projít otázky</a></p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg></span>
+            <div>
+              <h3 data-t="t41">Chyba se snímkem</h3>
+              <p data-t="t42">V&nbsp;aplikaci otevřete Nastavení → Kontaktovat HubGet. Po přihlášení tam přiložíte i&nbsp;snímek obrazovky.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+            <div>
+              <h3 data-t="t43">GitHub</h3>
+              <p data-t="t44">Zdrojový kód a&nbsp;veřejné hlášení chyb.</p>
+              <p><a data-link="github" href="#" data-t="t45">Otevřít GitHub</a></p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -141,14 +196,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" aria-current="page" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/contact.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" aria-current="page" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/contact.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

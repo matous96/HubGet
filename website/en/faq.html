@@ -8,8 +8,8 @@
   <title>FAQ – HubGet</title>
   <meta name="description" content="Answers to common questions about HubGet: SmartScreen warnings, accounts, safety, admin rights and the EXE and MSI installers.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="FAQ – HubGet">
   <meta property="og:description" content="Answers to common questions about HubGet: SmartScreen warnings, accounts, safety, admin rights and the EXE and MSI installers.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="../otazky.html" hreflang="cs" lang="cs" data-lang-switch title="Česky" aria-label="Přepnout do češtiny" data-t="s10">CZ</a>
         <a class="icon-btn nav__mail" href="contact.html" aria-label="Write to us" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light / dark theme" title="Theme">
@@ -78,55 +78,136 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Questions and answers</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Frequently asked questions</h1>
+          <p class="lead" data-t="t21">Is Edge or Windows warning you? Try the steps here first.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ FAQ ============ -->
+    <!-- ============ VAROVÁNÍ PŘI STAHOVÁNÍ A SPUŠTĚNÍ ============ -->
     <section class="section" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="faq reveal">
-          <details id="faq-edge">
-            <summary data-t="t3">Edge says the installer “isn’t commonly downloaded”. What should I do?</summary>
-            <p data-t="t4">Edge judges downloads by their reputation. A new installer that isn’t digitally signed yet and has been downloaded by only a few people doesn’t have any, so Edge warns – it doesn’t mean the file contains a virus. Only download HubGet from this website or from the <a data-link="releases" href="#">official releases on GitHub</a>. In Edge, hover over the download and click <strong>…</strong> → <strong>Keep</strong> → <strong>Show more</strong> → <strong>Keep anyway</strong>. Windows SmartScreen may warn once more when you run it – see the next question. We’re preparing a free code signing certificate for open source (SignPath Foundation); with it, the warning should disappear over time.</p>
-          </details>
-          <details id="faq-smartscreen">
-            <summary data-t="t5">Windows shows a SmartScreen warning when I run the installer. Is that okay?</summary>
-            <p data-t="t6">The HubGet installer isn’t digitally signed yet, so Windows shows the “Windows protected your PC” dialog. Click <strong>More info</strong> and then <strong>Run anyway</strong>. A signed installer is on our roadmap.</p>
+      <div class="wrap">
+        <div class="panels">
+        <article class="panel panel--teal guide" id="faq-edge">
+          <div class="panel__copy">
+            <h2 data-t="t22">Edge won’t keep the download</h2>
+            <p data-t="t23">Hover over the installer in your downloads and continue like this:</p>
+            <ol class="guide__steps">
+              <li aria-current="step"><span data-t="t24">Click <strong>…</strong></span></li>
+              <li><span data-t="t25">Choose <strong>Keep</strong></span></li>
+              <li><span data-t="t26">Expand <strong>Show more</strong></span></li>
+              <li><span data-t="t27">Confirm with <strong>Keep anyway</strong></span></li>
+            </ol>
+          </div>
+          <div class="guide__demo">
+            <div class="guide__screen" data-screen>
+              <b class="guide__title" data-t="t28">Downloads</b><div class="guide__file"><span class="guide__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span><b data-t="t29">HubGet installer</b><small data-t="t30">Isn’t commonly downloaded</small></span><button class="guide__dots is-target" type="button" data-next aria-label="More options" data-t="t31">…</button></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t32">Downloads</b><div class="guide__file"><span class="guide__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span><b data-t="t33">HubGet installer</b><small data-t="t34">Isn’t commonly downloaded</small></span></div><div class="guide__menu"><span data-t="t35">Delete</span><button class="is-target" type="button" data-next data-t="t36">Keep</button></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t37">HubGet installer</b><p data-t="t38">Make sure you trust the file before you open it.</p><button class="guide__link is-target" type="button" data-next data-t="t39">Show more</button>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t40">HubGet installer</b><p data-t="t41">Make sure you trust the file before you open it.</p><button class="guide__link is-target" type="button" data-next data-t="t42">Keep anyway</button>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <div class="guide__done"><span class="guide__check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b data-t="t43">Downloaded</b><p data-t="t44">You can open it now.</p><button class="guide__link" type="button" data-next data-t="t45">Try again</button></div>
+            </div>
+            <p class="guide__note" data-t="t46">Simplified demo, click through it</p>
+          </div>
+        </article>
+        <article class="panel panel--blue guide" id="faq-smartscreen">
+          <div class="panel__copy">
+            <h2 data-t="t47">Windows won’t run the installer</h2>
+            <p data-t="t48">A SmartScreen dialog appears instead of the setup. Continue like this:</p>
+            <ol class="guide__steps">
+              <li aria-current="step"><span data-t="t49">Click <strong>More info</strong></span></li>
+              <li><span data-t="t50">Confirm with <strong>Run anyway</strong></span></li>
+            </ol>
+          </div>
+          <div class="guide__demo">
+            <div class="guide__screen" data-screen>
+              <b class="guide__title" data-t="t51">Windows protected your PC</b><p data-t="t52">SmartScreen prevented an unrecognized app from starting.</p><button class="guide__link is-target" type="button" data-next data-t="t53">More info</button><div class="guide__row"><span class="guide__off" data-t="t54">Don’t run</span></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <b class="guide__title" data-t="t55">Windows protected your PC</b><p data-t="t56">SmartScreen prevented an unrecognized app from starting.</p><p data-t="t57">Publisher: unknown</p><div class="guide__row"><button class="guide__on is-target" type="button" data-next data-t="t58">Run anyway</button><span class="guide__off" data-t="t59">Don’t run</span></div>
+            </div>
+            <div class="guide__screen" data-screen hidden>
+              <div class="guide__done"><span class="guide__check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><b data-t="t60">Setup is starting</b><p data-t="t61">The HubGet setup takes it from here.</p><button class="guide__link" type="button" data-next data-t="t62">Try again</button></div>
+            </div>
+            <p class="guide__note" data-t="t63">Simplified demo, click through it</p>
+          </div>
+        </article>
+        </div>
+        <p class="guide-why" data-t="t64">Why the warning? The installer isn’t digitally signed yet and few people have downloaded it. That doesn’t mean it contains a virus. Only get it here or from <a data-link="releases" href="#">GitHub</a>. <a href="roadmap.html">Signing is on the way</a>.</p>
+      </div>
+    </section>
+
+    <!-- ============ KRÁTKÉ ODPOVĚDI ============ -->
+    <section class="section">
+      <div class="wrap">
+        <h2 data-t="t65">Short answers</h2>
+        <div class="answers">
+          <article class="answer answer--yes">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg></span>
+            <h3 data-t="t66">Is HubGet free?</h3>
+            <strong class="answer__word" data-t="t67">Yes</strong>
+            <p data-t="t68">No ads, no bundled extras. It’s open source under the MIT license, with the code on <a data-link="github" href="#">GitHub</a>.</p>
+          </article>
+          <article class="answer answer--no">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+            <h3 data-t="t69">Do I need an account?</h3>
+            <strong class="answer__word" data-t="t70">No</strong>
+            <p data-t="t71">Signing in with GitHub is only for reviews, screenshots and sync. The <a href="privacy.html">privacy policy</a> says what’s stored.</p>
+          </article>
+          <article class="answer answer--no">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+            <h3 data-t="t72">Do I need administrator rights?</h3>
+            <strong class="answer__word" data-t="t73">No</strong>
+            <p data-t="t74">The EXE installer doesn’t ask for them. If an app needs them, HubGet requests them for you.</p>
+          </article>
+          <article class="answer answer--yes">
+            <span class="answer__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+            <h3 data-t="t75">Will I see apps I installed before?</h3>
+            <strong class="answer__word" data-t="t76">Yes</strong>
+            <p data-t="t77">Including Microsoft Store apps and Steam games. You can update, uninstall and launch them.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PODROBNĚJI ============ -->
+    <section class="section faq-section">
+      <div class="wrap">
+        <h2 data-t="t78">In more detail</h2>
+        <div class="faq">
+          <details>
+            <summary data-t="t13">Where does HubGet download apps from? Is it safe?</summary>
+            <p data-t="t14">Only from the official repositories of package managers. HubGet downloads the installer and WinGet verifies its SHA-256 checksum before running it – if the file differs from the published one, the installation doesn’t happen.</p>
           </details>
           <details id="faq-preview">
             <summary data-t="t7">What does “preview” mean?</summary>
             <p data-t="t8">HubGet is still in an early stage of development – the first public version 0.1.0 came out in October 2026 and updates have been arriving since (see <a href="changelog.html">What’s new</a>). WinGet, Chocolatey, Scoop and developer package managers (npm, pip, Cargo and more) work for real – search, install, update and uninstall. You may run into the occasional bug.</p>
           </details>
           <details>
-            <summary data-t="t9">Is HubGet free?</summary>
-            <p data-t="t10">Yes. HubGet is open source under the MIT license – free, with no ads and no bundled extras. The source code is on <a data-link="github" href="#">GitHub</a>.</p>
-          </details>
-          <details>
-            <summary data-t="t11">Do I need an account?</summary>
-            <p data-t="t12">No. Signing in with GitHub is optional and only needed for ratings, reviews, adding screenshots and sync between computers. Installing, updating and uninstalling work without an account. The <a href="privacy.html">privacy policy</a> describes what's stored when you sign in.</p>
-          </details>
-          <details>
-            <summary data-t="t13">Where does HubGet download apps from? Is it safe?</summary>
-            <p data-t="t14">Only from the official repositories of package managers. HubGet downloads the installer and WinGet verifies its SHA-256 checksum before running it – if the file differs from the published one, the installation doesn’t happen.</p>
-          </details>
-          <details>
-            <summary data-t="t15">Will HubGet show apps I installed before?</summary>
-            <p data-t="t16">Yes. The installed apps overview includes programs installed outside WinGet, Microsoft Store apps and Steam games. You can update them, uninstall them or launch them with the Open button.</p>
-          </details>
-          <details>
-            <summary data-t="t17">Do I need administrator rights?</summary>
-            <p data-t="t18">Not to install HubGet – the EXE installer installs for the current user. If installing an app requires administrator rights, HubGet retries it and asks for them (UAC).</p>
-          </details>
-          <details>
             <summary data-t="t19">What’s the difference between the EXE and MSI installers?</summary>
             <p data-t="t20">The EXE is recommended for most people: it installs without administrator rights and offers English and Czech. The MSI is meant for deploying across a company.</p>
           </details>
         </div>
-        <p class="faq-more" data-t="t21">Didn’t find an answer? <a href="contact.html">Write to us</a>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t79">Didn’t find an answer?</h2>
+        <p class="lead" data-t="t80">Write to us with your question.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="contact.html" data-t="t81">Write to us</a>
+          <a class="btn btn--ghost btn--lg" href="index.html#stahnout" data-t="t82">Download HubGet</a>
+        </div>
       </div>
     </section>
   </main>
@@ -138,14 +219,26 @@
         <p data-t="s12">The app store for Windows. Open source, MIT license.</p>
       </div>
       <nav class="footer__links" aria-label="Links">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="changelog.html" data-t="s5">What’s new</a>
-        <a href="compare.html" data-t="s6">Compare</a>
-        <a data-link="releases" href="#" data-t="s14">All releases</a>
-        <a href="contact.html" data-t="s9">Contact</a>
-        <a href="privacy.html" data-t="s15">Privacy</a>
-        <a href="code-signing.html" data-t="s16">Code signing</a>
-        <a href="../otazky.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a>
+        <ul>
+          <li><a href="features.html" data-t="s3">Features</a></li>
+          <li><a href="package-managers.html" data-t="s4">Package managers</a></li>
+          <li><a href="compare.html" data-t="s6">Compare</a></li>
+        </ul>
+        <ul>
+          <li><a href="changelog.html" data-t="s5">What’s new</a></li>
+          <li><a href="roadmap.html" data-t="s7">Roadmap</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">All releases</a></li>
+        </ul>
+        <ul>
+          <li><a href="faq.html" aria-current="page" data-t="s8">FAQ</a></li>
+          <li><a href="contact.html" data-t="s9">Contact</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="privacy.html" data-t="s15">Privacy</a></li>
+          <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
+          <li><a href="../otazky.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

@@ -6,7 +6,11 @@
     "ogDescription": "Hodnocení, recenze, synchronizace i publikování fungují od verze 0.1.14. Zbývá digitální podpis instalátoru – také zdarma a open source."
   },
   "texty": {
-    "t1": "Co chystáme",
-    "t2": "Kam HubGet míří dál."
+    "t2": "Kam HubGet míří dál.",
+    "t3": "Tohle už je hotové",
+    "t4": "Chybí vám něco?",
+    "t5": "Napište nám, co by měl HubGet umět.",
+    "t6": "Poslat nápad",
+    "t7": "Co je nového"
   }
 }

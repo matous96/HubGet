@@ -8,8 +8,8 @@
   <title>Funkce – HubGet</title>
   <meta name="description" content="Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a vy si vyberete, odkud instalovat.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Funkce – HubGet">
   <meta property="og:description" content="Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a vy si vyberete, odkud instalovat.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/features.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -78,86 +78,84 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Funkce</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Obchod, jaký znáte z&nbsp;telefonu. Akorát pro Windows.</h1>
           <p class="lead" data-t="t3">Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a&nbsp;vy si vyberete, odkud instalovat.</p>
+          <nav class="jump" aria-label="Na této stránce">
+            <a class="chip" href="#obchod" data-t="t114">Obchod</a>
+            <a class="chip" href="#detail" data-t="t115">Detail aplikace</a>
+            <a class="chip" href="#nainstalovane" data-t="t116">Nainstalované</a>
+            <a class="chip" href="#pokrocila-odinstalace" data-t="t117">Odinstalace</a>
+            <a class="chip" href="#po-spusteni" data-t="t118">Po spuštění</a>
+            <a class="chip" href="#hodnoceni" data-t="t119">Recenze</a>
+            <a class="chip" href="#na-pozadi" data-t="t120">Na pozadí</a>
+          </nav>
         </div>
       </div>
     </section>
 
-    <!-- ============ FUNKCE ============ -->
+    <!-- ============ HLAVNÍ FUNKCE ============ -->
     <section class="section" id="funkce">
-      <div class="wrap">
-
-        <!-- Funkce 1: obchod a katalog -->
-        <div class="feature reveal">
-          <div class="feature__copy">
-            <h3 data-t="t4">Obchod a&nbsp;katalog</h3>
-            <p data-t="t5">Domovská stránka „Dnes“ s&nbsp;tipy ze stovek známých aplikací, výběry z&nbsp;kategorií a&nbsp;každý den jinou Aplikací dne, kategorie, žebříčky a&nbsp;kolekce podle profese. Rychlé vyhledávání přes <kbd>Ctrl</kbd>+<kbd>K</kbd> prohledá katalog i&nbsp;živě správce balíčků.</p>
-            <ul class="ticks">
-              <li data-t="t6">25&nbsp;000+ aplikací z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu</li>
-              <li data-t="t7">Kolekce podle profese a&nbsp;žebříčky</li>
-              <li data-t="t8">Režim „Běžný uživatel“ ukáže jen desktopové aplikace</li>
-            </ul>
+      <div class="wrap panels">
+        <article class="panel" id="obchod">
+          <div class="panel__copy">
+            <h2 data-t="t121">Obchod, ve kterém je co objevovat</h2>
+            <p data-t="t122">Každý den nové tipy, výběry z&nbsp;kategorií a&nbsp;jiná Aplikace dne. K&nbsp;tomu kolekce podle zájmu a&nbsp;žebříčky.</p>
+              <ul class="ticks">
+                <li data-t="t123">Přes 25&nbsp;000 aplikací z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu</li>
+                <li data-t="t124">Hledání v&nbsp;celém katalogu přes <kbd>Ctrl</kbd> + <kbd>K</kbd></li>
+                <li data-t="t125">Režim Běžný uživatel ukáže jen desktopové aplikace</li>
+              </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t9">Snímek: kolekce a&nbsp;žebříčky</span></div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="img/screens/kolekce-svetly.webp" alt="Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři) a žebříček Trendy" loading="lazy" data-t="i1">
             <img class="shot__img shot__img--dark" src="img/screens/kolekce.webp" alt="Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři) a žebříček Trendy" loading="lazy" data-t="i2">
-          </figure>
-        </div>
-
-        <!-- Funkce 2: detail aplikace -->
-        <div class="feature feature--flip reveal">
-          <div class="feature__copy">
-            <h3 data-t="t10">Detail aplikace jako v&nbsp;App Storu</h3>
-            <p data-t="t11">Velký banner, jehož barva se sama přizpůsobí barvám ikony aplikace. Galerie screenshotů s&nbsp;prohlížečem na celou obrazovku, co je nového, ochrana soukromí a&nbsp;rychlé odkazy na web, GitHub, dokumentaci a&nbsp;podporu.</p>
-            <ul class="ticks">
-              <li data-t="t12">Technické údaje: SHA-256, typ instalátoru, systémové požadavky, závislosti</li>
-              <li data-t="t13">Všechny zdroje aplikace na jedné kartě</li>
-            </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t14">Snímek: detail aplikace s&nbsp;galerií</span></div>
+        </article>
+        <article class="panel" id="detail">
+          <div class="panel__copy">
+            <h2 data-t="t126">Všechno o&nbsp;aplikaci na jedné kartě</h2>
+            <p data-t="t127">Popis, snímky přes celou obrazovku, co je nového a&nbsp;odkazy na web, GitHub i&nbsp;podporu. Barva banneru se přizpůsobí ikoně.</p>
+              <ul class="ticks">
+                <li data-t="t128">Všechny zdroje, ze kterých jde aplikaci nainstalovat</li>
+                <li data-t="t129">Kontrolní součet SHA-256, typ instalátoru a&nbsp;závislosti</li>
+                <li data-t="t130">Požadavky na systém a&nbsp;ochrana soukromí</li>
+              </ul>
+          </div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="img/screens/detail-svetly.webp" alt="Detail aplikace VLC media player s oranžovým bannerem, údaji o aplikaci a galerií snímků obrazovky" loading="lazy" data-t="i3">
             <img class="shot__img shot__img--dark" src="img/screens/detail.webp" alt="Detail aplikace Steam s bannerem, údaji o aplikaci a rychlými odkazy" loading="lazy" data-t="i4">
-          </figure>
-        </div>
-
-        <!-- Funkce 3: nainstalované a aktualizace -->
-        <div class="feature reveal">
-          <div class="feature__copy">
-            <h3 data-t="t15">Nainstalované a&nbsp;aktualizace</h3>
-            <p data-t="t16">Přehled všech aplikací v&nbsp;počítači – i&nbsp;programů instalovaných mimo WinGet, aplikací z&nbsp;Microsoft Storu a&nbsp;her ze Steamu. Dostupné aktualizace nainstalujete jedním tlačítkem „Aktualizovat vše“.</p>
-            <ul class="ticks">
-              <li data-t="t17">Odinstalace a&nbsp;tlačítko Otevřít pro spuštění aplikace</li>
-              <li data-t="t18">Fronta operací a&nbsp;průběh stahování v&nbsp;procentech</li>
-              <li data-t="t19">Aktualizace jde ignorovat nebo odložit o&nbsp;den, týden či měsíc</li>
-              <li data-t="t20">Selže-li operace kvůli oprávněním, HubGet ji sám zopakuje s&nbsp;právy správce</li>
-            </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t21">Snímek: nainstalované aplikace</span></div>
+        </article>
+        <article class="panel" id="nainstalovane">
+          <div class="panel__copy">
+            <h2 data-t="t131">Aktualizujte všechno najednou</h2>
+            <p data-t="t132">HubGet najde všechny aplikace v&nbsp;počítači: z&nbsp;Microsoft Storu, hry ze Steamu i&nbsp;programy, které jste instalovali jinak.</p>
+              <ul class="ticks">
+                <li data-t="t133">Fronta operací s&nbsp;průběhem stahování</li>
+                <li data-t="t134">Aktualizaci můžete ignorovat nebo odložit</li>
+                <li data-t="t135">Když chybí oprávnění, HubGet to zkusí znovu s&nbsp;právy správce</li>
+              </ul>
+          </div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="img/screens/nainstalovane-svetly.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i5">
             <img class="shot__img shot__img--dark" src="img/screens/nainstalovane.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i6">
-          </figure>
-        </div>
-
-        <!-- Funkce 4: pokročilá odinstalace (ukázka dialogu v HTML) -->
-        <div class="feature feature--flip reveal" id="pokrocila-odinstalace">
-          <div class="feature__copy">
-            <h3 data-t="t22">Pokročilá odinstalace</h3>
-            <p data-t="t23">Odinstalátory po sobě často nechají nastavení, mezipaměti, zástupce i&nbsp;klíče v&nbsp;registru. HubGet je po odinstalaci najde – v&nbsp;AppData, Program Files a&nbsp;ProgramData, v&nbsp;nabídce Start, na ploše i&nbsp;v&nbsp;registru Windows – a&nbsp;nabídne je smazat. Nebo je uklidí rovnou a&nbsp;dá vám jen vědět.</p>
-            <p data-t="t24">Se <strong>sledováním instalace</strong> si HubGet před instalací a&nbsp;po ní pořídí snímek disku a&nbsp;registru. Zapamatuje si, co instalátor vytvořil, a&nbsp;po odinstalaci to nabídne smazat celé – i&nbsp;položky, které by podle názvu nenašel.</p>
-            <ul class="ticks">
-              <li data-t="t25">Soubory jdou do Koše, klíče registru se před smazáním zálohují</li>
-              <li data-t="t26">Nikdy nesmaže nic, co patří jiné nainstalované aplikaci</li>
-              <li data-t="t27">Běžící aplikaci před odinstalací sám zavře</li>
-              <li data-t="t28">Ve výchozím stavu vypnutá – zapnete ji v&nbsp;Nastavení</li>
-            </ul>
           </div>
-          <div class="cleanup" role="img" aria-label="Ukázka dialogu se zbytky po odinstalaci aplikace OBS Studio: složky, zástupce a klíče registru k odstranění">
+        </article>
+
+        <!-- Menší funkce s ukázkou z aplikace -->
+        <div class="demos">
+          <article class="demo" id="pokrocila-odinstalace">
+            <div class="demo__copy">
+              <h2 data-t="t136">Odinstalace beze zbytků</h2>
+              <p data-t="t137">Odinstalátory po sobě často nechají soubory a&nbsp;klíče v&nbsp;registru. HubGet je najde a&nbsp;nabídne ke smazání. Se zapnutým sledováním instalace pozná i&nbsp;to, co by podle názvu nenašel.</p>
+              <ul class="ticks">
+                <li data-t="t138">Soubory jdou do Koše, klíče registru do zálohy</li>
+                <li data-t="t139">Nesmaže nic, co patří jiné aplikaci</li>
+                <li data-t="t140">Ve výchozím stavu je vypnutá, zapnete ji v&nbsp;Nastavení</li>
+              </ul>
+            </div>
+            <div class="cleanup" role="img" aria-label="Ukázka dialogu se zbytky po odinstalaci aplikace OBS Studio: složky, zástupce a klíče registru k odstranění">
             <p class="cleanup__title" data-t="t29">OBS Studio – zbytky po odinstalaci</p>
             <p class="cleanup__group" data-t="t30">Soubory a&nbsp;složky</p>
             <ul class="cleanup__list">
@@ -176,48 +174,44 @@
               <span class="cleanup__btn cleanup__btn--danger" data-t="t44">Smazat 5 položek (22,1 MB)</span>
             </div>
           </div>
-        </div>
-
-        <!-- Funkce 5: po spuštění (ukázka sekce v HTML) -->
-        <div class="feature reveal" id="po-spusteni">
-          <div class="feature__copy">
-            <h3 data-t="t45">Po spuštění</h3>
-            <p data-t="t46">Co všechno se spouští hned po přihlášení do Windows? HubGet ukáže programy z&nbsp;registru, ze složky Po spuštění, z&nbsp;plánovače úloh i&nbsp;aplikace ze Storu na jednom místě – s&nbsp;názvem, vydavatelem a&nbsp;ikonou.</p>
-            <ul class="ticks">
-              <li data-t="t47">Zapnout a&nbsp;vypnout jedním kliknutím, stejně jako ve Správci úloh</li>
-              <li data-t="t48">Vliv na rychlost startu: vysoký, střední, nízký – podle měření Windows</li>
-              <li data-t="t49">Odstranit trvale, se zálohou – i&nbsp;zbytky po odinstalovaných programech</li>
-            </ul>
-          </div>
-          <div class="cleanup" role="img" aria-label="Ukázka sekce Po spuštění: programy spouštěné po přihlášení s vlivem na start a přepínači">
+          </article>
+          <article class="demo" id="po-spusteni">
+            <div class="demo__copy">
+              <h2 data-t="t141">Co se spouští s&nbsp;Windows</h2>
+              <p data-t="t142">Programy z&nbsp;registru, složky Po spuštění, plánovače úloh i&nbsp;Storu máte na jednom místě.</p>
+              <ul class="ticks">
+                <li data-t="t143">Vypnete je jedním kliknutím jako ve Správci úloh</li>
+                <li data-t="t144">U&nbsp;každého vidíte vliv na rychlost startu podle měření Windows</li>
+                <li data-t="t145">Zbytky po odinstalovaných programech odstraníte se zálohou</li>
+              </ul>
+            </div>
+            <div class="cleanup" role="img" aria-label="Ukázka sekce Po spuštění: programy spouštěné po přihlášení s vlivem na start a přepínači">
             <p class="cleanup__title" data-t="t50">Po spuštění</p>
             <div class="startup__stats">
               <span class="startup__stat" data-t="t51"><b>4 / 5</b>zapnuto</span>
               <span class="startup__stat" data-t="t52"><b>1</b>s&nbsp;vysokým vlivem</span>
             </div>
             <ul class="cleanup__list">
-              <li><span class="startup__icon" data-t="t53">D</span><span class="startup__name"><b data-t="t54">Discord</b><small data-t="t55">Registr (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">Vysoký</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t57">S</span><span class="startup__name"><b data-t="t58">Spotify</b><small data-t="t59">Aplikace ze Storu</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Střední</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t61">O</span><span class="startup__name"><b data-t="t62">Microsoft OneDrive</b><small data-t="t63">Plánovač úloh</small></span><span class="startup__impact startup__impact--low" data-t="t64">Nízký</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t65">B</span><span class="startup__name"><b data-t="t66">Bitwarden</b><small data-t="t67">Složka Po spuštění</small></span><span class="startup__impact startup__impact--low" data-t="t68">Nízký</span><span class="startup__switch startup__switch--on"></span></li>
-              <li class="startup__off"><span class="startup__icon" data-t="t69">A</span><span class="startup__name"><b data-t="t70">Adobe Acrobat Update</b><small data-t="t71">Plánovač úloh</small></span><span class="startup__admin cleanup__admin" title="Vyžaduje oprávnění správce"></span><span class="startup__impact startup__impact--none" data-t="t72">Žádný</span><span class="startup__switch"></span></li>
+              <li><img class="startup__icon" src="img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy" data-t="i7"><span class="startup__name"><b data-t="t146">Discord</b><small data-t="t55">Registr (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">Vysoký</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" loading="lazy" data-t="i8"><span class="startup__name"><b data-t="t147">Zoom</b><small data-t="t59">Aplikace ze Storu</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Střední</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy" data-t="i9"><span class="startup__name"><b data-t="t148">Steam</b><small data-t="t63">Plánovač úloh</small></span><span class="startup__impact startup__impact--low" data-t="t64">Nízký</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" loading="lazy" data-t="i10"><span class="startup__name"><b data-t="t149">Bitwarden</b><small data-t="t67">Složka Po spuštění</small></span><span class="startup__impact startup__impact--low" data-t="t68">Nízký</span><span class="startup__switch startup__switch--on"></span></li>
+              <li class="startup__off"><img class="startup__icon" src="img/apps/slacktechnologies-slack.webp" alt="" width="128" height="128" loading="lazy" data-t="i11"><span class="startup__name"><b data-t="t150">Slack</b><small data-t="t71">Plánovač úloh</small></span><span class="startup__admin cleanup__admin" title="Vyžaduje oprávnění správce"></span><span class="startup__impact startup__impact--none" data-t="t72">Žádný</span><span class="startup__switch"></span></li>
             </ul>
             <p class="cleanup__note" data-t="t73">Vypnutý program se nespustí, ale zůstane v&nbsp;seznamu.</p>
           </div>
-        </div>
-
-        <!-- Funkce 6: hodnocení a recenze (ukázka sekce v HTML) -->
-        <div class="feature feature--flip reveal" id="hodnoceni">
-          <div class="feature__copy">
-            <h3 data-t="t74">Hodnocení a&nbsp;recenze</h3>
-            <p data-t="t75">Než aplikaci nainstalujete, podívejte se, jak ji hodnotí ostatní. U&nbsp;každé aplikace je průměr hvězdiček, rozložení hodnocení a&nbsp;nejužitečnější recenze – po přihlášení přes GitHub přidáte i&nbsp;vlastní.</p>
-            <ul class="ticks">
-              <li data-t="t76">Hvězdičky a&nbsp;recenze pod jménem z&nbsp;vašeho účtu GitHub</li>
-              <li data-t="t77">Vlastní recenzi kdykoli upravíte nebo smažete, nevhodnou nahlásíte</li>
-              <li data-t="t78">Přihlášení je dobrovolné – bez účtu funguje všechno ostatní</li>
-            </ul>
-          </div>
-          <div class="cleanup rating" role="img" aria-label="Ukázka hodnocení a recenzí v detailu aplikace: průměr 4,7 z 1 284 hodnocení, rozložení hvězdiček, recenze a vlastní hodnocení">
+          </article>
+          <article class="demo" id="hodnoceni">
+            <div class="demo__copy">
+              <h2 data-t="t151">Hodnocení a&nbsp;recenze</h2>
+              <p data-t="t152">Než aplikaci nainstalujete, podívejte se, jak ji hodnotí ostatní. Po přihlášení přes GitHub přidáte i&nbsp;vlastní recenzi.</p>
+              <ul class="ticks">
+                <li data-t="t153">Vlastní recenzi kdykoli upravíte nebo smažete</li>
+                <li data-t="t154">Nevhodnou recenzi nahlásíte</li>
+                <li data-t="t155">Bez účtu funguje všechno ostatní</li>
+              </ul>
+            </div>
+            <div class="cleanup rating" role="img" aria-label="Ukázka hodnocení a recenzí v detailu aplikace: průměr 4,7 z 1 284 hodnocení, rozložení hvězdiček, recenze a vlastní hodnocení">
             <p class="cleanup__title" data-t="t79">Hodnocení a&nbsp;recenze</p>
             <div class="rating__summary">
               <div class="rating__score"><b data-t="t80">4,7</b><span data-t="t81">1&nbsp;284 hodnocení</span></div>
@@ -240,47 +234,18 @@
               <span class="cleanup__btn" data-t="t92">Napsat recenzi</span>
             </div>
           </div>
-        </div>
-
-        <!-- Mřížka menších funkcí -->
-        <div class="grid">
-          <article class="card mini reveal">
-            <h3 data-t="t93">Možnosti instalace</h3>
-            <p data-t="t94">Jako správce, interaktivně, konkrétní (i starší) verze, architektura, rozsah, vlastní parametry – nebo jen stažení instalátoru.</p>
           </article>
-          <article class="card mini reveal">
-            <h3 data-t="t95">Sady balíčků a&nbsp;profily</h3>
-            <p data-t="t96">Sestavte si vlastní sdílitelnou sadu aplikací – nový počítač za pět minut. Profil i&nbsp;s&nbsp;nastavením do JSON nebo přehledné stránky HTML, export pro WinGet, oblíbené.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t97">Moderní okno bez rámu</h3>
-            <p data-t="t98">Vlastní titulková lišta ve stylu Windows 11, plynulé animace a&nbsp;okamžité přechody mezi stránkami. Světlý i&nbsp;tmavý motiv podle Windows. Při prvním spuštění vás provede úvodní průvodce.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t99">Historie a&nbsp;údržba</h3>
-            <p data-t="t100">Historie operací a&nbsp;protokoly, vyčištění mezipaměti správců balíčků. V&nbsp;sedmi jazycích: čeština, angličtina, němčina, španělština, francouzština, portugalština a&nbsp;čínština.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t101">Snímky od komunity</h3>
-            <p data-t="t102">Přihlášení uživatelé přidávají k&nbsp;aplikacím aktuální snímky obrazovky. HubGet je zmenší do WebP bez metadat a&nbsp;po schválení je uvidí všichni. Nevhodné jde nahlásit.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t103">Synchronizace mezi počítači</h3>
-            <p data-t="t104">Oblíbené, sada balíčků a&nbsp;předvolby na všech vašich počítačích. Přihlášení je dobrovolné – bez účtu funguje všechno ostatní.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ TRAY ============ -->
-    <section class="section section--alt" id="na-pozadi">
-      <div class="wrap feature feature--flip reveal">
-        <div class="feature__copy">
-          <p class="eyebrow" data-t="t105">Běh na pozadí</p>
-          <h2 data-t="t106">Zavřete okno. Instalace doběhnou.</h2>
-          <p data-t="t107">Zavřením okna se HubGet schová do oznamovací oblasti u&nbsp;hodin a&nbsp;rozběhnuté instalace v&nbsp;klidu dokončí. Průhledná jednobarevná ikona se přizpůsobí světlému i&nbsp;tmavému hlavnímu panelu a&nbsp;její popisek ukazuje počet dostupných aktualizací.</p>
-        </div>
-        <div class="tray" aria-label="Ukázka nabídky v oznamovací oblasti">
+          <article class="demo" id="na-pozadi">
+            <div class="demo__copy">
+              <h2 data-t="t156">Zavřete okno. Instalace doběhnou.</h2>
+              <p data-t="t157">HubGet se schová k&nbsp;hodinám a&nbsp;práci v&nbsp;klidu dokončí. Popisek ikony ukazuje počet dostupných aktualizací.</p>
+            </div>
+            <div class="tray" role="img" aria-label="Ukázka: nabídka HubGetu u hodin a oznámení Windows o dokončené instalaci">
+          <svg class="symbols" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="plocha-0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g><g id="plocha-1"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="plocha-2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g><g id="plocha-3"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></g><g id="plocha-4"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></g><g id="plocha-5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></defs><use href="#plocha-4" transform="translate(62 48) rotate(8) scale(2.02) translate(-12 -12)"/><use href="#plocha-0" transform="translate(139 32) rotate(-22) scale(2.14) translate(-12 -12)"/><use href="#plocha-0" transform="translate(252 52) rotate(4) scale(2.19) translate(-12 -12)"/><use href="#plocha-4" transform="translate(355 59) rotate(17) scale(2.11) translate(-12 -12)"/><use href="#plocha-2" transform="translate(450 40) rotate(12) scale(2.97) translate(-12 -12)"/><use href="#plocha-0" transform="translate(583 47) rotate(-12) scale(2.66) translate(-12 -12)"/><use href="#plocha-1" transform="translate(657 69) rotate(-9) scale(2.28) translate(-12 -12)"/><use href="#plocha-5" transform="translate(41 150) rotate(-13) scale(2.20) translate(-12 -12)"/><use href="#plocha-0" transform="translate(161 153) rotate(-13) scale(2.76) translate(-12 -12)"/><use href="#plocha-0" transform="translate(284 181) rotate(4) scale(2.67) translate(-12 -12)"/><use href="#plocha-5" transform="translate(351 148) rotate(-11) scale(2.74) translate(-12 -12)"/><use href="#plocha-2" transform="translate(472 180) rotate(-24) scale(2.57) translate(-12 -12)"/><use href="#plocha-3" transform="translate(584 175) rotate(-13) scale(2.19) translate(-12 -12)"/><use href="#plocha-5" transform="translate(682 143) rotate(-20) scale(2.30) translate(-12 -12)"/><use href="#plocha-3" transform="translate(30 288) rotate(-1) scale(2.00) translate(-12 -12)"/><use href="#plocha-0" transform="translate(159 265) rotate(-18) scale(2.79) translate(-12 -12)"/><use href="#plocha-2" transform="translate(271 277) rotate(-9) scale(2.20) translate(-12 -12)"/><use href="#plocha-4" transform="translate(390 248) rotate(0) scale(2.91) translate(-12 -12)"/><use href="#plocha-3" transform="translate(492 260) rotate(19) scale(2.63) translate(-12 -12)"/><use href="#plocha-1" transform="translate(549 288) rotate(21) scale(2.30) translate(-12 -12)"/><use href="#plocha-5" transform="translate(642 280) rotate(-23) scale(2.75) translate(-12 -12)"/><use href="#plocha-5" transform="translate(45 354) rotate(1) scale(2.52) translate(-12 -12)"/><use href="#plocha-3" transform="translate(149 370) rotate(-18) scale(2.49) translate(-12 -12)"/><use href="#plocha-4" transform="translate(270 391) rotate(-10) scale(2.85) translate(-12 -12)"/><use href="#plocha-5" transform="translate(335 386) rotate(11) scale(2.47) translate(-12 -12)"/><use href="#plocha-2" transform="translate(440 389) rotate(-20) scale(2.45) translate(-12 -12)"/><use href="#plocha-1" transform="translate(583 366) rotate(-11) scale(2.45) translate(-12 -12)"/><use href="#plocha-1" transform="translate(642 346) rotate(-15) scale(1.85) translate(-12 -12)"/></svg>
+          <div class="tray__toast">
+            <img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy" data-t="i12">
+            <span><b data-t="t175">Blender</b><small data-t="t176">Nainstalováno přes WinGet</small></span>
+          </div>
           <ul class="tray__menu">
             <li data-t="t108">Procházet balíčky</li>
             <li data-t="t109">Dostupné aktualizace</li>
@@ -297,6 +262,71 @@
             <span class="tray__clock" data-t="t113">14:32<br>22.10.2026</span>
           </div>
         </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DALŠÍ FUNKCE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <h2 data-t="t158">A&nbsp;ještě tohle</h2>
+        <div class="extras">
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span>
+            <div>
+              <h3 data-t="t159">Možnosti instalace</h3>
+              <p data-t="t160">Starší verze, architektura, rozsah i&nbsp;vlastní parametry. Nebo jen stažení instalátoru.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
+            <div>
+              <h3 data-t="t161">Sady a&nbsp;profily</h3>
+              <p data-t="t162">Vlastní sadu aplikací uložíte, pošlete dál a&nbsp;na novém počítači nainstalujete najednou.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg></span>
+            <div>
+              <h3 data-t="t163">Vzhled jako Windows 11</h3>
+              <p data-t="t164">Světlý i&nbsp;tmavý motiv podle systému a&nbsp;plynulé přechody mezi stránkami.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span>
+            <div>
+              <h3 data-t="t165">Sedm jazyků</h3>
+              <p data-t="t166">Čeština, angličtina, němčina, španělština, francouzština, portugalština a&nbsp;čínština.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+            <div>
+              <h3 data-t="t167">Snímky od komunity</h3>
+              <p data-t="t168">Přihlášení uživatelé přidávají aktuální snímky aplikací. Před zveřejněním se schvalují.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+            <div>
+              <h3 data-t="t169">Stejně na všech počítačích</h3>
+              <p data-t="t170">Oblíbené, sady a&nbsp;předvolby se synchronizují, když se přihlásíte.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t171">Vyzkoušejte ho sami</h2>
+        <p class="lead" data-t="t172">Zdarma, bez účtu a&nbsp;bez reklam.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t173">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="otazky.html" data-t="t174">Časté otázky</a>
+        </div>
       </div>
     </section>
   </main>
@@ -308,14 +338,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/features.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" aria-current="page" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/features.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

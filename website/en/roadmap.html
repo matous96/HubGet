@@ -8,8 +8,8 @@
   <title>Roadmap – HubGet</title>
   <meta name="description" content="Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Roadmap – HubGet">
   <meta property="og:description" content="Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="../co-chystame.html" hreflang="cs" lang="cs" data-lang-switch title="Česky" aria-label="Přepnout do češtiny" data-t="s10">CZ</a>
         <a class="icon-btn nav__mail" href="contact.html" aria-label="Write to us" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light / dark theme" title="Theme">
@@ -78,41 +78,88 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Roadmap</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Where HubGet is heading next.</h1>
-          <p class="lead"><!--obsah:lead-->Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too.<!--/obsah:lead--></p>
+          <p class="lead"><!--obsah:lead-->One big step from the original plan is left: a digitally signed installer. Everything else already works.<!--/obsah:lead--></p>
         </div>
       </div>
     </section>
 
     <!-- ============ CO CHYSTÁME ============ -->
     <section class="section" id="co-chystame">
+      <div class="wrap panels">
+        <!--obsah:plans-->
+        <article class="plan panel--blue">
+          <div class="plan__copy">
+            <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></svg></span>
+            <h2>Digitally signed installer</h2>
+            <p>Windows will show who published the installer, and nobody will be able to tamper with it along the way. The first-launch warning should fade as the signature earns trust. <a href="code-signing.html">How we sign</a></p>
+            <span class="badge">Waiting for the certificate</span>
+          </div>
+          <div class="publishers">
+            <div class="publisher publisher--unknown">
+              <b class="publisher__when">Today</b>
+              <span class="publisher__shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+              <span class="publisher__text"><b>HubGet installer</b><span>Publisher: <strong>Unknown</strong></span></span>
+            </div>
+            <div class="publisher publisher--signed">
+              <b class="publisher__when">Signed</b>
+              <span class="publisher__shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <span class="publisher__text"><b>HubGet installer</b><span>Publisher: <strong>SignPath Foundation</strong></span></span>
+            </div>
+          </div>
+          <ol class="steps">
+            <li class="is-done"><b>The build with signing is ready</b><span>Done</span></li>
+            <li class="is-done"><b>The code signing policy is published</b><span>Done</span></li>
+            <li class="is-now"><b>A certificate from SignPath Foundation</b><span>Waiting now</span></li>
+            <li class="is-next"><b>The first signed version</b><span>Next</span></li>
+          </ol>
+        </article>
+        <!--/obsah:plans-->
+      </div>
+    </section>
+
+    <!-- ============ HOTOVO ============ -->
+    <section class="section">
       <div class="wrap">
-        <ol class="roadmap reveal">
-          <!--obsah:roadmap-->
-          <li>
-            <strong>Digitally signed installer</strong>
-            <span>No SmartScreen warning on first launch. The build with free signing by SignPath Foundation and the <a href="code-signing.html">code signing policy</a> are ready.</span>
-            <em class="roadmap__status roadmap__status--wait">Waiting for the certificate</em>
-          </li>
-          <li>
-            <strong>Ratings, reviews and screenshots</strong>
-            <span>Star ratings, written reviews and current screenshots from users – reviews can be edited, deleted and reported.</span>
-            <em class="roadmap__status roadmap__status--ready">Live since version 0.1.14</em>
-          </li>
-          <li>
-            <strong>Publishing by developers</strong>
-            <span>A wizard turns an installer URL into a WinGet manifest, validates it and helps submit it. Once approved, the app shows up in HubGet.</span>
-            <em class="roadmap__status roadmap__status--ready">Live since version 0.1.14</em>
-          </li>
-          <li>
-            <strong>Sign-in and sync</strong>
-            <span>Sign in with GitHub. Favorites, your package bundle and preferences across your PCs – each area can be turned off and account data deleted at any time.</span>
-            <em class="roadmap__status roadmap__status--ready">Live since version 0.1.14</em>
-          </li>
-          <!--/obsah:roadmap-->
-        </ol>
+        <h2 data-t="t3">Already here</h2>
+        <div class="dones">
+          <!--obsah:done-->
+          <article class="done panel--violet">
+            <svg class="symbols" viewBox="0 0 1800 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="hotovo-1-0"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g><g id="hotovo-1-1"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></g><g id="hotovo-1-2"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="hotovo-1-3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g><g id="hotovo-1-4"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g></defs><use href="#hotovo-1-4" transform="translate(35 102) rotate(7) scale(3.88) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(218 87) rotate(-8) scale(4.15) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(371 101) rotate(-12) scale(4.13) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(522 110) rotate(10) scale(4.00) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(595 101) rotate(-0) scale(3.32) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(727 50) rotate(4) scale(3.57) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(920 53) rotate(13) scale(4.04) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1069 68) rotate(-19) scale(4.16) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1189 110) rotate(11) scale(3.48) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(1306 91) rotate(21) scale(3.53) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1470 116) rotate(7) scale(3.92) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1633 61) rotate(-15) scale(3.23) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(1702 49) rotate(19) scale(2.73) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(66 208) rotate(-1) scale(3.03) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(173 230) rotate(-8) scale(3.92) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(314 262) rotate(17) scale(2.88) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(444 252) rotate(-25) scale(4.03) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(591 267) rotate(-8) scale(3.37) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(797 256) rotate(1) scale(2.65) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(941 262) rotate(8) scale(3.19) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1031 242) rotate(-24) scale(3.18) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1217 233) rotate(16) scale(3.76) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(1317 211) rotate(5) scale(4.14) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1421 257) rotate(8) scale(3.54) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(1617 203) rotate(11) scale(3.16) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(1729 197) rotate(-15) scale(3.53) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(49 410) rotate(-1) scale(3.86) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(201 386) rotate(24) scale(3.19) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(379 377) rotate(-6) scale(3.78) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(487 350) rotate(-24) scale(3.75) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(623 363) rotate(-11) scale(4.04) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(763 373) rotate(-4) scale(3.48) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(877 391) rotate(12) scale(2.64) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(1038 366) rotate(-8) scale(2.56) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1145 390) rotate(-2) scale(3.17) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(1326 357) rotate(-20) scale(3.19) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1474 362) rotate(15) scale(3.04) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(1585 403) rotate(-13) scale(3.92) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(1736 416) rotate(-11) scale(3.20) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(53 508) rotate(-15) scale(2.74) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(203 580) rotate(-20) scale(3.09) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(369 557) rotate(11) scale(4.02) translate(-12 -12)"/><use href="#hotovo-1-2" transform="translate(470 574) rotate(-13) scale(3.94) translate(-12 -12)"/><use href="#hotovo-1-0" transform="translate(632 579) rotate(8) scale(4.13) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(797 524) rotate(15) scale(3.17) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(921 521) rotate(7) scale(2.95) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1019 559) rotate(-25) scale(3.56) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1186 523) rotate(12) scale(2.90) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1292 573) rotate(-17) scale(3.72) translate(-12 -12)"/><use href="#hotovo-1-4" transform="translate(1440 567) rotate(8) scale(2.83) translate(-12 -12)"/><use href="#hotovo-1-1" transform="translate(1614 581) rotate(-19) scale(2.93) translate(-12 -12)"/><use href="#hotovo-1-3" transform="translate(1753 569) rotate(7) scale(3.13) translate(-12 -12)"/></svg>
+            <div class="done__visual" aria-hidden="true"><span class="done__review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span class="done__stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span><i></i><i></i></span></div>
+            <h3>Ratings, reviews and screenshots</h3>
+            <p>Star ratings, written reviews and current screenshots from users – reviews can be edited, deleted and reported.</p>
+            <span class="done__label">Live since version 0.1.14</span>
+          </article>
+          <article class="done panel--pink">
+            <svg class="symbols" viewBox="0 0 1800 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="hotovo-2-0"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></g><g id="hotovo-2-1"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></g><g id="hotovo-2-2"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="hotovo-2-3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g><g id="hotovo-2-4"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g><g id="hotovo-2-5"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g></defs><use href="#hotovo-2-5" transform="translate(46 83) rotate(-17) scale(2.98) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(222 62) rotate(-11) scale(3.61) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(331 88) rotate(-10) scale(2.52) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(495 111) rotate(13) scale(2.97) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(652 69) rotate(-8) scale(3.21) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(735 101) rotate(-11) scale(2.60) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(900 74) rotate(-1) scale(4.12) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(1039 49) rotate(-1) scale(4.14) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(1187 88) rotate(-7) scale(3.07) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(1275 82) rotate(-8) scale(3.98) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1427 57) rotate(-25) scale(2.71) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(1590 53) rotate(-12) scale(3.08) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1744 89) rotate(19) scale(3.27) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(88 215) rotate(2) scale(2.94) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(205 251) rotate(19) scale(3.78) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(309 266) rotate(6) scale(4.15) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(454 253) rotate(18) scale(3.52) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(652 246) rotate(-14) scale(3.36) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(739 205) rotate(-20) scale(3.50) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(893 249) rotate(-21) scale(3.64) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(1070 265) rotate(-16) scale(3.48) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1201 235) rotate(-9) scale(2.98) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1296 254) rotate(-14) scale(3.96) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1435 196) rotate(14) scale(3.06) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(1557 203) rotate(12) scale(3.85) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(1724 216) rotate(1) scale(3.84) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(103 422) rotate(18) scale(3.33) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(242 398) rotate(17) scale(2.50) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(375 420) rotate(-6) scale(4.03) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(499 394) rotate(0) scale(2.51) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(620 372) rotate(5) scale(2.71) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(774 423) rotate(-13) scale(2.85) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(916 421) rotate(14) scale(2.98) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(1073 377) rotate(12) scale(4.14) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(1135 397) rotate(2) scale(3.44) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(1347 368) rotate(3) scale(2.83) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(1429 425) rotate(-3) scale(2.93) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(1559 396) rotate(-20) scale(2.67) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(1695 385) rotate(-23) scale(2.89) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(49 557) rotate(-24) scale(3.47) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(179 579) rotate(22) scale(3.02) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(331 520) rotate(-18) scale(2.53) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(459 530) rotate(-19) scale(3.49) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(615 556) rotate(9) scale(3.70) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(757 560) rotate(1) scale(3.28) translate(-12 -12)"/><use href="#hotovo-2-1" transform="translate(893 574) rotate(3) scale(3.28) translate(-12 -12)"/><use href="#hotovo-2-2" transform="translate(1010 524) rotate(-2) scale(3.80) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(1204 558) rotate(-12) scale(3.42) translate(-12 -12)"/><use href="#hotovo-2-4" transform="translate(1329 531) rotate(1) scale(3.40) translate(-12 -12)"/><use href="#hotovo-2-0" transform="translate(1440 579) rotate(-11) scale(3.88) translate(-12 -12)"/><use href="#hotovo-2-5" transform="translate(1615 564) rotate(-3) scale(4.15) translate(-12 -12)"/><use href="#hotovo-2-3" transform="translate(1726 544) rotate(-2) scale(3.47) translate(-12 -12)"/></svg>
+            <div class="done__visual" aria-hidden="true"><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg></span></div>
+            <h3>Publishing by developers</h3>
+            <p>A wizard turns an installer URL into a WinGet manifest, validates it and helps submit it. Once approved, the app shows up in HubGet.</p>
+            <span class="done__label">Live since version 0.1.14</span>
+          </article>
+          <article class="done panel--teal">
+            <svg class="symbols" viewBox="0 0 1800 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="hotovo-3-0"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></g><g id="hotovo-3-1"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></g><g id="hotovo-3-2"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="hotovo-3-3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></g><g id="hotovo-3-4"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g><g id="hotovo-3-5"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g></defs><use href="#hotovo-3-5" transform="translate(57 65) rotate(10) scale(3.74) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(226 115) rotate(-14) scale(3.08) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(374 75) rotate(-7) scale(2.57) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(467 111) rotate(17) scale(3.61) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(626 115) rotate(-16) scale(3.09) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(742 74) rotate(24) scale(3.29) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(880 94) rotate(-14) scale(2.53) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(1008 108) rotate(17) scale(4.13) translate(-12 -12)"/><use href="#hotovo-3-5" transform="translate(1186 67) rotate(-24) scale(2.66) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(1328 74) rotate(14) scale(2.77) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(1467 75) rotate(-7) scale(3.17) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(1630 45) rotate(-9) scale(2.93) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1703 52) rotate(18) scale(3.80) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(111 222) rotate(6) scale(2.86) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(237 195) rotate(-5) scale(3.63) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(387 270) rotate(-6) scale(3.75) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(465 255) rotate(12) scale(3.00) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(630 224) rotate(-19) scale(3.36) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(765 232) rotate(10) scale(2.69) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(927 237) rotate(-0) scale(4.09) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(1026 210) rotate(-9) scale(3.77) translate(-12 -12)"/><use href="#hotovo-3-5" transform="translate(1184 238) rotate(16) scale(3.87) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(1275 220) rotate(17) scale(3.78) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1448 213) rotate(21) scale(2.59) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1579 203) rotate(14) scale(2.87) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(1719 235) rotate(17) scale(4.14) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(74 356) rotate(-13) scale(2.80) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(201 409) rotate(9) scale(3.48) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(372 386) rotate(-7) scale(2.61) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(511 360) rotate(25) scale(2.93) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(617 382) rotate(21) scale(3.04) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(784 396) rotate(-23) scale(3.88) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(873 374) rotate(15) scale(3.32) translate(-12 -12)"/><use href="#hotovo-3-5" transform="translate(1026 388) rotate(-17) scale(4.06) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(1209 404) rotate(5) scale(3.71) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(1285 378) rotate(-24) scale(4.13) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(1466 410) rotate(-20) scale(2.82) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(1615 389) rotate(23) scale(3.09) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1737 354) rotate(14) scale(2.59) translate(-12 -12)"/><use href="#hotovo-3-5" transform="translate(45 528) rotate(17) scale(2.54) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(237 578) rotate(15) scale(2.94) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(376 560) rotate(2) scale(2.70) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(449 564) rotate(24) scale(3.04) translate(-12 -12)"/><use href="#hotovo-3-2" transform="translate(599 533) rotate(9) scale(3.27) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(801 518) rotate(-14) scale(3.38) translate(-12 -12)"/><use href="#hotovo-3-4" transform="translate(866 549) rotate(-1) scale(3.61) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1001 566) rotate(20) scale(4.03) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(1138 515) rotate(14) scale(3.95) translate(-12 -12)"/><use href="#hotovo-3-3" transform="translate(1282 568) rotate(19) scale(3.08) translate(-12 -12)"/><use href="#hotovo-3-1" transform="translate(1440 513) rotate(20) scale(3.27) translate(-12 -12)"/><use href="#hotovo-3-5" transform="translate(1615 546) rotate(13) scale(3.69) translate(-12 -12)"/><use href="#hotovo-3-0" transform="translate(1700 520) rotate(-10) scale(3.81) translate(-12 -12)"/></svg>
+            <div class="done__visual" aria-hidden="true"><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></svg></span><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span></div>
+            <h3>Sign-in and sync</h3>
+            <p>Sign in with GitHub. Favorites, your package bundle and preferences across your PCs – each area can be turned off and account data deleted at any time.</p>
+            <span class="done__label">Live since version 0.1.14</span>
+          </article>
+          <!--/obsah:done-->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NÁPADY ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t4">Missing something?</h2>
+        <p class="lead" data-t="t5">Tell us what HubGet should do.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="contact.html#idea" data-t="t6">Send an idea</a>
+          <a class="btn btn--ghost btn--lg" href="changelog.html" data-t="t7">What’s new</a>
+        </div>
       </div>
     </section>
   </main>
@@ -124,14 +171,26 @@
         <p data-t="s12">The app store for Windows. Open source, MIT license.</p>
       </div>
       <nav class="footer__links" aria-label="Links">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="changelog.html" data-t="s5">What’s new</a>
-        <a href="compare.html" data-t="s6">Compare</a>
-        <a data-link="releases" href="#" data-t="s14">All releases</a>
-        <a href="contact.html" data-t="s9">Contact</a>
-        <a href="privacy.html" data-t="s15">Privacy</a>
-        <a href="code-signing.html" data-t="s16">Code signing</a>
-        <a href="../co-chystame.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a>
+        <ul>
+          <li><a href="features.html" data-t="s3">Features</a></li>
+          <li><a href="package-managers.html" data-t="s4">Package managers</a></li>
+          <li><a href="compare.html" data-t="s6">Compare</a></li>
+        </ul>
+        <ul>
+          <li><a href="changelog.html" data-t="s5">What’s new</a></li>
+          <li><a href="roadmap.html" aria-current="page" data-t="s7">Roadmap</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">All releases</a></li>
+        </ul>
+        <ul>
+          <li><a href="faq.html" data-t="s8">FAQ</a></li>
+          <li><a href="contact.html" data-t="s9">Contact</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="privacy.html" data-t="s15">Privacy</a></li>
+          <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
+          <li><a href="../co-chystame.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

@@ -4,14 +4,25 @@
     "description": "Open an app in HubGet – the free, open-source app store for Windows. You always confirm the installation."
   },
   "texty": {
-    "t1": "Open in HubGet",
     "t8": "An app from HubGet",
     "t2": "This link opens the app in HubGet – an app store for Windows. Nothing installs on its own: you confirm the installation in HubGet.",
     "t3": "Open in HubGet",
     "t4": "Download HubGet",
     "t5": "Don’t have HubGet? Download it for free, install it and click Open in HubGet again.",
+    "t9": "HubGet opens",
+    "t10": "Your browser asks whether to launch it.",
+    "t11": "You see the app’s details",
+    "t12": "Its description, publisher and source.",
+    "t13": "You confirm the installation",
+    "t14": "Nothing installs without your click.",
     "t6": "A badge for your project",
-    "t7": "Is your app in WinGet? Add a badge to your README or website that opens it in HubGet. Copy the badge code in HubGet: app details → Share → Badge for README."
+    "t7": "Is your app in WinGet? Add a badge to your README or website that opens it in HubGet. Copy the badge code in HubGet: app details → Share → Badge for README.",
+    "t15": "README.md",
+    "t16": "my-app",
+    "t17": "A great program for Windows.",
+    "t18": "README.md",
+    "t19": "my-app",
+    "t20": "A great program for Windows."
   },
   "obrazky": {
     "i1": {
@@ -21,14 +32,6 @@
     "i2": {
       "src": "img/badge/hubget-en-light.svg",
       "alt": "Install with HubGet"
-    },
-    "i3": {
-      "src": "img/badge/hubget-cs-dark.svg",
-      "alt": "Nainstalovat přes HubGet"
-    },
-    "i4": {
-      "src": "img/badge/hubget-cs-light.svg",
-      "alt": "Nainstalovat přes HubGet"
     }
   }
 }

@@ -19,29 +19,15 @@ const PAGES = {
     // Stránky se značkami: domovská (verze, stažení, novinky) a Správci balíčků (verze)
     files: ["website/index.html", "website/spravci.html"],
     changelog: "novinky.html",
-    eyebrow: "Co je nového",
     title: (version) => `To nejlepší z&nbsp;verze ${version}.`,
-    lead: (count) =>
-      count > 1
-        ? "Dvě největší novinky aktuální verze HubGetu. Všechny ostatní změny najdete v&nbsp;Novinkách."
-        : "Největší novinka aktuální verze HubGetu. Všechny ostatní změny najdete v&nbsp;Novinkách.",
     more: "Všechny novinky",
-    versionLabel: (version) => `Verze ${version}`,
-    latest: "Nejnovější",
     size: (mib) => `${mib.toFixed(1).replace(".", ",")}&nbsp;MB`,
   },
   en: {
     files: ["website/en/index.html", "website/en/package-managers.html"],
     changelog: "changelog.html",
-    eyebrow: "What’s new",
     title: (version) => `The best of version ${version}.`,
-    lead: (count) =>
-      count > 1
-        ? "The two biggest new features in the current version of HubGet. Every other change is in What’s new."
-        : "The biggest new feature in the current version of HubGet. Every other change is in What’s new.",
     more: "See all changes",
-    versionLabel: (version) => `Version ${version}`,
-    latest: "Latest",
     size: (mib) => `${mib.toFixed(1)}&nbsp;MB`,
   },
 };
@@ -74,22 +60,19 @@ export function newsBlock(release, lang) {
   // Novinky mají jeden záznam na řadu verzí (0.2.0, 0.2.1… → „0.2“, website/content/novinky)
   const anchor = `${page.changelog}#v${release.version.split(".").slice(0, 2).join("-")}`;
   const list = cards(release, lang);
-  const card = (c, i) => [
-    `          <a class="card news-card reveal" href="${c.href ?? anchor}">`,
-    `            <span class="news-card__top"><span class="news-card__ver">${page.versionLabel(release.version)}</span>${i === 0 ? `<span class="badge badge--live">${page.latest}</span>` : ""}</span>`,
+  const card = (c) => [
+    `          <a class="news__item" href="${c.href ?? anchor}">`,
     `            <h3>${typography(escapeHtml(c.title), lang)}</h3>`,
     `            <p>${typography(escapeHtml(c.text), lang)}</p>`,
     `          </a>`,
   ];
   return [
     "",
-    `        <div class="news__head reveal">`,
-    `          <p class="eyebrow">${page.eyebrow}</p>`,
+    `        <div class="news__head">`,
     `          <h2>${page.title(release.version)}</h2>`,
-    `          <p class="section__lead">${page.lead(list.length)}</p>`,
-    `          <a class="btn btn--ghost" href="${page.changelog}">${page.more}</a>`,
+    `          <a class="more" href="${page.changelog}">${page.more}</a>`,
     `        </div>`,
-    `        <div class="news__grid">`,
+    `        <div class="news__list">`,
     ...list.flatMap(card),
     `        </div>`,
     `        `,

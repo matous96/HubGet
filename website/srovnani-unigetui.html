@@ -8,8 +8,8 @@
   <title>HubGet vs UniGetUI – srovnání</title>
   <meta name="description" content="Srovnání HubGetu a UniGetUI: obchod s aplikacemi ve stylu App Storu, nebo vyspělý správce balíčků pro mnoho správců najednou? Férové srovnání funkcí.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="HubGet vs UniGetUI – srovnání">
   <meta property="og:description" content="Obchod s aplikacemi ve stylu App Storu, nebo vyspělý správce balíčků? Srovnání funkcí HubGetu a UniGetUI.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/compare-unigetui.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -77,8 +77,8 @@
   <main id="obsah">
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
-      <div class="wrap compare-head">
-        <div class="compare-head__copy reveal">
+      <div class="wrap">
+        <div class="page-head__inner">
           <nav class="compare-nav" aria-label="Další srovnání">
             <a class="chip" href="srovnani-ninite.html" data-t="t1">vs Ninite</a>
             <a class="chip" href="srovnani-unigetui.html" aria-current="page" data-t="t2">vs UniGetUI</a>
@@ -91,48 +91,89 @@
             <a class="btn btn--ghost btn--lg" href="#tabulka" data-t="t7">Porovnat funkce</a>
           </div>
         </div>
-        <div class="vs-visual vs-visual--large reveal" aria-hidden="true">
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t8"><img src="assets/unibox-mark.svg" alt="" width="18" height="18"> HubGet</p>
-            <div class="vs-app">
-              <span class="vs-app__icon" data-t="t9">VLC</span>
-              <span class="vs-app__text"><strong data-t="t10">VLC media player</strong><span data-t="t11"><i class="src src--winget"></i><i class="src src--choco"></i><i class="src src--scoop"></i> 3 zdroje, jedna karta</span></span>
-              <span class="vs-app__btn" data-t="t12">Instalovat</span>
+      </div>
+    </section>
+
+    <!-- ============ VEDLE SEBE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="versus panel--violet">
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><b data-t="t120">HubGet</b><i></i></div>
+              <div class="frame__shot">
+                <img class="shot__img shot__img--light" src="img/screens/domov-svetly.webp" alt="" loading="lazy" data-t="i1">
+                <img class="shot__img shot__img--dark" src="img/screens/domov.webp" alt="" loading="lazy" data-t="i2">
+              </div>
             </div>
-            <p class="vs-visual__note" data-t="t13">Dnes · Kolekce · Žebříčky · Aplikace dne</p>
+            <h2 data-t="t121">HubGet</h2>
+            <p data-t="t122"><b>Obchod s&nbsp;aplikacemi.</b> Přes 25&nbsp;000 aplikací. Rovnou je nainstalujete, aktualizujete i&nbsp;odinstalujete.</p>
           </div>
-          <span class="vs-visual__vs" data-t="t14">vs</span>
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t15">UniGetUI</p>
-            <div class="vs-pkgs">
-              <span><b data-t="t16">VLC media player</b><i data-t="t17">WinGet</i></span>
-              <span><b data-t="t18">vlc</b><i data-t="t19">Chocolatey</i></span>
-              <span><b data-t="t20">vlc</b><i data-t="t21">Scoop</i></span>
-              <span><b data-t="t22">requests</b><i data-t="t23">pip</i></span>
+          <span class="versus__badge" aria-hidden="true" data-t="t123">vs</span>
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><b data-t="t124">UniGetUI</b><i></i></div>
+              <div class="frame__body">
+                <ul class="pkgs">
+                  <li class="pkgs__head"><b data-t="t125">Balíček</b><span data-t="t126">Zdroj</span></li>
+                  <li class="is-on"><b data-t="t127">VLC media player</b><span data-t="t128">WinGet</span></li>
+                  <li><b data-t="t129">vlc</b><span data-t="t130">Chocolatey</span></li>
+                  <li><b data-t="t131">vlc</b><span data-t="t132">Scoop</span></li>
+                  <li><b data-t="t133">Mozilla Firefox</b><span data-t="t134">Microsoft Store</span></li>
+                  <li><b data-t="t135">requests</b><span data-t="t136">pip</span></li>
+                  <li><b data-t="t137">typescript</b><span data-t="t138">npm</span></li>
+                </ul>
+              </div>
             </div>
-            <p class="vs-visual__note" data-t="t24">Balíčky z&nbsp;mnoha správců v&nbsp;jednom seznamu</p>
+            <h2 data-t="t139">UniGetUI</h2>
+            <p data-t="t140"><b>Seznam balíčků.</b> Balíčky ze 13 správců vedle sebe v&nbsp;jednom seznamu.</p>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ============ KDY KTERÝ ============ -->
+    <section class="section" id="kdy-ktery">
       <div class="wrap">
-        <dl class="stats reveal">
-          <div><dt data-t="t25">Zaměření</dt><dd data-t="t26">Obchod vs správce balíčků</dd></div>
-          <div><dt data-t="t27">Správci balíčků</dt><dd data-t="t28">11 vs 11</dd></div>
-          <div><dt data-t="t29">Jedna aplikace, jedna karta</dt><dd data-t="t30">Ano vs ne</dd></div>
-          <div><dt data-t="t31">Cena a&nbsp;licence</dt><dd data-t="t32">Obojí zdarma, MIT</dd></div>
-        </dl>
+        <h2 data-t="t89">Každý se hodí na něco jiného.</h2>
+        <div class="choose">
+          <article class="choose__card choose__card--us">
+            <h3 data-t="t119">HubGet se hodí, když…</h3>
+            <ul class="ticks">
+              <li data-t="t91">chcete aplikace objevovat jako v&nbsp;obchodě – s&nbsp;doporučeními, kolekcemi a&nbsp;žebříčky</li>
+              <li data-t="t92">chcete jednu kartu pro aplikaci bez ohledu na to, v&nbsp;kolika správcích je</li>
+              <li data-t="t93">chcete jednoduché rozhraní bez knihoven a&nbsp;vývojářských nástrojů</li>
+              <li data-t="t94">chcete, aby HubGet při nefunkčním odkazu ve WinGetu sám zkusil jiný zdroj</li>
+            </ul>
+          </article>
+          <article class="choose__card">
+            <h3 data-t="t95">UniGetUI se hodí, když…</h3>
+            <ul class="ticks ticks--muted">
+              <li data-t="t96">chcete jeden seznam balíčků ze všech správců místo obchodu s&nbsp;aplikacemi</li>
+              <li data-t="t97">chcete zálohovat seznam balíčků do GitHub Gistu</li>
+              <li data-t="t141">používáte i&nbsp;macOS nebo Linux</li>
+              <li data-t="t142">chcete instalovat i&nbsp;z&nbsp;Microsoft Storu nebo přes uv</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ============ TABULKA ============ -->
     <section class="section" id="tabulka">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t33">Funkce</p>
-          <h2 data-t="t34">Srovnání funkcí</h2>
+        <div class="cmp-head">
+          <div>
+            <h2 data-t="t34">Srovnání funkcí</h2>
           <p class="section__lead" data-t="t35">Co který nástroj umí. Kde je dál UniGetUI, píšeme to na rovinu.</p>
+          </div>
+          <!-- Přepínač zobrazí main.js; bez skriptu je vidět celá tabulka -->
+          <div class="seg" role="group" aria-label="Co v tabulce ukázat" hidden>
+            <button type="button" data-rows="diff" aria-pressed="true" data-t="t114">Jen rozdíly</button>
+            <button type="button" data-rows="all" aria-pressed="false" data-t="t115">Všechno</button>
+          </div>
         </div>
-        <div class="cmp-wrap reveal">
+        <div class="cmp-wrap">
           <table class="cmp">
             <thead>
               <tr>
@@ -145,12 +186,12 @@
               <tr>
                 <th scope="row" data-t="t39">Typ nástroje</th>
                 <td data-label="HubGet" data-t="t40"><span class="mark mark--info"></span>Desktopový obchod s&nbsp;aplikacemi pro Windows 10 a&nbsp;11</td>
-                <td data-label="UniGetUI" data-t="t41"><span class="mark mark--info"></span>Desktopová aplikace pro správu balíčků</td>
+                <td data-label="UniGetUI" data-t="t143">Desktopová aplikace pro správu balíčků na Windows, macOS a&nbsp;Linuxu</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t42">Správci balíčků</th>
-                <td data-label="HubGet" data-t="t43"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>WinGet, Chocolatey, Scoop a&nbsp;od verze 0.1.13 i&nbsp;správci pro vývojáře: npm, Bun, pip, Cargo, vcpkg, .NET Tool, PowerShell 7 a&nbsp;5</td>
-                <td data-label="UniGetUI" data-t="t44"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>WinGet, Scoop, Chocolatey, PowerShell 5 a&nbsp;7, npm, Bun, pip, Cargo, .NET Tool a&nbsp;vcpkg</td>
+                <td data-label="HubGet" data-t="t144"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>WinGet, Chocolatey, Scoop a&nbsp;správci pro vývojáře: npm, Bun, pip, Cargo, vcpkg, .NET Tool, PowerShell 7 a&nbsp;5</td>
+                <td data-label="UniGetUI" data-t="t145"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Stejní správci a&nbsp;navíc Microsoft Store a&nbsp;uv, dohromady 13 na Windows</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t45">Objevování aplikací</th>
@@ -217,82 +258,63 @@
                 <td data-label="HubGet" data-t="t82"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Zdarma, open source (MIT), bez reklam</td>
                 <td data-label="UniGetUI" data-t="t83"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Zdarma, open source (MIT)</td>
               </tr>
+              <tr>
+                <th scope="row" data-t="t146">Operační systém</th>
+                <td data-label="HubGet" data-t="t147"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>Windows 10 a&nbsp;11</td>
+                <td data-label="UniGetUI" data-t="t148"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Windows, macOS a&nbsp;Linux</td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t149">Bez instalace</th>
+                <td data-label="HubGet" data-t="t150"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Potřebuje instalátor, práva správce ne</td>
+                <td data-label="UniGetUI" data-t="t151"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Má přenosnou verzi v&nbsp;archivu .zip</td>
+              </tr>
             </tbody>
           </table>
-          <p class="cmp-legend">
+        </div>
+        <p class="cmp-legend">
             <span data-t="t84"><span class="mark mark--yes"></span>Umí</span>
             <span data-t="t85"><span class="mark mark--part"></span>Částečně nebo s&nbsp;výhradou</span>
             <span data-t="t86"><span class="mark mark--no"></span>Neumí</span>
             <span data-t="t87"><span class="mark mark--info"></span>Informace</span>
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ KDY KTERÝ ============ -->
-    <section class="section section--alt" id="kdy-ktery">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t88">Který si vybrat</p>
-          <h2 data-t="t89">Každý se hodí na něco jiného.</h2>
-        </div>
-        <div class="choose">
-          <article class="card choose__card choose__card--us reveal">
-            <p class="compare-card__title" data-t="t90"><img src="assets/unibox-mark.svg" alt="" width="22" height="22"> HubGet se hodí, když…</p>
-            <ul class="ticks">
-              <li data-t="t91">chcete aplikace objevovat jako v&nbsp;obchodě – s&nbsp;doporučeními, kolekcemi a&nbsp;žebříčky</li>
-              <li data-t="t92">chcete jednu kartu pro aplikaci bez ohledu na to, v&nbsp;kolika správcích je</li>
-              <li data-t="t93">chcete jednoduché rozhraní bez knihoven a&nbsp;vývojářských nástrojů</li>
-              <li data-t="t94">chcete, aby HubGet při nefunkčním odkazu ve WinGetu sám zkusil jiný zdroj</li>
-            </ul>
-          </article>
-          <article class="card choose__card reveal">
-            <p class="compare-card__title" data-t="t95">UniGetUI se hodí, když…</p>
-            <ul class="ticks ticks--muted">
-              <li data-t="t96">chcete jeden seznam balíčků ze všech správců místo obchodu s&nbsp;aplikacemi</li>
-              <li data-t="t97">chcete zálohovat seznam balíčků do GitHub Gistu</li>
-            </ul>
-          </article>
-        </div>
       </div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="section" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t98">Otázky a&nbsp;odpovědi</p>
-          <h2 data-t="t99">Časté otázky</h2>
-        </div>
-        <div class="faq reveal">
+      <div class="wrap wrap--narrow faq-section">
+        <h2 data-t="t99">Časté otázky</h2>
+        <div class="faq">
           <details>
             <summary data-t="t100">Je HubGet alternativou k&nbsp;UniGetUI?</summary>
             <p data-t="t101">Pro běžné uživatele Windows ano. UniGetUI je výkonný nástroj pro správu balíčků z&nbsp;mnoha správců. HubGet se zaměřuje na to, aby instalace aplikací byla stejně příjemná jako v&nbsp;obchodě v&nbsp;telefonu – s&nbsp;doporučeními, kolekcemi, jednou kartou pro každou aplikaci a&nbsp;jednoduchým režimem bez vývojářských nástrojů.</p>
           </details>
           <details>
             <summary data-t="t102">V&nbsp;čem je UniGetUI dál?</summary>
-            <p data-t="t103">UniGetUI umí zálohovat seznam balíčků do GitHub Gistu. Správce balíčků i&nbsp;automatické aktualizace už oba nástroje mají stejné – od verze 0.1.13 HubGet kromě WinGetu, Chocolatey a&nbsp;Scoopu spravuje i&nbsp;npm, Bun, pip, Cargo, vcpkg, .NET Tool a&nbsp;PowerShell a&nbsp;aktualizace plánuje v&nbsp;daný čas, s&nbsp;minimálním stářím a&nbsp;výjimkami pro baterii.</p>
+            <p data-t="t152">Od verze 2027.1 umí navíc Microsoft Store a&nbsp;uv, běží i&nbsp;na macOS a&nbsp;Linuxu, má přenosnou verzi bez instalace a&nbsp;seznam balíčků zálohuje do GitHub Gistu. Ostatní správce balíčků i&nbsp;plánované automatické aktualizace mají oba nástroje.</p>
           </details>
           <details>
             <summary data-t="t104">Můžu používat HubGet i&nbsp;UniGetUI zároveň?</summary>
-            <p data-t="t105">Ano. Oba nástroje pracují se stejnými správci balíčků. Aplikace nainstalované přes UniGetUI uvidíte i&nbsp;v&nbsp;HubGetu v&nbsp;přehledu nainstalovaných a&nbsp;naopak.</p>
+            <p data-t="t153">Ano. Oba nástroje pracují s&nbsp;WinGetem, Chocolatey, Scoopem i&nbsp;dalšími správci. Aplikace nainstalované přes UniGetUI uvidíte i&nbsp;v&nbsp;HubGetu v&nbsp;přehledu nainstalovaných a&nbsp;naopak.</p>
           </details>
           <details>
             <summary data-t="t106">Jsou oba nástroje zdarma?</summary>
             <p data-t="t107">Ano. HubGet i&nbsp;UniGetUI jsou open source pod licencí MIT a&nbsp;zdarma.</p>
           </details>
         </div>
+      </div>
+    </section>
 
-        <div class="changelog-cta reveal">
-          <h2 data-t="t108">Vyzkoušejte HubGet</h2>
-          <p data-t="t109">Zdarma, open source a&nbsp;bez reklam. Instalátor má zhruba 6&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
-          <div class="changelog-cta__actions">
-            <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t110">Stáhnout HubGet</a>
-            <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t111">Další srovnání</a>
-          </div>
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t108">Vyzkoušejte HubGet</h2>
+        <p class="lead" data-t="t109">Zdarma, open source a&nbsp;bez reklam. Instalátor má necelých 9&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t110">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t111">Další srovnání</a>
         </div>
-
-        <p class="cmp-source" data-t="t112">Údaje o&nbsp;UniGetUI vychází z&nbsp;jeho veřejného repozitáře na GitHubu (stav k&nbsp;25.&nbsp;10.&nbsp;2026). UniGetUI vytvořil Martí Climent a&nbsp;dnes ho vyvíjí společnost Devolutions; HubGet s&nbsp;nimi není nijak spojen. Snímky obrazovky v&nbsp;HubGetu pochází z&nbsp;komunitní databáze projektu UniGetUI – děkujeme. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
+        <p class="cmp-source" data-t="t112">Údaje o&nbsp;UniGetUI vychází z&nbsp;jeho veřejného repozitáře na GitHubu (stav k&nbsp;21.&nbsp;12.&nbsp;2026). UniGetUI vytvořil Martí Climent a&nbsp;dnes ho vyvíjí společnost Devolutions; HubGet s&nbsp;nimi není nijak spojen. Snímky obrazovky v&nbsp;HubGetu pochází z&nbsp;komunitní databáze projektu UniGetUI – děkujeme. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
       </div>
     </section>
   </main>
@@ -304,14 +326,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/compare-unigetui.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/compare-unigetui.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

@@ -1,42 +1,123 @@
 {
   "seo": {
     "title": "Správci balíčků – HubGet",
-    "description": "HubGet je v rané fázi vývoje. Píšeme na rovinu, co už umí a co teprve připravujeme.",
+    "description": "HubGet spojuje katalogy WinGet, Chocolatey a Scoop do jednoho obchodu s aplikacemi pro Windows.",
     "ogTitle": "Správci balíčků – HubGet",
-    "ogDescription": "HubGet je v rané fázi vývoje. Píšeme na rovinu, co už umí a co teprve připravujeme."
+    "ogDescription": "HubGet spojuje katalogy WinGet, Chocolatey a Scoop do jednoho obchodu s aplikacemi pro Windows."
   },
   "texty": {
-    "t1": "Správci balíčků",
-    "t2": "Co ve verzi {auto:version} funguje naostro.",
-    "t3": "HubGet je v rané fázi vývoje. Píšeme na rovinu, co už umí a co teprve připravujeme.",
-    "t4": "WinGet",
-    "t5": "Plně funkční",
-    "t6": "Výpis nainstalovaných aplikací, hledání, instalace, aktualizace, odinstalace i stažení instalátoru.",
-    "t7": "15 776 balíčků v katalogu",
-    "t8": "Chocolatey",
-    "t9": "Plně funkční",
-    "t10": "Hledání, instalace, aktualizace a odinstalace přímo v aplikaci, včetně přehledu dostupných aktualizací. Chybějící Chocolatey nainstaluje HubGet jedním kliknutím.",
-    "t11": "12 027 aplikací v katalogu",
-    "t12": "Scoop",
-    "t13": "Plně funkční",
-    "t14": "Hledání, instalace, aktualizace a odinstalace bez práv správce. Chybějící Scoop, Git i buckety doplní HubGet sám.",
-    "t15": "4 702 aplikací v katalogu",
-    "t16": "Pro vývojáře",
-    "t17": "Funkční",
-    "t18": "npm, Bun, pip, Cargo, vcpkg, .NET Tool, PowerShell 7 / 5 – hledání, instalace, aktualizace a odinstalace v režimu Vývojář. Chybějící Node.js, Python, Rust, .NET SDK nebo PowerShell 7 nainstaluje HubGet přes WinGet.",
-    "t19": "Pro pokročilé a vývojáře",
-    "t20": "Režim Vývojář a příkazy ke zkopírování.",
-    "t21": "Přepněte do režimu „Vývojář“ a spravujte i knihovny a nástroje pro vývojáře – hledání, instalace, aktualizace i odinstalace přímo v HubGetu. U každé aplikace najdete hotové příkazy pro WinGet, Chocolatey, Scoop a další – zkopírujete je jedním kliknutím. Sady balíčků exportujete jako skript PowerShellu.",
-    "t22": "npm, Bun, pip, Cargo, vcpkg, .NET Tool a PowerShell naostro",
-    "t23": "Chybějící Node.js, Python nebo Rust doinstaluje jedním kliknutím",
-    "t24": "Přehled příkazů pro terminál u každého správce, s vysvětlením",
-    "t25": "Export a import profilů",
-    "t26": "WinGet",
-    "t27": "Chocolatey",
-    "t28": "Scoop",
-    "t29": "PS&gt;",
-    "t30": "winget install --id Microsoft.VisualStudioCode -e",
-    "t31": "Kopírovat",
-    "t32": "Příklad příkazů, které HubGet zobrazí u Visual Studio Code."
+    "t33": "Tři zdroje. Jeden obchod.",
+    "t34": "Aplikace pro Windows sbírají tři velké katalogy: WinGet, Chocolatey a Scoop. HubGet je spojí do jednoho obchodu, takže nemusíte řešit, kde co hledat.",
+    "t35": "Jedna aplikace, jedna karta",
+    "t36": "Když je aplikace ve více zdrojích, HubGet ji ukáže jen jednou a vy si vyberete, odkud ji nainstalovat. Takových aplikací je v katalogu přes 5 000.",
+    "t83": "{prvek}WinGet",
+    "t84": "{prvek}Chocolatey",
+    "t85": "{prvek}Scoop",
+    "t86": "VLC media player",
+    "t87": "{ikona}Nainstalovat přes <b id=\"merge-name\">WinGet</b>",
+    "t88": "HubGet za vás spustí<code id=\"merge-run\">winget install -e --id VideoLAN.VLC</code>",
+    "t43": "Odkud aplikace pocházejí",
+    "t44": "WinGet",
+    "t45": "Přes 17 000 balíčků",
+    "t46": "Oficiální správce balíčků od Microsoftu. Ze všech tří má největší výběr.",
+    "t47": "Chocolatey",
+    "t48": "Skoro 12 000 balíčků",
+    "t49": "Katalog, o který se stará komunita. Když Chocolatey nemáte, HubGet ho doinstaluje jedním kliknutím.",
+    "t50": "Scoop",
+    "t51": "Přes 4 800 balíčků",
+    "t52": "Obejde se bez práv správce. Chybějící Scoop i jeho katalogy doplní HubGet sám.",
+    "t53": "Režim Vývojář",
+    "t89": "Přepněte režim a v HubGetu spravujete i knihovny a nástroje. Ke každému balíčku i aplikaci dostanete hotový příkaz ke zkopírování.",
+    "t90": "{ikona}npm",
+    "t91": "{ikona}Bun",
+    "t92": "{py}pip",
+    "t93": "{ikona}Cargo",
+    "t94": "{ikona}vcpkg",
+    "t95": "{ikona}.NET Tool",
+    "t96": "{ikona}PowerShell 7",
+    "t97": "{ikona}PowerShell 5",
+    "t98": "PS&gt;",
+    "t99": "npm install -g typescript",
+    "t100": "Kopírovat",
+    "t65": "Co chybí, HubGet doinstaluje",
+    "t66": "Nemusíte nic připravovat. Chybějící správce i prostředí pro vývojáře přidá HubGet jedním kliknutím.",
+    "t67": "Chocolatey",
+    "t68": "Správce balíčků",
+    "t69": "{prvek}Připraveno",
+    "t70": "Scoop",
+    "t71": "Správce balíčků",
+    "t72": "{prvek}Připraveno",
+    "t73": "Node.js",
+    "t74": "Prostředí pro npm",
+    "t75": "{prvek}Připraveno",
+    "t76": "PowerShell 7",
+    "t77": "Terminál",
+    "t78": "{prvek}Připraveno",
+    "t79": "Vyzkoušejte ho sami",
+    "t80": "Zdarma, bez účtu a bez reklam.",
+    "t81": "Stáhnout HubGet",
+    "t82": "Všechny funkce"
+  },
+  "obrazky": {
+    "i4": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i5": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i6": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i7": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i8": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i9": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i10": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i11": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i12": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i13": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i14": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i15": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i16": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i2": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i3": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    }
   }
 }

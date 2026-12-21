@@ -8,8 +8,8 @@
   <title>Features – HubGet</title>
   <meta name="description" content="One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Features – HubGet">
   <meta property="og:description" content="One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="../funkce.html" hreflang="cs" lang="cs" data-lang-switch title="Česky" aria-label="Přepnout do češtiny" data-t="s10">CZ</a>
         <a class="icon-btn nav__mail" href="contact.html" aria-label="Write to us" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light / dark theme" title="Theme">
@@ -78,86 +78,84 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Features</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">The store you know from your phone. Built for Windows.</h1>
           <p class="lead" data-t="t3">One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.</p>
+          <nav class="jump" aria-label="On this page">
+            <a class="chip" href="#obchod" data-t="t114">Store</a>
+            <a class="chip" href="#detail" data-t="t115">App page</a>
+            <a class="chip" href="#nainstalovane" data-t="t116">Installed</a>
+            <a class="chip" href="#pokrocila-odinstalace" data-t="t117">Uninstall</a>
+            <a class="chip" href="#po-spusteni" data-t="t118">Startup</a>
+            <a class="chip" href="#hodnoceni" data-t="t119">Reviews</a>
+            <a class="chip" href="#na-pozadi" data-t="t120">In the background</a>
+          </nav>
         </div>
       </div>
     </section>
 
-    <!-- ============ FUNKCE ============ -->
+    <!-- ============ HLAVNÍ FUNKCE ============ -->
     <section class="section" id="funkce">
-      <div class="wrap">
-
-        <!-- Funkce 1: obchod a katalog -->
-        <div class="feature reveal">
-          <div class="feature__copy">
-            <h3 data-t="t4">Store and catalog</h3>
-            <p data-t="t5">A “Today” home page with tips from hundreds of well-known apps, category picks and a new App of the Day every day, categories, charts and collections by profession. Quick search with <kbd>Ctrl</kbd>+<kbd>K</kbd> covers the catalog and searches package managers live.</p>
-            <ul class="ticks">
-              <li data-t="t6">25,000+ apps from WinGet, Chocolatey and Scoop</li>
-              <li data-t="t7">Collections by profession and top charts</li>
-              <li data-t="t8">“Regular user” mode shows desktop apps only</li>
-            </ul>
+      <div class="wrap panels">
+        <article class="panel" id="obchod">
+          <div class="panel__copy">
+            <h2 data-t="t121">A store worth browsing</h2>
+            <p data-t="t122">New tips every day, category picks and a different App of the Day. Plus collections by interest and charts.</p>
+              <ul class="ticks">
+                <li data-t="t123">More than 25,000 apps from WinGet, Chocolatey and Scoop</li>
+                <li data-t="t124">Search the whole catalog with <kbd>Ctrl</kbd> + <kbd>K</kbd></li>
+                <li data-t="t125">Regular user mode shows desktop apps only</li>
+              </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t9">Screenshot: collections and charts</span></div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="../img/screens/en/kolekce-svetly.webp" alt="App collections by focus (gamers, creatives, students, developers) and the Trending chart" loading="lazy" data-t="i1">
             <img class="shot__img shot__img--dark" src="../img/screens/en/kolekce.webp" alt="App collections by focus (gamers, creatives, students, developers) and the Trending chart" loading="lazy" data-t="i2">
-          </figure>
-        </div>
-
-        <!-- Funkce 2: detail aplikace -->
-        <div class="feature feature--flip reveal">
-          <div class="feature__copy">
-            <h3 data-t="t10">App pages like the App Store</h3>
-            <p data-t="t11">A large banner whose color adapts to the app’s icon. A screenshot gallery with a full-screen viewer, what’s new, privacy details and quick links to the website, GitHub, documentation and support.</p>
-            <ul class="ticks">
-              <li data-t="t12">Technical details: SHA-256, installer type, system requirements, dependencies</li>
-              <li data-t="t13">Every source of the app on a single card</li>
-            </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t14">Screenshot: app page with gallery</span></div>
+        </article>
+        <article class="panel" id="detail">
+          <div class="panel__copy">
+            <h2 data-t="t126">Everything about an app on one page</h2>
+            <p data-t="t127">Description, full-screen screenshots, what’s new and links to the website, GitHub and support. The banner takes its color from the icon.</p>
+              <ul class="ticks">
+                <li data-t="t128">Every source you can install the app from</li>
+                <li data-t="t129">SHA-256 checksum, installer type and dependencies</li>
+                <li data-t="t130">System requirements and privacy</li>
+              </ul>
+          </div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="../img/screens/en/detail-svetly.webp" alt="The VLC media player app page with an orange banner, app details and a screenshot gallery" loading="lazy" data-t="i3">
             <img class="shot__img shot__img--dark" src="../img/screens/en/detail.webp" alt="The Steam app page with a banner, app details and quick links" loading="lazy" data-t="i4">
-          </figure>
-        </div>
-
-        <!-- Funkce 3: nainstalované a aktualizace -->
-        <div class="feature reveal">
-          <div class="feature__copy">
-            <h3 data-t="t15">Installed apps and updates</h3>
-            <p data-t="t16">An overview of every app on your PC – including programs installed outside WinGet, Microsoft Store apps and Steam games. Install all available updates with a single “Update all” button.</p>
-            <ul class="ticks">
-              <li data-t="t17">Uninstall, and an Open button to launch the app</li>
-              <li data-t="t18">Operation queue and download progress in percent</li>
-              <li data-t="t19">Ignore updates or postpone them for a day, a week or a month</li>
-              <li data-t="t20">If an operation fails due to permissions, HubGet retries it as administrator</li>
-            </ul>
           </div>
-          <figure class="shot">
-            <div class="shot__ph"><span data-t="t21">Screenshot: installed apps</span></div>
+        </article>
+        <article class="panel" id="nainstalovane">
+          <div class="panel__copy">
+            <h2 data-t="t131">Update everything at once</h2>
+            <p data-t="t132">HubGet finds every app on your PC: from the Microsoft Store, Steam games and programs you installed some other way.</p>
+              <ul class="ticks">
+                <li data-t="t133">An operation queue with download progress</li>
+                <li data-t="t134">Ignore an update or put it off</li>
+                <li data-t="t135">If permissions are missing, HubGet retries as administrator</li>
+              </ul>
+          </div>
+          <div class="panel__window">
             <img class="shot__img shot__img--light" src="../img/screens/en/nainstalovane-svetly.webp" alt="List of installed apps with Open and Update all buttons" loading="lazy" data-t="i5">
             <img class="shot__img shot__img--dark" src="../img/screens/en/nainstalovane.webp" alt="List of installed apps with Open and Update all buttons" loading="lazy" data-t="i6">
-          </figure>
-        </div>
-
-        <!-- Funkce 4: pokročilá odinstalace (ukázka dialogu v HTML) -->
-        <div class="feature feature--flip reveal" id="pokrocila-odinstalace">
-          <div class="feature__copy">
-            <h3 data-t="t22">Advanced uninstall</h3>
-            <p data-t="t23">Uninstallers often leave settings, caches, shortcuts and registry keys behind. After an uninstall, HubGet finds them – in AppData, Program Files and ProgramData, the Start menu, on the desktop and in the Windows registry – and offers to delete them. Or it cleans them up right away and just lets you know.</p>
-            <p data-t="t24">With <strong>install monitoring</strong>, HubGet takes a disk and registry snapshot before and after an install. It remembers what the installer created and offers to remove all of it after an uninstall – even items it couldn’t find by name.</p>
-            <ul class="ticks">
-              <li data-t="t25">Files go to the Recycle Bin; registry keys are backed up before they’re deleted</li>
-              <li data-t="t26">Never deletes anything that belongs to another installed app</li>
-              <li data-t="t27">Closes the running app before the uninstall</li>
-              <li data-t="t28">Off by default – turn it on in Settings</li>
-            </ul>
           </div>
-          <div class="cleanup" role="img" aria-label="Sample dialog with leftovers after uninstalling OBS Studio: folders, a shortcut and registry keys to remove">
+        </article>
+
+        <!-- Menší funkce s ukázkou z aplikace -->
+        <div class="demos">
+          <article class="demo" id="pokrocila-odinstalace">
+            <div class="demo__copy">
+              <h2 data-t="t136">Uninstall without leftovers</h2>
+              <p data-t="t137">Uninstallers often leave files and registry keys behind. HubGet finds them and offers to delete them. With install tracking on, it also knows about things it couldn’t recognize by name.</p>
+              <ul class="ticks">
+                <li data-t="t138">Files go to the Recycle Bin, registry keys to a backup</li>
+                <li data-t="t139">It never deletes anything that belongs to another app</li>
+                <li data-t="t140">Off by default, you turn it on in Settings</li>
+              </ul>
+            </div>
+            <div class="cleanup" role="img" aria-label="Sample dialog with leftovers after uninstalling OBS Studio: folders, a shortcut and registry keys to remove">
             <p class="cleanup__title" data-t="t29">OBS Studio – leftovers after uninstall</p>
             <p class="cleanup__group" data-t="t30">Files and folders</p>
             <ul class="cleanup__list">
@@ -176,48 +174,44 @@
               <span class="cleanup__btn cleanup__btn--danger" data-t="t44">Delete 5 items (22.1 MB)</span>
             </div>
           </div>
-        </div>
-
-        <!-- Funkce 5: po spuštění (ukázka sekce v HTML) -->
-        <div class="feature reveal" id="po-spusteni">
-          <div class="feature__copy">
-            <h3 data-t="t45">Startup apps</h3>
-            <p data-t="t46">What starts as soon as you sign in to Windows? HubGet shows programs from the registry, the Startup folder, Task Scheduler and Store apps in one place – with their name, publisher and icon.</p>
-            <ul class="ticks">
-              <li data-t="t47">Enable and disable in one click, just like in Task Manager</li>
-              <li data-t="t48">Startup impact: high, medium, low – from Windows’ own measurement</li>
-              <li data-t="t49">Remove for good, with a backup – including leftovers of uninstalled programs</li>
-            </ul>
-          </div>
-          <div class="cleanup" role="img" aria-label="Sample Startup apps section: programs that start at sign-in with their startup impact and switches">
+          </article>
+          <article class="demo" id="po-spusteni">
+            <div class="demo__copy">
+              <h2 data-t="t141">What starts with Windows</h2>
+              <p data-t="t142">Programs from the registry, the Startup folder, Task Scheduler and the Store, all in one place.</p>
+              <ul class="ticks">
+                <li data-t="t143">Turn them off in one click, like in Task Manager</li>
+                <li data-t="t144">See how each one affects startup speed, as measured by Windows</li>
+                <li data-t="t145">Remove leftovers of uninstalled programs, with a backup</li>
+              </ul>
+            </div>
+            <div class="cleanup" role="img" aria-label="Sample Startup apps section: programs that start at sign-in with their startup impact and switches">
             <p class="cleanup__title" data-t="t50">Startup apps</p>
             <div class="startup__stats">
               <span class="startup__stat" data-t="t51"><b>4 / 5</b>enabled</span>
               <span class="startup__stat" data-t="t52"><b>1</b>with high impact</span>
             </div>
             <ul class="cleanup__list">
-              <li><span class="startup__icon" data-t="t53">D</span><span class="startup__name"><b data-t="t54">Discord</b><small data-t="t55">Registry (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">High</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t57">S</span><span class="startup__name"><b data-t="t58">Spotify</b><small data-t="t59">Store app</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Medium</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t61">O</span><span class="startup__name"><b data-t="t62">Microsoft OneDrive</b><small data-t="t63">Task Scheduler</small></span><span class="startup__impact startup__impact--low" data-t="t64">Low</span><span class="startup__switch startup__switch--on"></span></li>
-              <li><span class="startup__icon" data-t="t65">B</span><span class="startup__name"><b data-t="t66">Bitwarden</b><small data-t="t67">Startup folder</small></span><span class="startup__impact startup__impact--low" data-t="t68">Low</span><span class="startup__switch startup__switch--on"></span></li>
-              <li class="startup__off"><span class="startup__icon" data-t="t69">A</span><span class="startup__name"><b data-t="t70">Adobe Acrobat Update</b><small data-t="t71">Task Scheduler</small></span><span class="startup__admin cleanup__admin" title="Requires administrator rights"></span><span class="startup__impact startup__impact--none" data-t="t72">None</span><span class="startup__switch"></span></li>
+              <li><img class="startup__icon" src="../img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy" data-t="i7"><span class="startup__name"><b data-t="t146">Discord</b><small data-t="t55">Registry (Run)</small></span><span class="startup__impact startup__impact--high" data-t="t56">High</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="../img/apps/zoom-zoom.webp" alt="" width="128" height="128" loading="lazy" data-t="i8"><span class="startup__name"><b data-t="t147">Zoom</b><small data-t="t59">Store app</small></span><span class="startup__impact startup__impact--medium" data-t="t60">Medium</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="../img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy" data-t="i9"><span class="startup__name"><b data-t="t148">Steam</b><small data-t="t63">Task Scheduler</small></span><span class="startup__impact startup__impact--low" data-t="t64">Low</span><span class="startup__switch startup__switch--on"></span></li>
+              <li><img class="startup__icon" src="../img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" loading="lazy" data-t="i10"><span class="startup__name"><b data-t="t149">Bitwarden</b><small data-t="t67">Startup folder</small></span><span class="startup__impact startup__impact--low" data-t="t68">Low</span><span class="startup__switch startup__switch--on"></span></li>
+              <li class="startup__off"><img class="startup__icon" src="../img/apps/slacktechnologies-slack.webp" alt="" width="128" height="128" loading="lazy" data-t="i11"><span class="startup__name"><b data-t="t150">Slack</b><small data-t="t71">Task Scheduler</small></span><span class="startup__admin cleanup__admin" title="Requires administrator rights"></span><span class="startup__impact startup__impact--none" data-t="t72">None</span><span class="startup__switch"></span></li>
             </ul>
             <p class="cleanup__note" data-t="t73">A disabled program won’t start but stays in the list.</p>
           </div>
-        </div>
-
-        <!-- Funkce 6: hodnocení a recenze (ukázka sekce v HTML) -->
-        <div class="feature feature--flip reveal" id="hodnoceni">
-          <div class="feature__copy">
-            <h3 data-t="t74">Ratings and reviews</h3>
-            <p data-t="t75">Before you install an app, see how others rate it. Every app shows its star average, the rating breakdown and the most helpful reviews – sign in with GitHub to add your own.</p>
-            <ul class="ticks">
-              <li data-t="t76">Stars and reviews under the name from your GitHub account</li>
-              <li data-t="t77">Edit or delete your own review any time, report inappropriate ones</li>
-              <li data-t="t78">Signing in is optional – everything else works without an account</li>
-            </ul>
-          </div>
-          <div class="cleanup rating" role="img" aria-label="Preview of ratings and reviews on an app page: a 4.7 average from 1,284 ratings, the star breakdown, a review and your own rating">
+          </article>
+          <article class="demo" id="hodnoceni">
+            <div class="demo__copy">
+              <h2 data-t="t151">Ratings and reviews</h2>
+              <p data-t="t152">See how others rate an app before you install it. Sign in with GitHub to add a review of your own.</p>
+              <ul class="ticks">
+                <li data-t="t153">Edit or delete your review whenever you like</li>
+                <li data-t="t154">Report a review that doesn’t belong</li>
+                <li data-t="t155">Everything else works without an account</li>
+              </ul>
+            </div>
+            <div class="cleanup rating" role="img" aria-label="Preview of ratings and reviews on an app page: a 4.7 average from 1,284 ratings, the star breakdown, a review and your own rating">
             <p class="cleanup__title" data-t="t79">Ratings and reviews</p>
             <div class="rating__summary">
               <div class="rating__score"><b data-t="t80">4.7</b><span data-t="t81">1,284 ratings</span></div>
@@ -240,47 +234,18 @@
               <span class="cleanup__btn" data-t="t92">Write a review</span>
             </div>
           </div>
-        </div>
-
-        <!-- Mřížka menších funkcí -->
-        <div class="grid">
-          <article class="card mini reveal">
-            <h3 data-t="t93">Install options</h3>
-            <p data-t="t94">As administrator, interactively, a specific (even older) version, architecture, scope, custom arguments – or just download the installer.</p>
           </article>
-          <article class="card mini reveal">
-            <h3 data-t="t95">Bundles and profiles</h3>
-            <p data-t="t96">Build your own shareable bundle of apps – a new PC set up in five minutes. Your profile with its settings as JSON or a readable HTML page, a WinGet export, favorites.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t97">Modern frameless window</h3>
-            <p data-t="t98">A custom Windows 11-style title bar, smooth animations and instant page transitions. Light and dark theme that follows Windows. A welcome tour shows you around on first launch.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t99">History and maintenance</h3>
-            <p data-t="t100">Operation history and logs, clearing package manager caches. In seven languages: English, Czech, German, Spanish, French, Portuguese and Chinese.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t101">Screenshots from the community</h3>
-            <p data-t="t102">Signed-in users add current screenshots to apps. HubGet downscales them to WebP without metadata, and everyone sees them once approved. Anything inappropriate can be reported.</p>
-          </article>
-          <article class="card mini reveal">
-            <h3 data-t="t103">Sync between computers</h3>
-            <p data-t="t104">Favorites, your package bundle and preferences on all your computers. Signing in is optional – everything else works without an account.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ TRAY ============ -->
-    <section class="section section--alt" id="na-pozadi">
-      <div class="wrap feature feature--flip reveal">
-        <div class="feature__copy">
-          <p class="eyebrow" data-t="t105">Runs in the background</p>
-          <h2 data-t="t106">Close the window. Installs keep going.</h2>
-          <p data-t="t107">Closing the window tucks HubGet away into the notification area next to the clock, where running installs finish quietly. The transparent monochrome icon adapts to light and dark taskbars, and its tooltip shows how many updates are available.</p>
-        </div>
-        <div class="tray" aria-label="Notification area menu preview">
+          <article class="demo" id="na-pozadi">
+            <div class="demo__copy">
+              <h2 data-t="t156">Close the window. Installs carry on.</h2>
+              <p data-t="t157">HubGet tucks itself next to the clock and finishes the job. The icon’s tooltip shows how many updates are available.</p>
+            </div>
+            <div class="tray" role="img" aria-label="Example: the HubGet menu next to the clock and a Windows notification about a finished install">
+          <svg class="symbols" viewBox="0 0 720 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="plocha-0"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></g><g id="plocha-1"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></g><g id="plocha-2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g><g id="plocha-3"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></g><g id="plocha-4"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></g><g id="plocha-5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></defs><use href="#plocha-4" transform="translate(62 48) rotate(8) scale(2.02) translate(-12 -12)"/><use href="#plocha-0" transform="translate(139 32) rotate(-22) scale(2.14) translate(-12 -12)"/><use href="#plocha-0" transform="translate(252 52) rotate(4) scale(2.19) translate(-12 -12)"/><use href="#plocha-4" transform="translate(355 59) rotate(17) scale(2.11) translate(-12 -12)"/><use href="#plocha-2" transform="translate(450 40) rotate(12) scale(2.97) translate(-12 -12)"/><use href="#plocha-0" transform="translate(583 47) rotate(-12) scale(2.66) translate(-12 -12)"/><use href="#plocha-1" transform="translate(657 69) rotate(-9) scale(2.28) translate(-12 -12)"/><use href="#plocha-5" transform="translate(41 150) rotate(-13) scale(2.20) translate(-12 -12)"/><use href="#plocha-0" transform="translate(161 153) rotate(-13) scale(2.76) translate(-12 -12)"/><use href="#plocha-0" transform="translate(284 181) rotate(4) scale(2.67) translate(-12 -12)"/><use href="#plocha-5" transform="translate(351 148) rotate(-11) scale(2.74) translate(-12 -12)"/><use href="#plocha-2" transform="translate(472 180) rotate(-24) scale(2.57) translate(-12 -12)"/><use href="#plocha-3" transform="translate(584 175) rotate(-13) scale(2.19) translate(-12 -12)"/><use href="#plocha-5" transform="translate(682 143) rotate(-20) scale(2.30) translate(-12 -12)"/><use href="#plocha-3" transform="translate(30 288) rotate(-1) scale(2.00) translate(-12 -12)"/><use href="#plocha-0" transform="translate(159 265) rotate(-18) scale(2.79) translate(-12 -12)"/><use href="#plocha-2" transform="translate(271 277) rotate(-9) scale(2.20) translate(-12 -12)"/><use href="#plocha-4" transform="translate(390 248) rotate(0) scale(2.91) translate(-12 -12)"/><use href="#plocha-3" transform="translate(492 260) rotate(19) scale(2.63) translate(-12 -12)"/><use href="#plocha-1" transform="translate(549 288) rotate(21) scale(2.30) translate(-12 -12)"/><use href="#plocha-5" transform="translate(642 280) rotate(-23) scale(2.75) translate(-12 -12)"/><use href="#plocha-5" transform="translate(45 354) rotate(1) scale(2.52) translate(-12 -12)"/><use href="#plocha-3" transform="translate(149 370) rotate(-18) scale(2.49) translate(-12 -12)"/><use href="#plocha-4" transform="translate(270 391) rotate(-10) scale(2.85) translate(-12 -12)"/><use href="#plocha-5" transform="translate(335 386) rotate(11) scale(2.47) translate(-12 -12)"/><use href="#plocha-2" transform="translate(440 389) rotate(-20) scale(2.45) translate(-12 -12)"/><use href="#plocha-1" transform="translate(583 366) rotate(-11) scale(2.45) translate(-12 -12)"/><use href="#plocha-1" transform="translate(642 346) rotate(-15) scale(1.85) translate(-12 -12)"/></svg>
+          <div class="tray__toast">
+            <img src="../img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy" data-t="i12">
+            <span><b data-t="t175">Blender</b><small data-t="t176">Installed via WinGet</small></span>
+          </div>
           <ul class="tray__menu">
             <li data-t="t108">Browse packages</li>
             <li data-t="t109">Available updates</li>
@@ -297,6 +262,71 @@
             <span class="tray__clock" data-t="t113">2:32 PM<br>10/22/2026</span>
           </div>
         </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DALŠÍ FUNKCE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <h2 data-t="t158">And there’s more</h2>
+        <div class="extras">
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span>
+            <div>
+              <h3 data-t="t159">Install options</h3>
+              <p data-t="t160">Older versions, architecture, scope and custom parameters. Or just download the installer.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
+            <div>
+              <h3 data-t="t161">Bundles and profiles</h3>
+              <p data-t="t162">Save your own set of apps, share it and install it all at once on a new PC.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg></span>
+            <div>
+              <h3 data-t="t163">Looks like Windows 11</h3>
+              <p data-t="t164">Light and dark themes that follow the system, and smooth transitions between pages.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span>
+            <div>
+              <h3 data-t="t165">Seven languages</h3>
+              <p data-t="t166">Czech, English, German, Spanish, French, Portuguese and Chinese.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+            <div>
+              <h3 data-t="t167">Community screenshots</h3>
+              <p data-t="t168">Signed-in users add up-to-date screenshots. Each one is approved before it’s published.</p>
+            </div>
+          </article>
+          <article class="extra">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+            <div>
+              <h3 data-t="t169">The same on every PC</h3>
+              <p data-t="t170">Favorites, bundles and preferences sync when you sign in.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t171">Try it yourself</h2>
+        <p class="lead" data-t="t172">Free, no account and no ads.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t173">Download HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="faq.html" data-t="t174">FAQ</a>
+        </div>
       </div>
     </section>
   </main>
@@ -308,14 +338,26 @@
         <p data-t="s12">The app store for Windows. Open source, MIT license.</p>
       </div>
       <nav class="footer__links" aria-label="Links">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="changelog.html" data-t="s5">What’s new</a>
-        <a href="compare.html" data-t="s6">Compare</a>
-        <a data-link="releases" href="#" data-t="s14">All releases</a>
-        <a href="contact.html" data-t="s9">Contact</a>
-        <a href="privacy.html" data-t="s15">Privacy</a>
-        <a href="code-signing.html" data-t="s16">Code signing</a>
-        <a href="../funkce.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a>
+        <ul>
+          <li><a href="features.html" aria-current="page" data-t="s3">Features</a></li>
+          <li><a href="package-managers.html" data-t="s4">Package managers</a></li>
+          <li><a href="compare.html" data-t="s6">Compare</a></li>
+        </ul>
+        <ul>
+          <li><a href="changelog.html" data-t="s5">What’s new</a></li>
+          <li><a href="roadmap.html" data-t="s7">Roadmap</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">All releases</a></li>
+        </ul>
+        <ul>
+          <li><a href="faq.html" data-t="s8">FAQ</a></li>
+          <li><a href="contact.html" data-t="s9">Contact</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="privacy.html" data-t="s15">Privacy</a></li>
+          <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
+          <li><a href="../funkce.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

@@ -6,7 +6,11 @@
     "ogDescription": "Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too."
   },
   "texty": {
-    "t1": "Roadmap",
-    "t2": "Where HubGet is heading next."
+    "t2": "Where HubGet is heading next.",
+    "t3": "Already here",
+    "t4": "Missing something?",
+    "t5": "Tell us what HubGet should do.",
+    "t6": "Send an idea",
+    "t7": "What’s new"
   }
 }

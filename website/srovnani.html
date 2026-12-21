@@ -8,8 +8,8 @@
   <title>Srovnání – HubGet</title>
   <meta name="description" content="Hledáte, čím instalovat aplikace ve Windows? Podívejte se, v čem se HubGet liší od jiných nástrojů – včetně toho, v čem jsou lepší ony.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Srovnání – HubGet">
   <meta property="og:description" content="Hledáte, čím instalovat aplikace ve Windows? Podívejte se, v čem se HubGet liší od jiných nástrojů – včetně toho, v čem jsou lepší ony.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/compare.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -78,49 +78,174 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Srovnání</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Jak si HubGet stojí vedle alternativ.</h1>
           <p class="lead" data-t="t3">Hledáte, čím instalovat aplikace ve Windows? Podívejte se, v&nbsp;čem se HubGet liší od jiných nástrojů – včetně toho, v&nbsp;čem jsou lepší ony.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ SROVNÁNÍ ============ -->
-    <!-- Další srovnání stačí přidat jako další <article class="card compare-card"> do .compare-grid -->
+    <!-- ============ NÁSTROJE ============ -->
+    <!-- Další srovnání: přidat kartu .rival a sloupec do tabulky .glance -->
     <section class="section" id="srovnani">
       <div class="wrap">
-        <div class="compare-grid">
-          <article class="card compare-card reveal">
-            <p class="compare-card__title" data-t="t4"><span class="vs">vs</span> Ninite</p>
-            <p data-t="t5">Ninite zpopularizoval instalaci více aplikací najednou. Nabízí ale zhruba 150 vybraných aplikací a&nbsp;bez placené verze je neumí odinstalovat. HubGet má v&nbsp;katalogu přes 25&nbsp;000 aplikací a&nbsp;spravuje je od instalace až po odinstalaci.</p>
-            <ul class="ticks">
-              <li data-t="t6">25&nbsp;000+ aplikací místo zhruba 150</li>
-              <li data-t="t7">Aktualizace a&nbsp;odinstalace přímo v&nbsp;aplikaci</li>
-              <li data-t="t8">Zdarma a&nbsp;open source, i&nbsp;pro firmy</li>
-            </ul>
-            <a class="compare-card__link" href="srovnani-ninite.html" data-t="t9">Přečtěte si celé srovnání <span aria-hidden="true">→</span></a>
+        <div class="rivals">
+          <article class="rival panel--teal">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><span class="frame__url" data-t="t89">ninite.com</span><i></i></div>
+              <div class="frame__body">
+                <ul class="pick">
+                  <li class="is-on" data-t="t142"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy">Firefox</li>
+                  <li data-t="t143"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy">Discord</li>
+                  <li class="is-on" data-t="t144"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy">VLC</li>
+                  <li data-t="t145"><img src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" loading="lazy">Zoom</li>
+                  <li class="is-on" data-t="t146"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy">7-Zip</li>
+                  <li data-t="t147"><img src="img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy">Steam</li>
+                </ul>
+                <span class="frame__btn" data-t="t148">Získat instalátor</span>
+              </div>
+            </div>
+            <h2 data-t="t21">Ninite</h2>
+            <p data-t="t149">Nainstaluje vybrané aplikace jedním instalátorem.</p>
+            <p class="rival__us" data-t="t150">HubGet má místo 190 aplikací přes 25&nbsp;000 a&nbsp;umí je i&nbsp;odinstalovat.</p>
+            <a class="btn btn--ghost" href="srovnani-ninite.html" aria-label="Celé srovnání: HubGet proti Ninite" data-t="t23">Celé srovnání</a>
           </article>
-          <article class="card compare-card reveal">
-            <p class="compare-card__title" data-t="t10"><span class="vs">vs</span> UniGetUI</p>
-            <p data-t="t11">UniGetUI je vyspělá desktopová aplikace pro správu balíčků z&nbsp;mnoha správců najednou. HubGet jde jinou cestou: místo seznamu balíčků nabízí obchod s&nbsp;aplikacemi, ve kterém objevujete, porovnáváte a&nbsp;instalujete jako v&nbsp;App Storu.</p>
-            <ul class="ticks">
-              <li data-t="t12">Domovská stránka Dnes, kolekce a&nbsp;žebříčky</li>
-              <li data-t="t13">Jedna aplikace = jedna karta se všemi zdroji</li>
-              <li data-t="t14">Režim Běžný uživatel bez knihoven a&nbsp;nástrojů</li>
-            </ul>
-            <a class="compare-card__link" href="srovnani-unigetui.html" data-t="t15">Přečtěte si celé srovnání <span aria-hidden="true">→</span></a>
+          <article class="rival panel--violet">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><b data-t="t102">UniGetUI</b><i></i></div>
+              <div class="frame__body">
+                <ul class="pkgs">
+                  <li class="pkgs__head"><b data-t="t151">Balíček</b><span data-t="t152">Zdroj</span></li>
+                  <li class="is-on"><b data-t="t153">VLC media player</b><span data-t="t154">WinGet</span></li>
+                  <li><b data-t="t155">vlc</b><span data-t="t156">Chocolatey</span></li>
+                  <li><b data-t="t157">vlc</b><span data-t="t158">Scoop</span></li>
+                  <li><b data-t="t159">typescript</b><span data-t="t160">npm</span></li>
+                </ul>
+              </div>
+            </div>
+            <h2 data-t="t24">UniGetUI</h2>
+            <p data-t="t161">Spravuje balíčky ze 13 zdrojů v&nbsp;jednom seznamu.</p>
+            <p class="rival__us" data-t="t162">HubGet je místo seznamu obchod, ve kterém aplikace objevujete.</p>
+            <a class="btn btn--ghost" href="srovnani-unigetui.html" aria-label="Celé srovnání: HubGet proti UniGetUI" data-t="t26">Celé srovnání</a>
           </article>
-          <article class="card compare-card reveal">
-            <p class="compare-card__title" data-t="t16"><span class="vs">vs</span> Winstall.app</p>
-            <p data-t="t17">Winstall.app je webová stránka, na které vyberete aplikace z&nbsp;WinGetu a&nbsp;necháte si vygenerovat příkaz pro terminál. HubGet aplikace z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu rovnou nainstaluje, aktualizuje i&nbsp;odinstaluje.</p>
-            <ul class="ticks">
-              <li data-t="t18">Instalace, aktualizace i&nbsp;odinstalace přímo v&nbsp;aplikaci</li>
-              <li data-t="t19">Tři zdroje v&nbsp;jednom katalogu</li>
-              <li data-t="t20">Záložní zdroj, když odkaz ve WinGetu nefunguje</li>
-            </ul>
-            <a class="compare-card__link" href="srovnani-winstall.html" data-t="t21">Přečtěte si celé srovnání <span aria-hidden="true">→</span></a>
+          <article class="rival panel--pink">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><span class="frame__url" data-t="t118">winstall.app</span><i></i></div>
+              <div class="frame__body">
+                <div class="chosen"><span data-t="t163"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy">VLC</span><span data-t="t164"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy">7-Zip</span></div>
+                <pre class="frame__code" data-t="t165">winget install --id=VideoLAN.VLC
+winget install --id=7zip.7zip</pre>
+                <span class="frame__btn" data-t="t166">Stáhnout instalátor</span>
+              </div>
+            </div>
+            <h2 data-t="t27">Winstall.app</h2>
+            <p data-t="t167">Z&nbsp;aplikací, které vyberete na webu, udělá instalátor nebo příkaz.</p>
+            <p class="rival__us" data-t="t168">HubGet vaše aplikace navíc hlídá, aktualizuje a&nbsp;odinstaluje.</p>
+            <a class="btn btn--ghost" href="srovnani-winstall.html" aria-label="Celé srovnání: HubGet proti Winstall.app" data-t="t29">Celé srovnání</a>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TABULKA NA JEDEN POHLED ============ -->
+    <section class="section" id="prehled">
+      <div class="wrap">
+        <h2 data-t="t30">Rychlý přehled</h2>
+        <div class="glance">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-t="t31">Funkce</th>
+                <th scope="col" data-t="t32"><img src="assets/unibox-mark.svg" alt="" width="40" height="40">HubGet</th>
+                <th scope="col"><a href="srovnani-ninite.html" data-t="t33">Ninite</a></th>
+                <th scope="col"><a href="srovnani-unigetui.html" data-t="t34">UniGetUI</a></th>
+                <th scope="col"><a href="srovnani-winstall.html" data-t="t35">Winstall</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-t="t36">Nabídka aplikací</th>
+                <td data-t="t126">Přes 25&nbsp;000</td>
+                <td data-t="t127">Zhruba 190</td>
+                <td data-t="t128">13 správců balíčků</td>
+                <td data-t="t129">Přes 16&nbsp;000</td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t41">Instalace jedním kliknutím</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t130">Ano</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t131">Ano</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t132">Ano</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t133">Ano</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t46">Aktualizace aplikací</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t134">Ano</span></span></td>
+                <td><span class="mark mark--part"><span class="sr-only" data-t="t135">Částečně</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t136">Ano</span></span></td>
+                <td><span class="mark mark--part"><span class="sr-only" data-t="t137">Částečně</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t51">Automatické aktualizace</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t52">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t53">Ne</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t54">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t55">Ne</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t56">Odinstalace</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t57">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t58">Ne</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t59">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t60">Ne</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t61">Úklid zbytků po odinstalaci</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t62">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t63">Ne</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t64">Ne</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t65">Ne</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t66">Hodnocení a&nbsp;recenze</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t67">Ano</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t68">Ne</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t69">Ne</span></span></td>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t70">Ne</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t71">Funguje bez instalace programu</th>
+                <td><span class="mark mark--no"><span class="sr-only" data-t="t138">Ne</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t139">Ano</span></span></td>
+                <td><span class="mark mark--part"><span class="sr-only" data-t="t140">Částečně</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t141">Ano</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-t="t76">Zdarma i&nbsp;pro firmy</th>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t77">Ano</span></span></td>
+                <td><span class="mark mark--part"><span class="sr-only" data-t="t78">Částečně</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t79">Ano</span></span></td>
+                <td><span class="mark mark--yes"><span class="sr-only" data-t="t80">Ano</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cmp-legend">
+          <span data-t="t81"><span class="mark mark--yes"></span>Umí</span>
+          <span data-t="t82"><span class="mark mark--part"></span>Částečně</span>
+          <span data-t="t83"><span class="mark mark--no"></span>Neumí</span>
+          <span data-t="t84">Údaje platí pro bezplatné verze ke dni 21. 12. 2026.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t85">Vyzkoušejte HubGet</h2>
+        <p class="lead" data-t="t86">Zdarma, bez účtu a&nbsp;bez reklam.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t87">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="funkce.html" data-t="t88">Všechny funkce</a>
         </div>
       </div>
     </section>
@@ -133,14 +258,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="#srovnani" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/compare.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" aria-current="page" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/compare.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

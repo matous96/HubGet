@@ -699,7 +699,7 @@ Texty webu se upravují ve formulářích v prohlížeči přes
 Texty jsou prosté s malým Markdownem: `**tučně**` a `[odkaz](adresa)` – adresa
 `@github` nebo `@releases` vede na repozitář / všechna vydání (`LINKS` ve
 `website/main.js`). Nezlomitelné mezery za jednopísmennými předložkami a spojkami
-doplní generátor sám. Karty „V kostce“ jsou u vydání (pole V kostce), čipy verzí,
+doplní generátor sám. Karty pod číslem řady jsou u vydání (pole Hlavní novinky, ikony v `scripts/website-icons.mjs`), čipy verzí,
 aktuální verze a počet aktualizací (číslem i slovy) se spočítají. Chybí-li anglický
 text, anglická stránka ukáže český; vadný záznam se přeskočí s upozorněním u běhu.
 
@@ -743,8 +743,12 @@ webu není cizí skript, atribut `on…` či `style`, vložený rám, přesměro
 i jeho znění ve `website-security.mjs` (prohlížeč pouští jen skripty se známým otiskem).
 Konkrétní útoky zkouší `scripts/website-security.test.mjs` (`pnpm test`).
 
-Web je rozdělený do podstránek podle horní navigace – domovská stránka nese jen úvod,
-novinky, pilíře, rozcestník, „Zdarma“ a stažení:
+Web je rozdělený do podstránek podle horní navigace – domovská stránka nese úvod, hotové
+sady, výběr „Nový počítač?“, ukázku obrazovek, tři důvody, novinky a stažení. Sady i výběr
+otevřou v HubGetu hromadnou instalaci (`unibox://import`). Aplikace jsou v `index.html`
+a `en/index.html` (`data-apps`, `data-app` = id v katalogu, ikona v `img/apps/`).
+
+Podstránky:
 
 | Česky | Anglicky | Obsah |
 |---|---|---|
@@ -983,7 +987,9 @@ Postup:
 7. Vydání: `node scripts/bump-version.mjs`, commit, `git tag v<verze>` a `git push --tags`
    → workflow sestaví → dvakrát schválit v SignPathu → zkontrolovat koncept vydání
    na GitHubu a zveřejnit. Na webu pak změnit text „Instalátor zatím není digitálně
-   podepsaný“.
+   podepsaný“, na stránkách Podpis kódu (`podpis-kodu.html`,
+   `en/code-signing.html`) odstranit „Zatím čekáme na certifikát“ a „Platí od první podepsané verze“
+   a v `website/content/co-chystame.json` označit kroky podpisu za hotové.
 
 Místní `pnpm release` funguje dál (bez podpisu nebo s vlastním certifikátem).
 

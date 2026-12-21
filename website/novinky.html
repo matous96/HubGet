@@ -8,8 +8,8 @@
   <title>Novinky – HubGet</title>
   <meta name="description" content="Historie změn HubGetu od první veřejné verze 0.1.0: co je nového v každé verzi, co jsme vylepšili a opravili a co chystáme dál.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Novinky – HubGet">
   <meta property="og:description" content="Co je nového v HubGetu – historie změn od verze 0.1.0.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/changelog.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -78,10 +78,46 @@
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
       <div class="wrap">
-        <div class="page-head__inner reveal">
-          <p class="eyebrow" data-t="t1">Novinky</p>
+        <div class="page-head__inner">
           <h1 data-t="t2">Co je nového v&nbsp;HubGetu</h1>
-          <p class="lead" data-t="t3">Co přinesly jednotlivé řady verzí HubGetu, nejnovější nahoře. Od první veřejné verze 0.1.0 z&nbsp;21.&nbsp;10. vyšlo <!--obsah:updates-words-->třiatřicet<!--/obsah:updates-words--> aktualizací.</p>
+          <p class="lead" data-t="t19">Od října 2026 vyšlo už <!--obsah:updates-words-->třiatřicet<!--/obsah:updates-words--> aktualizací. Tady je, co přinesly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NEJNOVĚJŠÍ VERZE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <!--obsah:latest-->
+        <div class="latest">
+          <div class="latest__copy">
+            <img class="latest__box" src="assets/unibox-logo.svg" alt="" width="176" height="176">
+            <p class="latest__label">Nejnovější verze</p>
+            <h2>HubGet 0.3.7</h2>
+            <p><time datetime="2026-12-15">15. 12. 2026</time></p>
+            <a class="btn btn--primary btn--lg" href="index.html#stahnout">Stáhnout HubGet</a>
+            <p class="latest__hint">Už ho máte? Novou verzi vám nabídne sám.</p>
+          </div>
+          <div class="latest__news">
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Aktualizace s&nbsp;právy správce bez ptaní</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Hledání jako v&nbsp;obchodech</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Výběr redakce a&nbsp;stránka vývojáře</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Kamera, mikrofon a&nbsp;poloha</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Automatické uvolnění nepoužívaných aplikací</li>
+            </ul>
+            <a class="more" href="#v0-3-7">Zobrazit všech 8 změn</a>
+          </div>
+        </div>
+        <!--/obsah:latest-->
+      </div>
+    </section>
+
+    <!-- ============ VERZE ============ -->
+    <section class="section" id="historie">
+      <div class="wrap">
+        <div class="releases__head">
+          <h2 data-t="t20">Verze po verzi</h2>
           <nav class="versions-nav" aria-label="Přejít na verzi">
             <!--obsah:versions-->
             <a class="chip" href="#v0-3">0.3</a>
@@ -90,294 +126,682 @@
             <!--/obsah:versions-->
           </nav>
         </div>
-        <dl class="stats reveal">
-          <div><dt data-t="t4">Aktuální verze</dt><dd><!--obsah:version-->0.3.7<!--/obsah:version--></dd></div>
-          <div><dt data-t="t5">Aktualizací od verze 0.1.0</dt><dd><!--obsah:updates-->33<!--/obsah:updates--></dd></div>
-          <div><dt data-t="t6">Aplikací v&nbsp;katalogu</dt><dd data-t="t7">25&nbsp;100+</dd></div>
-          <div><dt data-t="t8">Správci naostro</dt><dd data-t="t9">WinGet · Chocolatey · Scoop + 8 pro vývojáře</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- ============ V KOSTCE ============ -->
-    <section class="section" id="v-kostce">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t10">V&nbsp;kostce</p>
-          <h2 data-t="t11">Největší novinky od verze 0.1.0</h2>
-        </div>
-        <div class="highlights">
-          <!--obsah:highlights-->
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Vše na jednom místě</h3>
-            <p>Katalog s&nbsp;více než 25 000 aplikacemi z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu – aplikace dostupná ve více zdrojích má jednu kartu.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Okno ve stylu Windows 11 a&nbsp;běh na pozadí</h3>
-            <p>Vlastní titulková lišta, ikona u&nbsp;hodin s&nbsp;rychlou nabídkou a&nbsp;instalace, které doběhnou i&nbsp;po zavření okna.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Správci pro vývojáře</h3>
-            <p>npm, Bun, pip, Cargo, vcpkg, .NET Tool a&nbsp;PowerShell – hledání, instalace, aktualizace i&nbsp;odinstalace v&nbsp;režimu Vývojář.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Aktualizace pod kontrolou</h3>
-            <p>Automatická kontrola i&nbsp;instalace v&nbsp;daný čas, minimální stáří verzí a&nbsp;výjimky pro baterii a&nbsp;měřené připojení.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Čistá odinstalace</h3>
-            <p>Pokročilá odinstalace najde zbytky na disku i&nbsp;v&nbsp;registru, se sledováním instalace smaže vše, co instalátor vytvořil.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.1</span>
-            <h3>Hodnocení, recenze a&nbsp;synchronizace</h3>
-            <p>Přihlášení přes GitHub: hvězdičky, recenze a&nbsp;snímky od komunity, oblíbené a&nbsp;sady na všech vašich počítačích.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.2</span>
-            <h3>Nový vzhled ikon</h3>
-            <p>Jednotné dlaždice jako na iOS a&nbsp;bannery i&nbsp;karty v&nbsp;barvě aplikace – ve světlém i&nbsp;tmavém tématu.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.2</span>
-            <h3>Vlastní vzhled aplikací</h3>
-            <p>Barva banneru a&nbsp;vlastní ikona u&nbsp;každé aplikace – jen pro vás a&nbsp;na všech vašich počítačích.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.2</span>
-            <h3>Hledání v&nbsp;Nastavení</h3>
-            <p>Ctrl+F najde jakoukoli volbu ze všech sekcí – i&nbsp;historii operací, která je nově v&nbsp;Nastavení.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.3</span>
-            <h3>Přehled počítače</h3>
-            <p>Co zabírá místo, co se zbytečně spouští s&nbsp;Windows, úklid mezipamětí a&nbsp;kontrola podpisů programů.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.3</span>
-            <h3>Hry ze všech obchodů</h3>
-            <p>Steam, Epic, EA, GOG, Ubisoft i&nbsp;Battle.net v&nbsp;jedné Knihovně.</p>
-          </article>
-          <article class="card highlight reveal">
-            <span class="highlight__ver">Verze 0.3</span>
-            <h3>Bezpečnostní aktualizace napřed</h3>
-            <p>Aktualizace, které opravují bezpečnostní chybu, jsou vidět první a&nbsp;nečekají.</p>
-          </article>
-          <!--/obsah:highlights-->
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ HISTORIE ZMĚN ============ -->
-    <section class="section section--alt" id="historie">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t12">Historie změn</p>
-          <h2 data-t="t13">Verze po verzi</h2>
-          <p class="section__lead" data-t="t14">Co je v&nbsp;každé verzi nového, co jsme vylepšili a&nbsp;co opravili.</p>
-        </div>
-
-        <div class="timeline">
+        <div class="releases">
           <!--obsah:releases-->
           <!-- 0.3 -->
           <article class="release" id="v0-3">
-            <div class="release__meta">
-              <span class="release__ver">0.3</span>
-              <time class="release__date" datetime="2026-12-15">15. 12. 2026</time>
-            </div>
-            <div class="card release__body">
+            <div class="release__panel panel--blue">
               <div class="release__head">
+                <p class="release__ver">0.3 <span class="badge">Nejnovější</span></p>
                 <h2>Přehled počítače, hry ze všech obchodů a&nbsp;bezpečnostní aktualizace napřed</h2>
-                <span class="badge badge--live">Nejnovější</span>
+                <p>Verze 0.3.0 až 0.3.7 (19. 11. – 15. 12. 2026).</p>
               </div>
-              <p class="release__lead">Verze 0.3.0 až 0.3.7 (19. 11. – 15. 12. 2026).</p>
-              <div class="changes changes--new">
-                <h3>Nové</h3>
-                <ul>
-                  <li><strong>Aktualizace s&nbsp;právy správce bez ptaní</strong> (0.3.7) – po jednom potvrzení je HubGet nainstaluje sám i&nbsp;na pozadí; jen aktualizace z&nbsp;oficiálního zdroje wingetu, výchozí vypnuto.</li>
-                  <li><strong>Hledání jako v&nbsp;obchodech</strong> (0.3.7) – návrhy aplikací při psaní, oprava překlepů a&nbsp;filtry podle kategorie, licence, hodnocení a&nbsp;ověřeného vydavatele.</li>
-                  <li><strong>Výběr redakce a&nbsp;stránka vývojáře</strong> (0.3.7) – doporučené aplikace s&nbsp;krátkým zdůvodněním a&nbsp;všechny aplikace stejného vydavatele na jednom místě; řazení recenzí a&nbsp;Moje recenze.</li>
-                  <li><strong>Kamera, mikrofon a&nbsp;poloha</strong> (0.3.7) – které aplikace je naposledy použily, v&nbsp;Přehledu počítače i&nbsp;v&nbsp;detailu aplikace.</li>
-                  <li><strong>Automatické uvolnění nepoužívaných aplikací</strong> (0.3.7) – po 3, 6 nebo 12 měsících, nastavení a&nbsp;data zůstanou; výchozí vypnuto.</li>
-                  <li><strong>Víc aktualizací najednou</strong> (0.3.6) – souběžně až 4 operace (výchozí 3); instalace MSI se samy vystřídají, Chocolatey a&nbsp;Scoop běží po jedné.</li>
-                  <li><strong>Aktualizace ze spánku</strong> (0.3.6) – Plánovač úloh Windows počítač v&nbsp;noci probudí, HubGet aktualizuje a&nbsp;zase ho uspí; na baterii ho nebudí.</li>
-                  <li><strong>Aplikace v&nbsp;češtině</strong> (0.3.6) – Firefox, Firefox ESR a&nbsp;Thunderbird se nainstalují rovnou v&nbsp;jazyce HubGetu.</li>
-                  <li><strong>Oznámení na telefon</strong> (0.3.6) – přes ntfy (open source, zdarma, bez účtu): chyby, dokončené a&nbsp;nalezené aktualizace.</li>
-                  <li><strong>Aktualizace Windows a&nbsp;nevyžádané programy</strong> v&nbsp;Přehledu počítače (0.3.6) – instalace aktualizací Windows jedním kliknutím; předinstalované zkušební antiviry, reklamní lišty a&nbsp;pochybné optimalizátory s&nbsp;odinstalací.</li>
-                  <li><strong>Rodičovský zámek</strong> (0.3.6) – instalace a&nbsp;odinstalace jen s&nbsp;PINem, schválené aplikace bez něj.</li>
-                  <li><strong>Aktualizovat jde každá aplikace</strong> (0.3.4) – programy a&nbsp;služby, které drží soubory aplikace (virtuální kamera, grafické doplňky, nástroje výrobce počítače), HubGet během aktualizace zavře a&nbsp;hlídá, aby se nespustily znovu.</li>
-                  <li><strong>Proč aktualizace selhala?</strong> (0.3.4) – průvodce najde příčinu a&nbsp;jedním kliknutím ji opraví; k&nbsp;tomu Zkusit neúspěšné znovu, Po dokončení uspat nebo vypnout a&nbsp;Dokončit při příštím přihlášení.</li>
-                  <li><strong>Aktualizace pod kontrolou</strong> (0.3.4) – pozastavení automatických aktualizací na 1–7 dní, velké verze jen ručně, přehled před Aktualizovat vše, stahování předem, kontrola po aktualizaci a&nbsp;limit rychlosti stahování.</li>
-                  <li><strong>Moje počítače</strong> (0.3.4) – Aktualizovat tam, Nainstalovat na jiný počítač a&nbsp;automatická instalace aplikací přidaných na ostatních počítačích; po přeinstalování Windows nabídka vrátit aplikace.</li>
-                  <li><strong>Nainstalovat později</strong> a&nbsp;<strong>Vyzkoušet na týden</strong> (0.3.4) – instalace v&nbsp;noci nebo ve zvolený čas; nespuštěnou aplikaci HubGet po týdnu nabídne odinstalovat.</li>
-                  <li><strong>Soukromí aplikací</strong> (0.3.4) – vypnutí telemetrie Firefoxu, Chromu, Edge, Brave, VS Code, Office, .NET a&nbsp;dalších jejich oficiálními zásadami.</li>
-                  <li><strong>Kontrola instalátoru Defenderem</strong> (0.3.4, od 0.3.5 volitelná) – stažený instalátor před spuštěním celý prověří Microsoft Defender; když něco najde, instalace se nespustí. Zapnout jde v&nbsp;Nastavení → Aktualizace balíčků.</li>
-                  <li><strong>Jako v&nbsp;App Storu</strong> (0.3.4) – průběh instalace zůstane vidět i&nbsp;při posunu detailu, stahování jde pozastavit a&nbsp;navázat, dřív nainstalované aplikace mají ikonu mráčku a&nbsp;aplikaci jde uvolnit (odinstalovat a&nbsp;nechat si nastavení).</li>
-                  <li><strong>Doporučeno pro vás</strong>, <strong>významné aktualizace</strong> a&nbsp;<strong>výzva k&nbsp;hodnocení</strong> na Domů (0.3.4).</li>
-                  <li><strong>Předběžné verze</strong> a&nbsp;<strong>podpora vývojářů</strong> (0.3.4) – Beta, Insiders či Nightly vedle stabilní verze a&nbsp;odkazy na GitHub Sponsors, Open Collective nebo Ko-fi u&nbsp;open-source aplikací.</li>
-                  <li><strong>Hry ze všech obchodů</strong> (0.3.2) – kromě Steamu ukáže Knihovna i&nbsp;hry z&nbsp;Epic Games, EA app, GOG Galaxy, Ubisoft Connect a&nbsp;Battle.net s&nbsp;ikonou, velikostí a&nbsp;spuštěním přes jejich obchod.</li>
-                  <li><strong>Kontrola podpisu instalátoru</strong> (0.3.2) – před instalací a&nbsp;aktualizací HubGet ověří digitální podpis staženého instalátoru; neplatný podpis nebo nový vydavatel instalaci zastaví a&nbsp;HubGet vysvětlí proč.</li>
-                  <li><strong>Opravit aplikaci</strong> (0.3.2) – oprava přes winget v&nbsp;nabídce nainstalované aplikace, pokud ji instalátor podporuje.</li>
-                  <li><strong>Převzít do správy</strong> (0.3.2) – aplikace nainstalované mimo HubGet, které jsou v&nbsp;katalogu, převezmete jedním kliknutím a&nbsp;HubGet pak hlídá jejich aktualizace.</li>
-                  <li><strong>Porovnat aplikace</strong> (0.3.2) – až čtyři aplikace vedle sebe: hodnocení, velikost, licence, poslední vydání a&nbsp;podporovaní správci.</li>
-                  <li><strong>Nově v&nbsp;katalogu</strong> (0.3.2) – aplikace, které do katalogu přibyly za posledních 7, 30 nebo 90 dní.</li>
-                  <li><strong>Nový počítač</strong> (0.3.2) – oblíbené aplikace po skupinách (prohlížeče, komunikace, multimédia, kancelář…) k&nbsp;zaškrtnutí a&nbsp;instalaci najednou.</li>
-                  <li><strong>Předinstalované aplikace a&nbsp;ovladače</strong> v&nbsp;Přehledu počítače (0.3.2) – úklid aplikací dodaných s&nbsp;Windows (dají se vrátit z&nbsp;Microsoft Store) a&nbsp;volitelné aktualizace ovladačů z&nbsp;Windows Update.</li>
-                  <li><strong>Komunita</strong> (0.3.2) – návrhy aplikací do katalogu s&nbsp;hlasováním, odpovědi vývojářů na recenze, statistiky instalací pro vývojáře a&nbsp;žebříček podle instalací v&nbsp;HubGetu za 30, 90 a&nbsp;365 dní (sdílení je dobrovolné).</li>
-                  <li><strong>Váš rok s&nbsp;HubGetem</strong> (0.3.2) – kolik jste toho nainstalovali a&nbsp;aktualizovali a&nbsp;kolik času vám to ušetřilo.</li>
-                  <li><strong>Bezpečnostní aktualizace napřed</strong> (0.3.1) – aktualizace, které opravují bezpečnostní chybu, mají červený štítek, jsou v&nbsp;seznamu první a&nbsp;nečekají na minimální stáří; u&nbsp;balíčků pro vývojáře volitelně známé zranitelnosti z&nbsp;OSV.dev.</li>
-                  <li><strong>Čím otevřu tento soubor?</strong> (0.3.1) – přetáhněte soubor do okna HubGetu nebo hledejte „.psd“ a&nbsp;HubGet nabídne aplikace, které ho otevřou.</li>
-                  <li><strong>Vyzkoušet ve Windows Sandboxu</strong> (0.3.1) – aplikace se nainstaluje do izolovaných Windows, která se po zavření zahodí.</li>
-                  <li><strong>Nastavení aplikací</strong> (0.3.1) – záloha před aktualizací (při vrácení se vrátí i&nbsp;nastavení) a&nbsp;přenos na nový počítač v&nbsp;souboru zašifrovaném heslem.</li>
-                  <li><strong>Offline balíček</strong> (0.3.1) – sada aplikací na USB s&nbsp;instalátory a&nbsp;skriptem install.cmd pro počítač bez internetu; export pro winget configure.</li>
-                  <li><strong>Stav Windows</strong> v&nbsp;Přehledu počítače (0.3.1) – konec podpory, čekající restart, místo na disku a&nbsp;body obnovení; open-source náhrady za uzavřené aplikace.</li>
-                  <li><strong>Pro firmy</strong> (0.3.1) – zásady skupiny (šablona ADMX, Intune): povolení správci a&nbsp;schválené aplikace, vynucené aktualizace, bez přihlášení.</li>
-                  <li><strong>Přehled počítače</strong> (v postranním panelu pod Knihovnou) – kolik aplikací máte a&nbsp;kolik zabírají, největší z&nbsp;nich, aplikace spouštěné s&nbsp;Windows, které nepoužíváte, úklid mezipamětí správců balíčků (WinGet, Chocolatey, Scoop, npm, pip) a&nbsp;kontrola digitálních podpisů programů.</li>
-                  <li><strong>Příkaz hubget v&nbsp;terminálu</strong> – hubget install, update, search, show a&nbsp;updates v&nbsp;příkazovém řádku i&nbsp;PowerShellu; průběh ukáže HubGet. Zapíná se v&nbsp;Nastavení → Desktopová aplikace.</li>
-                  <li><strong>Vrácení aktualizace</strong> – když nová verze nefunguje, jedním kliknutím zpět na tu předchozí; vadnou verzi pak automatické aktualizace přeskočí. Ze Starších verzí jde nainstalovat i&nbsp;verzi starší, než máte.</li>
-                  <li><strong>Nepoužívané aplikace</strong> – nová záložka v&nbsp;Nainstalovaných s&nbsp;aplikacemi, které jste 90 dní nespustili, i&nbsp;s&nbsp;hromadnou odinstalací.</li>
-                  <li><strong>Hlídání aplikací</strong> – zvonek v&nbsp;detailu aplikace: HubGet dá vědět, až vyjde nová verze nebo až aplikaci z&nbsp;webu výrobce půjde nainstalovat přes HubGet.</li>
-                  <li><strong>Moje počítače</strong> (Nastavení) – aplikace a&nbsp;čekající aktualizace všech vašich počítačů; co tu chybí, sem nainstalujete jedním kliknutím.</li>
-                  <li>Upozornění na programy <strong>bez bezpečnostních oprav</strong> (starší Python, Node.js, .NET, Java…) a&nbsp;na aplikace <strong>nainstalované dvakrát</strong>.</li>
-                  <li><strong>Win+Shift+H</strong> otevře HubGet odkudkoli s&nbsp;kurzorem ve vyhledávání a&nbsp;jednou týdně přijde <strong>souhrn</strong> aktualizací.</li>
+              <div class="release__cards">
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+                  <h3>Přehled počítače</h3>
+                  <p>Co zabírá místo, co se zbytečně spouští s&nbsp;Windows, úklid mezipamětí a&nbsp;kontrola podpisů programů.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span>
+                  <h3>Hry ze všech obchodů</h3>
+                  <p>Steam, Epic, EA, GOG, Ubisoft i&nbsp;Battle.net v&nbsp;jedné Knihovně.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                  <h3>Bezpečnostní aktualizace napřed</h3>
+                  <p>Aktualizace, které opravují bezpečnostní chybu, jsou vidět první a&nbsp;nečekají.</p>
+                </div>
+              </div>
+            </div>
+            <div class="changes">
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.7<time datetime="2026-12-15">15. 12. 2026</time></span>
+                  <span class="changes__names">Aktualizace s&nbsp;právy správce bez ptaní<i></i>Hledání jako v&nbsp;obchodech<i></i>Výběr redakce a&nbsp;stránka vývojáře</span>
+                  <span class="tag">8 změn</span>
+                </summary>
+                <ul id="v0-3-7">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aktualizace s&nbsp;právy správce bez ptaní</h4>
+                    <p>Po jednom potvrzení je HubGet nainstaluje sám i&nbsp;na pozadí; jen aktualizace z&nbsp;oficiálního zdroje wingetu, výchozí vypnuto.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Hledání jako v&nbsp;obchodech</h4>
+                    <p>Návrhy aplikací při psaní, oprava překlepů a&nbsp;filtry podle kategorie, licence, hodnocení a&nbsp;ověřeného vydavatele.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Výběr redakce a&nbsp;stránka vývojáře</h4>
+                    <p>Doporučené aplikace s&nbsp;krátkým zdůvodněním a&nbsp;všechny aplikace stejného vydavatele na jednom místě; řazení recenzí a&nbsp;Moje recenze.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Kamera, mikrofon a&nbsp;poloha</h4>
+                    <p>Které aplikace je naposledy použily, v&nbsp;Přehledu počítače i&nbsp;v&nbsp;detailu aplikace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Automatické uvolnění nepoužívaných aplikací</h4>
+                    <p>Po 3, 6 nebo 12 měsících, nastavení a&nbsp;data zůstanou; výchozí vypnuto.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Čistší rozhraní: míň pruhů a&nbsp;štítků, méně časté akce v&nbsp;nabídkách, boční panel podle výšky okna a&nbsp;větší rozhraní v&nbsp;maximalizovaném okně.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Lepší ochrana: přísnější kontrola toho, co se spouští s&nbsp;právy správce, ochrana proti podstrčeným knihovnám a&nbsp;varování před Aktualizovat vše, když se instalátor stahuje z&nbsp;jiného serveru.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>HubGet spuštěný z&nbsp;PowerShellu 7 nepřečetl digitální podpis instalátoru.</p>
+                  </li>
                 </ul>
-              </div>
-              <div class="changes changes--better">
-                <h3>Vylepšeno</h3>
-                <ul>
-                  <li>Čistší rozhraní: míň pruhů a&nbsp;štítků, méně časté akce v&nbsp;nabídkách, boční panel podle výšky okna a&nbsp;větší rozhraní v&nbsp;maximalizovaném okně (0.3.7).</li>
-                  <li>Lepší ochrana: přísnější kontrola toho, co se spouští s&nbsp;právy správce, ochrana proti podstrčeným knihovnám a&nbsp;varování před Aktualizovat vše, když se instalátor stahuje z&nbsp;jiného serveru (0.3.7).</li>
-                  <li>Rychlé akce na ikoně v&nbsp;hlavním panelu ukazují počet aktualizací a&nbsp;přibyly Nainstalované a&nbsp;Hledat; příkaz hubget search bez textu otevře hledání (0.3.4).</li>
-                  <li>Aplikace, které se aktualizují samy (Chrome, Firefox, Discord…), dostanou na vlastní aktualizaci 14 dní (bezpečnostní opravu 3 dny), než ji nabídne HubGet (0.3.2).</li>
-                  <li>Hledání rozumí i&nbsp;účelu – „střih videa“, „správce hesel“, „upravit pdf“ (0.3.2).</li>
-                  <li>Upozornění na opuštěné aplikace (archivovaný projekt nebo roky bez změn) a&nbsp;v&nbsp;Knihovně přehled Nedávno aktualizováno (0.3.2).</li>
-                  <li>Přístupnost: velikost textu (nebo podle Windows), omezení animací, podtržené odkazy, odkaz Přeskočit na obsah a&nbsp;lepší podpora vysokého kontrastu (0.3.2).</li>
-                  <li>Instalace ukazuje jedno procento za stahování i&nbsp;instalaci se zbývajícím časem; průběh je vidět i&nbsp;na ikoně v&nbsp;hlavním panelu a&nbsp;pravým tlačítkem na ní jsou rychlé akce (0.3.1).</li>
-                  <li>Oznámení Windows mají tlačítka Aktualizovat vše, Otevřít a&nbsp;Podrobnosti (0.3.1).</li>
-                  <li>U&nbsp;aktualizace přes víc verzí jsou poznámky ke všem vydáním, která přeskočí; instalace, na kterou by nestačilo místo na disku, se nespustí a&nbsp;HubGet poradí úklid (0.3.1).</li>
-                  <li>Volitelně spolehlivost verzí od komunity (verzi, kterou ostatní vracejí, automatické aktualizace počkají), diagnostika pro podporu a&nbsp;odznak „Nainstalovat přes HubGet“ pro vývojáře (0.3.1).</li>
-                  <li>Běžící aplikace se před aktualizací zavírají bez dialogu. Když se aplikace ptá na uložení práce (Word, grafické editory), HubGet počká, až ji zavřete.</li>
-                  <li>Automatické aktualizace se neinstalují během hry, filmu přes celou obrazovku ani prezentace a&nbsp;volitelně jen tehdy, když u&nbsp;počítače nepracujete.</li>
-                  <li>Před hromadnou aktualizací může HubGet vytvořit bod obnovení systému.</li>
-                  <li>Nainstalované jde řadit podle velikosti na disku a&nbsp;u&nbsp;dostupných aktualizací je vidět, co je nového.</li>
-                  <li>Ctrl+K kromě aplikací najde i&nbsp;akce a&nbsp;stránky – Aktualizovat vše, Protokoly, sekce Nastavení.</li>
-                  <li>U&nbsp;instalátoru v&nbsp;technických údajích je odkaz na kontrolu ve VirusTotalu.</li>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.6<time datetime="2026-12-09">9. 12. 2026</time></span>
+                  <span class="changes__names">Víc aktualizací najednou<i></i>Aktualizace ze spánku<i></i>Aplikace v&nbsp;češtině</span>
+                  <span class="tag">6 změn</span>
+                </summary>
+                <ul id="v0-3-6">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Víc aktualizací najednou</h4>
+                    <p>Souběžně až 4 operace (výchozí 3); instalace MSI se samy vystřídají, Chocolatey a&nbsp;Scoop běží po jedné.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aktualizace ze spánku</h4>
+                    <p>Plánovač úloh Windows počítač v&nbsp;noci probudí, HubGet aktualizuje a&nbsp;zase ho uspí; na baterii ho nebudí.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aplikace v&nbsp;češtině</h4>
+                    <p>Firefox, Firefox ESR a&nbsp;Thunderbird se nainstalují rovnou v&nbsp;jazyce HubGetu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Oznámení na telefon</h4>
+                    <p>Přes ntfy (open source, zdarma, bez účtu): chyby, dokončené a&nbsp;nalezené aktualizace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aktualizace Windows a&nbsp;nevyžádané programy v&nbsp;Přehledu počítače</h4>
+                    <p>Instalace aktualizací Windows jedním kliknutím; předinstalované zkušební antiviry, reklamní lišty a&nbsp;pochybné optimalizátory s&nbsp;odinstalací.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Rodičovský zámek</h4>
+                    <p>Instalace a&nbsp;odinstalace jen s&nbsp;PINem, schválené aplikace bez něj.</p>
+                  </li>
                 </ul>
-              </div>
-              <div class="changes changes--fix">
-                <h3>Opraveno</h3>
-                <ul>
-                  <li>HubGet spuštěný z&nbsp;PowerShellu 7 nepřečetl digitální podpis instalátoru (0.3.7).</li>
-                  <li>Kontrola instalátoru Defenderem zdržela instalaci velkých aplikací (třeba ChatGPT) i&nbsp;o&nbsp;několik minut – teď je výchozí vypnutá a&nbsp;zapnutou jde zrušit (0.3.5).</li>
-                  <li>Aktualizace OBS selhávala, když její soubory držel nástroj výrobce počítače nebo služba virtuální kamery – teď je HubGet zavře a&nbsp;aktualizaci dokončí (0.3.4).</li>
-                  <li>Aktualizace ChatGPT zůstala nedokončená, dokud aplikace běžela – teď ji HubGet dokončí hned (0.3.4).</li>
-                  <li>Aktualizace aplikací MSIX s&nbsp;vlastní službou Windows (nový ChatGPT s&nbsp;Codexem) končila chybou 0x80073D28 – teď se zopakuje s&nbsp;právy správce (0.3.3).</li>
-                  <li>Když soubory aplikace držel jiný program (virtuální kameru OBS třeba prohlížeč nebo videohovor), HubGet hlásil, že běží aplikace sama. Teď napíše, který program to je, a&nbsp;nabídne ho zavřít (0.3.3).</li>
-                  <li>V&nbsp;Nainstalovaných se aplikace ze Storu ukazovaly dvakrát.</li>
-                  <li>Některé ikony ve formátu ICO se nezobrazovaly.</li>
-                  <li>Tlačítko Zpět po hledání nevedlo na předchozí stránku.</li>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.5<time datetime="2026-11-24">24. 11. 2026</time></span>
+                  <span class="changes__names">Kontrola instalátoru Defenderem zdržela instalaci velkých aplikací</span>
+                  <span class="tag">1 změna</span>
+                </summary>
+                <ul id="v0-3-5">
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Kontrola instalátoru Defenderem zdržela instalaci velkých aplikací (třeba ChatGPT) i&nbsp;o&nbsp;několik minut – teď je výchozí vypnutá a&nbsp;zapnutou jde zrušit.</p>
+                  </li>
                 </ul>
-              </div>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.4<time datetime="2026-11-24">24. 11. 2026</time></span>
+                  <span class="changes__names">Aktualizovat jde každá aplikace<i></i>Proč aktualizace selhala?<i></i>Aktualizace pod kontrolou</span>
+                  <span class="tag">13 změn</span>
+                </summary>
+                <ul id="v0-3-4">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aktualizovat jde každá aplikace</h4>
+                    <p>Programy a&nbsp;služby, které drží soubory aplikace (virtuální kamera, grafické doplňky, nástroje výrobce počítače), HubGet během aktualizace zavře a&nbsp;hlídá, aby se nespustily znovu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Proč aktualizace selhala?</h4>
+                    <p>Průvodce najde příčinu a&nbsp;jedním kliknutím ji opraví; k&nbsp;tomu Zkusit neúspěšné znovu, Po dokončení uspat nebo vypnout a&nbsp;Dokončit při příštím přihlášení.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Aktualizace pod kontrolou</h4>
+                    <p>Pozastavení automatických aktualizací na 1–7 dní, velké verze jen ručně, přehled před Aktualizovat vše, stahování předem, kontrola po aktualizaci a&nbsp;limit rychlosti stahování.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Moje počítače</h4>
+                    <p>Aktualizovat tam, Nainstalovat na jiný počítač a&nbsp;automatická instalace aplikací přidaných na ostatních počítačích; po přeinstalování Windows nabídka vrátit aplikace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nainstalovat později a&nbsp;Vyzkoušet na týden</h4>
+                    <p>Instalace v&nbsp;noci nebo ve zvolený čas; nespuštěnou aplikaci HubGet po týdnu nabídne odinstalovat.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Soukromí aplikací</h4>
+                    <p>Vypnutí telemetrie Firefoxu, Chromu, Edge, Brave, VS Code, Office, .NET a&nbsp;dalších jejich oficiálními zásadami.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Kontrola instalátoru Defenderem (od 0.3.5 volitelná)</h4>
+                    <p>Stažený instalátor před spuštěním celý prověří Microsoft Defender; když něco najde, instalace se nespustí. Zapnout jde v&nbsp;Nastavení → Aktualizace balíčků.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Jako v&nbsp;App Storu</h4>
+                    <p>Průběh instalace zůstane vidět i&nbsp;při posunu detailu, stahování jde pozastavit a&nbsp;navázat, dřív nainstalované aplikace mají ikonu mráčku a&nbsp;aplikaci jde uvolnit (odinstalovat a&nbsp;nechat si nastavení).</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Doporučeno pro vás</strong>, <strong>významné aktualizace</strong> a&nbsp;<strong>výzva k&nbsp;hodnocení</strong> na Domů.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Předběžné verze a&nbsp;podpora vývojářů</h4>
+                    <p>Beta, Insiders či Nightly vedle stabilní verze a&nbsp;odkazy na GitHub Sponsors, Open Collective nebo Ko-fi u&nbsp;open-source aplikací.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Rychlé akce na ikoně v&nbsp;hlavním panelu ukazují počet aktualizací a&nbsp;přibyly Nainstalované a&nbsp;Hledat; příkaz hubget search bez textu otevře hledání.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Aktualizace OBS selhávala, když její soubory držel nástroj výrobce počítače nebo služba virtuální kamery – teď je HubGet zavře a&nbsp;aktualizaci dokončí.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Aktualizace ChatGPT zůstala nedokončená, dokud aplikace běžela – teď ji HubGet dokončí hned.</p>
+                  </li>
+                </ul>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.3<time datetime="2026-11-21">21. 11. 2026</time></span>
+                  <span class="changes__names">Aktualizace aplikací MSIX s&nbsp;vlastní službou Windows<i></i>Když soubory aplikace držel jiný program</span>
+                  <span class="tag">2 změny</span>
+                </summary>
+                <ul id="v0-3-3">
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Aktualizace aplikací MSIX s&nbsp;vlastní službou Windows (nový ChatGPT s&nbsp;Codexem) končila chybou 0x80073D28 – teď se zopakuje s&nbsp;právy správce.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Když soubory aplikace držel jiný program (virtuální kameru OBS třeba prohlížeč nebo videohovor), HubGet hlásil, že běží aplikace sama. Teď napíše, který program to je, a&nbsp;nabídne ho zavřít.</p>
+                  </li>
+                </ul>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.2<time datetime="2026-11-21">21. 11. 2026</time></span>
+                  <span class="changes__names">Hry ze všech obchodů<i></i>Kontrola podpisu instalátoru<i></i>Opravit aplikaci</span>
+                  <span class="tag">14 změn</span>
+                </summary>
+                <ul id="v0-3-2">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Hry ze všech obchodů</h4>
+                    <p>Kromě Steamu ukáže Knihovna i&nbsp;hry z&nbsp;Epic Games, EA app, GOG Galaxy, Ubisoft Connect a&nbsp;Battle.net s&nbsp;ikonou, velikostí a&nbsp;spuštěním přes jejich obchod.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Kontrola podpisu instalátoru</h4>
+                    <p>Před instalací a&nbsp;aktualizací HubGet ověří digitální podpis staženého instalátoru; neplatný podpis nebo nový vydavatel instalaci zastaví a&nbsp;HubGet vysvětlí proč.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Opravit aplikaci</h4>
+                    <p>Oprava přes winget v&nbsp;nabídce nainstalované aplikace, pokud ji instalátor podporuje.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Převzít do správy</h4>
+                    <p>Aplikace nainstalované mimo HubGet, které jsou v&nbsp;katalogu, převezmete jedním kliknutím a&nbsp;HubGet pak hlídá jejich aktualizace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Porovnat aplikace</h4>
+                    <p>Až čtyři aplikace vedle sebe: hodnocení, velikost, licence, poslední vydání a&nbsp;podporovaní správci.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nově v&nbsp;katalogu</h4>
+                    <p>Aplikace, které do katalogu přibyly za posledních 7, 30 nebo 90 dní.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nový počítač</h4>
+                    <p>Oblíbené aplikace po skupinách (prohlížeče, komunikace, multimédia, kancelář…) k&nbsp;zaškrtnutí a&nbsp;instalaci najednou.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Předinstalované aplikace a&nbsp;ovladače v&nbsp;Přehledu počítače</h4>
+                    <p>Úklid aplikací dodaných s&nbsp;Windows (dají se vrátit z&nbsp;Microsoft Store) a&nbsp;volitelné aktualizace ovladačů z&nbsp;Windows Update.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Komunita</h4>
+                    <p>Návrhy aplikací do katalogu s&nbsp;hlasováním, odpovědi vývojářů na recenze, statistiky instalací pro vývojáře a&nbsp;žebříček podle instalací v&nbsp;HubGetu za 30, 90 a&nbsp;365 dní (sdílení je dobrovolné).</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Váš rok s&nbsp;HubGetem</h4>
+                    <p>Kolik jste toho nainstalovali a&nbsp;aktualizovali a&nbsp;kolik času vám to ušetřilo.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Aplikace, které se aktualizují samy (Chrome, Firefox, Discord…), dostanou na vlastní aktualizaci 14 dní (bezpečnostní opravu 3 dny), než ji nabídne HubGet.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Hledání rozumí i&nbsp;účelu – „střih videa“, „správce hesel“, „upravit pdf“.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Upozornění na opuštěné aplikace (archivovaný projekt nebo roky bez změn) a&nbsp;v&nbsp;Knihovně přehled Nedávno aktualizováno.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Přístupnost: velikost textu (nebo podle Windows), omezení animací, podtržené odkazy, odkaz Přeskočit na obsah a&nbsp;lepší podpora vysokého kontrastu.</p>
+                  </li>
+                </ul>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.1<time datetime="2026-11-19">19. 11. 2026</time></span>
+                  <span class="changes__names">Bezpečnostní aktualizace napřed<i></i>Čím otevřu tento soubor?<i></i>Vyzkoušet ve Windows Sandboxu</span>
+                  <span class="tag">11 změn</span>
+                </summary>
+                <ul id="v0-3-1">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Bezpečnostní aktualizace napřed</h4>
+                    <p>Aktualizace, které opravují bezpečnostní chybu, mají červený štítek, jsou v&nbsp;seznamu první a&nbsp;nečekají na minimální stáří; u&nbsp;balíčků pro vývojáře volitelně známé zranitelnosti z&nbsp;OSV.dev.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Čím otevřu tento soubor?</h4>
+                    <p>Přetáhněte soubor do okna HubGetu nebo hledejte „.psd“ a&nbsp;HubGet nabídne aplikace, které ho otevřou.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Vyzkoušet ve Windows Sandboxu</h4>
+                    <p>Aplikace se nainstaluje do izolovaných Windows, která se po zavření zahodí.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nastavení aplikací</h4>
+                    <p>Záloha před aktualizací (při vrácení se vrátí i&nbsp;nastavení) a&nbsp;přenos na nový počítač v&nbsp;souboru zašifrovaném heslem.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Offline balíček</h4>
+                    <p>Sada aplikací na USB s&nbsp;instalátory a&nbsp;skriptem install.cmd pro počítač bez internetu; export pro winget configure.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Stav Windows v&nbsp;Přehledu počítače</h4>
+                    <p>Konec podpory, čekající restart, místo na disku a&nbsp;body obnovení; open-source náhrady za uzavřené aplikace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Pro firmy</h4>
+                    <p>Zásady skupiny (šablona ADMX, Intune): povolení správci a&nbsp;schválené aplikace, vynucené aktualizace, bez přihlášení.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Instalace ukazuje jedno procento za stahování i&nbsp;instalaci se zbývajícím časem; průběh je vidět i&nbsp;na ikoně v&nbsp;hlavním panelu a&nbsp;pravým tlačítkem na ní jsou rychlé akce.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Oznámení Windows mají tlačítka Aktualizovat vše, Otevřít a&nbsp;Podrobnosti.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>U&nbsp;aktualizace přes víc verzí jsou poznámky ke všem vydáním, která přeskočí; instalace, na kterou by nestačilo místo na disku, se nespustí a&nbsp;HubGet poradí úklid.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Volitelně spolehlivost verzí od komunity (verzi, kterou ostatní vracejí, automatické aktualizace počkají), diagnostika pro podporu a&nbsp;odznak „Nainstalovat přes HubGet“ pro vývojáře.</p>
+                  </li>
+                </ul>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.3.0<time datetime="2026-11-19">19. 11. 2026</time></span>
+                  <span class="changes__names">Přehled počítače (v postranním panelu pod Knihovnou)<i></i>Příkaz hubget v&nbsp;terminálu<i></i>Vrácení aktualizace</span>
+                  <span class="tag">17 změn</span>
+                </summary>
+                <ul id="v0-3-0">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Přehled počítače (v postranním panelu pod Knihovnou)</h4>
+                    <p>Kolik aplikací máte a&nbsp;kolik zabírají, největší z&nbsp;nich, aplikace spouštěné s&nbsp;Windows, které nepoužíváte, úklid mezipamětí správců balíčků (WinGet, Chocolatey, Scoop, npm, pip) a&nbsp;kontrola digitálních podpisů programů.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Příkaz hubget v&nbsp;terminálu</h4>
+                    <p>hubget install, update, search, show a&nbsp;updates v&nbsp;příkazovém řádku i&nbsp;PowerShellu; průběh ukáže HubGet. Zapíná se v&nbsp;Nastavení → Desktopová aplikace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Vrácení aktualizace</h4>
+                    <p>Když nová verze nefunguje, jedním kliknutím zpět na tu předchozí; vadnou verzi pak automatické aktualizace přeskočí. Ze Starších verzí jde nainstalovat i&nbsp;verzi starší, než máte.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nepoužívané aplikace</h4>
+                    <p>Nová záložka v&nbsp;Nainstalovaných s&nbsp;aplikacemi, které jste 90 dní nespustili, i&nbsp;s&nbsp;hromadnou odinstalací.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Hlídání aplikací</h4>
+                    <p>Zvonek v&nbsp;detailu aplikace: HubGet dá vědět, až vyjde nová verze nebo až aplikaci z&nbsp;webu výrobce půjde nainstalovat přes HubGet.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Moje počítače (Nastavení)</h4>
+                    <p>Aplikace a&nbsp;čekající aktualizace všech vašich počítačů; co tu chybí, sem nainstalujete jedním kliknutím.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p>Upozornění na programy <strong>bez bezpečnostních oprav</strong> (starší Python, Node.js, .NET, Java…) a&nbsp;na aplikace <strong>nainstalované dvakrát</strong>.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Win+Shift+H</strong> otevře HubGet odkudkoli s&nbsp;kurzorem ve vyhledávání a&nbsp;jednou týdně přijde <strong>souhrn</strong> aktualizací.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Běžící aplikace se před aktualizací zavírají bez dialogu. Když se aplikace ptá na uložení práce (Word, grafické editory), HubGet počká, až ji zavřete.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Automatické aktualizace se neinstalují během hry, filmu přes celou obrazovku ani prezentace a&nbsp;volitelně jen tehdy, když u&nbsp;počítače nepracujete.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Před hromadnou aktualizací může HubGet vytvořit bod obnovení systému.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Nainstalované jde řadit podle velikosti na disku a&nbsp;u&nbsp;dostupných aktualizací je vidět, co je nového.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Ctrl+K kromě aplikací najde i&nbsp;akce a&nbsp;stránky – Aktualizovat vše, Protokoly, sekce Nastavení.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>U&nbsp;instalátoru v&nbsp;technických údajích je odkaz na kontrolu ve VirusTotalu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>V&nbsp;Nainstalovaných se aplikace ze Storu ukazovaly dvakrát.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Některé ikony ve formátu ICO se nezobrazovaly.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Tlačítko Zpět po hledání nevedlo na předchozí stránku.</p>
+                  </li>
+                </ul>
+              </details>
             </div>
           </article>
 
           <!-- 0.2 -->
           <article class="release" id="v0-2">
-            <div class="release__meta">
-              <span class="release__ver">0.2</span>
-              <time class="release__date" datetime="2026-11-03">3. 11. 2026</time>
-            </div>
-            <div class="card release__body">
+            <div class="release__panel panel--pink">
               <div class="release__head">
+                <p class="release__ver">0.2</p>
                 <h2>Nový vzhled ikon, vlastní vzhled aplikací a&nbsp;hledání v&nbsp;Nastavení</h2>
+                <p>Verze 0.2.0 až 0.2.1 (3. – 5. 11. 2026).</p>
               </div>
-              <p class="release__lead">Verze 0.2.0 až 0.2.1 (3. – 5. 11. 2026).</p>
-              <div class="changes changes--new">
-                <h3>Nové</h3>
-                <ul>
-                  <li><strong>Nový vzhled ikon</strong> – tvar jako na iOS a&nbsp;všechny ikony ve stejné bílé dlaždici s&nbsp;jemným nádechem své barvy a&nbsp;stínem pod logem. Aplikace bez ikony mají symbol kategorie v&nbsp;její barvě.</li>
-                  <li><strong>Hledání v&nbsp;Nastavení</strong> (i Ctrl+F) – najde volbu ve všech sekcích, zvýrazní shodu a&nbsp;přepínače fungují přímo ve výsledcích. Diakritika nerozhoduje.</li>
-                  <li>Bannery v&nbsp;detailu aplikace a&nbsp;karty na domovské stránce mají odstín barvy aplikace – ve světlém tématu světlý, v&nbsp;tmavém tmavý. Aplikace dne se řídí tématem.</li>
-                  <li><strong>Vlastní vzhled aplikací</strong> (0.2.1) – v&nbsp;detailu aplikace tlačítkem s&nbsp;paletou v&nbsp;rohu banneru nastavíte barvu banneru a&nbsp;karet a&nbsp;vlastní ikonu z&nbsp;obrázku (PNG, JPG, SVG, ICO…). Vidíte ho jen vy – a&nbsp;po přihlášení na všech svých počítačích.</li>
+              <div class="release__cards">
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span>
+                  <h3>Nový vzhled ikon</h3>
+                  <p>Jednotné dlaždice jako na iOS a&nbsp;bannery i&nbsp;karty v&nbsp;barvě aplikace – ve světlém i&nbsp;tmavém tématu.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+                  <h3>Vlastní vzhled aplikací</h3>
+                  <p>Barva banneru a&nbsp;vlastní ikona u&nbsp;každé aplikace – jen pro vás a&nbsp;na všech vašich počítačích.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+                  <h3>Hledání v&nbsp;Nastavení</h3>
+                  <p>Ctrl+F najde jakoukoli volbu ze všech sekcí – i&nbsp;historii operací, která je nově v&nbsp;Nastavení.</p>
+                </div>
+              </div>
+            </div>
+            <div class="changes">
+              <details>
+                <summary>
+                  <span class="changes__ver">0.2.1<time datetime="2026-11-05">5. 11. 2026</time></span>
+                  <span class="changes__names">Vlastní vzhled aplikací<i></i>Barevnější tmavé téma</span>
+                  <span class="tag">2 změny</span>
+                </summary>
+                <ul id="v0-2-1">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Vlastní vzhled aplikací</h4>
+                    <p>V&nbsp;detailu aplikace tlačítkem s&nbsp;paletou v&nbsp;rohu banneru nastavíte barvu banneru a&nbsp;karet a&nbsp;vlastní ikonu z&nbsp;obrázku (PNG, JPG, SVG, ICO…). Vidíte ho jen vy – a&nbsp;po přihlášení na všech svých počítačích.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Barevnější tmavé téma: bannery a&nbsp;karty mají sytější barvy, všechny stejně světlé – fialová ani modrá už nejsou tmavší než tyrkysová. Symboly ve vzorku jsou lépe vidět.</p>
+                  </li>
                 </ul>
-              </div>
-              <div class="changes changes--better">
-                <h3>Vylepšeno</h3>
-                <ul>
-                  <li>Historie operací je nově v&nbsp;Nastavení a&nbsp;starší záznamy se načítají po stovkách.</li>
-                  <li>Nový katalog stažený za běhu se zpracuje, až chvíli nic neděláte – okno se při práci nezasekne. Výsledky hledání nezdržují psaní a&nbsp;HubGet si bere méně paměti.</li>
-                  <li>Chyba instalace ukazuje skutečnou příčinu od správce balíčků (třeba kód chyby instalátoru), ne jen „podrobnosti v&nbsp;protokolu“.</li>
-                  <li>Barevnější tmavé téma (0.2.1): bannery a&nbsp;karty mají sytější barvy, všechny stejně světlé – fialová ani modrá už nejsou tmavší než tyrkysová. Symboly ve vzorku jsou lépe vidět.</li>
-                  <li>Aplikace z&nbsp;Chocolatey s&nbsp;obecnou ikonou (modrá krabice) mají místo ní dlaždici své kategorie.</li>
-                  <li>Synchronizace stahuje jen to, co se od minula změnilo, a&nbsp;chyba jedné části nezastaví ostatní.</li>
+              </details>
+              <details>
+                <summary>
+                  <span class="changes__ver">0.2.0<time datetime="2026-11-03">3. 11. 2026</time></span>
+                  <span class="changes__names">Nový vzhled ikon<i></i>Hledání v&nbsp;Nastavení (i Ctrl+F)<i></i>Bannery v&nbsp;detailu aplikace a&nbsp;karty na domovské stránce mají odstín barvy aplikace</span>
+                  <span class="tag">14 změn</span>
+                </summary>
+                <ul id="v0-2-0">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nový vzhled ikon</h4>
+                    <p>Tvar jako na iOS a&nbsp;všechny ikony ve stejné bílé dlaždici s&nbsp;jemným nádechem své barvy a&nbsp;stínem pod logem. Aplikace bez ikony mají symbol kategorie v&nbsp;její barvě.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Hledání v&nbsp;Nastavení (i Ctrl+F)</h4>
+                    <p>Najde volbu ve všech sekcích, zvýrazní shodu a&nbsp;přepínače fungují přímo ve výsledcích. Diakritika nerozhoduje.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p>Bannery v&nbsp;detailu aplikace a&nbsp;karty na domovské stránce mají odstín barvy aplikace – ve světlém tématu světlý, v&nbsp;tmavém tmavý. Aplikace dne se řídí tématem.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Historie operací je nově v&nbsp;Nastavení a&nbsp;starší záznamy se načítají po stovkách.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Nový katalog stažený za běhu se zpracuje, až chvíli nic neděláte – okno se při práci nezasekne. Výsledky hledání nezdržují psaní a&nbsp;HubGet si bere méně paměti.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Chyba instalace ukazuje skutečnou příčinu od správce balíčků (třeba kód chyby instalátoru), ne jen „podrobnosti v&nbsp;protokolu“.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Aplikace z&nbsp;Chocolatey s&nbsp;obecnou ikonou (modrá krabice) mají místo ní dlaždici své kategorie.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Synchronizace stahuje jen to, co se od minula změnilo, a&nbsp;chyba jedné části nezastaví ostatní.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Aktualizace ChatGPT se nabízela pořád dokola – HubGet teď oznámí, že se dokončí po restartu počítače, a&nbsp;do té doby ji nenabízí.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Snímky obrazovky některých aplikací (třeba KiCad) se nenačetly.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Ikona v&nbsp;banneru detailu občas zůstala zástupnou dlaždicí.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>V&nbsp;žebříčku Nejstahovanější se ve dvou sloupcích zkracovaly názvy aplikací („7…“, „G…“).</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Instalace zrušená během přípravy se i&nbsp;tak spustila a&nbsp;nečekaná chyba mohla zastavit frontu operací až do restartu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--fixed">Opraveno</span>
+                    <p>Escape ve vyhledávání na jiné stránce otevřel prázdné hledání, přepnutí motivu při změně velikosti okna hlásilo chybu a&nbsp;šipky na kartách kolekcí zakrývaly ikony.</p>
+                  </li>
                 </ul>
-              </div>
-              <div class="changes changes--fix">
-                <h3>Opraveno</h3>
-                <ul>
-                  <li>Aktualizace ChatGPT se nabízela pořád dokola – HubGet teď oznámí, že se dokončí po restartu počítače, a&nbsp;do té doby ji nenabízí.</li>
-                  <li>Snímky obrazovky některých aplikací (třeba KiCad) se nenačetly.</li>
-                  <li>Ikona v&nbsp;banneru detailu občas zůstala zástupnou dlaždicí.</li>
-                  <li>V&nbsp;žebříčku Nejstahovanější se ve dvou sloupcích zkracovaly názvy aplikací („7…“, „G…“).</li>
-                  <li>Instalace zrušená během přípravy se i&nbsp;tak spustila a&nbsp;nečekaná chyba mohla zastavit frontu operací až do restartu.</li>
-                  <li>Escape ve vyhledávání na jiné stránce otevřel prázdné hledání, přepnutí motivu při změně velikosti okna hlásilo chybu a&nbsp;šipky na kartách kolekcí zakrývaly ikony.</li>
-                </ul>
-              </div>
+              </details>
             </div>
           </article>
 
           <!-- 0.1 -->
-          <article class="release release--first" id="v0-1">
-            <div class="release__meta">
-              <span class="release__ver">0.1</span>
-              <time class="release__date" datetime="2026-10-21">21. 10. 2026</time>
-            </div>
-            <div class="card release__body">
+          <article class="release" id="v0-1">
+            <div class="release__panel panel--violet">
               <div class="release__head">
+                <p class="release__ver">0.1 <span class="badge">První verze</span></p>
                 <h2>Obchod s&nbsp;aplikacemi pro Windows</h2>
-                <span class="badge badge--accent">První verze</span>
+                <p>Verze 0.1.0 až 0.1.23 (21. 10. – 3. 11. 2026) – od první veřejné preview po kompletní správu aplikací z&nbsp;WinGetu, Chocolatey, Scoopu i&nbsp;správců pro vývojáře.</p>
               </div>
-              <p class="release__lead">Verze 0.1.0 až 0.1.23 (21. 10. – 3. 11. 2026) – od první veřejné preview po kompletní správu aplikací z&nbsp;WinGetu, Chocolatey, Scoopu i&nbsp;správců pro vývojáře.</p>
-              <div class="changes changes--new">
-                <h3>Nové</h3>
-                <ul>
-                  <li><strong>Katalog s&nbsp;více než 25 000 aplikacemi</strong> z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu – sekce Dnes s&nbsp;kolekcemi a&nbsp;Aplikací dne, kategorie, Nejstahovanější, Skokani týdne a&nbsp;aplikace z&nbsp;webu výrobce.</li>
-                  <li><strong>Instalace, aktualizace a&nbsp;odinstalace</strong> přes WinGet, Chocolatey i&nbsp;Scoop – hromadně, s&nbsp;volbami instalace (tichá, jako správce, pro všechny uživatele), ověřením SHA-256 a&nbsp;záložním zdrojem, když jeden selže.</li>
-                  <li><strong>Správci pro vývojáře</strong> – npm, Bun, pip, Cargo, vcpkg, .NET Tool a&nbsp;PowerShell v&nbsp;režimu Vývojář. Chybějící Node.js, Python nebo Rust doinstaluje jedním kliknutím.</li>
-                  <li><strong>Nainstalované aplikace</strong> včetně programů mimo správce balíčků, aplikací z&nbsp;Microsoft Storu a&nbsp;her ze Steamu a&nbsp;EA app. Aktualizovat vše, ignorované a&nbsp;odložené aktualizace.</li>
-                  <li><strong>Automatické aktualizace</strong> v&nbsp;naplánovaný čas a&nbsp;dny, s&nbsp;minimálním stářím verzí, výjimkami pro baterii a&nbsp;měřené připojení a&nbsp;potvrzením toho, co potřebuje práva správce.</li>
-                  <li><strong>Čistá odinstalace a&nbsp;sledování instalace</strong> – zbytky na disku i&nbsp;v&nbsp;registru, běžící aplikace HubGet před operací sám zavře.</li>
-                  <li><strong>Po spuštění</strong> – programy i&nbsp;aplikace ze Storu, které se spouštějí po přihlášení do Windows, na jednom místě.</li>
-                  <li><strong>Účet přes GitHub</strong> – hodnocení, recenze a&nbsp;snímky obrazovky od komunity a&nbsp;synchronizace oblíbených, sady balíčků a&nbsp;předvoleb mezi počítači.</li>
-                  <li><strong>Sady balíčků a&nbsp;profil</strong> – přenos aplikací na nový počítač (JSON i&nbsp;přehledná stránka HTML), kolekce podle zaměření a&nbsp;odkazy z&nbsp;webu, které se otevřou rovnou v&nbsp;HubGetu.</li>
-                  <li><strong>Běh na pozadí u&nbsp;hodin</strong> s&nbsp;oznámeními, spouštěním s&nbsp;Windows a&nbsp;oknem ve stylu Windows 11.</li>
-                  <li><strong>Sedm jazyků</strong>, světlý a&nbsp;tmavý motiv, vlastní barva zvýraznění, příkazy pro terminál a&nbsp;pro vývojáře průvodce publikováním ve WinGetu.</li>
-                  <li><strong>Nový název HubGet</strong> (dřív Unibox) a&nbsp;web hubget.eu – aktualizace převedla instalaci i&nbsp;s&nbsp;nastavením.</li>
+              <div class="release__cards">
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
+                  <h3>Vše na jednom místě</h3>
+                  <p>Katalog s&nbsp;více než 25 000 aplikacemi z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu – aplikace dostupná ve více zdrojích má jednu kartu.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg></span>
+                  <h3>Okno ve stylu Windows 11 a&nbsp;běh na pozadí</h3>
+                  <p>Vlastní titulková lišta, ikona u&nbsp;hodin s&nbsp;rychlou nabídkou a&nbsp;instalace, které doběhnou i&nbsp;po zavření okna.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+                  <h3>Správci pro vývojáře</h3>
+                  <p>npm, Bun, pip, Cargo, vcpkg, .NET Tool a&nbsp;PowerShell – hledání, instalace, aktualizace i&nbsp;odinstalace v&nbsp;režimu Vývojář.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+                  <h3>Aktualizace pod kontrolou</h3>
+                  <p>Automatická kontrola i&nbsp;instalace v&nbsp;daný čas, minimální stáří verzí a&nbsp;výjimky pro baterii a&nbsp;měřené připojení.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+                  <h3>Čistá odinstalace</h3>
+                  <p>Pokročilá odinstalace najde zbytky na disku i&nbsp;v&nbsp;registru, se sledováním instalace smaže vše, co instalátor vytvořil.</p>
+                </div>
+                <div class="release__card">
+                  <span class="release__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span>
+                  <h3>Hodnocení, recenze a&nbsp;synchronizace</h3>
+                  <p>Přihlášení přes GitHub: hvězdičky, recenze a&nbsp;snímky od komunity, oblíbené a&nbsp;sady na všech vašich počítačích.</p>
+                </div>
+              </div>
+            </div>
+            <div class="changes">
+              <details>
+                <summary>
+                  <span class="changes__ver">Celá řada</span>
+                  <span class="changes__names">Katalog s&nbsp;více než 25 000 aplikacemi z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu<i></i>Instalace, aktualizace a&nbsp;odinstalace přes WinGet, Chocolatey i&nbsp;Scoop<i></i>Správci pro vývojáře</span>
+                  <span class="tag">13 změn</span>
+                </summary>
+                <ul id="v0-1-zmeny">
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Katalog s&nbsp;více než 25 000 aplikacemi z&nbsp;WinGetu, Chocolatey a&nbsp;Scoopu</h4>
+                    <p>Sekce Dnes s&nbsp;kolekcemi a&nbsp;Aplikací dne, kategorie, Nejstahovanější, Skokani týdne a&nbsp;aplikace z&nbsp;webu výrobce.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Instalace, aktualizace a&nbsp;odinstalace přes WinGet, Chocolatey i&nbsp;Scoop</h4>
+                    <p>Hromadně, s&nbsp;volbami instalace (tichá, jako správce, pro všechny uživatele), ověřením SHA-256 a&nbsp;záložním zdrojem, když jeden selže.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Správci pro vývojáře</h4>
+                    <p>npm, Bun, pip, Cargo, vcpkg, .NET Tool a&nbsp;PowerShell v&nbsp;režimu Vývojář. Chybějící Node.js, Python nebo Rust doinstaluje jedním kliknutím.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Nainstalované aplikace</strong> včetně programů mimo správce balíčků, aplikací z&nbsp;Microsoft Storu a&nbsp;her ze Steamu a&nbsp;EA app. Aktualizovat vše, ignorované a&nbsp;odložené aktualizace.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Automatické aktualizace</strong> v&nbsp;naplánovaný čas a&nbsp;dny, s&nbsp;minimálním stářím verzí, výjimkami pro baterii a&nbsp;měřené připojení a&nbsp;potvrzením toho, co potřebuje práva správce.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Čistá odinstalace a&nbsp;sledování instalace</h4>
+                    <p>Zbytky na disku i&nbsp;v&nbsp;registru, běžící aplikace HubGet před operací sám zavře.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Po spuštění</h4>
+                    <p>Programy i&nbsp;aplikace ze Storu, které se spouštějí po přihlášení do Windows, na jednom místě.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Účet přes GitHub</h4>
+                    <p>Hodnocení, recenze a&nbsp;snímky obrazovky od komunity a&nbsp;synchronizace oblíbených, sady balíčků a&nbsp;předvoleb mezi počítači.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Sady balíčků a&nbsp;profil</h4>
+                    <p>Přenos aplikací na nový počítač (JSON i&nbsp;přehledná stránka HTML), kolekce podle zaměření a&nbsp;odkazy z&nbsp;webu, které se otevřou rovnou v&nbsp;HubGetu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Běh na pozadí u&nbsp;hodin</strong> s&nbsp;oznámeními, spouštěním s&nbsp;Windows a&nbsp;oknem ve stylu Windows 11.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <p><strong>Sedm jazyků</strong>, světlý a&nbsp;tmavý motiv, vlastní barva zvýraznění, příkazy pro terminál a&nbsp;pro vývojáře průvodce publikováním ve WinGetu.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--new">Nové</span>
+                    <h4>Nový název HubGet (dřív Unibox) a&nbsp;web hubget.eu</h4>
+                    <p>Aktualizace převedla instalaci i&nbsp;s&nbsp;nastavením.</p>
+                  </li>
+                  <li>
+                    <span class="tag tag--improved">Vylepšeno</span>
+                    <p>Rychlý start z&nbsp;uložené kopie katalogu, plynulé seznamy s&nbsp;tisíci aplikací, katalog obnovovaný za běhu a&nbsp;ikony načtené zhruba čtyřikrát rychleji.</p>
+                  </li>
                 </ul>
-              </div>
-              <div class="changes changes--better">
-                <h3>Vylepšeno</h3>
-                <ul>
-                  <li>Rychlý start z&nbsp;uložené kopie katalogu, plynulé seznamy s&nbsp;tisíci aplikací, katalog obnovovaný za běhu a&nbsp;ikony načtené zhruba čtyřikrát rychleji.</li>
-                </ul>
-              </div>
+              </details>
             </div>
           </article>
           <!--/obsah:releases-->
         </div>
+      </div>
+    </section>
 
-        <div class="changelog-cta reveal">
-          <h2 data-t="t15">Vyzkoušejte nejnovější verzi</h2>
-          <p data-t="t16">HubGet je zdarma a&nbsp;open source. Starší instalátory najdete mezi všemi verzemi.</p>
-          <div class="changelog-cta__actions">
-            <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t17">Stáhnout HubGet</a>
-            <a class="btn btn--ghost btn--lg" data-link="releases" href="#" data-t="t18">Všechny verze</a>
-          </div>
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t15">Vyzkoušejte nejnovější verzi</h2>
+        <p class="lead" data-t="t16">HubGet je zdarma a&nbsp;open source. Starší instalátory najdete mezi všemi verzemi.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t17">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" data-link="releases" href="#" data-t="t18">Všechny verze</a>
         </div>
       </div>
     </section>
@@ -390,13 +814,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/changelog.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" aria-current="page" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/changelog.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

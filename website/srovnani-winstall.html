@@ -8,8 +8,8 @@
   <title>HubGet vs Winstall.app – srovnání</title>
   <meta name="description" content="Srovnání HubGetu a Winstall.app: desktopová aplikace s instalací, aktualizacemi a odinstalací z WinGetu, Chocolatey a Scoopu, nebo webový generátor příkazů pro WinGet?">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="HubGet vs Winstall.app – srovnání">
   <meta property="og:description" content="Desktopový obchod s aplikacemi pro Windows, nebo webový generátor příkazů pro WinGet? Srovnání funkcí HubGetu a Winstall.app.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/compare-winstall.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -77,64 +77,98 @@
   <main id="obsah">
     <!-- ============ ÚVOD ============ -->
     <section class="page-head">
-      <div class="wrap compare-head">
-        <div class="compare-head__copy reveal">
+      <div class="wrap">
+        <div class="page-head__inner">
           <nav class="compare-nav" aria-label="Další srovnání">
             <a class="chip" href="srovnani-ninite.html" data-t="t1">vs Ninite</a>
             <a class="chip" href="srovnani-unigetui.html" data-t="t2">vs UniGetUI</a>
             <a class="chip" href="srovnani-winstall.html" aria-current="page" data-t="t3">vs Winstall.app</a>
           </nav>
           <h1 data-t="t4">HubGet vs Winstall.app</h1>
-          <p class="lead" data-t="t5">Oba nástroje vám ušetří hledání instalátorů po webu a&nbsp;oba stojí na WinGetu. Winstall.app je webová stránka, která vám sestaví příkaz pro terminál. HubGet je desktopový obchod s&nbsp;aplikacemi, který aplikace rovnou nainstaluje, hlídá jejich aktualizace a&nbsp;umí je i&nbsp;odinstalovat.</p>
+          <p class="lead" data-t="t118">Oba nástroje vám ušetří hledání instalátorů po webu a&nbsp;oba stojí na WinGetu. Na webu Winstall.app vyberete aplikace a&nbsp;stáhnete si instalátor nebo příkaz. HubGet je desktopový obchod, který aplikace rovnou nainstaluje, hlídá jejich aktualizace a&nbsp;umí je i&nbsp;odinstalovat.</p>
           <div class="hero__cta">
             <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t6">Stáhnout HubGet</a>
             <a class="btn btn--ghost btn--lg" href="#tabulka" data-t="t7">Porovnat funkce</a>
           </div>
         </div>
-        <div class="vs-visual vs-visual--large reveal" aria-hidden="true">
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t8"><img src="assets/unibox-mark.svg" alt="" width="18" height="18"> HubGet</p>
-            <div class="vs-app">
-              <span class="vs-app__icon" data-t="t9">VLC</span>
-              <span class="vs-app__text"><strong data-t="t10">VLC media player</strong><span data-t="t11"><i class="src src--winget"></i><i class="src src--choco"></i><i class="src src--scoop"></i> 3 zdroje</span></span>
-              <span class="vs-app__btn" data-t="t12">Instalovat</span>
+      </div>
+    </section>
+
+    <!-- ============ VEDLE SEBE ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="versus panel--pink">
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><b data-t="t119">HubGet</b><i></i></div>
+              <div class="frame__shot">
+                <img class="shot__img shot__img--light" src="img/screens/domov-svetly.webp" alt="" loading="lazy" data-t="i1">
+                <img class="shot__img shot__img--dark" src="img/screens/domov.webp" alt="" loading="lazy" data-t="i2">
+              </div>
             </div>
-            <div class="vs-app">
-              <span class="vs-app__icon vs-app__icon--b" data-t="t13">7z</span>
-              <span class="vs-app__text"><strong data-t="t14">7-Zip</strong><span data-t="t15">Dostupná aktualizace</span></span>
-              <span class="vs-app__btn vs-app__btn--ghost" data-t="t16">Aktualizovat</span>
-            </div>
-            <div class="vs-progress"><span></span></div>
-            <p class="vs-visual__note" data-t="t17">Instaluji VLC… 72&nbsp;%</p>
+            <h2 data-t="t120">HubGet</h2>
+            <p data-t="t121"><b>Obchod s&nbsp;aplikacemi.</b> Přes 25&nbsp;000 aplikací. Rovnou je nainstalujete, aktualizujete i&nbsp;odinstalujete.</p>
           </div>
-          <span class="vs-visual__vs" data-t="t18">vs</span>
-          <div class="vs-visual__side">
-            <p class="vs-visual__name" data-t="t19">Winstall.app</p>
-            <pre class="vs-code" data-t="t20">winget install --id=VideoLAN.VLC -e
-winget install --id=7zip.7zip -e</pre>
-            <p class="vs-visual__note" data-t="t21">Zkopírovat a&nbsp;spustit v&nbsp;terminálu</p>
+          <span class="versus__badge" aria-hidden="true" data-t="t122">vs</span>
+          <div class="versus__side">
+            <div class="frame" aria-hidden="true">
+              <div class="frame__bar"><span class="frame__url" data-t="t123">winstall.app</span><i></i></div>
+              <div class="frame__body">
+                <div class="chosen"><span data-t="t124"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy">VLC</span><span data-t="t125"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy">7-Zip</span><span data-t="t126"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy">Firefox</span></div>
+                <pre class="frame__code" data-t="t140">winget install --id=VideoLAN.VLC -e &amp;&amp;
+winget install --id=7zip.7zip -e &amp;&amp;
+winget install --id=Mozilla.Firefox -e</pre>
+                <span class="frame__btn" data-t="t128">Stáhnout instalátor</span><span class="frame__btn frame__btn--ghost" data-t="t129">Kopírovat příkaz</span>
+              </div>
+            </div>
+            <h2 data-t="t130">Winstall.app</h2>
+            <p data-t="t131"><b>Výběr v&nbsp;prohlížeči.</b> Vyberete aplikace a&nbsp;stáhnete si instalátor nebo příkaz.</p>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ============ KDY KTERÝ ============ -->
+    <section class="section" id="kdy-ktery">
       <div class="wrap">
-        <dl class="stats reveal">
-          <div><dt data-t="t22">Zdroje balíčků</dt><dd data-t="t23">3 vs 1</dd></div>
-          <div><dt data-t="t24">Instalace a&nbsp;aktualizace</dt><dd data-t="t25">V&nbsp;aplikaci vs v&nbsp;terminálu</dd></div>
-          <div><dt data-t="t26">Aplikací v&nbsp;katalogu HubGetu</dt><dd data-t="t27">25&nbsp;000+</dd></div>
-          <div><dt data-t="t28">Cena</dt><dd data-t="t29">Obojí zdarma</dd></div>
-        </dl>
+        <h2 data-t="t89">Každý se hodí na něco jiného.</h2>
+        <div class="choose">
+          <article class="choose__card choose__card--us">
+            <h3 data-t="t117">HubGet se hodí, když…</h3>
+            <ul class="ticks">
+              <li data-t="t91">chcete aplikace instalovat, aktualizovat i&nbsp;odinstalovat bez terminálu</li>
+              <li data-t="t92">chcete mít přehled o&nbsp;všech aplikacích v&nbsp;počítači a&nbsp;jejich aktualizacích</li>
+              <li data-t="t93">chcete vybírat z&nbsp;WinGetu, Chocolatey i&nbsp;Scoopu na jednom místě</li>
+              <li data-t="t94">chystáte nový počítač a&nbsp;chcete ho mít s&nbsp;vlastní sadou aplikací hotový za pár minut</li>
+            </ul>
+          </article>
+          <article class="choose__card">
+            <h3 data-t="t95">Winstall.app se hodí, když…</h3>
+            <ul class="ticks ticks--muted">
+              <li data-t="t96">nechcete nic instalovat a&nbsp;stačí vám prohlížeč</li>
+              <li data-t="t97">připravujete příkaz nebo skript pro jiný počítač či pro automatizaci</li>
+              <li data-t="t132">stačí vám aplikace z&nbsp;WinGetu a&nbsp;jejich aktualizace si pohlídáte sami</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ============ TABULKA ============ -->
     <section class="section" id="tabulka">
       <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t30">Funkce</p>
-          <h2 data-t="t31">Srovnání funkcí</h2>
+        <div class="cmp-head">
+          <div>
+            <h2 data-t="t31">Srovnání funkcí</h2>
           <p class="section__lead" data-t="t32">Co který nástroj umí.</p>
+          </div>
+          <!-- Přepínač zobrazí main.js; bez skriptu je vidět celá tabulka -->
+          <div class="seg" role="group" aria-label="Co v tabulce ukázat" hidden>
+            <button type="button" data-rows="diff" aria-pressed="true" data-t="t115">Jen rozdíly</button>
+            <button type="button" data-rows="all" aria-pressed="false" data-t="t116">Všechno</button>
+          </div>
         </div>
-        <div class="cmp-wrap reveal">
+        <div class="cmp-wrap">
           <table class="cmp">
             <thead>
               <tr>
@@ -151,28 +185,28 @@ winget install --id=7zip.7zip -e</pre>
               </tr>
               <tr>
                 <th scope="row" data-t="t39">Co je potřeba nainstalovat</th>
-                <td data-label="HubGet" data-t="t40"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>HubGet – instalátor má zhruba 6&nbsp;MB a&nbsp;nepotřebuje práva správce</td>
+                <td data-label="HubGet" data-t="t40"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>HubGet – instalátor má necelých 9&nbsp;MB a&nbsp;nepotřebuje práva správce</td>
                 <td data-label="Winstall.app" data-t="t41"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Nic – stačí prohlížeč a&nbsp;WinGet, který je ve Windows 10 a&nbsp;11</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t42">Zdroje balíčků</th>
                 <td data-label="HubGet" data-t="t43"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>WinGet, Chocolatey a&nbsp;Scoop v&nbsp;jednom katalogu – přes 25&nbsp;000 aplikací. Aplikace z&nbsp;více zdrojů má jednu kartu</td>
-                <td data-label="Winstall.app" data-t="t44"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Jen oficiální repozitář WinGetu</td>
+                <td data-label="Winstall.app" data-t="t133"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Jen oficiální repozitář WinGetu, přes 16&nbsp;000 balíčků</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t45">Instalace aplikací</th>
                 <td data-label="HubGet" data-t="t46"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Jedním kliknutím přímo v&nbsp;aplikaci – fronta operací a&nbsp;průběh stahování v&nbsp;procentech</td>
-                <td data-label="Winstall.app" data-t="t47"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>Vygeneruje příkaz nebo skript .bat / .ps1, který zkopírujete a&nbsp;spustíte v&nbsp;terminálu</td>
+                <td data-label="Winstall.app" data-t="t134"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Stáhnete si hotový instalátor vybraných aplikací, nebo zkopírujete příkaz či skript .bat / .ps1</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t48">Aktualizace a&nbsp;odinstalace</th>
                 <td data-label="HubGet" data-t="t49"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Přehled nainstalovaných aplikací (i mimo WinGet, z&nbsp;Microsoft Storu a&nbsp;ze Steamu), „Aktualizovat vše“ a&nbsp;odinstalace</td>
-                <td data-label="Winstall.app" data-t="t50"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Mimo jeho záběr – slouží k&nbsp;sestavení instalačního příkazu</td>
+                <td data-label="Winstall.app" data-t="t135"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>U&nbsp;každé aplikace je i&nbsp;příkaz k&nbsp;aktualizaci. Co máte v&nbsp;počítači, neukáže a&nbsp;odinstalaci nenabízí</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t51">Automatické aktualizace</th>
                 <td data-label="HubGet" data-t="t52"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Plánovaná kontrola i&nbsp;instalace v&nbsp;daný čas, oznámení, minimální stáří aktualizací a&nbsp;výjimky pro baterii a&nbsp;měřené připojení</td>
-                <td data-label="Winstall.app" data-t="t53"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Neumí – aktualizace spouštíte příkazem v&nbsp;terminálu sami</td>
+                <td data-label="Winstall.app" data-t="t136"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Neumí – každou aktualizaci spouštíte sami</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t54">Úklid po odinstalaci</th>
@@ -192,7 +226,7 @@ winget install --id=7zip.7zip -e</pre>
               <tr>
                 <th scope="row" data-t="t63">Detail aplikace</th>
                 <td data-label="HubGet" data-t="t64"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Banner v&nbsp;barvách ikony, galerie screenshotů (u ~2&nbsp;500 aplikací), SHA-256, závislosti a&nbsp;příkazy pro terminál</td>
-                <td data-label="Winstall.app" data-t="t65"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>Stránka aplikace s&nbsp;popisem, odkazy a&nbsp;instalačním příkazem</td>
+                <td data-label="Winstall.app" data-t="t137"><span class="mark mark--part"><span class="sr-only">Částečně: </span></span>Stránka aplikace s&nbsp;popisem, odkazy, instalátorem a&nbsp;příkazem</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t66">Hodnocení a&nbsp;recenze</th>
@@ -207,7 +241,7 @@ winget install --id=7zip.7zip -e</pre>
               <tr>
                 <th scope="row" data-t="t72">Běh na pozadí</th>
                 <td data-label="HubGet" data-t="t73"><span class="mark mark--yes"><span class="sr-only">Ano: </span></span>Ikona u&nbsp;hodin – instalace doběhnou i&nbsp;po zavření okna</td>
-                <td data-label="Winstall.app" data-t="t74"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Instalace běží v&nbsp;terminálu, který spustíte sami</td>
+                <td data-label="Winstall.app" data-t="t138"><span class="mark mark--no"><span class="sr-only">Ne: </span></span>Instalátor nebo příkaz spustíte sami a&nbsp;necháte ho doběhnout</td>
               </tr>
               <tr>
                 <th scope="row" data-t="t75">Programy po spuštění</th>
@@ -226,56 +260,24 @@ winget install --id=7zip.7zip -e</pre>
               </tr>
             </tbody>
           </table>
-          <p class="cmp-legend">
+        </div>
+        <p class="cmp-legend">
             <span data-t="t84"><span class="mark mark--yes"></span>Umí</span>
             <span data-t="t85"><span class="mark mark--part"></span>Částečně nebo s&nbsp;výhradou</span>
             <span data-t="t86"><span class="mark mark--no"></span>Neumí</span>
             <span data-t="t87"><span class="mark mark--info"></span>Informace</span>
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ KDY KTERÝ ============ -->
-    <section class="section section--alt" id="kdy-ktery">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t88">Který si vybrat</p>
-          <h2 data-t="t89">Každý se hodí na něco jiného.</h2>
-        </div>
-        <div class="choose">
-          <article class="card choose__card choose__card--us reveal">
-            <p class="compare-card__title" data-t="t90"><img src="assets/unibox-mark.svg" alt="" width="22" height="22"> HubGet se hodí, když…</p>
-            <ul class="ticks">
-              <li data-t="t91">chcete aplikace instalovat, aktualizovat i&nbsp;odinstalovat bez terminálu</li>
-              <li data-t="t92">chcete mít přehled o&nbsp;všech aplikacích v&nbsp;počítači a&nbsp;jejich aktualizacích</li>
-              <li data-t="t93">chcete vybírat z&nbsp;WinGetu, Chocolatey i&nbsp;Scoopu na jednom místě</li>
-              <li data-t="t94">chystáte nový počítač a&nbsp;chcete ho mít s&nbsp;vlastní sadou aplikací hotový za pár minut</li>
-            </ul>
-          </article>
-          <article class="card choose__card reveal">
-            <p class="compare-card__title" data-t="t95">Winstall.app se hodí, když…</p>
-            <ul class="ticks ticks--muted">
-              <li data-t="t96">nechcete nic instalovat a&nbsp;stačí vám prohlížeč</li>
-              <li data-t="t97">připravujete příkaz nebo skript pro jiný počítač či pro automatizaci</li>
-              <li data-t="t98">používáte jen WinGet a&nbsp;práce v&nbsp;terminálu vám vyhovuje</li>
-            </ul>
-          </article>
-        </div>
       </div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="section" id="faq">
-      <div class="wrap wrap--narrow">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t99">Otázky a&nbsp;odpovědi</p>
-          <h2 data-t="t100">Časté otázky</h2>
-        </div>
-        <div class="faq reveal">
+      <div class="wrap wrap--narrow faq-section">
+        <h2 data-t="t100">Časté otázky</h2>
+        <div class="faq">
           <details>
             <summary data-t="t101">Je HubGet dobrou alternativou k&nbsp;Winstall.app?</summary>
-            <p data-t="t102">Ano, pokud chcete aplikace spravovat přímo ve Windows. Winstall.app vám pomůže vybrat aplikace a&nbsp;sestavit příkaz, který pak spustíte v&nbsp;terminálu. HubGet aplikace nainstaluje sám, ukáže jejich průběh, hlídá aktualizace a&nbsp;umí je i&nbsp;odinstalovat – a&nbsp;kromě WinGetu má v&nbsp;katalogu i&nbsp;Chocolatey a&nbsp;Scoop.</p>
+            <p data-t="t139">Ano, pokud chcete aplikace spravovat přímo ve Windows. Na Winstall.app vyberete aplikace a&nbsp;stáhnete si jejich instalátor nebo příkaz. HubGet navíc ukáže, co v&nbsp;počítači máte, hlídá aktualizace a&nbsp;umí aplikace i&nbsp;odinstalovat – a&nbsp;kromě WinGetu má v&nbsp;katalogu i&nbsp;Chocolatey a&nbsp;Scoop.</p>
           </details>
           <details>
             <summary data-t="t103">Můžu přejít z&nbsp;Winstall.app na HubGet?</summary>
@@ -290,17 +292,19 @@ winget install --id=7zip.7zip -e</pre>
             <p data-t="t108">Ano. HubGet je open source pod licencí MIT, zdarma a&nbsp;bez reklam. Winstall.app je také zdarma a&nbsp;jeho zdrojový kód je zveřejněný pod licencí GPL-3.0.</p>
           </details>
         </div>
+      </div>
+    </section>
 
-        <div class="changelog-cta reveal">
-          <h2 data-t="t109">Vyzkoušejte HubGet</h2>
-          <p data-t="t110">Zdarma, open source a&nbsp;bez reklam. Instalátor má zhruba 6&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
-          <div class="changelog-cta__actions">
-            <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t111">Stáhnout HubGet</a>
-            <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t112">Další srovnání</a>
-          </div>
+    <!-- ============ STAŽENÍ ============ -->
+    <section class="section">
+      <div class="wrap page-end">
+        <h2 data-t="t109">Vyzkoušejte HubGet</h2>
+        <p class="lead" data-t="t110">Zdarma, open source a&nbsp;bez reklam. Instalátor má necelých 9&nbsp;MB a&nbsp;nepotřebuje práva správce.</p>
+        <div class="page-end__actions">
+          <a class="btn btn--primary btn--lg" href="index.html#stahnout" data-t="t111">Stáhnout HubGet</a>
+          <a class="btn btn--ghost btn--lg" href="srovnani.html" data-t="t112">Další srovnání</a>
         </div>
-
-        <p class="cmp-source" data-t="t113">Údaje o&nbsp;Winstall.app vychází z&nbsp;jeho veřejného repozitáře na GitHubu a&nbsp;webu winstall.app (stav k&nbsp;25.&nbsp;10.&nbsp;2026). Winstall.app je projekt společnosti Splashtop; HubGet s&nbsp;ním ani se společností Splashtop není nijak spojen. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
+        <p class="cmp-source" data-t="t113">Údaje o&nbsp;Winstall.app vychází z&nbsp;jeho veřejného repozitáře na GitHubu a&nbsp;webu winstall.app (stav k&nbsp;21.&nbsp;12.&nbsp;2026). Winstall.app je projekt společnosti Splashtop; HubGet s&nbsp;ním ani se společností Splashtop není nijak spojen. Uvedené názvy mohou být ochrannými známkami svých vlastníků.</p>
       </div>
     </section>
   </main>
@@ -312,14 +316,26 @@ winget install --id=7zip.7zip -e</pre>
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/compare-winstall.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/compare-winstall.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

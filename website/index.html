@@ -8,8 +8,8 @@
   <title>HubGet – obchod s aplikacemi pro Windows</title>
   <meta name="description" content="Jeden obchod pro všechny aplikace ve Windows. HubGet bezpečně instaluje, aktualizuje a odinstaluje aplikace z oficiálních repozitářů – jedním kliknutím, bez reklam a přibalených doplňků.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="HubGet – obchod s aplikacemi pro Windows">
   <meta property="og:description" content="Jeden obchod pro všechny aplikace ve Windows. Bezpečně, jednoduše a vše pod kontrolou.">
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -62,7 +62,7 @@
       <div class="nav__actions">
         <a class="lang-switch" href="en/index.html" hreflang="en" lang="en" data-lang-switch title="English" aria-label="Switch to English" data-t="s10">EN</a>
         <a class="icon-btn nav__mail" href="kontakt.html" aria-label="Napište nám" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="icon-btn" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
+        <a class="icon-btn nav__github" data-link="github" href="#" aria-label="HubGet na GitHubu" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Přepnout světlý / tmavý motiv" title="Motiv">
@@ -75,71 +75,219 @@
   </header>
 
   <main id="obsah">
-    <!-- ============ HERO ============ -->
+    <!-- ============ ÚVOD ============ -->
     <section class="hero" id="top">
-      <div class="wrap hero__inner">
-        <div class="hero__copy reveal">
-          <a class="pill" href="novinky.html" data-t="t1"><span class="pill__dot pill__dot--new"></span> Nově verze <!--release:version-->0.3.7<!--/release:version--> · co je nového<span class="pill__arrow" aria-hidden="true">→</span></a>
-          <h1 data-t="t2">Jeden obchod pro všechny aplikace.</h1>
-          <p class="lead" data-t="t3">HubGet je moderní obchod s&nbsp;aplikacemi pro Windows 10 a&nbsp;11. Najdete v&nbsp;něm přes 25&nbsp;000 aplikací z&nbsp;oficiálních repozitářů – nainstalujete je jedním kliknutím, bez hledání instalátorů po webu, bez reklam a&nbsp;přibalených doplňků.</p>
-          <div class="hero__cta">
-            <a class="btn btn--primary btn--lg" data-link="downloadExe" href="#" data-t="t4"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7H3v5.9Zm8.4 1.2L21 21v-8.4h-9.6v7.1Zm0-15.4v7.2H21V3l-9.6 1.3Z"/></svg> Stáhnout pro Windows</a>
-            <a class="btn btn--ghost btn--lg" href="funkce.html" data-t="t5">Prohlédnout funkce</a>
-          </div>
-          <p class="hero__meta" data-t="t6">Instalátor EXE · <!--release:exe-size-->8,5&nbsp;MB<!--/release:exe-size--> · Windows 10 / 11, 64bit · <a data-link="downloadMsi" href="#">verze MSI</a></p>
-        </div>
-
-        <div class="hero__visual reveal">
-          <div class="window">
-            <div class="window__bar" aria-hidden="true">
-              <img src="assets/unibox-mark.svg" alt="" width="16" height="16">
-              <span data-t="t7">HubGet</span>
-              <span class="window__ctrl"><i></i><i></i><i></i></span>
-            </div>
-            <figure class="shot shot--hero">
-              <div class="shot__ph">
-                <img src="assets/unibox-logo.svg" alt="" width="56" height="56">
-                <span data-t="t8">Snímek obrazovky: domovská stránka „Dnes“</span>
-              </div>
-              <!-- Když snímek chybí, zůstane vidět zástupná pozice -->
-              <img class="shot__img shot__img--light" src="img/screens/domov-svetly.webp" alt="Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací" width="2000" height="1871" loading="eager" data-t="i1">
-              <img class="shot__img shot__img--dark" src="img/screens/domov.webp" alt="Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací" width="2000" height="1427" loading="eager" data-t="i2">
-            </figure>
-          </div>
-          <div class="float-card float-card--a" aria-hidden="true" data-t="t9"><span class="dot dot--green"></span> Ověřeno SHA-256</div>
-          <div class="float-card float-card--b" aria-hidden="true" data-t="t10"><span class="progress"><span></span></span> Instaluji… 68&nbsp;%</div>
+      <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 data-t="t2">Jeden obchod pro všechny aplikace.</h1>
+        <p class="lead" data-t="t3">HubGet nainstaluje, aktualizuje i&nbsp;odinstaluje přes 25&nbsp;000 aplikací pro Windows z&nbsp;oficiálních zdrojů. Bez průvodců instalací, reklam a&nbsp;přibalených doplňků.</p>
+        <a class="btn btn--primary btn--lg" data-link="downloadExe" href="#" data-t="t4"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3V5.5Zm0 13 7.5 1.1v-7H3v5.9Zm8.4 1.2L21 21v-8.4h-9.6v7.1Zm0-15.4v7.2H21V3l-9.6 1.3Z"/></svg> Stáhnout pro Windows</a>
+        <p class="hero__meta" data-t="t6">Zdarma, <!--release:exe-size-->8,5&nbsp;MB<!--/release:exe-size-->, pro Windows 10 a&nbsp;11. Verze <!--release:version-->0.3.7<!--/release:version-->.</p>
+      </div>
+      <!-- Sloupce ikon jedou proti sobě a na velké obrazovce vedou až k jejímu okraji -->
+      <div class="wall" aria-hidden="true">
+        <div class="wall__tilt">
+          <div class="wall__col"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" data-t="i114"><img src="img/apps/valve-steam.webp" alt="" width="128" height="128" data-t="i115"><img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" data-t="i116"><img src="img/apps/obsidian-obsidian.webp" alt="" width="128" height="128" data-t="i117"><img src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" data-t="i118"><img src="img/apps/openjs-nodejs-lts.webp" alt="" width="128" height="128" data-t="i119"><img src="img/apps/epicgames-epicgameslauncher.webp" alt="" width="128" height="128" data-t="i120"></div>
+          <div class="wall__col"><img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" data-t="i121"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" data-t="i122"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" data-t="i123"><img src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" data-t="i124"><img src="img/apps/inkscape-inkscape.webp" alt="" width="128" height="128" data-t="i125"><img src="img/apps/notion-notion.webp" alt="" width="128" height="128" data-t="i126"><img src="img/apps/gog-galaxy.webp" alt="" width="128" height="128" data-t="i127"></div>
+          <div class="wall__col"><img src="img/apps/slacktechnologies-slack.webp" alt="" width="128" height="128" data-t="i128"><img src="img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" data-t="i129"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" data-t="i130"><img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" data-t="i131"><img src="img/apps/microsoft-powertoys.webp" alt="" width="128" height="128" data-t="i132"><img src="img/apps/docker-dockerdesktop.webp" alt="" width="128" height="128" data-t="i133"><img src="img/apps/sharex-sharex.webp" alt="" width="128" height="128" data-t="i134"></div>
+          <div class="wall__col"><img src="img/apps/valve-steam.webp" alt="" width="128" height="128" data-t="i135"><img src="img/apps/obsidian-obsidian.webp" alt="" width="128" height="128" data-t="i136"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" data-t="i137"><img src="img/apps/microsoft-windowsterminal.webp" alt="" width="128" height="128" data-t="i138"><img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" data-t="i139"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" data-t="i140"><img src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" data-t="i141"></div>
+          <div class="wall__col"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" data-t="i142"><img src="img/apps/openjs-nodejs-lts.webp" alt="" width="128" height="128" data-t="i143"><img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" data-t="i144"><img src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" data-t="i145"><img src="img/apps/epicgames-epicgameslauncher.webp" alt="" width="128" height="128" data-t="i146"><img src="img/apps/slacktechnologies-slack.webp" alt="" width="128" height="128" data-t="i147"><img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" data-t="i148"></div>
+          <div class="wall__col"><img src="img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" data-t="i149"><img src="img/apps/notion-notion.webp" alt="" width="128" height="128" data-t="i150"><img src="img/apps/microsoft-powertoys.webp" alt="" width="128" height="128" data-t="i151"><img src="img/apps/gog-galaxy.webp" alt="" width="128" height="128" data-t="i152"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" data-t="i153"><img src="img/apps/inkscape-inkscape.webp" alt="" width="128" height="128" data-t="i154"><img src="img/apps/docker-dockerdesktop.webp" alt="" width="128" height="128" data-t="i155"></div>
         </div>
       </div>
+      </div>
+    </section>
 
+    <!-- ============ HOTOVÉ SADY ============ -->
+    <!-- Tlačítko sady: main.js z data-apps sestaví odkaz unibox://import -->
+    <section class="section" id="sady">
       <div class="wrap">
-        <dl class="stats reveal">
-          <div><dt data-t="t11">Aplikací v&nbsp;katalogu</dt><dd data-t="t12">25&nbsp;000+</dd></div>
-          <div><dt data-t="t13">WinGet · Chocolatey · Scoop</dt><dd data-t="t14">3 zdroje naostro</dd></div>
-          <div><dt data-t="t15">Aplikací se screenshoty</dt><dd data-t="t16">~2&nbsp;500</dd></div>
-          <div><dt data-t="t17">Licence</dt><dd data-t="t18">Open source, MIT</dd></div>
-        </dl>
+        <h2 data-t="t145">Začněte hotovou sadou</h2>
+        <p class="lead sets__lead" data-t="t146">Pět aplikací najednou. V&nbsp;HubGetu je jen potvrdíte.</p>
+        <div class="sets">
+          <article class="set set--hry">
+            <svg class="symbols" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="hry-0"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></g><g id="hry-1"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></g><g id="hry-2"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2Z"/><path d="M6 15v-2"/><path d="M12 15V9"/><circle cx="12" cy="6" r="3"/></g><g id="hry-3"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></g><g id="hry-4"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></g><g id="hry-5"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></g><g id="hry-6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g><g id="hry-7"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></g></defs><use href="#hry-3" transform="translate(61 48) rotate(17) scale(2.49) translate(-12 -12)"/><use href="#hry-5" transform="translate(139 26) rotate(-10) scale(3.46) translate(-12 -12)"/><use href="#hry-0" transform="translate(253 30) rotate(-10) scale(2.47) translate(-12 -12)"/><use href="#hry-2" transform="translate(373 59) rotate(18) scale(3.41) translate(-12 -12)"/><use href="#hry-7" transform="translate(449 56) rotate(-18) scale(3.26) translate(-12 -12)"/><use href="#hry-4" transform="translate(553 49) rotate(16) scale(2.73) translate(-12 -12)"/><use href="#hry-5" transform="translate(47 107) rotate(8) scale(2.74) translate(-12 -12)"/><use href="#hry-0" transform="translate(136 146) rotate(-7) scale(2.83) translate(-12 -12)"/><use href="#hry-5" transform="translate(239 120) rotate(-5) scale(2.88) translate(-12 -12)"/><use href="#hry-4" transform="translate(376 146) rotate(11) scale(3.06) translate(-12 -12)"/><use href="#hry-6" transform="translate(437 147) rotate(2) scale(2.65) translate(-12 -12)"/><use href="#hry-6" transform="translate(555 142) rotate(-10) scale(3.04) translate(-12 -12)"/><use href="#hry-2" transform="translate(65 204) rotate(1) scale(3.17) translate(-12 -12)"/><use href="#hry-0" transform="translate(137 191) rotate(12) scale(2.68) translate(-12 -12)"/><use href="#hry-3" transform="translate(256 200) rotate(-13) scale(2.65) translate(-12 -12)"/><use href="#hry-5" transform="translate(363 192) rotate(3) scale(2.19) translate(-12 -12)"/><use href="#hry-4" transform="translate(423 229) rotate(-16) scale(3.19) translate(-12 -12)"/><use href="#hry-6" transform="translate(530 200) rotate(-6) scale(3.34) translate(-12 -12)"/><use href="#hry-6" transform="translate(24 297) rotate(16) scale(2.47) translate(-12 -12)"/><use href="#hry-1" transform="translate(135 309) rotate(6) scale(3.09) translate(-12 -12)"/><use href="#hry-3" transform="translate(271 290) rotate(2) scale(2.91) translate(-12 -12)"/><use href="#hry-1" transform="translate(363 288) rotate(5) scale(2.22) translate(-12 -12)"/><use href="#hry-1" transform="translate(424 301) rotate(23) scale(2.52) translate(-12 -12)"/><use href="#hry-2" transform="translate(532 294) rotate(-23) scale(3.23) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t147">Na hraní</h3>
+              <p data-t="t148">Steam, Epic Games, GOG Galaxy, Discord a&nbsp;OBS Studio.</p>
+              <a class="btn btn--light" href="#stahnout" data-apps="valve-steam,epicgames-epicgameslauncher,discord-discord,gog-galaxy,obsproject-obsstudio" data-set-name="Na hraní" aria-label="Získat sadu: Na hraní" data-t="t149">Získat sadu</a>
+            </div>
+            <div class="set__icons" aria-hidden="true">
+              <img src="img/apps/valve-steam.webp" alt="" width="128" height="128" data-t="i94">
+              <img src="img/apps/epicgames-epicgameslauncher.webp" alt="" width="128" height="128" data-t="i95">
+              <img src="img/apps/discord-discord.webp" alt="" width="128" height="128" data-t="i96">
+              <img src="img/apps/gog-galaxy.webp" alt="" width="128" height="128" data-t="i97">
+              <img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" data-t="i98">
+            </div>
+          </article>
+          <article class="set set--tvorba">
+            <svg class="symbols" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="tvorba-0"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></g><g id="tvorba-1"><path d="m11 10 3 3"/><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z"/><path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031"/></g><g id="tvorba-2"><path d="m18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/></g><g id="tvorba-3"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></g><g id="tvorba-4"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></g><g id="tvorba-5"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12"/><path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z"/><path d="m2 22 .414-.414"/></g><g id="tvorba-6"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></g><g id="tvorba-7"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></g></defs><use href="#tvorba-3" transform="translate(33 30) rotate(-1) scale(2.33) translate(-12 -12)"/><use href="#tvorba-0" transform="translate(135 57) rotate(-14) scale(2.82) translate(-12 -12)"/><use href="#tvorba-1" transform="translate(248 32) rotate(5) scale(3.10) translate(-12 -12)"/><use href="#tvorba-0" transform="translate(377 50) rotate(-21) scale(2.39) translate(-12 -12)"/><use href="#tvorba-4" transform="translate(440 54) rotate(-0) scale(2.45) translate(-12 -12)"/><use href="#tvorba-6" transform="translate(544 55) rotate(1) scale(3.67) translate(-12 -12)"/><use href="#tvorba-0" transform="translate(60 120) rotate(-0) scale(2.80) translate(-12 -12)"/><use href="#tvorba-5" transform="translate(152 110) rotate(18) scale(3.64) translate(-12 -12)"/><use href="#tvorba-5" transform="translate(255 134) rotate(-16) scale(2.86) translate(-12 -12)"/><use href="#tvorba-2" transform="translate(357 126) rotate(-6) scale(2.45) translate(-12 -12)"/><use href="#tvorba-3" transform="translate(451 111) rotate(-17) scale(3.06) translate(-12 -12)"/><use href="#tvorba-4" transform="translate(520 127) rotate(-16) scale(3.12) translate(-12 -12)"/><use href="#tvorba-4" transform="translate(24 200) rotate(-10) scale(2.20) translate(-12 -12)"/><use href="#tvorba-6" transform="translate(135 217) rotate(-10) scale(2.64) translate(-12 -12)"/><use href="#tvorba-3" transform="translate(266 191) rotate(-16) scale(3.61) translate(-12 -12)"/><use href="#tvorba-7" transform="translate(321 193) rotate(-16) scale(3.27) translate(-12 -12)"/><use href="#tvorba-5" transform="translate(431 207) rotate(-17) scale(3.26) translate(-12 -12)"/><use href="#tvorba-6" transform="translate(572 226) rotate(-10) scale(3.29) translate(-12 -12)"/><use href="#tvorba-0" transform="translate(73 308) rotate(22) scale(3.34) translate(-12 -12)"/><use href="#tvorba-3" transform="translate(156 317) rotate(14) scale(2.92) translate(-12 -12)"/><use href="#tvorba-6" transform="translate(233 300) rotate(-8) scale(2.25) translate(-12 -12)"/><use href="#tvorba-3" transform="translate(327 303) rotate(-7) scale(3.08) translate(-12 -12)"/><use href="#tvorba-7" transform="translate(470 317) rotate(-5) scale(3.64) translate(-12 -12)"/><use href="#tvorba-6" transform="translate(566 280) rotate(-5) scale(2.86) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t150">Na tvorbu</h3>
+              <p data-t="t151">Blender, Inkscape, OBS Studio, ShareX a&nbsp;VLC.</p>
+              <a class="btn btn--light" href="#stahnout" data-apps="blenderfoundation-blender,inkscape-inkscape,obsproject-obsstudio,sharex-sharex,videolan-vlc" data-set-name="Na tvorbu" aria-label="Získat sadu: Na tvorbu" data-t="t152">Získat sadu</a>
+            </div>
+            <div class="set__icons" aria-hidden="true">
+              <img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" data-t="i99">
+              <img src="img/apps/inkscape-inkscape.webp" alt="" width="128" height="128" data-t="i100">
+              <img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" data-t="i101">
+              <img src="img/apps/sharex-sharex.webp" alt="" width="128" height="128" data-t="i102">
+              <img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" data-t="i103">
+            </div>
+          </article>
+          <article class="set set--skola">
+            <svg class="symbols" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="skola-0"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></g><g id="skola-1"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></g><g id="skola-2"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g><g id="skola-3"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></g><g id="skola-4"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/></g><g id="skola-5"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></g><g id="skola-6"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></g><g id="skola-7"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></g></defs><use href="#skola-3" transform="translate(28 55) rotate(12) scale(2.62) translate(-12 -12)"/><use href="#skola-7" transform="translate(176 26) rotate(-12) scale(2.82) translate(-12 -12)"/><use href="#skola-0" transform="translate(267 21) rotate(-14) scale(2.99) translate(-12 -12)"/><use href="#skola-0" transform="translate(356 50) rotate(21) scale(3.13) translate(-12 -12)"/><use href="#skola-4" transform="translate(426 42) rotate(17) scale(3.52) translate(-12 -12)"/><use href="#skola-7" transform="translate(527 22) rotate(11) scale(2.59) translate(-12 -12)"/><use href="#skola-0" transform="translate(37 137) rotate(-16) scale(3.66) translate(-12 -12)"/><use href="#skola-3" transform="translate(161 126) rotate(23) scale(2.92) translate(-12 -12)"/><use href="#skola-7" transform="translate(241 110) rotate(14) scale(3.04) translate(-12 -12)"/><use href="#skola-4" transform="translate(373 140) rotate(-1) scale(3.18) translate(-12 -12)"/><use href="#skola-4" transform="translate(463 108) rotate(-18) scale(3.00) translate(-12 -12)"/><use href="#skola-0" transform="translate(569 146) rotate(-5) scale(2.35) translate(-12 -12)"/><use href="#skola-4" transform="translate(80 217) rotate(9) scale(3.61) translate(-12 -12)"/><use href="#skola-6" transform="translate(157 204) rotate(-6) scale(3.33) translate(-12 -12)"/><use href="#skola-5" transform="translate(222 203) rotate(18) scale(3.21) translate(-12 -12)"/><use href="#skola-7" transform="translate(367 207) rotate(8) scale(2.22) translate(-12 -12)"/><use href="#skola-3" transform="translate(479 205) rotate(-20) scale(3.22) translate(-12 -12)"/><use href="#skola-4" transform="translate(526 222) rotate(8) scale(2.25) translate(-12 -12)"/><use href="#skola-2" transform="translate(48 316) rotate(-2) scale(2.30) translate(-12 -12)"/><use href="#skola-4" transform="translate(122 290) rotate(20) scale(3.41) translate(-12 -12)"/><use href="#skola-7" transform="translate(235 294) rotate(8) scale(3.22) translate(-12 -12)"/><use href="#skola-3" transform="translate(379 309) rotate(-16) scale(3.59) translate(-12 -12)"/><use href="#skola-0" transform="translate(467 283) rotate(-0) scale(3.19) translate(-12 -12)"/><use href="#skola-0" transform="translate(561 285) rotate(4) scale(2.79) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t153">Do školy a&nbsp;kanceláře</h3>
+              <p data-t="t154">LibreOffice, Notion, Obsidian, Zoom a&nbsp;Bitwarden.</p>
+              <a class="btn btn--light" href="#stahnout" data-apps="thedocumentfoundation-libreoffice,notion-notion,zoom-zoom,obsidian-obsidian,bitwarden-bitwarden" data-set-name="Do školy a kanceláře" aria-label="Získat sadu: Do školy a kanceláře" data-t="t155">Získat sadu</a>
+            </div>
+            <div class="set__icons" aria-hidden="true">
+              <img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" data-t="i104">
+              <img src="img/apps/notion-notion.webp" alt="" width="128" height="128" data-t="i105">
+              <img src="img/apps/zoom-zoom.webp" alt="" width="128" height="128" data-t="i106">
+              <img src="img/apps/obsidian-obsidian.webp" alt="" width="128" height="128" data-t="i107">
+              <img src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" data-t="i108">
+            </div>
+          </article>
+          <article class="set set--vyvoj">
+            <svg class="symbols" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="vyvoj-0"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></g><g id="vyvoj-1"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></g><g id="vyvoj-2"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></g><g id="vyvoj-3"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></g><g id="vyvoj-4"><path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></g><g id="vyvoj-5"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></g><g id="vyvoj-6"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><g id="vyvoj-7"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></g></defs><use href="#vyvoj-3" transform="translate(28 34) rotate(3) scale(3.00) translate(-12 -12)"/><use href="#vyvoj-5" transform="translate(142 37) rotate(22) scale(3.23) translate(-12 -12)"/><use href="#vyvoj-3" transform="translate(263 45) rotate(5) scale(3.64) translate(-12 -12)"/><use href="#vyvoj-2" transform="translate(350 33) rotate(-16) scale(3.52) translate(-12 -12)"/><use href="#vyvoj-2" transform="translate(431 36) rotate(-15) scale(3.14) translate(-12 -12)"/><use href="#vyvoj-7" transform="translate(570 60) rotate(-13) scale(2.29) translate(-12 -12)"/><use href="#vyvoj-7" transform="translate(20 144) rotate(12) scale(3.32) translate(-12 -12)"/><use href="#vyvoj-4" transform="translate(125 108) rotate(21) scale(3.27) translate(-12 -12)"/><use href="#vyvoj-2" transform="translate(270 114) rotate(11) scale(2.44) translate(-12 -12)"/><use href="#vyvoj-1" transform="translate(351 134) rotate(19) scale(2.75) translate(-12 -12)"/><use href="#vyvoj-0" transform="translate(456 122) rotate(20) scale(2.34) translate(-12 -12)"/><use href="#vyvoj-5" transform="translate(524 124) rotate(-21) scale(2.90) translate(-12 -12)"/><use href="#vyvoj-1" transform="translate(34 222) rotate(-7) scale(3.44) translate(-12 -12)"/><use href="#vyvoj-4" transform="translate(131 210) rotate(-11) scale(2.84) translate(-12 -12)"/><use href="#vyvoj-3" transform="translate(224 220) rotate(20) scale(2.83) translate(-12 -12)"/><use href="#vyvoj-2" transform="translate(335 232) rotate(20) scale(2.85) translate(-12 -12)"/><use href="#vyvoj-5" transform="translate(445 198) rotate(-23) scale(3.30) translate(-12 -12)"/><use href="#vyvoj-4" transform="translate(536 220) rotate(-6) scale(2.57) translate(-12 -12)"/><use href="#vyvoj-3" transform="translate(29 286) rotate(10) scale(2.89) translate(-12 -12)"/><use href="#vyvoj-7" transform="translate(123 295) rotate(19) scale(3.21) translate(-12 -12)"/><use href="#vyvoj-1" transform="translate(242 301) rotate(20) scale(2.90) translate(-12 -12)"/><use href="#vyvoj-1" transform="translate(367 313) rotate(23) scale(3.35) translate(-12 -12)"/><use href="#vyvoj-4" transform="translate(433 293) rotate(-9) scale(2.59) translate(-12 -12)"/><use href="#vyvoj-7" transform="translate(556 305) rotate(-23) scale(2.33) translate(-12 -12)"/></svg>
+            <div class="set__copy">
+              <h3 data-t="t156">Na programování</h3>
+              <p data-t="t157">VS Code, Docker, Node.js, PowerToys a&nbsp;Windows Terminal.</p>
+              <a class="btn btn--light" href="#stahnout" data-apps="microsoft-visualstudiocode,docker-dockerdesktop,openjs-nodejs-lts,microsoft-powertoys,microsoft-windowsterminal" data-set-name="Na programování" aria-label="Získat sadu: Na programování" data-t="t158">Získat sadu</a>
+            </div>
+            <div class="set__icons" aria-hidden="true">
+              <img src="img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" data-t="i109">
+              <img src="img/apps/docker-dockerdesktop.webp" alt="" width="128" height="128" data-t="i110">
+              <img src="img/apps/microsoft-powertoys.webp" alt="" width="128" height="128" data-t="i111">
+              <img src="img/apps/openjs-nodejs-lts.webp" alt="" width="128" height="128" data-t="i112">
+              <img src="img/apps/microsoft-windowsterminal.webp" alt="" width="128" height="128" data-t="i113">
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOVÝ POČÍTAČ ============ -->
+    <!-- Výběr aplikací: main.js z něj sestaví odkaz unibox://import -->
+    <section class="section" id="novy-pocitac">
+      <div class="wrap picker" id="vyber" data-set-name="Můj počítač" data-count="Zatím nic nevybráno|aplikace|aplikace|aplikací">
+        <div class="picker__side">
+          <h2 data-t="t108">Nový počítač?</h2>
+          <p class="lead" data-t="t109">Vyberte, co na něm chcete mít. HubGet to nainstaluje všechno najednou.</p>
+          <div class="picker__chosen" aria-hidden="true"></div>
+          <p class="picker__count" role="status"></p>
+          <a class="btn btn--primary btn--lg" id="picker-open" href="#stahnout" data-t="t77">Nainstalovat v&nbsp;HubGetu</a>
+          <p class="picker__hint" data-t="t78">Instalaci potvrdíte v&nbsp;HubGetu. <a href="#stahnout">Ještě ho nemáte?</a></p>
+        </div>
+        <ul class="apps">
+          <li><button type="button" class="app" data-app="mozilla-firefox" aria-pressed="true"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy" data-t="i63"><span class="app__text"><b data-t="t110">Firefox</b><span data-t="t111">Webový prohlížeč</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="videolan-vlc" aria-pressed="true"><img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy" data-t="i64"><span class="app__text"><b data-t="t112">VLC</b><span data-t="t113">Přehrává video a&nbsp;hudbu</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="7zip-7zip" aria-pressed="true"><img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy" data-t="i65"><span class="app__text"><b data-t="t114">7-Zip</b><span data-t="t115">Balí a&nbsp;rozbaluje archivy</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="thedocumentfoundation-libreoffice" aria-pressed="false"><img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" loading="lazy" data-t="i66"><span class="app__text"><b data-t="t116">LibreOffice</b><span data-t="t117">Dokumenty a&nbsp;tabulky</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="discord-discord" aria-pressed="false"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy" data-t="i67"><span class="app__text"><b data-t="t118">Discord</b><span data-t="t119">Chat a&nbsp;hovory</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="valve-steam" aria-pressed="false"><img src="img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy" data-t="i68"><span class="app__text"><b data-t="t120">Steam</b><span data-t="t121">Obchod s&nbsp;hrami</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="obsproject-obsstudio" aria-pressed="false"><img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" loading="lazy" data-t="i71"><span class="app__text"><b data-t="t126">OBS Studio</b><span data-t="t127">Streamování a&nbsp;nahrávání</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="microsoft-visualstudiocode" aria-pressed="false"><img src="img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" loading="lazy" data-t="i72"><span class="app__text"><b data-t="t128">VS Code</b><span data-t="t129">Editor kódu</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="bitwarden-bitwarden" aria-pressed="false"><img src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" loading="lazy" data-t="i74"><span class="app__text"><b data-t="t132">Bitwarden</b><span data-t="t133">Správce hesel</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="obsidian-obsidian" aria-pressed="false"><img src="img/apps/obsidian-obsidian.webp" alt="" width="128" height="128" loading="lazy" data-t="i75"><span class="app__text"><b data-t="t134">Obsidian</b><span data-t="t135">Poznámky</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="blenderfoundation-blender" aria-pressed="false"><img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy" data-t="i76"><span class="app__text"><b data-t="t136">Blender</b><span data-t="t137">3D grafika a&nbsp;animace</span></span><span class="app__add"></span></button></li>
+          <li><button type="button" class="app" data-app="sharex-sharex" aria-pressed="false"><img src="img/apps/sharex-sharex.webp" alt="" width="128" height="128" loading="lazy" data-t="i78"><span class="app__text"><b data-t="t140">ShareX</b><span data-t="t141">Snímky obrazovky</span></span><span class="app__add"></span></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ JAK VYPADÁ ============ -->
+    <section class="section" id="uvnitr">
+      <div class="wrap">
+        <div class="tour">
+          <h2 data-t="t79">Uvnitř je to jako v&nbsp;obchodě v&nbsp;telefonu</h2>
+          <div class="tour__tabs" role="tablist" aria-label="Obrazovky HubGetu">
+            <button type="button" role="tab" id="tab-1" aria-controls="screen-1" aria-selected="true" data-t="t142">Dnes</button>
+            <button type="button" role="tab" id="tab-2" aria-controls="screen-2" aria-selected="false" tabindex="-1" data-t="t143">Detail aplikace</button>
+            <button type="button" role="tab" id="tab-3" aria-controls="screen-3" aria-selected="false" tabindex="-1" data-t="t144">Nainstalované</button>
+          </div>
+          <div class="tour__screen" role="tabpanel" id="screen-1" aria-labelledby="tab-1">
+            <p data-t="t83">Každý den tipy, kolekce a&nbsp;Aplikace dne. Hledání projde celý katalog.</p>
+            <div class="tour__window">
+              <img class="shot__img shot__img--light" src="img/screens/domov-svetly.webp" alt="Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací" loading="lazy" data-t="i17">
+              <img class="shot__img shot__img--dark" src="img/screens/domov.webp" alt="Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací" loading="lazy" data-t="i18">
+            </div>
+          </div>
+          <div class="tour__screen" role="tabpanel" id="screen-2" aria-labelledby="tab-2" hidden>
+            <p data-t="t84">Jedna aplikace má jednu kartu. Na ní je popis, snímky, hodnocení a&nbsp;všechny zdroje, ze kterých jde nainstalovat.</p>
+            <div class="tour__window">
+              <img class="shot__img shot__img--light" src="img/screens/detail-svetly.webp" alt="Detail aplikace VLC media player s oranžovým bannerem, údaji o aplikaci a galerií snímků obrazovky" loading="lazy" data-t="i19">
+              <img class="shot__img shot__img--dark" src="img/screens/detail.webp" alt="Detail aplikace Steam s bannerem, údaji o aplikaci a rychlými odkazy" loading="lazy" data-t="i20">
+            </div>
+          </div>
+          <div class="tour__screen" role="tabpanel" id="screen-3" aria-labelledby="tab-3" hidden>
+            <p data-t="t85">Všechno, co v&nbsp;počítači máte, i&nbsp;aplikace, které jste instalovali dřív a&nbsp;jinak. Aktualizujete je jedním tlačítkem.</p>
+            <div class="tour__window">
+              <img class="shot__img shot__img--light" src="img/screens/nainstalovane-svetly.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i21">
+              <img class="shot__img shot__img--dark" src="img/screens/nainstalovane.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i22">
+            </div>
+          </div>
+          <a class="btn btn--ghost" href="funkce.html" data-t="t86">Všechny funkce</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROČ ============ -->
+    <section class="section" id="proc">
+      <div class="wrap">
+        <h2 data-t="t20">Instalovat aplikace má být bezpečné a&nbsp;jednoduché.</h2>
+        <div class="reasons">
+          <article class="reason reason--safe">
+            <svg class="symbols" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><g id="stit-0"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g><g id="stit-1"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g><g id="stit-2"><path d="m2 21 9.6-9.6"/><path d="m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"/><circle cx="15.5" cy="7.5" r="5.5"/></g><g id="stit-3"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></g><g id="stit-4"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g><g id="stit-5"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></g></defs><use href="#stit-1" transform="translate(99 35) rotate(13) scale(2.29) translate(-12 -12)"/><use href="#stit-5" transform="translate(230 37) rotate(-3) scale(2.64) translate(-12 -12)"/><use href="#stit-5" transform="translate(299 74) rotate(-15) scale(3.35) translate(-12 -12)"/><use href="#stit-0" transform="translate(461 86) rotate(-12) scale(2.98) translate(-12 -12)"/><use href="#stit-0" transform="translate(557 71) rotate(-18) scale(2.45) translate(-12 -12)"/><use href="#stit-2" transform="translate(741 54) rotate(12) scale(2.89) translate(-12 -12)"/><use href="#stit-4" transform="translate(815 72) rotate(-19) scale(2.51) translate(-12 -12)"/><use href="#stit-5" transform="translate(45 161) rotate(-20) scale(3.48) translate(-12 -12)"/><use href="#stit-0" transform="translate(201 156) rotate(-6) scale(3.47) translate(-12 -12)"/><use href="#stit-0" transform="translate(304 211) rotate(-4) scale(2.72) translate(-12 -12)"/><use href="#stit-2" transform="translate(457 177) rotate(-24) scale(2.34) translate(-12 -12)"/><use href="#stit-0" transform="translate(596 166) rotate(20) scale(2.71) translate(-12 -12)"/><use href="#stit-2" transform="translate(679 160) rotate(-15) scale(2.18) translate(-12 -12)"/><use href="#stit-1" transform="translate(871 171) rotate(-8) scale(2.65) translate(-12 -12)"/><use href="#stit-5" transform="translate(65 316) rotate(16) scale(3.51) translate(-12 -12)"/><use href="#stit-0" transform="translate(181 294) rotate(-24) scale(3.20) translate(-12 -12)"/><use href="#stit-2" transform="translate(293 318) rotate(-21) scale(2.58) translate(-12 -12)"/><use href="#stit-0" transform="translate(426 280) rotate(18) scale(3.34) translate(-12 -12)"/><use href="#stit-4" transform="translate(580 321) rotate(11) scale(3.56) translate(-12 -12)"/><use href="#stit-3" transform="translate(688 291) rotate(15) scale(3.48) translate(-12 -12)"/><use href="#stit-3" transform="translate(801 317) rotate(21) scale(2.92) translate(-12 -12)"/><use href="#stit-1" transform="translate(72 464) rotate(-5) scale(3.55) translate(-12 -12)"/><use href="#stit-1" transform="translate(188 462) rotate(23) scale(2.66) translate(-12 -12)"/><use href="#stit-5" transform="translate(313 438) rotate(6) scale(2.56) translate(-12 -12)"/><use href="#stit-0" transform="translate(446 427) rotate(6) scale(2.53) translate(-12 -12)"/><use href="#stit-4" transform="translate(615 448) rotate(16) scale(3.02) translate(-12 -12)"/><use href="#stit-2" transform="translate(703 420) rotate(-15) scale(3.03) translate(-12 -12)"/><use href="#stit-2" transform="translate(829 429) rotate(5) scale(3.13) translate(-12 -12)"/><use href="#stit-5" transform="translate(91 551) rotate(17) scale(2.71) translate(-12 -12)"/><use href="#stit-3" transform="translate(224 564) rotate(-10) scale(2.77) translate(-12 -12)"/><use href="#stit-2" transform="translate(285 531) rotate(1) scale(2.83) translate(-12 -12)"/><use href="#stit-3" transform="translate(435 565) rotate(22) scale(3.24) translate(-12 -12)"/><use href="#stit-1" transform="translate(607 587) rotate(11) scale(3.43) translate(-12 -12)"/><use href="#stit-4" transform="translate(698 565) rotate(-12) scale(2.35) translate(-12 -12)"/><use href="#stit-4" transform="translate(833 556) rotate(4) scale(3.53) translate(-12 -12)"/></svg>
+            <svg class="shield" viewBox="0 0 120 136" aria-hidden="true"><path class="shield__ring" d="M60 6c16 12 33 17 50 18v42c0 32-20 53-50 64C30 119 10 98 10 66V24C27 23 44 18 60 6Z"/><path class="shield__body" d="M60 6c16 12 33 17 50 18v42c0 32-20 53-50 64C30 119 10 98 10 66V24C27 23 44 18 60 6Z"/><path class="shield__half" d="M60 6c16 12 33 17 50 18v42c0 32-20 53-50 64Z"/><path class="shield__check" pathLength="1" d="m38 68 16 16 30-34"/></svg>
+            <div class="reason__copy">
+              <h3 data-t="t21">Bezpečné, bez virů</h3>
+              <p data-t="t22">Jen oficiální repozitáře správců balíčků. Každý instalátor se před spuštěním ověří kontrolním součtem SHA-256.</p>
+            </div>
+          </article>
+          <article class="reason">
+            <div class="reason__demo" aria-hidden="true">
+              <img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy" data-t="i156">
+              <span class="reason__text"><b data-t="t159">VLC</b><small data-t="t160">Nainstalováno</small><i class="reason__bar"></i></span>
+              <span class="get" data-t="t161">Otevřít</span>
+            </div>
+            <div class="reason__copy">
+              <h3 data-t="t23">Jednoduché</h3>
+              <p data-t="t24">Jedno kliknutí místo průvodců instalací. Žádné „Další, Další, Dokončit“.</p>
+            </div>
+          </article>
+          <article class="reason">
+            <div class="reason__demo" aria-hidden="true">
+              <span class="reason__stack"><img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy" data-t="i157"><img src="img/apps/discord-discord.webp" alt="" width="128" height="128" loading="lazy" data-t="i158"><img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" loading="lazy" data-t="i159"></span>
+              <span class="reason__text"><b data-t="t162">3 aktualizace</b></span>
+              <span class="get get--blue" data-t="t163">Aktualizovat vše</span>
+            </div>
+            <div class="reason__copy">
+              <h3 data-t="t25">Vše pod kontrolou</h3>
+              <p data-t="t26">Aktualizace a&nbsp;odinstalace všech aplikací na jednom místě, i&nbsp;těch, které jste nainstalovali dřív.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ============ CO JE NOVÉHO ============ -->
-    <section class="section section--news" id="co-je-noveho">
+    <section class="section" id="co-je-noveho">
       <div class="wrap news">
         <!-- Sekci přepisuje `pnpm release` z src/data/changelog.ts (scripts/website-release.mjs) -->
         <!--release:news-->
-        <div class="news__head reveal">
-          <p class="eyebrow">Co je nového</p>
+        <div class="news__head">
           <h2>To nejlepší z&nbsp;verze 0.3.7.</h2>
-          <p class="section__lead">Dvě největší novinky aktuální verze HubGetu. Všechny ostatní změny najdete v&nbsp;Novinkách.</p>
-          <a class="btn btn--ghost" href="novinky.html">Všechny novinky</a>
+          <a class="more" href="novinky.html">Všechny novinky</a>
         </div>
-        <div class="news__grid">
-          <a class="card news-card reveal" href="novinky.html#v0-3">
-            <span class="news-card__top"><span class="news-card__ver">Verze 0.3.7</span><span class="badge badge--live">Nejnovější</span></span>
+        <div class="news__list">
+          <a class="news__item" href="novinky.html#v0-3">
             <h3>Čistší a&nbsp;přehlednější</h3>
             <p>Míň informací najednou a&nbsp;rozhraní, které se přizpůsobí velikosti okna.</p>
           </a>
-          <a class="card news-card reveal" href="novinky.html#v0-3">
-            <span class="news-card__top"><span class="news-card__ver">Verze 0.3.7</span></span>
+          <a class="news__item" href="novinky.html#v0-3">
             <h3>Lepší ochrana</h3>
             <p>Přísnější kontrola všeho, co se spouští s&nbsp;právy správce.</p>
           </a>
@@ -148,119 +296,28 @@
       </div>
     </section>
 
-    <!-- ============ PILÍŘE ============ -->
-    <section class="section" id="proc">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t19">Proč HubGet</p>
-          <h2 data-t="t20">Instalovat aplikace má být bezpečné a&nbsp;jednoduché.</h2>
-        </div>
-        <div class="pillars">
-          <article class="card pillar reveal">
-            <div class="pillar__icon pillar__icon--green">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-            </div>
-            <h3 data-t="t21">Bezpečné – bez virů</h3>
-            <p data-t="t22">Jen oficiální repozitáře správců balíčků. Každý instalátor se před spuštěním ověří kontrolním součtem SHA-256.</p>
-          </article>
-          <article class="card pillar reveal">
-            <div class="pillar__icon pillar__icon--blue">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
-            </div>
-            <h3 data-t="t23">Jednoduché</h3>
-            <p data-t="t24">Jedno kliknutí místo průvodců instalací. Žádné „Další, Další, Dokončit“, žádné přibalené doplňky ani reklamy.</p>
-          </article>
-          <article class="card pillar reveal">
-            <div class="pillar__icon pillar__icon--orange">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 13.5v6M13.5 16.5h6"/></svg>
-            </div>
-            <h3 data-t="t25">Vše pod kontrolou</h3>
-            <p data-t="t26">Aktualizace a&nbsp;odinstalace všech aplikací na jednom místě – i&nbsp;těch, které jste nainstalovali dřív a&nbsp;jinak.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PODSTRÁNKY ============ -->
-    <section class="section section--alt" id="prozkoumat">
-      <div class="wrap">
-        <div class="section__head reveal">
-          <p class="eyebrow" data-t="t27">Prozkoumejte HubGet</p>
-          <h2 data-t="t28">Chcete vědět víc?</h2>
-          <p class="section__lead" data-t="t29">Podrobnosti mají vlastní stránky – vyberte, co vás zajímá.</p>
-        </div>
-        <div class="explore">
-          <a class="card explore-card reveal" href="funkce.html">
-            <h3 data-t="t30">Funkce<span aria-hidden="true">→</span></h3>
-            <p data-t="t31">Obchod jako v&nbsp;telefonu: katalog, hodnocení a&nbsp;recenze, aktualizace, odinstalace a&nbsp;běh na pozadí.</p>
-          </a>
-          <a class="card explore-card reveal" href="spravci.html">
-            <h3 data-t="t32">Správci balíčků<span aria-hidden="true">→</span></h3>
-            <p data-t="t33">Co funguje naostro: WinGet, Chocolatey, Scoop a&nbsp;správci pro vývojáře s&nbsp;příkazy ke zkopírování.</p>
-          </a>
-          <a class="card explore-card reveal" href="novinky.html">
-            <h3 data-t="t34">Novinky<span aria-hidden="true">→</span></h3>
-            <p data-t="t35">Co je nového v&nbsp;každé verzi, od první veřejné verze 0.1.0.</p>
-          </a>
-          <a class="card explore-card reveal" href="srovnani.html">
-            <h3 data-t="t36">Srovnání<span aria-hidden="true">→</span></h3>
-            <p data-t="t37">Jak si HubGet stojí vedle Ninite, UniGetUI, Chocolatey a&nbsp;Winstall.app.</p>
-          </a>
-          <a class="card explore-card reveal" href="co-chystame.html">
-            <h3 data-t="t38">Co chystáme<span aria-hidden="true">→</span></h3>
-            <p data-t="t39">Kam HubGet míří dál a&nbsp;co už je hotové.</p>
-          </a>
-          <a class="card explore-card reveal" href="otazky.html">
-            <h3 data-t="t40">Otázky<span aria-hidden="true">→</span></h3>
-            <p data-t="t41">SmartScreen, účet, bezpečnost a&nbsp;další časté otázky.</p>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ZDARMA ============ -->
-    <section class="section section--free" id="zdarma">
-      <div class="wrap">
-        <div class="free reveal">
-          <div class="free__main">
-            <p class="free__price"><span class="free__amount" data-t="t42">0&nbsp;Kč</span><span class="free__per" data-t="t43">měsíčně, navždy</span></p>
-            <div class="free__pitch">
-              <h2 class="free__title"><span data-t="t44">Bez účtu,</span> <span data-t="t45">bez reklam,</span> <span data-t="t46">bez předplatného.</span></h2>
-              <ul class="free__badges">
-                <li><span class="free__badge" data-t="t47"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></g></svg> Licence MIT</span></li>
-                <li><span class="free__badge" data-t="t48"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 20h8M12 16v4"/></svg> Běží ve vašem počítači</span></li>
-                <li><a class="free__badge free__badge--link" data-link="github" href="#" data-t="t49"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg> Kód na GitHubu</a></li>
-              </ul>
-            </div>
-          </div>
-          <div class="free__foot">
-            <h3 data-t="t50">Zdarma, natrvalo</h3>
-            <p data-t="t51">Kód je veřejný, a&nbsp;proto zůstane zdarma. Vaše data zůstávají ve vašem počítači, ať aplikace spravujete, aktualizujete, nebo instalujete.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ STAŽENÍ ============ -->
     <section class="section" id="stahnout">
       <div class="wrap">
-        <div class="download reveal">
-          <img class="download__logo" src="assets/unibox-logo.svg" alt="" width="88" height="88">
-          <h2 data-t="t52">Stáhněte si HubGet</h2>
-          <p class="section__lead" data-t="t53">Verze <!--release:version-->0.3.7<!--/release:version--> · preview · zdarma a&nbsp;open source · <a href="novinky.html">co je nového</a></p>
+        <div class="download">
+          <div class="download__copy">
+            <img class="download__logo" src="assets/unibox-logo.svg" alt="" width="112" height="112">
+            <h2 data-t="t52">Stáhněte si HubGet</h2>
+            <p class="lead" data-t="t53">Zdarma napořád. Bez účtu, bez reklam a&nbsp;bez předplatného. Kód je veřejný pod licencí MIT a&nbsp;vaše data zůstávají ve vašem počítači.</p>
+          </div>
           <div class="download__options">
             <a class="dl dl--main" data-link="downloadExe" href="#">
               <span class="dl__title" data-t="t54">Instalátor EXE</span>
+              <span class="dl__meta" data-t="t55"><!--release:exe-size-->8,5&nbsp;MB<!--/release:exe-size-->, bez práv správce, česky a&nbsp;v&nbsp;dalších šesti jazycích</span>
               <span class="dl__file"><!--release:exe-file-->HubGet_0.3.7_x64-setup.exe<!--/release:exe-file--></span>
-              <span class="dl__meta" data-t="t55"><!--release:exe-size-->8,5&nbsp;MB<!--/release:exe-size--> · bez práv správce · 7 jazyků včetně češtiny</span>
             </a>
             <a class="dl" data-link="downloadMsi" href="#">
               <span class="dl__title" data-t="t56">Instalátor MSI</span>
+              <span class="dl__meta" data-t="t57"><!--release:msi-size-->9,5&nbsp;MB<!--/release:msi-size-->, pro nasazení ve firmách</span>
               <span class="dl__file"><!--release:msi-file-->HubGet_0.3.7_x64_en-US.msi<!--/release:msi-file--></span>
-              <span class="dl__meta" data-t="t57"><!--release:msi-size-->9,5&nbsp;MB<!--/release:msi-size--> · pro nasazení ve firmách</span>
             </a>
           </div>
-          <p class="download__req" data-t="t58">Požadavky: Windows 10 / 11, 64bit, WebView2 (ve Windows je předinstalovaný).<br>Instalátor zatím není digitálně podepsaný – co dělat s&nbsp;varováním <a href="otazky.html#faq-edge">Edge</a> a&nbsp;<a href="otazky.html#faq-smartscreen">SmartScreenu</a>.<br><a href="podpis-kodu.html">Zásady podepisování kódu</a> · <a href="soukromi.html">Ochrana soukromí</a></p>
+          <p class="download__req" data-t="t58">Potřebujete 64bitové Windows 10 nebo 11. Instalátor zatím není digitálně podepsaný, takže se při stahování a&nbsp;spuštění ozve <a href="otazky.html#faq-edge">Edge</a> a&nbsp;<a href="otazky.html#faq-smartscreen">SmartScreen</a>. V&nbsp;otázkách najdete, co s&nbsp;tím.</p>
         </div>
       </div>
     </section>
@@ -273,14 +330,26 @@
         <p data-t="s12">Obchod s&nbsp;aplikacemi pro Windows. Open source, licence MIT.</p>
       </div>
       <nav class="footer__links" aria-label="Odkazy">
-        <a data-link="github" href="#" data-t="s13">GitHub</a>
-        <a href="novinky.html" data-t="s5">Novinky</a>
-        <a href="srovnani.html" data-t="s6">Srovnání</a>
-        <a data-link="releases" href="#" data-t="s14">Všechny verze</a>
-        <a href="kontakt.html" data-t="s9">Kontakt</a>
-        <a href="soukromi.html" data-t="s15">Ochrana soukromí</a>
-        <a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a>
-        <a href="en/index.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a>
+        <ul>
+          <li><a href="funkce.html" data-t="s3">Funkce</a></li>
+          <li><a href="spravci.html" data-t="s4">Správci balíčků</a></li>
+          <li><a href="srovnani.html" data-t="s6">Srovnání</a></li>
+        </ul>
+        <ul>
+          <li><a href="novinky.html" data-t="s5">Novinky</a></li>
+          <li><a href="co-chystame.html" data-t="s7">Co chystáme</a></li>
+          <li><a data-link="releases" href="#" data-t="s14">Všechny verze</a></li>
+        </ul>
+        <ul>
+          <li><a href="otazky.html" data-t="s8">Otázky</a></li>
+          <li><a href="kontakt.html" data-t="s9">Kontakt</a></li>
+          <li><a data-link="github" href="#" data-t="s13">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="en/index.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
+        </ul>
       </nav>
     </div>
     <div class="wrap footer__note">

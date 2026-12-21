@@ -6,73 +6,416 @@
     "ogDescription": "Jeden obchod pro všechny aplikace ve Windows. Bezpečně, jednoduše a vše pod kontrolou."
   },
   "texty": {
-    "t1": "{prvek} Nově verze {auto:version} · co je nového{→}",
     "t2": "Jeden obchod pro všechny aplikace.",
-    "t3": "HubGet je moderní obchod s aplikacemi pro Windows 10 a 11. Najdete v něm přes 25 000 aplikací z oficiálních repozitářů – nainstalujete je jedním kliknutím, bez hledání instalátorů po webu, bez reklam a přibalených doplňků.",
+    "t3": "HubGet nainstaluje, aktualizuje i odinstaluje přes 25 000 aplikací pro Windows z oficiálních zdrojů. Bez průvodců instalací, reklam a přibalených doplňků.",
     "t4": "{ikona} Stáhnout pro Windows",
-    "t5": "Prohlédnout funkce",
-    "t6": "Instalátor EXE · {auto:exe-size} · Windows 10 / 11, 64bit · [verze MSI](@downloadMsi)",
-    "t7": "HubGet",
-    "t8": "Snímek obrazovky: domovská stránka „Dnes“",
-    "t9": "{prvek} Ověřeno SHA-256",
-    "t10": "{prvek} Instaluji… 68 %",
-    "t11": "Aplikací v katalogu",
-    "t12": "25 000+",
-    "t13": "WinGet · Chocolatey · Scoop",
-    "t14": "3 zdroje naostro",
-    "t15": "Aplikací se screenshoty",
-    "t16": "~2 500",
-    "t17": "Licence",
-    "t18": "Open source, MIT",
-    "t19": "Proč HubGet",
+    "t6": "Zdarma, {auto:exe-size}, pro Windows 10 a 11. Verze {auto:version}.",
+    "t145": "Začněte hotovou sadou",
+    "t146": "Pět aplikací najednou. V HubGetu je jen potvrdíte.",
+    "t147": "Na hraní",
+    "t148": "Steam, Epic Games, GOG Galaxy, Discord a OBS Studio.",
+    "t149": "Získat sadu",
+    "t150": "Na tvorbu",
+    "t151": "Blender, Inkscape, OBS Studio, ShareX a VLC.",
+    "t152": "Získat sadu",
+    "t153": "Do školy a kanceláře",
+    "t154": "LibreOffice, Notion, Obsidian, Zoom a Bitwarden.",
+    "t155": "Získat sadu",
+    "t156": "Na programování",
+    "t157": "VS Code, Docker, Node.js, PowerToys a Windows Terminal.",
+    "t158": "Získat sadu",
+    "t108": "Nový počítač?",
+    "t109": "Vyberte, co na něm chcete mít. HubGet to nainstaluje všechno najednou.",
+    "t77": "Nainstalovat v HubGetu",
+    "t78": "Instalaci potvrdíte v HubGetu. [Ještě ho nemáte?](#stahnout)",
+    "t110": "Firefox",
+    "t111": "Webový prohlížeč",
+    "t112": "VLC",
+    "t113": "Přehrává video a hudbu",
+    "t114": "7-Zip",
+    "t115": "Balí a rozbaluje archivy",
+    "t116": "LibreOffice",
+    "t117": "Dokumenty a tabulky",
+    "t118": "Discord",
+    "t119": "Chat a hovory",
+    "t120": "Steam",
+    "t121": "Obchod s hrami",
+    "t126": "OBS Studio",
+    "t127": "Streamování a nahrávání",
+    "t128": "VS Code",
+    "t129": "Editor kódu",
+    "t132": "Bitwarden",
+    "t133": "Správce hesel",
+    "t134": "Obsidian",
+    "t135": "Poznámky",
+    "t136": "Blender",
+    "t137": "3D grafika a animace",
+    "t140": "ShareX",
+    "t141": "Snímky obrazovky",
+    "t79": "Uvnitř je to jako v obchodě v telefonu",
+    "t142": "Dnes",
+    "t143": "Detail aplikace",
+    "t144": "Nainstalované",
+    "t83": "Každý den tipy, kolekce a Aplikace dne. Hledání projde celý katalog.",
+    "t84": "Jedna aplikace má jednu kartu. Na ní je popis, snímky, hodnocení a všechny zdroje, ze kterých jde nainstalovat.",
+    "t85": "Všechno, co v počítači máte, i aplikace, které jste instalovali dřív a jinak. Aktualizujete je jedním tlačítkem.",
+    "t86": "Všechny funkce",
     "t20": "Instalovat aplikace má být bezpečné a jednoduché.",
-    "t21": "Bezpečné – bez virů",
+    "t21": "Bezpečné, bez virů",
     "t22": "Jen oficiální repozitáře správců balíčků. Každý instalátor se před spuštěním ověří kontrolním součtem SHA-256.",
+    "t159": "VLC",
+    "t160": "Nainstalováno",
+    "t161": "Otevřít",
     "t23": "Jednoduché",
-    "t24": "Jedno kliknutí místo průvodců instalací. Žádné „Další, Další, Dokončit“, žádné přibalené doplňky ani reklamy.",
+    "t24": "Jedno kliknutí místo průvodců instalací. Žádné „Další, Další, Dokončit“.",
+    "t162": "3 aktualizace",
+    "t163": "Aktualizovat vše",
     "t25": "Vše pod kontrolou",
-    "t26": "Aktualizace a odinstalace všech aplikací na jednom místě – i těch, které jste nainstalovali dřív a jinak.",
-    "t27": "Prozkoumejte HubGet",
-    "t28": "Chcete vědět víc?",
-    "t29": "Podrobnosti mají vlastní stránky – vyberte, co vás zajímá.",
-    "t30": "Funkce{→}",
-    "t31": "Obchod jako v telefonu: katalog, hodnocení a recenze, aktualizace, odinstalace a běh na pozadí.",
-    "t32": "Správci balíčků{→}",
-    "t33": "Co funguje naostro: WinGet, Chocolatey, Scoop a správci pro vývojáře s příkazy ke zkopírování.",
-    "t34": "Novinky{→}",
-    "t35": "Co je nového v každé verzi, od první veřejné verze 0.1.0.",
-    "t36": "Srovnání{→}",
-    "t37": "Jak si HubGet stojí vedle Ninite, UniGetUI, Chocolatey a Winstall.app.",
-    "t38": "Co chystáme{→}",
-    "t39": "Kam HubGet míří dál a co už je hotové.",
-    "t40": "Otázky{→}",
-    "t41": "SmartScreen, účet, bezpečnost a další časté otázky.",
-    "t42": "0 Kč",
-    "t43": "měsíčně, navždy",
-    "t44": "Bez účtu,",
-    "t45": "bez reklam,",
-    "t46": "bez předplatného.",
-    "t47": "{ikona} Licence MIT",
-    "t48": "{ikona} Běží ve vašem počítači",
-    "t49": "{ikona} Kód na GitHubu",
-    "t50": "Zdarma, natrvalo",
-    "t51": "Kód je veřejný, a proto zůstane zdarma. Vaše data zůstávají ve vašem počítači, ať aplikace spravujete, aktualizujete, nebo instalujete.",
+    "t26": "Aktualizace a odinstalace všech aplikací na jednom místě, i těch, které jste nainstalovali dřív.",
     "t52": "Stáhněte si HubGet",
-    "t53": "Verze {auto:version} · preview · zdarma a open source · [co je nového](novinky.html)",
+    "t53": "Zdarma napořád. Bez účtu, bez reklam a bez předplatného. Kód je veřejný pod licencí MIT a vaše data zůstávají ve vašem počítači.",
     "t54": "Instalátor EXE",
-    "t55": "{auto:exe-size} · bez práv správce · 7 jazyků včetně češtiny",
+    "t55": "{auto:exe-size}, bez práv správce, česky a v dalších šesti jazycích",
     "t56": "Instalátor MSI",
-    "t57": "{auto:msi-size} · pro nasazení ve firmách",
-    "t58": "Požadavky: Windows 10 / 11, 64bit, WebView2 (ve Windows je předinstalovaný).\nInstalátor zatím není digitálně podepsaný – co dělat s varováním [Edge](otazky.html#faq-edge) a [SmartScreenu](otazky.html#faq-smartscreen).\n[Zásady podepisování kódu](podpis-kodu.html) · [Ochrana soukromí](soukromi.html)"
+    "t57": "{auto:msi-size}, pro nasazení ve firmách",
+    "t58": "Potřebujete 64bitové Windows 10 nebo 11. Instalátor zatím není digitálně podepsaný, takže se při stahování a spuštění ozve [Edge](otazky.html#faq-edge) a [SmartScreen](otazky.html#faq-smartscreen). V otázkách najdete, co s tím."
   },
   "obrazky": {
-    "i1": {
+    "i114": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i115": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i116": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i117": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i118": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i119": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i120": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i121": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i122": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i123": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i124": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i125": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i126": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i127": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i128": {
+      "src": "img/apps/slacktechnologies-slack.webp",
+      "alt": ""
+    },
+    "i129": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i130": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i131": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i132": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i133": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i134": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i135": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i136": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i137": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i138": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    },
+    "i139": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i140": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i141": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i142": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i143": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i144": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i145": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i146": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i147": {
+      "src": "img/apps/slacktechnologies-slack.webp",
+      "alt": ""
+    },
+    "i148": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i149": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i150": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i151": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i152": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i153": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i154": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i155": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i94": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i95": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i96": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i97": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i98": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i99": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i100": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i101": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i102": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i103": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i104": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i105": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i106": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i107": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i108": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i109": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i110": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i111": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i112": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i113": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    },
+    "i63": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i64": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i65": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i66": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i67": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i68": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i71": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i72": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i74": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i75": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i76": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i78": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i17": {
       "src": "img/screens/domov-svetly.webp",
       "alt": "Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací"
     },
-    "i2": {
+    "i18": {
       "src": "img/screens/domov.webp",
       "alt": "Domovská stránka HubGetu „Dnes“ s redakčními kartami, Aplikací dne a přehledem aktualizací"
+    },
+    "i19": {
+      "src": "img/screens/detail-svetly.webp",
+      "alt": "Detail aplikace VLC media player s oranžovým bannerem, údaji o aplikaci a galerií snímků obrazovky"
+    },
+    "i20": {
+      "src": "img/screens/detail.webp",
+      "alt": "Detail aplikace Steam s bannerem, údaji o aplikaci a rychlými odkazy"
+    },
+    "i21": {
+      "src": "img/screens/nainstalovane-svetly.webp",
+      "alt": "Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše"
+    },
+    "i22": {
+      "src": "img/screens/nainstalovane.webp",
+      "alt": "Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše"
+    },
+    "i156": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i157": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i158": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i159": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
     }
   }
 }

@@ -7,14 +7,17 @@
     "lead": "Verze 0.3.0 až 0.3.7 (19. 11. – 15. 12. 2026).",
     "highlights": [
       {
+        "icon": "gauge",
         "title": "Přehled počítače",
         "text": "Co zabírá místo, co se zbytečně spouští s Windows, úklid mezipamětí a kontrola podpisů programů."
       },
       {
+        "icon": "gamepad",
         "title": "Hry ze všech obchodů",
         "text": "Steam, Epic, EA, GOG, Ubisoft i Battle.net v jedné Knihovně."
       },
       {
+        "icon": "shield",
         "title": "Bezpečnostní aktualizace napřed",
         "text": "Aktualizace, které opravují bezpečnostní chybu, jsou vidět první a nečekají."
       }
@@ -103,14 +106,17 @@
     "lead": "Versions 0.3.0 to 0.3.7 (Nov 19 – Dec 15, 2026).",
     "highlights": [
       {
+        "icon": "gauge",
         "title": "PC overview",
         "text": "What takes up space, what starts with Windows for nothing, cache cleanup and program signature checks."
       },
       {
+        "icon": "gamepad",
         "title": "Games from every store",
         "text": "Steam, Epic, EA, GOG, Ubisoft and Battle.net in one Library."
       },
       {
+        "icon": "shield",
         "title": "Security updates first",
         "text": "Updates that fix a security issue show first and don’t wait."
       }

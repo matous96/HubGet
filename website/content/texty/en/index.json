@@ -6,73 +6,416 @@
     "ogDescription": "One store for every app on Windows. Safe, simple and fully under your control."
   },
   "texty": {
-    "t1": "{prvek} New: version {auto:version} · what’s new{→}",
     "t2": "One store for every app on Windows.",
-    "t3": "HubGet is a modern app store for Windows 10 and 11. It brings together more than 25,000 apps from official repositories – install them in one click, without hunting for installers on the web, with no ads and no bundled extras.",
+    "t3": "HubGet installs, updates and uninstalls more than 25,000 Windows apps from official sources. No setup wizards, no ads and no bundled extras.",
     "t4": "{ikona} Download for Windows",
-    "t5": "Explore features",
-    "t6": "EXE installer · {auto:exe-size} · Windows 10 / 11, 64-bit · [MSI version](@downloadMsi)",
-    "t7": "HubGet",
-    "t8": "Screenshot: the “Today” home page",
-    "t9": "{prvek} SHA-256 verified",
-    "t10": "{prvek} Installing… 68 %",
-    "t11": "Apps in the catalog",
-    "t12": "25,000+",
-    "t13": "WinGet · Chocolatey · Scoop",
-    "t14": "3 sources for real",
-    "t15": "Apps with screenshots",
-    "t16": "~2,500",
-    "t17": "License",
-    "t18": "Open source, MIT",
-    "t19": "Why HubGet",
+    "t6": "Free, {auto:exe-size}, for Windows 10 and 11. Version {auto:version}.",
+    "t145": "Start with a ready-made set",
+    "t146": "Five apps at once. You just confirm them in HubGet.",
+    "t147": "For gaming",
+    "t148": "Steam, Epic Games, GOG Galaxy, Discord and OBS Studio.",
+    "t149": "Get the set",
+    "t150": "For creating",
+    "t151": "Blender, Inkscape, OBS Studio, ShareX and VLC.",
+    "t152": "Get the set",
+    "t153": "For school and work",
+    "t154": "LibreOffice, Notion, Obsidian, Zoom and Bitwarden.",
+    "t155": "Get the set",
+    "t156": "For coding",
+    "t157": "VS Code, Docker, Node.js, PowerToys and Windows Terminal.",
+    "t158": "Get the set",
+    "t108": "New PC?",
+    "t109": "Pick what you want on it. HubGet installs everything at once.",
+    "t77": "Install in HubGet",
+    "t78": "You confirm the install in HubGet. [Don’t have it yet?](#stahnout)",
+    "t110": "Firefox",
+    "t111": "Web browser",
+    "t112": "VLC",
+    "t113": "Plays video and music",
+    "t114": "7-Zip",
+    "t115": "Packs and unpacks archives",
+    "t116": "LibreOffice",
+    "t117": "Documents and spreadsheets",
+    "t118": "Discord",
+    "t119": "Chat and calls",
+    "t120": "Steam",
+    "t121": "Game store",
+    "t126": "OBS Studio",
+    "t127": "Streaming and recording",
+    "t128": "VS Code",
+    "t129": "Code editor",
+    "t132": "Bitwarden",
+    "t133": "Password manager",
+    "t134": "Obsidian",
+    "t135": "Notes",
+    "t136": "Blender",
+    "t137": "3D graphics and animation",
+    "t140": "ShareX",
+    "t141": "Screenshots",
+    "t79": "Inside, it feels like the store on your phone",
+    "t142": "Today",
+    "t143": "App page",
+    "t144": "Installed",
+    "t83": "Tips, collections and an App of the Day, every day. Search covers the whole catalog.",
+    "t84": "One app has one page, with its description, screenshots, ratings and every source you can install it from.",
+    "t85": "Everything on your PC, including apps you installed earlier some other way. Update them all with one button.",
+    "t86": "All features",
     "t20": "Installing apps should be safe and simple.",
-    "t21": "Safe – no viruses",
+    "t21": "Safe, no viruses",
     "t22": "Only the official repositories of package managers. Every installer is verified against its SHA-256 checksum before it runs.",
+    "t159": "VLC",
+    "t160": "Installed",
+    "t161": "Open",
     "t23": "Simple",
-    "t24": "One click instead of setup wizards. No “Next, Next, Finish”, no bundled extras and no ads.",
+    "t24": "One click instead of setup wizards. No “Next, Next, Finish”.",
+    "t162": "3 updates",
+    "t163": "Update all",
     "t25": "Fully under control",
-    "t26": "Update and uninstall all your apps in one place – including the ones you installed earlier, some other way.",
-    "t27": "Explore HubGet",
-    "t28": "Want to know more?",
-    "t29": "Every topic has its own page – pick what interests you.",
-    "t30": "Features{→}",
-    "t31": "An app store like on your phone: the catalog, ratings and reviews, updates, uninstall and background mode.",
-    "t32": "Package managers{→}",
-    "t33": "What works for real: WinGet, Chocolatey, Scoop and developer package managers with commands to copy.",
-    "t34": "What’s new{→}",
-    "t35": "What’s new in every version since the first public release, 0.1.0.",
-    "t36": "Compare{→}",
-    "t37": "How HubGet stacks up against Ninite, UniGetUI, Chocolatey and Winstall.app.",
-    "t38": "Roadmap{→}",
-    "t39": "Where HubGet is heading next and what’s already done.",
-    "t40": "FAQ{→}",
-    "t41": "SmartScreen, accounts, safety and other common questions.",
-    "t42": "$0",
-    "t43": "per month, forever",
-    "t44": "No account,",
-    "t45": "no ads,",
-    "t46": "no subscription.",
-    "t47": "{ikona} MIT license",
-    "t48": "{ikona} Runs locally",
-    "t49": "{ikona} Open on GitHub",
-    "t50": "Free, for good",
-    "t51": "The code is public, so it stays free. Your data stays on your computer while you manage, update and install apps.",
+    "t26": "Update and uninstall all your apps in one place, including the ones you installed earlier.",
     "t52": "Download HubGet",
-    "t53": "Version {auto:version} · preview · free and open source · [what’s new](changelog.html)",
+    "t53": "Free for good. No account, no ads and no subscription. The code is public under the MIT license and your data stays on your computer.",
     "t54": "EXE installer",
-    "t55": "{auto:exe-size} · no admin rights needed · 7 languages",
+    "t55": "{auto:exe-size}, no admin rights needed, 7 languages",
     "t56": "MSI installer",
-    "t57": "{auto:msi-size} · for company-wide deployment",
-    "t58": "Requirements: Windows 10 / 11, 64-bit, WebView2 (preinstalled on Windows).\nThe installer isn’t digitally signed yet – what to do about the [Edge](faq.html#faq-edge) and [SmartScreen](faq.html#faq-smartscreen) warnings.\n[Code signing policy](code-signing.html) · [Privacy](privacy.html)"
+    "t57": "{auto:msi-size}, for company-wide deployment",
+    "t58": "You need 64-bit Windows 10 or 11. The installer isn’t digitally signed yet, so [Edge](faq.html#faq-edge) and [SmartScreen](faq.html#faq-smartscreen) will warn you when you download and run it. The FAQ explains what to do."
   },
   "obrazky": {
-    "i1": {
+    "i114": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i115": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i116": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i117": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i118": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i119": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i120": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i121": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i122": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i123": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i124": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i125": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i126": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i127": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i128": {
+      "src": "img/apps/slacktechnologies-slack.webp",
+      "alt": ""
+    },
+    "i129": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i130": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i131": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i132": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i133": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i134": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i135": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i136": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i137": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i138": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    },
+    "i139": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i140": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i141": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i142": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i143": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i144": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i145": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i146": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i147": {
+      "src": "img/apps/slacktechnologies-slack.webp",
+      "alt": ""
+    },
+    "i148": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i149": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i150": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i151": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i152": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i153": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i154": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i155": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i94": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i95": {
+      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "alt": ""
+    },
+    "i96": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i97": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i98": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i99": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i100": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i101": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i102": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i103": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i104": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i105": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i106": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i107": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i108": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i109": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i110": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i111": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i112": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i113": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    },
+    "i63": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i64": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i65": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i66": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i67": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i68": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i71": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i72": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i74": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i75": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i76": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i78": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i17": {
       "src": "img/screens/en/domov-svetly.webp",
       "alt": "The HubGet “Today” home page with editorial cards, App of the Day and an updates overview"
     },
-    "i2": {
+    "i18": {
       "src": "img/screens/en/domov.webp",
       "alt": "The HubGet “Today” home page with editorial cards, App of the Day and an updates overview"
+    },
+    "i19": {
+      "src": "img/screens/en/detail-svetly.webp",
+      "alt": "The VLC media player app page with an orange banner, app details and a screenshot gallery"
+    },
+    "i20": {
+      "src": "img/screens/en/detail.webp",
+      "alt": "The Steam app page with a banner, app details and quick links"
+    },
+    "i21": {
+      "src": "img/screens/en/nainstalovane-svetly.webp",
+      "alt": "List of installed apps with Open and Update all buttons"
+    },
+    "i22": {
+      "src": "img/screens/en/nainstalovane.webp",
+      "alt": "List of installed apps with Open and Update all buttons"
+    },
+    "i156": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i157": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i158": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i159": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
     }
   }
 }

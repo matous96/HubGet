@@ -1,42 +1,123 @@
 {
   "seo": {
     "title": "Package managers – HubGet",
-    "description": "HubGet is in early development. We’re upfront about what it can already do and what is still on the way.",
+    "description": "HubGet brings the WinGet, Chocolatey and Scoop catalogs together in one app store for Windows.",
     "ogTitle": "Package managers – HubGet",
-    "ogDescription": "HubGet is in early development. We’re upfront about what it can already do and what is still on the way."
+    "ogDescription": "HubGet brings the WinGet, Chocolatey and Scoop catalogs together in one app store for Windows."
   },
   "texty": {
-    "t1": "Package managers",
-    "t2": "What works for real in version {auto:version}.",
-    "t3": "HubGet is in early development. We’re upfront about what it can already do and what is still on the way.",
-    "t4": "WinGet",
-    "t5": "Fully working",
-    "t6": "Listing installed apps, search, install, update, uninstall and installer download.",
-    "t7": "15,776 packages in the catalog",
-    "t8": "Chocolatey",
-    "t9": "Fully working",
-    "t10": "Search, install, update and uninstall right in the app, including an overview of available updates. If Chocolatey is missing, HubGet installs it in one click.",
-    "t11": "12,027 apps in the catalog",
-    "t12": "Scoop",
-    "t13": "Fully working",
-    "t14": "Search, install, update and uninstall without admin rights. HubGet adds a missing Scoop, Git and buckets by itself.",
-    "t15": "4,702 apps in the catalog",
-    "t16": "For developers",
-    "t17": "Working",
-    "t18": "npm, Bun, pip, Cargo, vcpkg, .NET Tool, PowerShell 7 / 5 – search, install, update and uninstall in Developer mode. If Node.js, Python, Rust, the .NET SDK or PowerShell 7 is missing, HubGet installs it via WinGet.",
-    "t19": "For power users and developers",
-    "t20": "Developer mode and copy-ready commands.",
-    "t21": "Switch to “Developer” mode to manage libraries and developer tools too – search, install, update and uninstall right in HubGet. Every app comes with ready-made commands for WinGet, Chocolatey, Scoop and more – copy them in one click. Export bundles as a PowerShell script.",
-    "t22": "npm, Bun, pip, Cargo, vcpkg, .NET Tool and PowerShell for real",
-    "t23": "Installs a missing Node.js, Python or Rust in one click",
-    "t24": "An overview of terminal commands for every manager, with explanations",
-    "t25": "Profile export and import",
-    "t26": "WinGet",
-    "t27": "Chocolatey",
-    "t28": "Scoop",
-    "t29": "PS&gt;",
-    "t30": "winget install --id Microsoft.VisualStudioCode -e",
-    "t31": "Copy",
-    "t32": "Example commands HubGet shows for Visual Studio Code."
+    "t33": "Three sources. One store.",
+    "t34": "Three big catalogs collect apps for Windows: WinGet, Chocolatey and Scoop. HubGet brings them together, so you don’t have to work out where to look.",
+    "t35": "One app, one page",
+    "t36": "When an app comes from several sources, HubGet shows it just once and you choose where to install it from. The catalog has more than 5,000 apps like that.",
+    "t83": "{prvek}WinGet",
+    "t84": "{prvek}Chocolatey",
+    "t85": "{prvek}Scoop",
+    "t86": "VLC media player",
+    "t87": "{ikona}Install via <b id=\"merge-name\">WinGet</b>",
+    "t88": "HubGet runs this for you<code id=\"merge-run\">winget install -e --id VideoLAN.VLC</code>",
+    "t43": "Where the apps come from",
+    "t44": "WinGet",
+    "t45": "More than 17,000 packages",
+    "t46": "Microsoft’s official package manager. It has the largest selection of the three.",
+    "t47": "Chocolatey",
+    "t48": "Almost 12,000 packages",
+    "t49": "A catalog run by its community. If you don’t have Chocolatey, HubGet installs it in one click.",
+    "t50": "Scoop",
+    "t51": "More than 4,800 packages",
+    "t52": "It works without admin rights. HubGet adds Scoop and its catalogs for you if they’re missing.",
+    "t53": "Developer mode",
+    "t89": "Switch modes to manage libraries and tools in HubGet too. Every package and app comes with a command ready to copy.",
+    "t90": "{ikona}npm",
+    "t91": "{ikona}Bun",
+    "t92": "{py}pip",
+    "t93": "{ikona}Cargo",
+    "t94": "{ikona}vcpkg",
+    "t95": "{ikona}.NET Tool",
+    "t96": "{ikona}PowerShell 7",
+    "t97": "{ikona}PowerShell 5",
+    "t98": "PS&gt;",
+    "t99": "npm install -g typescript",
+    "t100": "Copy",
+    "t65": "HubGet installs what’s missing",
+    "t66": "There’s nothing to set up. HubGet adds missing package managers and developer runtimes in one click.",
+    "t67": "Chocolatey",
+    "t68": "Package manager",
+    "t69": "{prvek}Ready",
+    "t70": "Scoop",
+    "t71": "Package manager",
+    "t72": "{prvek}Ready",
+    "t73": "Node.js",
+    "t74": "Runtime for npm",
+    "t75": "{prvek}Ready",
+    "t76": "PowerShell 7",
+    "t77": "Terminal",
+    "t78": "{prvek}Ready",
+    "t79": "Try it yourself",
+    "t80": "Free, no account and no ads.",
+    "t81": "Download HubGet",
+    "t82": "All features"
+  },
+  "obrazky": {
+    "i4": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i5": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i6": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i7": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i8": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i9": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i10": {
+      "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i11": {
+      "src": "img/apps/notion-notion.webp",
+      "alt": ""
+    },
+    "i12": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i13": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i14": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i15": {
+      "src": "img/apps/obsidian-obsidian.webp",
+      "alt": ""
+    },
+    "i16": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i2": {
+      "src": "img/apps/openjs-nodejs-lts.webp",
+      "alt": ""
+    },
+    "i3": {
+      "src": "img/apps/microsoft-windowsterminal.webp",
+      "alt": ""
+    }
   }
 }
