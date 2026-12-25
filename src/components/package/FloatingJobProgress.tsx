@@ -60,7 +60,7 @@ export function FloatingJobProgress({ entry, job, paused, anchor }: FloatingJobP
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className={cn("fixed left-1/2 z-40 -translate-x-1/2", selecting ? "bottom-20" : "bottom-6")}
+          className={cn("fixed left-1/2 z-40 -translate-x-1/2", selecting ? "bottom-20 max-xl:bottom-32" : "bottom-6")}
         >
           {/* Skupina, ne živá oblast – čtečka obrazovky by jinak ohlašovala každé procento */}
           <div
@@ -91,7 +91,7 @@ function RevealButton({ entry, status, warn, onReveal }: { entry: Entry; status:
       <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={32} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{entry.name}</span>
-        <span className={cn("block truncate text-xs tabular-nums", warn ? "text-amber-500" : "text-muted")}>{status}</span>
+        <span className={cn("block truncate text-xs tabular-nums", warn ? "text-warning" : "text-muted")}>{status}</span>
       </span>
     </button>
   );

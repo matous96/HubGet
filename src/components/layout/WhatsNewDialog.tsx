@@ -4,7 +4,6 @@
  * nebo Esc) se aktuální verze uloží jako zobrazená. Sám se ukáže jen
  * v desktopové aplikaci; znovu ho otevře Nastavení → Novinky (useWhatsNewRequest).
  */
-import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
@@ -60,12 +59,7 @@ export function WhatsNewDialog() {
     <Modal
       open={open}
       onClose={close}
-      title={
-        <span className="flex items-center gap-2">
-          <Sparkles className="size-5 text-accent" />
-          {t("whatsNewDialog.title")}
-        </span>
-      }
+      title={t("whatsNewDialog.title")}
       className="max-w-xl"
       footer={
         <>

@@ -91,7 +91,7 @@ function OptionsForm({ entry, initialSource, onDone }: { entry: CatalogEntry; in
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="-mt-2 text-sm text-muted">{t("installOptions.subtitle")}</p>
+      <p className="text-sm text-muted">{t("installOptions.subtitle")}</p>
 
       {/* Zdroj a verze */}
       <Field label={t("installOptions.source")}>

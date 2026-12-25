@@ -33,20 +33,20 @@ export function CategoriesPage() {
             to={`/categories/${id}`}
             className={cn(
               "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-card",
-              "transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover",
+              "transition-colors duration-150 hover:border-fg/20",
             )}
           >
             {/* Velká ikona v pozadí */}
             <Icon
               aria-hidden
-              className="absolute -right-4 -bottom-4 size-28 text-fg opacity-[0.06] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+              className="absolute -right-4 -bottom-4 size-28 text-fg opacity-[0.06]"
               strokeWidth={1.5}
             />
             <span className="flex size-11 items-center justify-center rounded-xl bg-surface-2 ring-1 ring-line">
               <Icon className="size-6 text-accent" />
             </span>
             <div>
-              <p className="font-display text-lg font-bold">{t(`categories.${id}`)}</p>
+              <p className="font-display text-lg font-semibold">{t(`categories.${id}`)}</p>
               <p className="text-xs text-muted">{t("categories.appsCount", { count: counts.get(id) ?? 0 })}</p>
             </div>
           </Link>

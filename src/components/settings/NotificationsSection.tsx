@@ -178,7 +178,7 @@ function PhoneCard() {
                 <ExternalLink className="size-3.5" />
                 {t("phone.open")}
               </Button>
-              <Button size="sm" disabled={!ready || sending} onClick={() => void test()}>
+              <Button variant="secondary" size="sm" disabled={!ready || sending} onClick={() => void test()}>
                 <Smartphone className="size-3.5" />
                 {t("phone.test")}
               </Button>

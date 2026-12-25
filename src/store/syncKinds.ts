@@ -15,7 +15,7 @@ import type { SyncMap } from "@/lib/syncMerge";
 import type { SortMode, SourceId, ThemeSetting, UserMode, ViewMode } from "@/types";
 import { MAX_ICON_LENGTH, useAppLooks, type AppLook } from "./appLooks";
 import { parseBundleFile, useBundle, type BundleItem } from "./bundle";
-import { DEVICE_COMMAND_KINDS, freshDevices, MAX_DEVICE_COMMANDS, useDevices, type DeviceApp, type DeviceCommand, type DeviceCommandApp, type DeviceCommandKind, type DeviceRecord } from "./devices";
+import { DEVICE_COMMAND_KINDS, freshCommands, freshDevices, MAX_DEVICE_COMMANDS, useDevices, type DeviceApp, type DeviceCommand, type DeviceCommandApp, type DeviceCommandKind, type DeviceRecord } from "./devices";
 import { useFavorites, type FavoriteItem } from "./favorites";
 import { useNotificationPrefs, type NotificationPrefs } from "./notificationPrefs";
 import { useSettings } from "./settings";
@@ -28,6 +28,14 @@ export interface SyncKind {
   apply(map: SyncMap): void;
   /** Změny tady (posluchač dostane volání při každé změně úložiště). */
   subscribe(listener: () => void): () => void;
+  /**
+   * Odloží data předchozího účtu, když se přihlásí jiný (store/sync.ts): vyprázdní oblast
+   * a vrátí true, když z obrazovky zmizelo něco, co uživatel sám vytvořil. Bez téhle funkce
+   * (předvolby) zůstane stav tady, dokud účet nemá vlastní.
+   */
+  leave?(): boolean;
+  /** Přesný stav k odložení, když `snapshot` něco vynechává (jen v tomto počítači, do účtu nejde). */
+  exact?: { save(): unknown; restore(state: unknown): void };
 }
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): value is T => typeof value === "string" && allowed.includes(value as T);
@@ -76,6 +84,11 @@ const favoritesKind: SyncKind = {
     useFavorites.setState({ items: items.sort((a, b) => b.addedAt.localeCompare(a.addedAt)) });
   },
   subscribe: (listener) => useFavorites.subscribe(listener),
+  leave() {
+    const had = useFavorites.getState().items.length > 0;
+    useFavorites.setState({ items: [] });
+    return had;
+  },
 };
 
 // ── Sada balíčků ─────────────────────────────────────────────────────────
@@ -129,6 +142,19 @@ const bundleKind: SyncKind = {
     });
   },
   subscribe: (listener) => useBundle.subscribe(listener),
+  leave() {
+    const had = useBundle.getState().items.length > 0;
+    useBundle.getState().reset();
+    return had;
+  },
+  // Vlastní argumenty a příkazy se do účtu nezapisují – odložit i s nimi
+  exact: {
+    save() {
+      const { name, items, selected } = useBundle.getState();
+      return { name, items, selected };
+    },
+    restore: (state) => useBundle.setState(state as Pick<ReturnType<typeof useBundle.getState>, "name" | "items" | "selected">),
+  },
 };
 
 // ── Předvolby oznámení ───────────────────────────────────────────────────
@@ -174,6 +200,11 @@ const looksKind: SyncKind = {
     useAppLooks.setState({ looks });
   },
   subscribe: (listener) => useAppLooks.subscribe(listener),
+  leave() {
+    const had = Object.keys(useAppLooks.getState().looks).length > 0;
+    useAppLooks.setState({ looks: {} });
+    return had;
+  },
 };
 
 // ── Moje počítače (přehled nainstalovaných aplikací každého počítače) ────
@@ -243,6 +274,27 @@ const devicesKind: SyncKind = {
     useDevices.setState({ devices: next });
   },
   subscribe: (listener) => useDevices.subscribe(listener),
+  leave() {
+    // Zůstane jen tento počítač, bez žádostí pro počítače předchozího účtu
+    const { deviceId, devices } = useDevices.getState();
+    const self = devices[deviceId];
+    useDevices.setState({ commands: [], devices: self ? { [deviceId]: { ...self, commands: [] } } : {} });
+    return false;
+  },
+  exact: {
+    save() {
+      const { devices, commands } = useDevices.getState();
+      return { devices, commands };
+    },
+    restore(state) {
+      const saved = state as { devices: Record<string, DeviceRecord>; commands: DeviceCommand[] };
+      const { deviceId, devices } = useDevices.getState();
+      // Přehled tohoto počítače je mezitím novější, žádosti pro ostatní patří účtu
+      const self = devices[deviceId];
+      const commands = freshCommands(saved.commands);
+      useDevices.setState({ commands, devices: { ...saved.devices, ...(self && { [deviceId]: { ...self, commands } }) } });
+    },
+  },
 };
 
 // Vzhled aplikací poslední – je největší a databáze bez migrace ho odmítne; ostatní oblasti se tím nezdrží

@@ -51,6 +51,7 @@ import {
 import { useSecurity } from "@/store/security";
 import { useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
+import { Notice } from "@/components/ui/Notice";
 
 type Filter = "all" | "enabled" | "disabled";
 
@@ -161,10 +162,9 @@ export function StartupPage() {
       </div>
 
       {list.data?.tasksError && (
-        <p className="mb-3 flex items-center gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Notice icon={AlertTriangle} tone="warning" className="mb-3">
           {t("startup.tasksError")}
-        </p>
+        </Notice>
       )}
 
       {list.isLoading ? (
@@ -177,7 +177,7 @@ export function StartupPage() {
         <EmptyState icon={Power} message={items.length ? t("startup.noMatch") : t("startup.empty")} />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="hidden items-center gap-4 border-b border-line px-4 py-2.5 text-xs font-semibold tracking-wider text-muted uppercase md:flex">
+          <div className="hidden items-center gap-4 border-b border-line px-4 py-2.5 text-xs font-medium text-muted md:flex">
             <span className="flex-1">{t("startup.colApp")}</span>
             <span className="w-44">{t("startup.colSource")}</span>
             <span className="w-28">{t("startup.colImpact")}</span>
@@ -201,7 +201,7 @@ function Stat({ label, value, tone, small }: { label: string; value: string; ton
   return (
     <div className="rounded-2xl border border-line bg-surface px-4 py-3">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className={cn("mt-1 truncate font-display font-bold tabular-nums", small ? "text-base" : "text-2xl", tone === "danger" && "text-danger")}>{value}</p>
+      <p className={cn("mt-1 truncate font-display font-semibold tabular-nums", small ? "text-base" : "text-2xl", tone === "danger" && "text-danger")}>{value}</p>
     </div>
   );
 }
@@ -250,7 +250,7 @@ function StartupRow({ item, onDelete }: { item: StartupItem; onDelete: () => voi
               {title}
             </span>
             {item.missing && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/12 px-2 py-0.5 text-[11px] font-medium text-warning">
                 <AlertTriangle className="size-3" />
                 {t("startup.missing")}
               </span>
@@ -272,7 +272,7 @@ function StartupRow({ item, onDelete }: { item: StartupItem; onDelete: () => voi
         )}
         {item.admin && (
           <span title={t("startup.adminItem")} className="shrink-0">
-            <ShieldAlert className="size-3.5 text-amber-500 dark:text-amber-400" aria-label={t("startup.adminItem")} />
+            <ShieldAlert className="size-3.5 text-warning" aria-label={t("startup.adminItem")} />
           </span>
         )}
       </div>
@@ -306,7 +306,7 @@ function ProgramIcon({ item }: { item: StartupItem }) {
   if (!source || item.missing || failed) {
     return (
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-        <Fallback className="size-4.5" />
+        <Fallback className="size-[18px]" />
       </span>
     );
   }
@@ -328,7 +328,7 @@ function ImpactBadge({ item }: { item: StartupItem }) {
   }
   const tone = {
     high: "bg-danger/12 text-danger",
-    medium: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+    medium: "bg-warning/12 text-warning",
     low: "bg-success/12 text-success",
   }[item.impact];
   const detail = t("startup.impactDetail", { cpu: item.cpuMs ?? 0, disk: formatSizeText(item.diskBytes ?? 0, language) });

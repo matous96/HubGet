@@ -136,7 +136,7 @@ export function ReportButton({ entry, pkg, installedVersion }: ReportButtonProps
               target="_blank"
               rel="noreferrer"
               onClick={sent}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <GitHubIcon className="size-4" />
               {t("report.sendGithub")}
@@ -167,7 +167,7 @@ export function ReportButton({ entry, pkg, installedVersion }: ReportButtonProps
                   type === id ? "border-accent" : "border-muted/50",
                 )}
               >
-                {type === id && <span className="size-2 rounded-full bg-accent" />}
+                {type === id && <span className="size-2 rounded-full bg-(--accent)" />}
               </span>
               {t(`report.types.${id}`)}
             </button>
@@ -201,7 +201,7 @@ export function ReportButton({ entry, pkg, installedVersion }: ReportButtonProps
         />
 
         {/* Přiložené údaje – viditelně, ať uživatel ví, co se odešle */}
-        <p className="mt-4 mb-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{t("report.attached")}</p>
+        <p className="mt-4 mb-1.5 text-xs font-medium text-muted">{t("report.attached")}</p>
         <ul className="rounded-xl bg-surface-2 px-3.5 py-2.5 font-mono text-[11px] leading-5 text-muted select-text">
           {diagnostics.map((d) => (
             <li key={d} className="truncate">

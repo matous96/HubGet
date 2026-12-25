@@ -27,9 +27,9 @@ export function SelectCheckbox({ entry, className }: { entry: CatalogEntry; clas
         toggle(entry);
       }}
       className={cn(
-        "z-10 flex size-5 cursor-pointer items-center justify-center rounded-md border-2 shadow-sm transition-all",
+        "z-10 flex size-5 cursor-pointer items-center justify-center rounded-md border-2 shadow-sm transition-[background-color,border-color,opacity]",
         selected
-          ? "border-accent bg-accent text-accent-fg opacity-100"
+          ? "border-transparent bg-accent text-accent-fg opacity-100"
           : "border-muted/60 bg-surface/95 hover:border-accent group-hover:opacity-100 focus-visible:opacity-100",
         !selected && !active && "opacity-0",
         className,

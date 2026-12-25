@@ -5,7 +5,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { CircleAlert, CircleCheck, MonitorCog, TriangleAlert } from "lucide-react";
+import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSystemInfo } from "@/hooks/useSystemInfo";
@@ -63,10 +63,7 @@ export function WindowsHealthPanel({ action }: { action?: ReactNode }) {
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-          <MonitorCog className="size-5 text-accent" />
-          {t("windowsHealth.title")}
-        </h2>
+        <h2 className="font-display text-lg font-semibold">{t("windowsHealth.title")}</h2>
         {action}
       </div>
       <ul className="flex flex-col gap-2.5">
@@ -74,7 +71,7 @@ export function WindowsHealthPanel({ action }: { action?: ReactNode }) {
           const RowIcon = Icon[row.tone];
           return (
             <li key={row.text} className="flex items-start gap-2.5 text-sm">
-              <RowIcon className={cn("mt-0.5 size-4 shrink-0", row.tone === "ok" ? "text-success" : row.tone === "warn" ? "text-amber-500" : "text-danger")} />
+              <RowIcon className={cn("mt-0.5 size-4 shrink-0", row.tone === "ok" ? "text-success" : row.tone === "warn" ? "text-warning" : "text-danger")} />
               <span className="min-w-0">
                 <span className={cn(row.tone !== "ok" && "font-medium")}>{row.text}</span>
                 {row.hint && <span className="block text-xs text-muted">{row.hint}</span>}

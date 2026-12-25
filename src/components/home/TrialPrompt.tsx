@@ -5,7 +5,6 @@
  *  - TrialPrompt – na Domů: „Vyzkoušeli jste…?“ s Ponechat / Odinstalovat.
  */
 import { invoke } from "@tauri-apps/api/core";
-import { FlaskConical } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -88,7 +87,7 @@ export function TrialPrompt() {
   };
 
   return (
-    <div className="mb-8 space-y-3">
+    <div className="mb-10 space-y-3">
       {asked.map(([appId, trial]) => {
         const entry = catalog.get(appId);
         return (
@@ -101,10 +100,7 @@ export function TrialPrompt() {
               <PackageIcon id={appId} name={trial.name} iconUrl={entry?.iconUrl ?? null} size={56} />
             </Link>
             <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-2 font-semibold">
-                <FlaskConical className="size-4 text-accent" />
-                {t("trial.title", { name: trial.name })}
-              </h2>
+              <h2 className="font-semibold">{t("trial.title", { name: trial.name })}</h2>
               <p className="text-sm text-muted">{t("trial.text", { count: TRIAL_DAYS })}</p>
             </div>
             <Button variant="secondary" onClick={() => remove(appId)}>

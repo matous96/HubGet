@@ -8,7 +8,7 @@
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CircleHelp, Flag, FlaskConical, SquarePen, Star, ThumbsUp, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { queryClient, queryKeys } from "@/app/queryClient";
@@ -79,6 +79,8 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
   const requireAuth = useAuth((s) => s.requireAuth);
   const userId = useAuth((s) => s.user?.id);
   const [writing, setWriting] = useState(false);
+  /** Kliknuto na Napsat recenzi – formulář se otevře, až se načte dosavadní. */
+  const [wantsToWrite, setWantsToWrite] = useState(false);
   // Odkaz „Napsat recenzi“ z výzvy k hodnocení na Domů (?review=write) – rovnou otevřít psaní
   const [params, setParams] = useSearchParams();
   const section = useRef<HTMLElement>(null);
@@ -114,37 +116,55 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
   });
   const source = sort === "helpful" && helpfulList ? helpfulList : list;
   const shown = useMemo(() => sortReviews(source ?? [], sort, stars, helpful), [source, sort, stars, helpful]);
-  const { data: mine, isPending: minePending } = useQuery({
+  const { data: mine, isFetching: mineLoading, isError: mineFailed, refetch: retryMine } = useQuery({
     queryKey: queryKeys.myReview(entry.id, userId),
     queryFn: () => reviews.getMine(entry.id),
   });
+  const startWriting = useCallback(() => requireAuth(() => setWantsToWrite(true), "review"), [requireAuth]);
   // Psaní otevřít až s načtenou dosavadní recenzí – formulář si text převezme jen při otevření
-  // (Upravit z Mých recenzí by jinak ukázalo prázdný formulář)
+  // (hned po přihlášení nebo z Mých recenzí by byl prázdný a odesláním by ji přepsal)
   useEffect(() => {
-    if (params.get("review") !== "write" || !reviews.supportsText || (userId && minePending)) return;
+    if (!wantsToWrite || (userId && mineLoading)) return;
+    setWantsToWrite(false);
+    // Mezitím se odhlásil
+    if (!userId) return;
+    if (!mineFailed) return setWriting(true);
+    toast("error", t("reviews.loadFailed"));
+    void retryMine();
+  }, [wantsToWrite, userId, mineLoading, mineFailed, retryMine, toast, t]);
+  useEffect(() => {
+    if (params.get("review") !== "write" || !reviews.supportsText) return;
     setParams((p) => {
       p.delete("review");
       return p;
     }, { replace: true });
     section.current?.scrollIntoView({ block: "start" });
-    requireAuth(() => setWriting(true), "review");
-  }, [params, setParams, requireAuth, userId, minePending]);
+    startWriting();
+  }, [params, setParams, startWriting]);
   // Odpovědi vývojářů u recenzí (Supabase – bez migrace komunity se nenačtou a nic se neukáže)
   const { data: replies } = useReviewReplies(entry.id, withText && !reviews.isSample);
 
+  const saved = (message: string) => {
+    toast("success", message);
+    for (const key of [queryKeys.ratingSummary(entry.id), queryKeys.ratingSummaries, queryKeys.reviews(entry.id), ["my-review", entry.id], ["my-reviews"], ["my-review-status"], ["review-helpful", entry.id]]) {
+      void queryClient.invalidateQueries({ queryKey: key });
+    }
+  };
+  const saveFailed = (error: unknown) => {
+    console.error("Hodnocení se nepodařilo uložit:", error);
+    toast("error", t("reviews.failed"));
+  };
   const submit = useMutation({
     mutationFn: (draft: ReviewDraft) => reviews.submit(entry.id, draft),
-    onSuccess: (_, draft) => {
-      // Prázdný nadpis u dřívější recenze = smazání textu
-      toast("success", t(!draft.title && mine?.title ? "reviews.deleted" : "reviews.thanks"));
-      for (const key of [queryKeys.ratingSummary(entry.id), queryKeys.ratingSummaries, queryKeys.reviews(entry.id), ["my-review", entry.id], ["my-reviews"], ["my-review-status"], ["review-helpful", entry.id]]) {
-        void queryClient.invalidateQueries({ queryKey: key });
-      }
-    },
-    onError: (error) => {
-      console.error("Hodnocení se nepodařilo uložit:", error);
-      toast("error", t("reviews.failed"));
-    },
+    // Prázdný nadpis u dřívější recenze = smazání textu
+    onSuccess: (_, draft) => saved(t(!draft.title && mine?.title ? "reviews.deleted" : "reviews.thanks")),
+    onError: saveFailed,
+  });
+  // Hodnocení kliknutím: text dřívější recenze zůstane (i když se po přihlášení ještě nenačetla)
+  const rate = useMutation({
+    mutationFn: (rating: ReviewDraft["rating"]) => reviews.rate(entry.id, rating),
+    onSuccess: () => saved(t("reviews.thanks")),
+    onError: saveFailed,
   });
 
   const report = useMutation({
@@ -178,16 +198,12 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
     },
   });
 
-  // Hodnocení kliknutím zachová případný text dřívější recenze.
-  const rate = (rating: ReviewDraft["rating"]) =>
-    submit.mutate({ rating, title: mine?.title ?? "", body: mine?.body ?? "" });
-
   return (
     <section ref={section} className="scroll-mt-6 border-t border-line pt-6">
       <div className="flex items-center gap-3">
-        <h2 className="font-display text-2xl font-bold">{t(withText ? "reviews.title" : "reviews.titleRatings")}</h2>
+        <h2 className="font-display text-2xl font-semibold">{t(withText ? "reviews.title" : "reviews.titleRatings")}</h2>
         {reviews.isSample && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
             <FlaskConical className="size-3" />
             {t("reviews.sample")}
           </span>
@@ -209,7 +225,7 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
           <span className="h-[75px] w-40 animate-pulse rounded-2xl bg-surface-2" />
         ) : summary.count > 0 ? (
           <div className="flex items-end gap-4">
-            <span className="font-display text-[88px] leading-[0.85] font-bold tracking-tight">{fmt.average(summary.average)}</span>
+            <span className="font-display text-[88px] leading-[0.85] font-semibold tracking-tight">{fmt.average(summary.average)}</span>
             <span className="pb-1 text-lg text-muted">{t("reviews.ratingsCount", { formatted: fmt.count(summary.count) })}</span>
           </div>
         ) : (
@@ -277,17 +293,17 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
       <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <div className="flex items-center gap-4">
           {/* Po hlasování „Vaše hodnocení“ – kliknutím jde hlas změnit */}
-          <span className="text-[15px] font-semibold">{mine ? t("reviews.yourRating") : t("reviews.rateByClick")}</span>
+          <span className="text-sm font-semibold">{mine ? t("reviews.yourRating") : t("reviews.rateByClick")}</span>
           <StarInput
             value={mine?.rating ?? 0}
             // Hodnotit mohou jen přihlášení – po přihlášení se hodnocení rovnou uloží
-            onChange={(n) => requireAuth(() => rate(n), "review")}
+            onChange={(n) => requireAuth(() => rate.mutate(n), "review")}
             label={(n) => t("reviews.starLabel", { count: n })}
           />
         </div>
-        <div className="ml-auto flex gap-3">
+        <div className="ml-auto flex flex-wrap justify-end gap-3">
           {withText && (
-            <Button variant="secondary" size="lg" className="min-w-52" onClick={() => requireAuth(() => setWriting(true), "review")}>
+            <Button variant="secondary" size="lg" className="min-w-52" onClick={startWriting}>
               <SquarePen className="size-4" />
               {mine?.title ? t("reviews.edit") : t("reviews.write")}
             </Button>
@@ -343,7 +359,7 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
         {reading && (
           <>
             <ReviewMeta review={reading} />
-            <p className="mt-3 text-[15px] leading-7 whitespace-pre-line select-text">{reading.body}</p>
+            <p className="mt-3 text-sm leading-7 whitespace-pre-line select-text">{reading.body}</p>
             {!reviews.isSample && <ReplyBlock key={reading.id} appId={entry.id} reviewId={reading.id} reply={replies?.get(reading.id)} />}
             {helpful && (
               <HelpfulVote
@@ -381,7 +397,7 @@ function Histogram({ summary, selected, onSelect }: { summary: RatingSummary; se
               ))}
             </span>
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
-              <span className={cn("block h-full rounded-full", selected === starsHere ? "bg-accent" : "bg-fg/70")} style={{ width: `${(n / max) * 100}%` }} />
+              <span className={cn("block h-full rounded-full", selected === starsHere ? "bg-(--accent)" : "bg-fg/70")} style={{ width: `${(n / max) * 100}%` }} />
             </span>
           </>
         );
@@ -432,11 +448,11 @@ function ReviewCard({ review, replied, helpful, onOpen }: { review: Review; repl
         review.mine && "ring-2 ring-accent/40",
       )}
     >
-      <p className="truncate text-[16px] font-semibold">{review.title || "—"}</p>
+      <p className="truncate text-base font-semibold">{review.title || "—"}</p>
       <div className="mt-1.5">
         <ReviewMeta review={review} />
       </div>
-      <p className="mt-2 line-clamp-5 text-[14px] leading-6 text-muted">{review.body}</p>
+      <p className="mt-2 line-clamp-5 text-sm leading-6 text-muted">{review.body}</p>
       {(replied || helpful > 0) && (
         <p className="mt-auto flex items-center gap-3 pt-2 text-xs">
           {helpful > 0 && (

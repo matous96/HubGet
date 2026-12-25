@@ -138,7 +138,7 @@ export function MyReviewsPage() {
                       <Stars value={review.rating} size={13} className="text-fg/80" />
                       <span>{formatRelative(review.date, language)}</span>
                       {hidden && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-warning/12 px-2 py-0.5 text-[11px] font-semibold text-warning">
                           <EyeOff className="size-3" aria-hidden />
                           {t("myReviews.hidden")}
                         </span>

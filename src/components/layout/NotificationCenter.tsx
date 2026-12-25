@@ -72,7 +72,7 @@ export function NotificationCenter() {
           <Bell className="size-[18px]" />
         </motion.span>
         {errors > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-bold text-white ring-2 ring-app">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] leading-none font-semibold text-white ring-2 ring-app">
             {errors > 9 ? "9+" : errors}
           </span>
         )}
@@ -158,7 +158,7 @@ function NotificationRow({ notification: n, fresh, onNavigate }: { notification:
   };
 
   return (
-    <li className={cn("flex gap-3 px-4 py-3", fresh && (isError ? "bg-danger/8" : "bg-accent/6"))}>
+    <li className={cn("flex gap-3 px-4 py-3", fresh && "bg-surface-2")}>
       <Icon className={cn("mt-0.5 size-[18px] shrink-0", TONES[n.tone])} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
@@ -179,7 +179,7 @@ function NotificationRow({ notification: n, fresh, onNavigate }: { notification:
             type="button"
             onClick={copy}
             title={t("notifications.copy")}
-            className="group mt-0.5 flex w-full cursor-pointer items-start gap-2 rounded-md text-left text-[13px] leading-snug text-fg/85 hover:text-fg"
+            className="group mt-0.5 flex w-full cursor-pointer items-start gap-2 rounded-md text-left text-sm leading-snug text-fg/85 hover:text-fg"
           >
             {/* Nejvýš 6 řádků – celou hlášku zkopíruje klik, ukáže nápověda */}
             <span className="line-clamp-6 min-w-0 flex-1 break-words select-text" title={n.message}>
@@ -190,7 +190,7 @@ function NotificationRow({ notification: n, fresh, onNavigate }: { notification:
             </span>
           </button>
         ) : (
-          <p className="mt-0.5 line-clamp-6 text-[13px] leading-snug break-words text-muted" title={n.message}>
+          <p className="mt-0.5 line-clamp-6 text-sm leading-snug break-words text-muted" title={n.message}>
             {n.message}
           </p>
         )}

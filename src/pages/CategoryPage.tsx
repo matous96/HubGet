@@ -46,18 +46,10 @@ export function CategoryPage() {
   const sorted = useSortedPackages(packages);
 
   if (!category) return <EmptyState message={t("categories.notFound")} />;
-  const Icon = category.icon;
 
   return (
     <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            <Icon className="size-8 text-accent" strokeWidth={2.25} />
-            {t(`categories.${category.id}`)}
-          </span>
-        }
-      />
+      <PageHeader title={t(`categories.${category.id}`)} />
       <div className="mb-5 flex flex-wrap items-center gap-3">
         {!lock && <SourceFilter value={sourceFilter} onChange={setSourceFilter} />}
         <ArchFilter />

@@ -11,7 +11,7 @@
     "simpleTitle": "Simple",
     "simpleText": "One click instead of setup wizards. No bundled add-ons or ads.",
     "manageTitle": "Everything under control",
-    "manageText": "Update and uninstall all your apps in one place – even the ones you installed earlier."
+    "manageText": "Update and uninstall all your apps in one place – even the ones you installed earlier"
   },
   "pillars": {
     "hint": "Click for details",
@@ -111,8 +111,8 @@
   },
   "startup": {
     "title": "Startup apps",
-    "subtitle": "Programs that start when you sign in to Windows – from the registry, the Startup folder, Task Scheduler and Store apps.",
-    "desktopOnly": "Managing startup apps is available in the desktop app only.",
+    "subtitle": "Programs that start when you sign in to Windows – from the registry, the Startup folder, Task Scheduler and Store apps",
+    "desktopOnly": "Managing startup apps is available in the desktop app only",
     "refresh": "Reload",
     "measure": "Measure impact",
     "measureHint": "Windows measures the impact at every sign-in. Only an administrator can read it – HubGet asks once (UAC).",
@@ -125,9 +125,9 @@
     "filterEnabled": "Enabled",
     "filterDisabled": "Disabled",
     "search": "Search programs…",
-    "tasksError": "Couldn't load Task Scheduler tasks – the list is shown without them.",
-    "empty": "No programs start when you sign in.",
-    "noMatch": "Nothing found.",
+    "tasksError": "Couldn't load Task Scheduler tasks – the list is shown without them",
+    "empty": "No programs start when you sign in",
+    "noMatch": "Nothing found",
     "colApp": "Program",
     "colSource": "Source",
     "colImpact": "Impact",
@@ -154,7 +154,7 @@
     "disable": "Disable {{name}} at startup",
     "enabledToast": "{{name}} will start when you sign in",
     "disabledToast": "{{name}} won't start when you sign in anymore",
-    "needsAdmin": "This needs administrator rights – confirm the Windows prompt, or allow elevation in Settings → Administrator rights.",
+    "needsAdmin": "This needs administrator rights – confirm the Windows prompt, or allow elevation in Settings → Administrator rights",
     "failed": "The change didn't work: {{error}}",
     "more": "More actions",
     "reveal": "Open file location",
@@ -174,27 +174,27 @@
   },
   "about": {
     "version": "Version {{version}}",
-    "tagline": "One store for every Windows app.",
+    "tagline": "One store for every Windows app",
     "intro": "HubGet brings WinGet, Chocolatey and Scoop together into one clear store with {{count}} apps – plus npm, Bun, pip, Cargo, vcpkg, .NET Tool and PowerShell for developers. Install in one click, update in bulk, and stop worrying where an app comes from.",
     "hlSources": "{{count}} sources in one",
     "hlSourcesText": "One app = one page. Choose which manager to install it from.",
     "hlOpen": "Open source",
-    "hlOpenText": "The source code is public on GitHub – anyone can contribute.",
+    "hlOpenText": "The source code is public on GitHub – anyone can contribute",
     "hlSafe": "Safe",
-    "hlSafeText": "Installs come from official repositories; admin rights only via the UAC prompt.",
+    "hlSafeText": "Installs come from official repositories; admin rights only via the UAC prompt",
     "hlLang": "Seven languages",
-    "hlLangText": "Czech, English, German, Spanish, French, Portuguese and Chinese.",
+    "hlLangText": "Czech, English, German, Spanish, French, Portuguese and Chinese",
     "sourcesTitle": "Package sources",
     "techTitle": "Built with",
-    "techText": "Thanks to great open source projects and the communities maintaining the package repositories.",
+    "techText": "HubGet is built on open source projects and the communities maintaining the package repositories",
     "communityTitle": "Community",
-    "communityText": "Ideas, bugs and questions are all welcome.",
+    "communityText": "Ideas, bugs and questions are all welcome",
     "disclaimer": "HubGet is an independent open source project and is not affiliated with Microsoft or with the package manager projects it supports. Windows, WinGet, .NET, PowerShell and vcpkg are trademarks of Microsoft; Chocolatey is a trademark of Chocolatey Software, Inc.; npm is a trademark of npm, Inc.; Python and PyPI are trademarks of the Python Software Foundation; Rust and Cargo are trademarks of the Rust Foundation. Apps and packages belong to their authors."
   },
   "privacy": {
     "title": "App privacy",
     "intro": "Turns off telemetry in installed apps – using their makers’ official policies and settings. You can undo it any time.",
-    "introNoLink": "The developer, <b>{{publisher}}</b>, indicated that the app's privacy practices may include handling of data as described below.",
+    "introNoLink": "The developer, <b>{{publisher}}</b>, indicated that the app's privacy practices may include handling of data as described below",
     "notProvided": "The developer hasn't provided details about the data this app handles yet.",
     "policyLink": "Developer's privacy policy",
     "trackingTitle": "Data Used to Track You",
@@ -204,7 +204,7 @@
     "notLinkedTitle": "Data Not Linked to You",
     "notLinkedText": "The following data may be collected but it is not linked to your identity:",
     "noDataTitle": "Data Not Collected",
-    "noDataText": "The developer states that this app doesn't collect any data.",
+    "noDataText": "The developer states that this app doesn't collect any data",
     "disclaimer": "Information is provided by the developer and isn't verified by HubGet.",
     "forDevelopers": "How to add it",
     "categories": {
@@ -221,19 +221,19 @@
       "diagnostics": "Diagnostics"
     },
     "row": "{{name}}: don’t send telemetry",
-    "machine": "Applies to all users of this PC – you’ll confirm a UAC prompt.",
-    "failed": "Couldn’t change the privacy setting ({{error}}).",
+    "machine": "Applies to all users of this PC – you’ll confirm a UAC prompt",
+    "failed": "Couldn’t change the privacy setting ({{error}})",
     "hint": {
-      "firefox": "DisableTelemetry policy – Firefox sends no technical or usage data.",
-      "thunderbird": "DisableTelemetry policy – Thunderbird sends no technical or usage data.",
-      "chrome": "MetricsReportingEnabled policy – Chrome sends no usage statistics or crash reports.",
-      "edge": "DiagnosticData policy – Edge sends no diagnostic data.",
-      "brave": "MetricsReportingEnabled, BraveP3AEnabled and BraveStatsPingEnabled policies – no statistics or anonymous measurements.",
-      "vscode": "TelemetryLevel policy – VS Code sends no telemetry (extensions may have their own).",
-      "visualStudio": "The Customer Experience Improvement Program (SQM) is turned off.",
-      "office": "SendTelemetry policy – Office sends no client diagnostic data.",
-      "dotnet": "DOTNET_CLI_TELEMETRY_OPTOUT variable – the dotnet command sends no telemetry.",
-      "powershell": "POWERSHELL_TELEMETRY_OPTOUT variable – PowerShell 7 sends no startup telemetry."
+      "firefox": "DisableTelemetry policy – Firefox sends no technical or usage data",
+      "thunderbird": "DisableTelemetry policy – Thunderbird sends no technical or usage data",
+      "chrome": "MetricsReportingEnabled policy – Chrome sends no usage statistics or crash reports",
+      "edge": "DiagnosticData policy – Edge sends no diagnostic data",
+      "brave": "MetricsReportingEnabled, BraveP3AEnabled and BraveStatsPingEnabled policies – no statistics or anonymous measurements",
+      "vscode": "TelemetryLevel policy – VS Code sends no telemetry (extensions may have their own)",
+      "visualStudio": "The Customer Experience Improvement Program (SQM) is turned off",
+      "office": "SendTelemetry policy – Office sends no client diagnostic data",
+      "dotnet": "DOTNET_CLI_TELEMETRY_OPTOUT variable – the dotnet command sends no telemetry",
+      "powershell": "POWERSHELL_TELEMETRY_OPTOUT variable – PowerShell 7 sends no startup telemetry"
     }
   },
   "arch": {
@@ -247,19 +247,18 @@
   },
   "verified": {
     "label": "Verified official app",
-    "tooltip": "Verified official app – a well-known publisher and a safe verified source (the package manager's official repository)."
+    "tooltip": "Verified official app – a well-known publisher and a safe verified source (the package manager's official repository)"
   },
   "publish": {
-    "eyebrow": "For developers",
     "title": "Publish your app",
-    "subtitle": "Reach HubGet users alongside {{count}} other apps – no fees and no store of your own.",
+    "subtitle": "Reach HubGet users alongside {{count}} other apps – no fees and no store of your own",
     "howTitle": "How it works",
     "step1Title": "Publish to a package manager",
     "step1Text": "One is enough – apps in WinGet, Chocolatey or Scoop, tools and libraries in npm, PyPI, crates.io, NuGet or the PowerShell Gallery. HubGet has no repository of its own; it shows packages from them.",
     "step2Title": "HubGet picks it up",
     "step2Text": "The catalog updates daily. Your app shows up with versions from every source it's available in.",
     "step3Title": "Polish your page and get verified",
-    "step3Text": "Add screenshots, a banner and categories, and confirm the app is yours – you'll get the blue checkmark.",
+    "step3Text": "Add screenshots, a banner and categories, and confirm the app is yours – you'll get the blue checkmark",
     "whereTitle": "Where to publish",
     "whereSubtitle": "Each manager has its own process. WinGet reaches the most users since it ships with Windows.",
     "recommended": "Recommended",
@@ -282,18 +281,18 @@
     "improvePrivacy": "Privacy labels – what data the app handles",
     "improveCta": "Open the catalog on GitHub",
     "verifyTitle": "Get verified",
-    "verifyText": "The blue checkmark shows users the app really comes from you, not someone using your name.",
+    "verifyText": "The blue checkmark shows users the app really comes from you, not someone using your name",
     "verifyStep1": "Add a DNS TXT record on the domain from your manifest (PublisherUrl)",
-    "verifyStep2": "or publish the package from the GitHub organization listed in the manifest.",
+    "verifyStep2": "or publish the package from the GitHub organization listed in the manifest",
     "verifyCta": "Request verification",
     "questionsTitle": "Got questions?",
-    "questionsText": "Write to us – we’re happy to help."
+    "questionsText": "Write to us – we’re happy to help"
   },
   "publishWinget": {
     "back": "Publish",
     "title": "Publish to WinGet",
     "intro": "WinGet is the Windows package manager and its community repository microsoft/winget-pkgs is open and free. HubGet builds its catalog from it – once approved, your app shows up here on its own. The wizard prepares the manifest, validates it and sends it as a pull request.",
-    "desktopOnly": "The manifest wizard runs only in the HubGet desktop app (it downloads and inspects the installer and runs winget validate).",
+    "desktopOnly": "The manifest wizard runs only in the HubGet desktop app (it downloads and inspects the installer and runs winget validate)",
     "step1": "Installer",
     "step1Hint": "Download URL of a specific version (https). HubGet downloads the installer, computes its SHA-256 and detects the type and architecture – it never runs it.",
     "analyze": "Get details",
@@ -325,10 +324,10 @@
       "name": "App name",
       "publisher": "Publisher",
       "identifier": "Package id",
-      "identifierHint": "Publisher.App – no spaces, permanent (it's what people install by).",
+      "identifierHint": "Publisher.App – no spaces, permanent (it's what people install by)",
       "version": "Version",
       "shortDescription": "Short description",
-      "englishHint": "The manifest's default language is English (en-US).",
+      "englishHint": "The manifest's default language is English (en-US)",
       "description": "Description (optional)",
       "license": "License",
       "licenseHint": "E.g. MIT, GPL-3.0, Freeware, Proprietary.",
@@ -338,15 +337,15 @@
       "supportUrl": "Support",
       "releaseNotesUrl": "Release notes",
       "tags": "Tags",
-      "tagsHint": "Comma-separated, lowercase (up to 16).",
+      "tagsHint": "Comma-separated, lowercase (up to 16)",
       "moniker": "Moniker",
-      "monikerHint": "Short name for winget install <moniker> (optional).",
+      "monikerHint": "Short name for winget install <moniker> (optional)",
       "copyright": "Copyright",
       "silent": "Silent install switches",
-      "silentHint": "Without them WinGet can't install an EXE installer silently (e.g. /S, /quiet).",
+      "silentHint": "Without them WinGet can't install an EXE installer silently (e.g. /S, /quiet)",
       "silentWithProgress": "Switches with progress (optional)",
       "nestedFile": "Program inside the archive",
-      "nestedFileHint": "Path to the EXE in the ZIP, e.g. tool\\app.exe.",
+      "nestedFileHint": "Path to the EXE in the ZIP, e.g. tool\\app.exe",
       "commandAlias": "Command (optional)"
     },
     "fieldName": {
@@ -388,7 +387,7 @@
       "relative": "A relative path inside the archive"
     },
     "step3": "Review",
-    "step3Hint": "HubGet checks the details and validates the manifest with winget validate – just like the WinGet moderators.",
+    "step3Hint": "HubGet checks the details and validates the manifest with winget validate – just like the WinGet moderators",
     "validate": "Validate manifest",
     "save": "Save to folder",
     "saved": "Manifest saved: {{path}}",
@@ -401,9 +400,9 @@
     "copied": "Copied",
     "repoPath": "Folder in the repository:",
     "step4": "Submit to WinGet",
-    "step4Hint": "A pull request to microsoft/winget-pkgs from your GitHub account – free.",
+    "step4Hint": "A pull request to microsoft/winget-pkgs from your GitHub account – free",
     "submit": "Open pull request",
-    "submitNeedsValid": "Validate the manifest first – only a valid one can be submitted.",
+    "submitNeedsValid": "Validate the manifest first – only a valid one can be submitted",
     "afterSubmit": "Automated tests and WinGet moderators review the pull request (usually within a few days). Once merged, the app appears in HubGet with the next catalog update.",
     "manualIntro": "Save the manifest to a folder (step 3) and submit it in one of these ways:",
     "manualWingetcreate": "With Microsoft's wingetcreate tool (open source) – it signs in to GitHub when submitting:",
@@ -422,10 +421,10 @@
     "submitted": "The pull request has been opened. You can follow the review on GitHub.",
     "openPr": "Open pull request",
     "submitError": {
-      "denied": "GitHub access wasn't granted.",
-      "expired": "The code expired – please try again.",
-      "exists": "This version is already in WinGet.",
-      "fork": "Couldn't prepare the winget-pkgs fork – please try again shortly.",
+      "denied": "GitHub access wasn't granted",
+      "expired": "The code expired – please try again",
+      "exists": "This version is already in WinGet",
+      "fork": "Couldn't prepare the winget-pkgs fork – please try again shortly",
       "github": "GitHub rejected the request:"
     }
   },
@@ -454,22 +453,22 @@
       "installs": "How many HubGet users installed the app in the selected period"
     },
     "moversPending": "Weekly movers appear once the catalog has collected a week of download data. Until then, popular apps with a fresh update are shown.",
-    "noRatings": "No apps have user ratings yet.",
+    "noRatings": "No apps have user ratings yet",
     "ratingCount_one": "{{count}} rating",
     "ratingCount_other": "{{count}} ratings",
     "weeklyDownloads_one": "{{formatted}} download in the last 7 days",
     "weeklyDownloads_other": "{{formatted}} downloads in the last 7 days",
     "period_one": "{{count}} day",
     "period_other": "{{count}} days",
-    "noInstalls": "The chart fills up once HubGet users start sharing installs anonymously – an app appears from 3 installs.",
-    "installsUnavailable": "The install chart isn't available right now.",
+    "noInstalls": "The chart fills up once HubGet users start sharing installs anonymously – an app appears from 3 installs",
+    "installsUnavailable": "The install chart isn't available right now",
     "installCount_one": "{{formatted}} install",
     "installCount_other": "{{formatted}} installs"
   },
   "recent": {
     "title": "Recently Viewed",
     "subtitle": "Apps whose details you viewed recently",
-    "empty": "You haven't viewed any apps yet.",
+    "empty": "You haven't viewed any apps yet",
     "clear": "Clear history"
   },
   "quick": {
@@ -525,10 +524,10 @@
     "installAll": "Install all",
     "queued_one": "{{count}} installation queued",
     "queued_other": "{{count}} installations queued",
-    "nothingToInstall": "The selected apps are already installed or waiting in the queue.",
+    "nothingToInstall": "The selected apps are already installed or waiting in the queue",
     "opened_one": "Bundle loaded ({{count}} app)",
     "opened_other": "Bundle loaded ({{count}} apps)",
-    "openFailed": "Couldn't open the file – it isn't a HubGet bundle.",
+    "openFailed": "Couldn't open the file – it isn't a HubGet bundle",
     "commandsCopied_one": "Copied {{count}} command",
     "commandsCopied_other": "Copied {{count}} commands",
     "configuration": "Save for winget configure"
@@ -542,9 +541,9 @@
     "releaseNotes": "Release notes",
     "checkUpdates": "Check for HubGet updates",
     "checking": "Checking for updates…",
-    "upToDate": "You have the latest version of HubGet ({{version}}).",
-    "updateAvailable": "HubGet {{version}} is available.",
-    "updateFailed": "Couldn't check for updates.",
+    "upToDate": "You have the latest version of HubGet ({{version}})",
+    "updateAvailable": "HubGet {{version}} is available",
+    "updateFailed": "Couldn't check for updates",
     "help": "Help",
     "about": "About",
     "latest": "Latest",
@@ -568,7 +567,7 @@
     "clear": "Clear history",
     "confirmClear": "Clear the entire operation history?",
     "empty": "Nothing here yet. A record appears after your first install, update or uninstall.",
-    "emptyFilter": "No operations match this filter.",
+    "emptyFilter": "No operations match this filter",
     "filterAll": "All",
     "filterFailed": "Failed and cancelled",
     "kind": {
@@ -612,7 +611,7 @@
       "versions_other": "{{count}} versions available",
       "asAdmin": "Running with administrator rights.",
       "cacheCleared": "Cache cleared.",
-      "skipHash": "Checksum verification is off – the installer is not verified!",
+      "skipHash": "Checksum verification is off – the installer is not verified.",
       "downloadDone": "Installer saved to the Downloads folder ({{seconds}} s).",
       "installDone": "Installed successfully ({{seconds}} s).",
       "updateDone": "Updated successfully ({{seconds}} s).",
@@ -697,13 +696,13 @@
       }
     },
     "contactTitle": "Still stuck?",
-    "contactText": "Report a bug on GitHub, or write to us directly.",
+    "contactText": "Report a bug on GitHub, or write to us directly",
     "bug": "Report a bug",
     "bugHint": "New issue on GitHub",
     "contactForm": "Write to us",
     "contactFormHint": "A form right in the app – we’ll reply by email",
     "commandsTitle": "Terminal commands",
-    "commandsText": "Searching, installing, updating and maintenance for WinGet, Chocolatey, Scoop and developer package managers – with explanations."
+    "commandsText": "Searching, installing, updating and maintenance for WinGet, Chocolatey, Scoop and developer package managers – with explanations"
   },
   "commands": {
     "title": "Terminal commands",
@@ -740,79 +739,79 @@
     "cmd": {
       "version": {
         "title": "Manager version",
-        "text": "Prints the {{manager}} version – and checks that it's installed."
+        "text": "Prints the {{manager}} version – and checks that it's installed"
       },
       "selfUpdate": {
         "title": "Update the manager",
-        "text": "Updates {{manager}} itself to the latest version."
+        "text": "Updates {{manager}} itself to the latest version"
       },
       "search": {
         "title": "Search for an app",
-        "text": "Finds packages by name or description."
+        "text": "Finds packages by name or description"
       },
       "info": {
         "title": "App info",
-        "text": "Description, publisher, version and links."
+        "text": "Description, publisher, version and links"
       },
       "versions": {
         "title": "Available versions",
-        "text": "Lists the versions you can install."
+        "text": "Lists the versions you can install"
       },
       "install": {
         "title": "Install",
-        "text": "Installs the latest version."
+        "text": "Installs the latest version"
       },
       "installVersion": {
         "title": "Install a specific version",
-        "text": "Installs the given version – replace <version> with a version number."
+        "text": "Installs the given version – replace <version> with a version number"
       },
       "download": {
         "title": "Download without installing",
-        "text": "Downloads the installer (package) into the current folder."
+        "text": "Downloads the installer (package) into the current folder"
       },
       "uninstall": {
         "title": "Uninstall",
-        "text": "Removes the app from your PC."
+        "text": "Removes the app from your PC"
       },
       "outdated": {
         "title": "Available updates",
-        "text": "Lists installed packages that have a newer version."
+        "text": "Lists installed packages that have a newer version"
       },
       "update": {
         "title": "Update an app",
-        "text": "Updates one app to the latest version."
+        "text": "Updates one app to the latest version"
       },
       "updateAll": {
         "title": "Update everything",
-        "text": "Updates all packages that have a newer version."
+        "text": "Updates all packages that have a newer version"
       },
       "pin": {
         "title": "Pin the version",
-        "text": "The app stays on its current version – updating everything skips it."
+        "text": "The app stays on its current version – updating everything skips it"
       },
       "unpin": {
         "title": "Unpin the version",
-        "text": "Removes the pin – the app gets updated again."
+        "text": "Removes the pin – the app gets updated again"
       },
       "list": {
         "title": "Installed",
-        "text": "Lists installed packages."
+        "text": "Lists installed packages"
       },
       "export": {
         "title": "Export the list",
-        "text": "Saves the list of installed packages to a file – install them on another PC by importing it."
+        "text": "Saves the list of installed packages to a file – install them on another PC by importing it"
       },
       "import": {
         "title": "Import the list",
-        "text": "Installs all packages from an exported file."
+        "text": "Installs all packages from an exported file"
       },
       "sources": {
         "title": "Package sources",
-        "text": "Lists the repositories {{manager}} takes packages from."
+        "text": "Lists the repositories {{manager}} takes packages from"
       },
       "refresh": {
         "title": "Refresh sources",
-        "text": "Downloads the current package lists from the sources."
+        "text": "Downloads the current package lists from the sources"
       },
       "cache": {
         "title": "Clear the cache",
@@ -820,31 +819,31 @@
       },
       "diagnose": {
         "title": "Diagnostics",
-        "text": "Prints details about the environment and helps find installation problems."
+        "text": "Prints details about the environment and helps find installation problems"
       },
       "settings": {
         "title": "Manager settings",
-        "text": "Opens or lists the {{manager}} settings."
+        "text": "Opens or lists the {{manager}} settings"
       },
       "pinList": {
         "title": "Pinned apps",
-        "text": "Lists apps with a pinned version."
+        "text": "Lists apps with a pinned version"
       },
       "addSource": {
         "title": "Add a source",
-        "text": "Adds another app source – for Scoop, the “extras” bucket with Firefox, VLC and more."
+        "text": "Adds another app source – for Scoop, the “extras” bucket with Firefox, VLC and more"
       },
       "repair": {
         "title": "Repair an app",
-        "text": "Repairs a broken installation (runs the repair in the app's installer)."
+        "text": "Repairs a broken installation (runs the repair in the app's installer)"
       },
       "hash": {
         "title": "Installer checksum",
-        "text": "Computes a file's SHA-256 – handy when writing a manifest."
+        "text": "Computes a file's SHA-256 – handy when writing a manifest"
       },
       "validate": {
         "title": "Validate a manifest",
-        "text": "Checks a manifest before submitting it to the winget-pkgs repository."
+        "text": "Checks a manifest before submitting it to the winget-pkgs repository"
       }
     }
   },
@@ -859,7 +858,7 @@
     "fromRepo": "More in package manager repositories",
     "searchingRepo": "Searching the repositories of enabled package managers…",
     "empty": "Nothing found. Try a different term.",
-    "typeToSearch": "Start typing and results appear as you type.",
+    "typeToSearch": "Start typing and results appear as you type",
     "didYouMean": "Did you mean <link>{{suggestion}}</link>?"
   },
   "home": {
@@ -890,8 +889,8 @@
     },
     "categoryCollection": {
       "eyebrow": "From the category",
-      "title": "The best of {{category}}",
-      "subtitle": "{{names}} and more popular apps.",
+      "title": "Popular in {{category}}",
+      "subtitle": "{{names}} and more popular apps",
       "description": "Popular apps from the {{category}} category in the HubGet catalog – by popularity and user feedback. Install them one by one or all at once. Next time we'll pick different ones."
     },
     "seeAllNew": "All new apps"
@@ -925,8 +924,8 @@
     "network": "Internet & Network",
     "personalization": "Personalization",
     "other": "Other",
-    "notFound": "Category does not exist.",
-    "empty": "There are no apps in this category yet."
+    "notFound": "Category does not exist",
+    "empty": "There are no apps in this category yet"
   },
   "origins": {
     "local": "Local"
@@ -936,14 +935,14 @@
     "allSources": "All managers",
     "originLabel": "Filter by install source",
     "allOrigins": "All sources",
-    "emptyForSource": "No apps in this category are available via {{source}}.",
+    "emptyForSource": "No apps in this category are available via {{source}}",
     "archLabel": "Filter by platform (processor)",
     "allArches": "All platforms",
     "allArchesHint": "Apps for every type of processor",
     "thisDevice": "This PC",
     "hiddenByArch": "Hidden results for platforms other than {{arch}}: {{hidden}}",
     "showAllArches": "Show all platforms",
-    "emptyForArch": "Nothing here for {{arch}}."
+    "emptyForArch": "Nothing here for {{arch}}"
   },
   "package": {
     "install": "Install",
@@ -974,7 +973,7 @@
     "installedVia": "Installed via",
     "managedBySteam": "This game is managed by Steam – updates and file verification happen in Steam.",
     "openInSteam": "Open in Steam",
-    "localInstall": "Installed outside package managers – HubGet can uninstall it, but not update it.",
+    "localInstall": "Installed outside package managers – HubGet can uninstall it, but not update it",
     "webOnlyNote": "{{publisher}} offers {{name}} for download only on its own website, so HubGet can't install, update or uninstall it. Once it's installed, HubGet will still recognize it and open it.",
     "webSource": "Vendor website",
     "webBadge": "Web",
@@ -1011,8 +1010,8 @@
     "screenshotOf": "Screenshot {{index}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
-    "notInCatalog": "This package is not in the catalog, so it has no description or icon.",
-    "notFound": "Package not found.",
+    "notInCatalog": "This package is not in the catalog, so it has no description or icon",
+    "notFound": "Package not found",
     "confirmUninstall": "Really uninstall {{name}} (via {{source}})?",
     "confirmPortableUninstall": "Uninstall {{name}}? The folder {{folder}} will be moved to the Recycle Bin.",
     "cliInfo": "Info",
@@ -1021,7 +1020,7 @@
     "cliMore": "More commands and explanations",
     "cliUnsupported": "{{manager}} can't do this",
     "openSourceAlternatives": "Open-source alternatives to {{name}}",
-    "managedByStore": "This game is managed by {{store}} – updates and file verification happen in {{store}}.",
+    "managedByStore": "This game is managed by {{store}} – updates and file verification happen in {{store}}",
     "pause": "Pause download",
     "resume": "Resume download",
     "paused": "Paused"
@@ -1037,7 +1036,7 @@
       "malicious": "Suspicious or malicious package",
       "other": "Something else"
     },
-    "maliciousHint": "Please also report the suspicious package to the source maintainers ({{source}}) – they can pull it from the repository quickly.",
+    "maliciousHint": "Please also report the suspicious package to the source maintainers ({{source}}) – they can pull it from the repository quickly",
     "details": "Description",
     "detailsPlaceholder": "What happened? Include an error message or steps to reproduce if you can.",
     "attached": "Attached details",
@@ -1047,7 +1046,7 @@
     "diagType": "Problem type",
     "sendMessage": "Write to us",
     "sendGithub": "Report on GitHub",
-    "thanks": "Thanks for the report!"
+    "thanks": "Thanks for the report"
   },
   "share": {
     "button": "Share",
@@ -1071,58 +1070,59 @@
     "account": "Account",
     "notSignedIn": "You're not signed in",
     "title": "Sign in to HubGet",
-    "reasonGeneral": "Write reviews and sync your settings across computers.",
-    "reasonReview": "Only signed-in users can rate and review – so reviews stay trustworthy.",
-    "reasonScreenshot": "Only signed-in users can add screenshots – so inappropriate ones can be traced.",
+    "reasonGeneral": "Write reviews and sync your settings across computers",
+    "reasonReview": "Only signed-in users can rate and review – so reviews stay trustworthy",
+    "reasonScreenshot": "Only signed-in users can add screenshots – so inappropriate ones can be traced",
     "benefitReviews": "Ratings and reviews under your name",
     "benefitSync": "Preferences synced across computers",
     "benefitFavorites": "Favorite apps and package bundles on all your PCs",
     "continueWith": "Continue with {{provider}}",
     "waiting": "Finish signing in in your browser ({{provider}})…",
-    "privacy": "Sign-in happens in your browser – HubGet never sees your password.",
-    "sample": "Demo mode – sign-in is only simulated.",
+    "privacy": "Sign-in happens in your browser – HubGet never sees your password",
+    "sample": "Demo mode – sign-in is only simulated",
     "sampleShort": "demo",
     "via": "via {{provider}}",
-    "welcome": "Welcome, {{name}}!",
+    "welcome": "Welcome, {{name}}",
     "failed": "Sign-in failed. Try again.",
     "signedOut": "You've been signed out"
   },
   "sync": {
     "title": "Sync",
     "signedOut": "Sync across computers",
-    "signedOutHint": "Sign in and your favorites, package bundle and preferences will be on all your computers.",
+    "signedOutHint": "Sign in and your favorites, package bundle and preferences will be on all your computers",
     "enabled": "Sync across computers",
-    "enabledHint": "Changes are saved to your account automatically and picked up from your other computers after sign-in, when you return to the window and every 10 minutes.",
+    "enabledHint": "Changes are saved to your account automatically and picked up from your other computers after sign-in, when you return to the window and every 10 minutes",
     "kind": {
       "favorites": "Favorites",
-      "favoritesHint": "Apps marked with a heart.",
+      "favoritesHint": "Apps marked with a heart",
       "bundle": "Package bundle",
-      "bundleHint": "The bundle of apps you're putting together for bulk install.",
+      "bundleHint": "The bundle of apps you're putting together for bulk install",
       "settings": "Preferences",
-      "settingsHint": "Theme, accent color, language, mode, view and enabled package managers.",
+      "settingsHint": "Theme, accent color, language, mode, view and enabled package managers",
       "notifications": "Notification preferences",
-      "notificationsHint": "Which events HubGet notifies you about.",
+      "notificationsHint": "Which events HubGet notifies you about",
       "looks": "App looks",
       "looksHint": "Banner colors and icons you set for apps. Only you see them.",
       "devices": "My PCs",
-      "devicesHint": "An overview of the apps on each PC – what needs updating where and what to install elsewhere."
+      "devicesHint": "An overview of the apps on each PC – what needs updating where and what to install elsewhere"
     },
     "status": "Status",
     "syncing": "Syncing…",
-    "failed": "Sync failed – it will try again shortly.",
+    "failed": "Sync failed – it will try again shortly",
     "lastSynced": "Synced {{when}}",
     "never": "Not synced yet",
     "off": "Off",
     "failedShort": "Failed – will try again",
     "syncNow": "Sync now",
-    "localOnly": "Custom install arguments and commands, permissions, leftover cleanup and the automatic update schedule stay on this computer only.",
+    "localOnly": "Custom install arguments and commands, permissions, leftover cleanup and the automatic update schedule stay on this computer only",
     "clear": "Delete data from account",
     "clearHint": "Deletes the synced data from your account and turns sync off. It stays on your computers.",
     "clearConfirm": "Really delete? Your other computers will no longer get changes from your account.",
     "clearYes": "Delete",
     "cleared": "Account data deleted and sync turned off",
     "clearFailed": "Couldn't delete the account data. Please try again.",
-    "sample": "Sample – without a configured server, account data is stored on this computer only."
+    "accountSwitched": "The previous account's favorites and bundle are set aside. They'll come back when you sign in to it again.",
+    "sample": "Sample – without a configured server, account data is stored on this computer only"
   },
   "sourceLock": {
     "title": "{{source}} only",
@@ -1134,7 +1134,7 @@
     "lockHint": "Show only apps from {{source}}",
     "lockHintDev": "Show only packages from {{source}}",
     "unlockHint": "Clear the filter – show all sources",
-    "developerOn": "Developer mode is on – developer packages show only in this mode.",
+    "developerOn": "Developer mode is on – developer packages show only in this mode",
     "notInSource": "This app isn’t available in {{source}}. The catalog is filtered to that source only."
   },
   "offline": {
@@ -1177,7 +1177,7 @@
     "finish": "Start using HubGet",
     "settingsTitle": "Welcome tour",
     "settingsRow": "Replay the welcome tour",
-    "settingsHint": "A short tour of HubGet's main features – the same as on the first launch.",
+    "settingsHint": "A short tour of HubGet's main features – the same as on the first launch",
     "settingsButton": "Start",
     "welcome": {
       "title": "Welcome to HubGet",
@@ -1185,6 +1185,8 @@
       "point1": "Over {{count}} apps in one place",
       "point2": "Safe, from official sources – no viruses, ads or bundled extras",
       "point3": "Install, update and uninstall in one click",
+      "point4": "Pick your own color for the logo and the whole app",
+      "where": "Choose it below the logo, or change it later in Settings → Appearance.",
       "pill1": "Safe",
       "pill2": "All in one place",
       "pill3": "Under control"
@@ -1226,7 +1228,7 @@
       "point2": "With install monitoring, it removes exactly what the installer created",
       "point3": "Ends the app's running processes before uninstalling",
       "toggle": "Turn on advanced uninstall",
-      "toggleHint": "Searches Program Files, ProgramData and the registry besides AppData."
+      "toggleHint": "Searches Program Files, ProgramData and the registry besides AppData"
     },
     "startup": {
       "title": "Startup apps and backups",
@@ -1269,13 +1271,13 @@
     "searchTitle": "Search packages",
     "searchHint": "Type in the search box at the top – results come only from {{source}}. Or try a popular one:",
     "installed": "Installed with {{source}}",
-    "none": "You don’t have any packages installed with {{source}} yet."
+    "none": "You don’t have any packages installed with {{source}} yet"
   },
   "community": {
     "openSource": "Open source",
     "openSourceTitle": "HubGet is open source – find the code on GitHub",
     "openSourceInfo": {
-      "lead": "HubGet is built in the open: the source code is public, so anyone can check what the app does or help develop it.",
+      "lead": "HubGet is built in the open: the source code is public, so anyone can check what the app does or help develop it",
       "github": "Source code on GitHub",
       "points": {
         "code": {
@@ -1302,16 +1304,16 @@
     "off": "off",
     "sourcesTitle": "Package sources – manage in Settings",
     "addSource": "Add source",
-    "addSourceText": "HubGet is open and designed to be extended with more package managers.",
+    "addSourceText": "HubGet is open and designed to be extended with more package managers",
     "ideas": "Ideas for more sources",
-    "devHint": "For developers: add a source by implementing the PackageManager interface.",
+    "devHint": "For developers: add a source by implementing the PackageManager interface",
     "suggest": "Suggest a source on GitHub",
     "manage": "Manage sources"
   },
   "appLook": {
     "button": "Customize look",
     "title": "Custom app look",
-    "onlyYou": "Only you will see it – on this PC and, when signed in, on your other PCs.",
+    "onlyYou": "Only you will see it – on this PC and, when signed in, on your other PCs",
     "color": "Banner color",
     "colorAuto": "From the icon (default)",
     "colorCustom": "Custom color",
@@ -1320,9 +1322,9 @@
     "iconOriginal": "Original icon",
     "iconFormats": "PNG, JPG, WebP, SVG or ICO",
     "iconProblem": {
-      "unreadable": "{{file}} isn't an image that can be loaded.",
-      "empty": "The image {{file}} is empty (fully transparent).",
-      "tooLarge": "The image {{file}} is too complex – try a smaller or simpler one."
+      "unreadable": "{{file}} isn't an image that can be loaded",
+      "empty": "The image {{file}} is empty (fully transparent)",
+      "tooLarge": "The image {{file}} is too complex – try a smaller or simpler one"
     },
     "reset": "Restore original look",
     "settingsLabel": "Custom app looks",
@@ -1356,14 +1358,14 @@
     "from": "Available versions – {{source}}",
     "latest": "Latest",
     "installed": "Installed",
-    "none": "No other versions are available."
+    "none": "No other versions are available"
   },
   "reviews": {
     "title": "Ratings & Reviews",
     "sample": "Sample data",
     "ratingsCount": "{{formatted}} ratings",
     "statRatings": "{{formatted}} ratings",
-    "noReviews": "No reviews yet. Be the first!",
+    "noReviews": "No reviews yet – write the first one",
     "rateByClick": "Tap to rate:",
     "starLabel_one": "{{count}} star",
     "starLabel_other": "{{count}} stars",
@@ -1374,15 +1376,15 @@
     "formTitle": "Title",
     "formBody": "Your review (optional)",
     "submit": "Send",
-    "thanks": "Thanks for your rating!",
+    "thanks": "Thanks for your rating",
     "titleRatings": "Ratings",
-    "noRatings": "No ratings yet – be the first!",
+    "noRatings": "No ratings yet – add the first one",
     "loadFailed": "Ratings couldn’t be loaded right now. Check your internet connection.",
     "retry": "Try again",
     "yourRating": "Your rating:",
     "failed": "Couldn't save your rating. Please try again.",
     "cardTitle": "Average rating {{average}} out of 5 ({{formatted}} ratings)",
-    "publicName": "Your review will be public under the name “{{name}}” from your {{provider}} account.",
+    "publicName": "Your review will be public under the name “{{name}}” from your {{provider}} account",
     "delete": "Delete review",
     "deleted": "Review deleted, your star rating stays",
     "report": "Report review",
@@ -1407,14 +1409,14 @@
       "critical": "Most critical",
       "helpful": "Most helpful"
     },
-    "noneWithStars_one": "None of the latest reviews has {{count}} star.",
-    "noneWithStars_other": "None of the latest reviews has {{count}} stars.",
+    "noneWithStars_one": "None of the latest reviews has {{count}} star",
+    "noneWithStars_other": "None of the latest reviews has {{count}} stars",
     "filterLabel": "Filter reviews by rating",
     "ratingsN_one": "{{count}} rating",
     "ratingsN_other": "{{count}} ratings",
     "filterStars_one": "{{count}} star – {{ratings}}",
     "filterStars_other": "{{count}} stars – {{ratings}}",
-    "helpfulFailed": "Couldn’t save your vote.",
+    "helpfulFailed": "Couldn’t save your vote",
     "helpfulAsk": "Was this review helpful?",
     "helpfulYes": "Yes",
     "helpfulCount_one": "1 person found this helpful",
@@ -1426,23 +1428,23 @@
     "add": "Add screenshot",
     "addTitle": "Add screenshots – {{name}}",
     "choose": "Choose images, drag them here or paste them from the clipboard (Ctrl+V)",
-    "formats": "PNG, JPEG, WebP, GIF or BMP – saved downscaled as WebP without metadata.",
-    "remaining_one": "You can add {{count}} more screenshot.",
-    "remaining_other": "You can add {{count}} more screenshots.",
-    "limitReached": "You already have 4 screenshots for this app – delete one to add another.",
-    "privacy": "Make sure the screenshot shows no personal data – emails, file names or open documents.",
-    "publicName": "Screenshots appear under the name “{{name}}” from your {{provider}} account once a moderator approves them.",
+    "formats": "PNG, JPEG, WebP, GIF or BMP – saved downscaled as WebP without metadata",
+    "remaining_one": "You can add {{count}} more screenshot",
+    "remaining_other": "You can add {{count}} more screenshots",
+    "limitReached": "You already have 4 screenshots for this app – delete one to add another",
+    "privacy": "Make sure the screenshot shows no personal data – emails, file names or open documents",
+    "publicName": "Screenshots appear under the name “{{name}}” from your {{provider}} account once a moderator approves them",
     "upload": "Upload",
     "uploading": "Uploading…",
-    "thanks": "Thank you! Others will see the screenshots once they're approved.",
-    "published": "Thank you! The screenshots are published.",
+    "thanks": "Thank you. Others will see the screenshots once they're approved.",
+    "published": "The screenshots are published, thank you",
     "failed": "Couldn't upload the screenshots. Please try again.",
-    "limit": "The limit is 4 screenshots per app and 20 in total.",
+    "limit": "The limit is 4 screenshots per app and 20 in total",
     "problem": {
-      "type": "“{{file}}” isn't a supported image.",
-      "size": "“{{file}}” is too large.",
-      "decode": "“{{file}}” couldn't be read.",
-      "small": "“{{file}}” is too small for a screenshot."
+      "type": "“{{file}}” isn't a supported image",
+      "size": "“{{file}}” is too large",
+      "decode": "“{{file}}” couldn't be read",
+      "small": "“{{file}}” is too small for a screenshot"
     },
     "remove": "Remove",
     "community": "From the community",
@@ -1450,7 +1452,7 @@
     "by": "added by {{name}} {{date}}",
     "delete": "Delete",
     "deleteConfirm": "Really delete?",
-    "deleted": "The screenshot has been deleted.",
+    "deleted": "The screenshot has been deleted",
     "deleteFailed": "Couldn't delete the screenshot. Please try again.",
     "report": "Report",
     "reportWhy": "Why are you reporting this screenshot?",
@@ -1486,10 +1488,10 @@
   "status": {
     "updates": "Updates",
     "upToDate": "Everything is up to date",
-    "upToDateText": "No app is waiting for an update.",
+    "upToDateText": "No app is waiting for an update",
     "updatesReady_one": "You have {{count}} app ready to update",
     "updatesReady_other": "You have {{count}} apps ready to update",
-    "updateAll": "Update all in one click",
+    "updateAll": "Update all",
     "updating_one": "Updating {{count}} app…",
     "updating_other": "Updating {{count}} apps…",
     "showUpdates": "Show",
@@ -1502,10 +1504,10 @@
     "exportedTo_one": "List with {{count}} app saved: {{path}}",
     "exportedTo_other": "List with {{count}} apps saved: {{path}}",
     "import": "Import profile",
-    "importHint": "Install the setup from another PC",
+    "importHint": "Apps from another PC",
     "imported_one": "Profile loaded – {{count}} app in Package Bundles",
     "imported_other": "Profile loaded – {{count}} apps in Package Bundles",
-    "importFailed": "Couldn't load the file – it isn't a HubGet profile or a WinGet export.",
+    "importFailed": "Couldn't load the file – it isn't a HubGet profile or a WinGet export",
     "configurationTitle": "Apps for a new PC"
   },
   "profileImport": {
@@ -1531,21 +1533,21 @@
     "hint": "Clear package manager caches",
     "intro": "Only downloaded installers, package archives and old versions in package manager caches are deleted. Installed apps stay untouched.",
     "scanning": "Looking for package manager caches…",
-    "nothing": "Nothing to clean – the caches are empty.",
+    "nothing": "Nothing to clean – the caches are empty",
     "cacheOf": "{{source}} cache",
     "clean": "Clean up ({{size}})",
     "done": "Done – freed {{size}}",
-    "failed": "Couldn't clear the {{source}} cache."
+    "failed": "Couldn't clear the {{source}} cache"
   },
   "profiles": {
     "title": "Collections by interest",
-    "subtitle": "Everything for gaming, creating, school and coding – in one click.",
+    "subtitle": "Everything for gaming, creating, school and coding",
     "toBundle": "To bundle",
     "toBundleHint": "Add to a package bundle – edit and share it there",
     "addedToBundle": "“{{name}}” added to the package bundle",
     "customTitle": "Create your own collection",
-    "customText": "Pick apps into a package bundle – just use the plus icon on a card.",
-    "customShare": "Then share the bundle with friends via a link.",
+    "customText": "Pick apps into a package bundle – just use the plus icon on a card",
+    "customShare": "Then share the bundle with friends via a link",
     "customStart": "Start a new bundle",
     "customOpen_one": "Open bundle ({{count}} app)",
     "customOpen_other": "Open bundle ({{count}} apps)"
@@ -1556,9 +1558,9 @@
     "subtitle_one": "{{count}} app from a friend – install it in one click",
     "subtitle_other": "{{count}} apps from a friend – install them in one click",
     "save": "Save as my bundle",
-    "invalid": "The bundle link is invalid or incomplete.",
-    "missing_one": "{{count}} app from the link wasn’t found in the catalog or in your enabled sources.",
-    "missing_other": "{{count}} apps from the link weren’t found in the catalog or in your enabled sources."
+    "invalid": "The bundle link is invalid or incomplete",
+    "missing_one": "{{count}} app from the link wasn’t found in the catalog or in your enabled sources",
+    "missing_other": "{{count}} apps from the link weren’t found in the catalog or in your enabled sources"
   },
   "userMode": {
     "label": "View mode",
@@ -1566,7 +1568,7 @@
     "developer": "Developer",
     "regularHint": "Desktop apps only – no libraries from npm, pip, Cargo…",
     "developerHint": "Developer tools right at the top, including packages from npm, pip, Cargo…",
-    "settingsHint": "Regular users don't see developer libraries and tools (npm, pip, Cargo…); developers get them right at the top of the home page."
+    "settingsHint": "Regular users don't see developer libraries and tools (npm, pip, Cargo…); developers get them right at the top of the home page"
   },
   "installerTypes": {
     "msi": "MSI (Windows Installer)",
@@ -1592,7 +1594,7 @@
     "silent": "Silent install",
     "silentHint": "Installs in the background without setup wizard windows. Turn it off to see the installer's wizard.",
     "asAdmin": "As administrator",
-    "machineNeedsAdmin": "Installing for all users will most likely ask for UAC confirmation."
+    "machineNeedsAdmin": "Installing for all users will most likely ask for UAC confirmation"
   },
   "whatsNew": {
     "title": "What's new",
@@ -1625,27 +1627,27 @@
     "osOk": "Your system ({{os}}) meets the requirements",
     "osTooOld": "Your system ({{os}}) is older than the app requires (build {{build}})",
     "checksum": "SHA-256 checksum",
-    "checksumVerified": "{{source}} verifies it before installing – a tampered installer won't get through.",
-    "checksumRegistry": "Package checksum from the {{source}} registry.",
-    "checksumNone": "The source doesn't provide a checksum.",
+    "checksumVerified": "{{source}} verifies it before installing – a tampered installer won't get through",
+    "checksumRegistry": "Package checksum from the {{source}} registry",
+    "checksumNone": "The source doesn't provide a checksum",
     "scope": "Installs for",
-    "scopeUnknown": "The package manager decides where the package is installed.",
+    "scopeUnknown": "The package manager decides where the package is installed",
     "scopeMachine": "All users",
     "scopeUser": "Current user",
-    "scopeAlsoUser": "Optionally for the current user only (User).",
-    "scopeAlsoMachine": "Optionally for all users (Machine).",
+    "scopeAlsoUser": "Optionally for the current user only (User)",
+    "scopeAlsoMachine": "Optionally for all users (Machine)",
     "scopeChange": "Change in installation options",
     "size": "Size",
-    "sizeUnknown": "The source doesn't list the size.",
+    "sizeUnknown": "The source doesn't list the size",
     "download": "Download",
     "onDisk": "On disk after install",
     "uninstall": "Uninstall",
-    "uninstallApps": "The app is registered in Windows Apps – uninstall it in one click in HubGet or in Windows Settings.",
-    "uninstallScoop": "Portable install in the Scoop folder – uninstalling deletes the whole folder and leaves nothing behind.",
+    "uninstallApps": "The app is registered in Windows Apps – uninstall it in one click in HubGet or in Windows Settings",
+    "uninstallScoop": "Portable install in the Scoop folder – uninstalling deletes the whole folder and leaves nothing behind",
     "uninstallDev": "Uninstalled with the {{source}} command:",
-    "frees": "Frees about {{size}}.",
+    "frees": "Frees about {{size}}",
     "dependencies": "Dependencies",
-    "noDependencies": "The app needs nothing else – everything is included in the installer.",
+    "noDependencies": "The app needs nothing else – everything is included in the installer",
     "depInstalled": "Installed",
     "depFeature": "Enabled during install",
     "depAuto": "Installed automatically",
@@ -1679,12 +1681,12 @@
     "repair": "Repair",
     "repairHint": "Restores the app's damaged files from its installer – when it won't start or shows errors. Settings are kept.",
     "offload": "Offload app",
-    "offloadHint": "Uninstalls it but keeps its settings and data – they come back when you reinstall."
+    "offloadHint": "Uninstalls it but keeps its settings and data – they come back when you reinstall"
   },
   "installOptions": {
     "title": "Installation options – {{name}}",
-    "subtitle": "Settings are saved for this app and used by the Install button too.",
-    "noSource": "The app isn't available in any enabled package manager.",
+    "subtitle": "Settings are saved for this app and used by the Install button too",
+    "noSource": "The app isn't available in any enabled package manager",
     "source": "Source",
     "version": "Version",
     "latest": "Latest ({{version}})",
@@ -1694,33 +1696,33 @@
     "scopeUser": "Just me",
     "scopeMachine": "All users",
     "asAdmin": "Run as administrator",
-    "asAdminHint": "The installation runs with administrator rights – you'll confirm it in the UAC prompt.",
+    "asAdminHint": "The installation runs with administrator rights – you'll confirm it in the UAC prompt",
     "interactive": "Interactive installation",
-    "interactiveHint": "Shows the setup wizard so you can change its settings.",
+    "interactiveHint": "Shows the setup wizard so you can change its settings",
     "skipHash": "Skip checksum",
-    "skipHashHint": "Installs even if the installer's checksum doesn't match the manifest.",
+    "skipHashHint": "Installs even if the installer's checksum doesn't match the manifest",
     "skipHashWarning": "The checksum protects you from a tampered installer. Only turn it off if you know the publisher changed the installer and the manifest hasn't been updated yet.",
     "location": "Install location",
     "customArgs": "Custom installer arguments",
-    "customArgsHint": "Passed to the installer in addition to the default arguments.",
+    "customArgsHint": "Passed to the installer in addition to the default arguments",
     "preview": "Resulting command",
     "reset": "Reset to defaults",
     "save": "Save",
     "saved": "Installation options for {{name}} saved",
-    "asAdminProhibited": "Elevation is disabled in Settings → Administrator rights.",
-    "customArgsDisabled": "Custom installer arguments are off – allow them in Settings → Administrator rights.",
+    "asAdminProhibited": "Elevation is disabled in Settings → Administrator rights",
+    "customArgsDisabled": "Custom installer arguments are off – allow them in Settings → Administrator rights",
     "preCommand": "Pre-install command",
-    "preCommandHint": "Runs in the command prompt (cmd) before the install; if it fails, the install doesn't start.",
+    "preCommandHint": "Runs in the command prompt (cmd) before the install; if it fails, the install doesn't start",
     "postCommand": "Post-install command",
-    "postCommandHint": "Runs in the command prompt (cmd) after a successful install.",
+    "postCommandHint": "Runs in the command prompt (cmd) after a successful install",
     "updateTitle": "When updating",
-    "updateHint": "Saved options (as administrator, interactive, architecture, folder, arguments and commands) apply to updates too – manual, bulk and automatic.",
+    "updateHint": "Saved options (as administrator, interactive, architecture, folder, arguments and commands) apply to updates too – manual, bulk and automatic",
     "uninstallPrevious": "Uninstall the previous version",
-    "uninstallPreviousHint": "When the installer leaves the old version next to the new one (winget --uninstall-previous).",
+    "uninstallPreviousHint": "When the installer leaves the old version next to the new one (winget --uninstall-previous)",
     "updateArgs": "Custom installer arguments for updates",
     "updateArgsPlaceholder": "Empty = same as for install",
     "variant": "Package variant",
-    "variantHint": "A language version or a different installer type of the same app in WinGet.",
+    "variantHint": "A language version or a different installer type of the same app in WinGet",
     "variantDefault": "Default ({{id}})",
     "variantInstaller": "{{type}} installer"
   },
@@ -1728,7 +1730,7 @@
     "title": "Manual installation – {{name}}",
     "intro": "Copy the command and run it in a terminal (PowerShell or Windows Terminal). The commands include your saved installation options.",
     "downloadOnly": "Download the installer only:",
-    "adminHint": "Run the terminal as administrator (right-click → Run as administrator)."
+    "adminHint": "Run the terminal as administrator (right-click → Run as administrator)"
   },
   "installed": {
     "title": "Installed",
@@ -1736,8 +1738,8 @@
     "updates": "Updates available",
     "updateAll": "Update all",
     "refresh": "Refresh",
-    "empty": "No installed packages.",
-    "noUpdates": "Everything is up to date. 🎉",
+    "empty": "No installed packages",
+    "noUpdates": "Everything is up to date",
     "filterPlaceholder": "Filter…",
     "incompleteTitle": "The list is incomplete",
     "incompleteText": "Couldn’t load the list from: {{names}}. Their apps are missing here even though they’re installed.",
@@ -1759,10 +1761,9 @@
     "title": "Settings",
     "searchPlaceholder": "Search settings…",
     "searchClear": "Clear search",
-    "searchEmpty": "Nothing found – try another word.",
-    "appearance": "Appearance",
+    "searchEmpty": "Nothing found – try another word",
     "theme": "Theme",
-    "themeHint": "System follows your Windows setting; if it cannot be detected, the dark theme is used.",
+    "themeHint": "System follows your Windows setting; if it cannot be detected, the dark theme is used",
     "themeSystem": "System",
     "themeDark": "Dark",
     "themeLight": "Light",
@@ -1781,20 +1782,19 @@
     "catalogPackages": "Apps",
     "catalogGenerated": "Improved",
     "catalogReload": "Reload",
-    "managers": "Package managers",
     "managerInstalled": "Installed (version {{version}})",
     "managerMissing": "Not installed",
     "installManager": "Install {{name}}",
     "needsAdmin": "installs require administrator rights",
     "preferredSource": "Default source",
     "preferredSourceHint": "Used when an app is available from several sources. You can always change it on the app page.",
-    "mockNotice": "Demo mode – operations are only simulated.",
+    "mockNotice": "Demo mode – operations are only simulated",
     "desktopNotice": "Every package manager runs for real – installs are genuine. Developer package managers (npm, pip, Cargo…) are used in Developer mode.",
     "desktop": "Desktop app",
     "closeToTray": "Keep running when closed",
     "closeToTrayHint": "Closing the window hides HubGet in the notification area next to the clock and running installs finish. Quit it from the icon's menu.",
     "trayBadge": "Status on the tray icon",
-    "trayBadgeHint": "A colored dot on the icon in the notification area: orange – updates are available, blue – an operation or check is running, red – an error, green – done.",
+    "trayBadgeHint": "A colored dot on the icon in the notification area: orange – updates are available, blue – an operation or check is running, red – an error, green – done",
     "uninstall": "Uninstall and running apps",
     "closeBackgroundProcesses": "Close an app running in the background without asking",
     "closeBackgroundProcessesHint": "Before an install, update or uninstall, HubGet ends the app's processes that have no window (such as a tray icon or a process stuck in memory). An app with an open window gets a one-click offer to close it.",
@@ -1805,7 +1805,7 @@
     "autoCleanup": "Remove leftover files and registry entries automatically, without a confirmation window",
     "autoCleanupHint": "Leftovers are deleted right after the uninstall and you only get a short notification. Items in Program Files or HKLM need administrator rights – Windows asks once.",
     "newsCurrent": "What’s new in version {{version}}",
-    "newsCurrentHint": "The window with new features shown after an update – in case you closed it by accident.",
+    "newsCurrentHint": "The window with new features shown after an update – in case you closed it by accident",
     "newsOpen": "Show what’s new",
     "newsHistory": "All versions",
     "trackInstalls": "Monitor installs (system snapshot)",
@@ -1816,24 +1816,23 @@
     "traceItems": "folders and shortcuts: {{folders}}, registry: {{keys}}",
     "forgetTrace": "Forget",
     "managerPlanned": "Desktop support is on the way",
-    "devModeOnly": "Developer package managers are used only in Developer mode – their packages then show up in search and among installed apps.",
+    "devModeOnly": "Developer package managers are used only in Developer mode – their packages then show up in search and among installed apps",
     "switchToDeveloper": "Switch to Developer",
-    "managerPlannedError": "Support for {{name}} in the desktop app is not ready yet.",
     "autostart": "Start HubGet with Windows",
-    "autostartHint": "After you sign in, HubGet starts hidden in the notification area next to the clock and reports available updates.",
-    "autostartFailed": "Couldn't change starting with Windows.",
+    "autostartHint": "After you sign in, HubGet starts hidden in the notification area next to the clock and reports available updates",
+    "autostartFailed": "Couldn't change starting with Windows",
     "backup": "Back up & move apps",
     "exportHubGet": "Export app profile",
     "exportHubGetHint": "All managed apps ({{count}}) with their settings – ignored and automatic updates and install options. JSON to import into HubGet, HTML as a readable page (which can be imported too).",
     "exportWinget": "Export for WinGet",
-    "exportWingetHint": "A JSON file for the winget import command ({{count}} apps from WinGet and the Microsoft Store).",
+    "exportWingetHint": "A JSON file for the winget import command ({{count}} apps from WinGet and the Microsoft Store)",
     "exportButton": "Export…",
     "importApps": "Import and install",
     "importAppsHint": "A profile (.json, .html), a bundle (.ubundle) or a WinGet export – HubGet shows a summary and installs the missing apps in one click. Installed apps are skipped.",
     "importButton": "Choose file…",
     "globalShortcut": "Keyboard shortcut Win+Shift+H",
-    "globalShortcutHint": "Opens HubGet from anywhere with the cursor in search – even when it's hidden in the notification area.",
-    "globalShortcutTaken": "Couldn't turn on Win+Shift+H – another program probably uses it.",
+    "globalShortcutHint": "Opens HubGet from anywhere with the cursor in search – even when it's hidden in the notification area",
+    "globalShortcutTaken": "Couldn't turn on Win+Shift+H – another program probably uses it",
     "cliCommand": "hubget command in the terminal",
     "cliCommandHint": "In Command Prompt or PowerShell, type e.g. hubget install vlc, hubget update or hubget help. HubGet runs the command and shows the progress in the app.",
     "cliCommandFailed": "Couldn’t turn on the hubget command: {{error}}",
@@ -1842,7 +1841,7 @@
   },
   "files": {
     "saved": "Saved: {{path}}",
-    "saveFailed": "Couldn't save the file."
+    "saveFailed": "Couldn't save the file"
   },
   "appUpdate": {
     "title": "A new version of HubGet is available",
@@ -1855,7 +1854,7 @@
     "installing": "Installing – HubGet will restart in a moment…",
     "failed": "Couldn't install the update. Please try again later.",
     "version": "HubGet {{version}}",
-    "versionHint": "New versions are downloaded from GitHub Releases and their signature is verified before installing.",
+    "versionHint": "New versions are downloaded from GitHub Releases and their signature is verified before installing",
     "auto": "Check for updates on startup",
     "autoHint": "When a new version is out, HubGet offers it. A skipped version isn't offered again."
   },
@@ -1872,24 +1871,24 @@
     "removeChosen_other": "Delete {{count}} items ({{size}})",
     "groupFiles": "Files and folders",
     "groupRegistry": "Windows registry",
-    "registryBackup": "Registry keys are saved to a backup (.reg files) before they're deleted – double-click one to restore it.",
+    "registryBackup": "Registry keys are saved to a backup (.reg files) before they're deleted – double-click one to restore it",
     "startupValue": "start at sign-in",
-    "tracedNote_one": "{{count}} item comes from the install record – this app's installer created it.",
-    "tracedNote_other": "{{count}} items come from the install record – this app's installer created them.",
+    "tracedNote_one": "{{count}} item comes from the install record – this app's installer created it",
+    "tracedNote_other": "{{count}} items come from the install record – this app's installer created them",
     "adminItem": "Requires administrator rights",
-    "adminNote": "HubGet deletes the items with a shield as administrator – Windows asks once for all of them.",
+    "adminNote": "HubGet deletes the items with a shield as administrator – Windows asks once for all of them",
     "removedItems_one": "{{count}} leftover removed ({{size}})",
     "removedItems_other": "{{count}} leftovers removed ({{size}})",
-    "needsAdmin_one": "{{count}} item can only be deleted with administrator rights.",
-    "needsAdmin_other": "{{count}} items can only be deleted with administrator rights.",
+    "needsAdmin_one": "{{count}} item can only be deleted with administrator rights",
+    "needsAdmin_other": "{{count}} items can only be deleted with administrator rights",
     "backupSaved": "Registry backup: {{folder}}",
     "autoRemoved_one": "Advanced uninstall: {{count}} leftover file or registry entry was removed automatically.",
     "autoRemoved_other": "Advanced uninstall: {{count}} leftover files and registry entries were removed automatically.",
     "autoLeft_one": "{{count}} item couldn't be removed.",
     "autoLeft_other": "{{count}} items couldn't be removed.",
-    "partlyFailed_one": "{{count}} item couldn't be removed – it may be open in another program.",
-    "partlyFailed_other": "{{count}} items couldn't be removed – they may be open in another program.",
-    "failed": "Couldn't remove the leftovers."
+    "partlyFailed_one": "{{count}} item couldn't be removed – it may be open in another program",
+    "partlyFailed_other": "{{count}} items couldn't be removed – they may be open in another program",
+    "failed": "Couldn't remove the leftovers"
   },
   "selection": {
     "select": "Select {{name}}",
@@ -2073,7 +2072,7 @@
   },
   "common": {
     "loading": "Loading…",
-    "error": "Something went wrong.",
+    "error": "Something went wrong",
     "retry": "Try again",
     "close": "Close",
     "back": "Back",
@@ -2083,7 +2082,7 @@
   },
   "accent": {
     "label": "Accent color",
-    "hint": "Buttons, badges, active tabs and other highlighted elements across the app.",
+    "hint": "Logo, buttons, badges, active tabs and other highlighted elements across the app",
     "default": "HubGet (default)",
     "purple": "Purple",
     "blue": "Blue",
@@ -2121,22 +2120,22 @@
     "name": "Name",
     "optional": "optional",
     "email": "Email",
-    "emailInvalid": "Enter a valid email address – otherwise we can’t reply.",
+    "emailInvalid": "Enter a valid email address – otherwise we can’t reply",
     "message": "Message",
     "messagePlaceholder": "How can we help?",
-    "messageShort": "Please write at least a few words.",
+    "messageShort": "Please write at least a few words",
     "images": "Screenshots",
     "imagesChoose": "Paste a screenshot (Ctrl+V), drag it here or choose a file",
     "imagesHint": "Up to 3 images. They’re resized, stripped of metadata and sent as a link in the email.",
-    "imagesLogin": "Sign in to attach a screenshot of the problem.",
+    "imagesLogin": "Sign in to attach a screenshot of the problem",
     "attach": "Attach technical details",
-    "attachHint": "They help us find the cause of a bug faster.",
+    "attachHint": "They help us find the cause of a bug faster",
     "diagLanguage": "Language",
     "send": "Send",
     "sending": "Sending…",
     "privacy": "The message is delivered by the Web3Forms service. We’ll only use your email to reply.",
     "sentTitle": "Message sent",
-    "sentText": "Thank you! The reply will go to {{email}}.",
+    "sentText": "The reply will go to {{email}}",
     "another": "Write another message",
     "errorOffline": "The message couldn’t be sent. Check your internet connection.",
     "errorRateLimit": "Another message can’t be sent right now. Please try again in a moment.",
@@ -2148,27 +2147,27 @@
   "notifPrefs": {
     "main": "Notifications",
     "enabled": "Enable HubGet notifications",
-    "enabledHint": "Main switch for pop-up notifications – in Windows (when HubGet is in the background or in the tray) and in the app window.",
+    "enabledHint": "Main switch for pop-up notifications – in Windows (when HubGet is in the background or in the tray) and in the app window",
     "batchSummary": "Show a summary notification after a batch of operations",
-    "batchSummaryHint": "When installing or updating several apps, one summary at the end instead of one per app (errors are reported right away).",
+    "batchSummaryHint": "When installing or updating several apps, one summary at the end instead of one per app (errors are reported right away)",
     "types": "Notification types",
     "updatesAvailable": "Show a notification when updates are available",
-    "updatesAvailableHint": "After the automatic background check, when new updates appear.",
+    "updatesAvailableHint": "After the automatic background check, when new updates appear",
     "ignoreSources": "Don't notify about updates from these managers",
-    "ignoreSourcesHint": "Updates from crossed-out managers are left out of the notification (they stay in the update list).",
+    "ignoreSourcesHint": "Updates from crossed-out managers are left out of the notification (they stay in the update list)",
     "progress": "Show silent notifications while an operation runs",
-    "progressHint": "A Windows notification without sound when an install, update or uninstall starts.",
+    "progressHint": "A Windows notification without sound when an install, update or uninstall starts",
     "failure": "Show a notification when an operation fails",
-    "failureHint": "Recommended – the error is also written to the history (bell).",
+    "failureHint": "Recommended – the error is also written to the history (bell)",
     "success": "Show a notification when an operation succeeds",
-    "successHint": "Installed, updated, uninstalled.",
-    "historyNote": "Notification types also control the notification history (bell in the top bar); it fills even with the main switch off.",
+    "successHint": "Installed, updated, uninstalled",
+    "historyNote": "Notification types also control the notification history (bell in the top bar); it fills even with the main switch off",
     "test": "Test notification",
-    "testHint": "Sends a Windows notification so you can check they show up (Windows settings → Notifications).",
+    "testHint": "Sends a Windows notification so you can check they show up (Windows settings → Notifications)",
     "testButton": "Send",
-    "testMessage": "HubGet notifications work.",
+    "testMessage": "HubGet notifications work",
     "weeklySummary": "Weekly summary",
-    "weeklySummaryHint": "Once a week: how many updates HubGet installed, how many are waiting and how many apps you haven't opened in a while."
+    "weeklySummaryHint": "Once a week: how many updates HubGet installed, how many are waiting and how many apps you haven't opened in a while"
   },
   "autoUpdates": {
     "found_one": "{{count}} update available: {{names}}",
@@ -2220,8 +2219,8 @@
     "mode_all": "All",
     "mode_selected": "Selected only",
     "selectedTitle": "Selected apps",
-    "selectedHint": "You can also add them on an installed app's page (Update automatically).",
-    "selectedEmpty": "None yet.",
+    "selectedHint": "You can also add them on an installed app's page (Update automatically)",
+    "selectedEmpty": "None yet",
     "remove": "Remove",
     "addUpdatable": "Have an update:",
     "installWhen": "When to install",
@@ -2229,14 +2228,14 @@
     "install_daily": "Every day",
     "install_days": "On selected days",
     "skipOnBattery": "Don't install on battery",
-    "skipOnBatteryHint": "Laptop unplugged – the install waits for the charger.",
+    "skipOnBatteryHint": "Laptop unplugged – the install waits for the charger",
     "skipOnSaver": "Don't install while battery saver is on",
-    "skipOnSaverHint": "When battery saver is on in Windows (even when plugged in).",
+    "skipOnSaverHint": "When battery saver is on in Windows (even when plugged in)",
     "skipOnMetered": "Don't install on a metered connection",
     "skipOnMeteredHint": "Mobile data, a hotspot or a connection set as metered in Windows. HubGet reports postponed updates and tries to install them again in 15 minutes.",
     "missedTitle": "Missed schedules",
     "missed": "If the scheduled time is missed",
-    "missedHint": "HubGet wasn't running at the time or the PC was asleep.",
+    "missedHint": "HubGet wasn't running at the time or the PC was asleep",
     "missed_delay": "Catch up with a delay",
     "missed_startup": "Right after start",
     "missed_skip": "Wait for the next one",
@@ -2259,8 +2258,8 @@
     "stuckAfter_other": "Stop after {{count}} attempts",
     "listTitle": "Update list",
     "preselect": "Select all updates by default",
-    "preselectHint": "Opening Updates checks them all – update them with one click in the bar at the bottom.",
-    "optionsNote": "An app's saved install options (as administrator, arguments, folder…) apply to its updates too – set them in Install options.",
+    "preselectHint": "Opening Updates checks them all – update them with one click in the bar at the bottom",
+    "optionsNote": "An app's saved install options (as administrator, arguments, folder…) apply to its updates too – set them in Install options",
     "trayNote": "A failed automatic update is written to the notification history (bell) and HubGet tries again next time – after three failures it leaves it to you. Running apps wait until you close them.",
     "allApps": "Updated automatically (Settings → Package updates)",
     "thisApp": "Update automatically",
@@ -2270,9 +2269,9 @@
     "pendingText": "These updates need administrator rights, so automatic updates didn’t run them in the background. Confirm them all with a single Windows dialog.",
     "pendingAction": "Update as administrator",
     "skipWhileBusy": "Don't install while gaming or presenting",
-    "skipWhileBusyHint": "A full-screen game or video, or presentation mode – the installation waits until it's over.",
+    "skipWhileBusyHint": "A full-screen game or video, or presentation mode – the installation waits until it's over",
     "onlyWhenIdle": "Only install while the PC isn't in use",
-    "onlyWhenIdleHint": "At least {{minutes}} minutes without keyboard or mouse input – updates won't slow you down or close apps you're using.",
+    "onlyWhenIdleHint": "At least {{minutes}} minutes without keyboard or mouse input – updates won't slow you down or close apps you're using",
     "restorePoint": "Create a restore point before updating everything",
     "restorePointHint": "With “Update all” (at least 2 apps) – if something goes wrong, you can roll Windows back to before the update. Needs administrator approval and System Protection turned on; Windows creates at most one restore point per 24 hours. Automatic background updates don't create one.",
     "restorePointCreating": "Creating a system restore point…",
@@ -2296,8 +2295,8 @@
     "pendingNames": "need administrator rights: {{names}}"
   },
   "security": {
-    "warningTitle": "Warning!",
-    "warning": "The following settings may pose a security risk, so they are disabled by default. Enable them IF AND ONLY IF you fully understand what they do and what consequences and dangers they may have.",
+    "warningTitle": "Turn on only what you understand",
+    "warning": "These settings can make your computer less secure, so they are off by default. Read the description before you turn one on.",
     "elevationTitle": "Change how operations request administrator rights",
     "elevateAlways": "Ask for administrator rights for every operation",
     "elevateAlwaysHint": "Every install, update and uninstall via WinGet and Chocolatey runs with administrator rights (UAC prompt). Scoop always runs without them.",
@@ -2307,7 +2306,7 @@
     "elevationProhibitedHint": "This option will cause problems. Any operation that can't elevate itself will fail.",
     "broker": "Delegate package operations to the Devolutions Agent broker",
     "brokerHint": "In companies with privilege management (Devolutions PEDM) the agent would run operations instead of HubGet. HubGet doesn't support delegation yet – so the switch is off; the check below shows the agent's state.",
-    "brokerWeb": "Available only in the desktop app.",
+    "brokerWeb": "Available only in the desktop app",
     "brokerAgent": "Devolutions Agent",
     "brokerRunning": "running",
     "brokerStopped": "stopped",
@@ -2318,16 +2317,16 @@
     "allowCustomArgs": "Allow custom command-line arguments",
     "allowCustomArgsHint": "Install options will accept custom installer arguments. Without this the backend ignores them (arguments from HubGet options – PATH, no restart – keep working).",
     "allowPrePost": "Allow running custom pre-install and post-install commands",
-    "allowPrePostHint": "Install options will accept commands (cmd) that run before and after the install – with your rights.",
+    "allowPrePostHint": "Install options will accept commands (cmd) that run before and after the install – with your rights",
     "managersTitle": "Package manager restrictions",
     "allowPaths": "Allow changing package manager executable paths",
-    "allowPathsHint": "HubGet uses the given winget.exe, choco.exe or scoop.ps1 instead of the one found in the system.",
-    "pathHint": "Empty = default location.",
+    "allowPathsHint": "HubGet uses the given winget.exe, choco.exe or scoop.ps1 instead of the one found in the system",
+    "pathHint": "Empty = default location",
     "importTitle": "Package import restrictions",
     "importCustomArgs": "Allow importing custom command-line arguments when importing packages from a bundle",
-    "importCustomArgsHint": "Otherwise custom arguments from the bundle file (.ubundle) are dropped.",
+    "importCustomArgsHint": "Otherwise custom arguments from the bundle file (.ubundle) are dropped",
     "importPrePost": "Allow importing custom pre-install and post-install commands when importing packages from a bundle",
-    "importPrePostHint": "Otherwise commands from the bundle file are dropped – a bundle from someone else can't run anything.",
+    "importPrePostHint": "Otherwise commands from the bundle file are dropped – a bundle from someone else can't run anything",
     "badge": "Security fix",
     "note": "Security fix · {{text}}",
     "noteShort": "Fixes a security issue",
@@ -2336,9 +2335,10 @@
     "updateThese_one": "Update it",
     "updateThese_other": "Update them",
     "noWait": "Security updates without waiting",
-    "noWaitHint": "Updates whose release notes say they fix a security issue (CVE, “security fix”) are offered and installed right away – they don’t wait for the minimum age.",
+    "noWaitHint": "Updates whose release notes say they fix a security issue (CVE, “security fix”) are offered and installed right away – they don’t wait for the minimum age",
     "osv": "Known vulnerabilities (OSV.dev)",
-    "osvHint": "For Developer mode packages (npm, Bun, pip, Cargo, .NET Tool), checks the installed versions against the open vulnerability database OSV.dev. Only the package name and version are sent."
+    "osvHint": "For Developer mode packages (npm, Bun, pip, Cargo, .NET Tool), checks the installed versions against the open vulnerability database OSV.dev. Only the package name and version are sent.",
+    "brokerInspect": "Check the agent’s state"
   },
   "fallbackOffer": {
     "title": "Couldn’t install {{name}}",
@@ -2373,7 +2373,7 @@
     "retry": "Try again",
     "notFound": "The app's running processes weren't found – close it manually (including its tray icon) and try again.",
     "stubborn": "The app didn't close (maybe it's waiting to save work). Save your work and close it, or force close it – unsaved changes will be lost.",
-    "hint": "The app is closed politely first – if it has unsaved data, it will ask to save.",
+    "hint": "The app is closed politely first – if it has unsaved data, it will ask to save",
     "beforeTitle": "{{name}} is running",
     "beforeText": "{{kind}} would fail while {{name}} is running – the installer can't overwrite its files. Close it first; save any unsaved work.",
     "closeAndContinue": "Close the app and continue",
@@ -2404,36 +2404,35 @@
     "menu": "Roll back to {{version}}",
     "title": "Roll {{name}} back to {{version}}?",
     "text": "HubGet uninstalls the installed version {{current}} and installs {{version}}, the version before the last update. Uninstalling usually keeps the app's settings and data.",
-    "skipNote": "Automatic updates will skip {{current}} and only offer a newer version.",
+    "skipNote": "Automatic updates will skip {{current}} and only offer a newer version",
     "confirm": "Roll back to {{version}}",
     "hint": "Is the app misbehaving since the update to {{current}}? Roll it back to the version before the update.",
-    "unavailable": "Version {{version}} is no longer available from the package manager – it can’t be restored.",
+    "unavailable": "Version {{version}} is no longer available from the package manager – it can’t be restored",
     "settingsNote": "The app’s settings from before the update come back too (from the backup). The current settings go to the Recycle Bin.",
-    "settingsRestored": "The settings of {{name}} were restored from the {{version}} backup."
+    "settingsRestored": "The settings of {{name}} were restored from the {{version}} backup"
   },
   "watch": {
     "start": "Notify me about new versions",
     "startWeb": "Notify me when HubGet can install it",
     "stop": "Stop notifying",
     "title": "Watched apps",
-    "subtitle": "HubGet lets you know when a new version comes out or when an app from the developer’s website can be installed through HubGet.",
-    "newVersion": "Version {{version}} is out.",
-    "nowInstallable": "{{name}} can now be installed through HubGet – in one click, with updates."
+    "subtitle": "HubGet lets you know when a new version comes out or when an app from the developer’s website can be installed through HubGet",
+    "newVersion": "Version {{version}} is out",
+    "nowInstallable": "{{name}} can now be installed through HubGet – in one click, with updates"
   },
   "unused": {
     "lastUsed": "Last opened {{when}}",
     "never": "Not opened since installation",
     "intro": "Not opened in over {{days}} days (according to Windows).",
     "selectAll": "Select all",
-    "none": "You've used all your apps in the last {{days}} days – nothing unused here.",
-    "totalSize": "Together they take up {{size}}."
+    "none": "You've used all your apps in the last {{days}} days – nothing unused here",
+    "totalSize": "Together they take up {{size}}"
   },
   "devices": {
-    "title": "My PCs",
     "intro": "PCs signed in to your account. You can install apps from another PC that are missing here.",
-    "signIn": "Sign in and HubGet will show all your PCs and their apps.",
-    "syncOff": "Turn on “My PCs” sync (Settings → Backup and catalog → Sync).",
-    "onlyThis": "Only this PC so far – others appear once you sign in to HubGet on them.",
+    "signIn": "Sign in and HubGet will show all your PCs and their apps",
+    "syncOff": "Turn on “My PCs” sync (Settings → Backup and catalog → Sync)",
+    "onlyThis": "Only this PC so far – others appear once you sign in to HubGet on them",
     "this": "This PC",
     "seen": "last seen {{when}}",
     "apps_one": "{{count}} app",
@@ -2441,19 +2440,19 @@
     "updates_one": "{{count}} update",
     "updates_other": "{{count}} updates",
     "installHere": "Install here ({{count}})",
-    "autoInstall": "{{name}}: installing automatically – it was added on {{device}}.",
+    "autoInstall": "{{name}}: installing automatically – it was added on {{device}}",
     "autoInstallSetting": "Automatically install apps from other PCs",
     "autoInstallHint": "What you install on another PC on your account, HubGet installs here too in the background. Only new installs after you turn this on – not apps you uninstalled here.",
     "updateThere": "Update there",
-    "updateThereHint": "{{device}} will update all apps as soon as HubGet runs on it.",
+    "updateThereHint": "{{device}} will update all apps as soon as HubGet runs on it",
     "updateRequested": "Sent – runs as soon as HubGet runs there",
-    "remoteUpdate_one": "{{device}} asked for an update – updating {{count}} app.",
-    "remoteUpdate_other": "{{device}} asked for an update – updating {{count}} apps.",
-    "remoteUpdateNone": "{{device}} asked for an update – everything here is already up to date.",
+    "remoteUpdate_one": "{{device}} asked for an update – updating {{count}} app",
+    "remoteUpdate_other": "{{device}} asked for an update – updating {{count}} apps",
+    "remoteUpdateNone": "{{device}} asked for an update – everything here is already up to date",
     "remoteInstall_one": "{{device}} sent {{count}} app to install: {{names}}. Confirm the installation in the HubGet window.",
     "remoteInstall_other": "{{device}} sent {{count}} apps to install: {{names}}. Confirm the installation in the HubGet window.",
-    "remoteInstallPresent": "{{name}}: {{device}} sent it to install, but it’s already here.",
-    "remoteInstallUnavailable": "{{name}}: {{device}} sent it to install, but no enabled source can install it here.",
+    "remoteInstallPresent": "{{name}}: {{device}} sent it to install, but it’s already here",
+    "remoteInstallUnavailable": "{{name}}: {{device}} sent it to install, but no enabled source can install it here",
     "acceptSetting": "Offer apps sent from other PCs",
     "acceptHint": "When you choose Install on another PC on a PC on your account, HubGet offers the app here. It’s installed only after you confirm it."
   },
@@ -2472,7 +2471,7 @@
     "text": "The same app from two sources – it takes up space twice and updates separately. If you don't need one of the installations, open it and uninstall it."
   },
   "weekly": {
-    "message": "This week: {{parts}}.",
+    "message": "This week: {{parts}}",
     "updated_one": "{{count}} update installed",
     "updated_other": "{{count}} updates installed",
     "installed_one": "{{count}} new app",
@@ -2486,7 +2485,7 @@
   },
   "overview": {
     "title": "PC overview",
-    "desktopOnly": "The PC overview is available only in the HubGet app for Windows.",
+    "desktopOnly": "The PC overview is available only in the HubGet app for Windows",
     "apps": "Installed apps",
     "managed": "{{count}} managed by HubGet",
     "size": "Space on disk",
@@ -2503,10 +2502,10 @@
     "openStartup": "Open Startup apps",
     "caches": "Package manager caches",
     "cachesHint": "Downloaded installers and old versions that package managers leave on disk. They’re safe to delete – they’re downloaded again when needed.",
-    "cachesEmpty": "The caches are empty.",
-    "cachesBusy": "Cleanup waits until the operations in the queue finish.",
+    "cachesEmpty": "The caches are empty",
+    "cachesBusy": "Cleanup waits until the operations in the queue finish",
     "freeAll": "Free up {{size}}",
-    "freed": "Freed up {{size}}.",
+    "freed": "Freed up {{size}}",
     "clean": "Clean",
     "cache_winget": "WinGet – downloaded installers",
     "cache_chocolatey": "Chocolatey – downloaded packages",
@@ -2524,19 +2523,19 @@
     "sig_unknown": "program not found",
     "showUnsigned": "Show unsigned programs ({{count}})",
     "openSource": "Open-source replacements",
-    "openSourceHint": "These closed-source apps have free, open-source alternatives."
+    "openSourceHint": "These closed-source apps have free, open-source alternatives"
   },
   "cli": {
     "installQueued": "Installing from the terminal: {{names}}",
     "alreadyInstalled": "Already installed: {{names}}",
-    "notFound": "“{{names}}” doesn’t match a single app – pick one from the search results.",
+    "notFound": "“{{names}}” doesn’t match a single app – pick one from the search results",
     "updateAll_one": "Updating {{count}} app from the terminal",
     "updateAll_other": "Updating {{count}} apps from the terminal",
-    "noUpdates": "All apps are up to date.",
+    "noUpdates": "All apps are up to date",
     "updateQueued": "Updating from the terminal: {{names}}",
     "upToDate": "Already up to date: {{names}}",
-    "notInstalled": "“{{names}}” doesn’t match a single installed app.",
-    "confirmOutside": "{{names}} isn’t in the HubGet catalog – confirm the installation in the list."
+    "notInstalled": "“{{names}}” doesn’t match a single installed app",
+    "confirmOutside": "{{names}} isn’t in the HubGet catalog – confirm the installation in the list"
   },
   "jumpList": {
     "updates": "Available updates",
@@ -2555,11 +2554,11 @@
     "setting": "Back up app settings before updating",
     "settingHint": "The app’s folders in AppData (without caches, up to 200 MB). If you roll back the update, the settings from before it come back too.",
     "title": "App settings backups",
-    "summary_one": "Settings of {{count}} app from before its last update – {{size}}.",
-    "summary_other": "Settings of {{count}} apps from before their last update – {{size}}.",
-    "off": "Backing up settings before updates is turned off (Settings → Package updates).",
+    "summary_one": "Settings of {{count}} app from before its last update – {{size}}",
+    "summary_other": "Settings of {{count}} apps from before their last update – {{size}}",
+    "off": "Backing up settings before updates is turned off (Settings → Package updates)",
     "clear": "Delete backups",
-    "cleared": "Settings backups deleted."
+    "cleared": "Settings backups deleted"
   },
   "vulnerable": {
     "title_one": "{{count}} package has a known vulnerability",
@@ -2593,7 +2592,7 @@
     },
     "appBlocked": "{{name}}: your organization hasn’t approved this app",
     "sourceBlocked": "{{name}}: your organization has turned off {{source}}",
-    "signInBlocked": "Your organization has turned off sign-in."
+    "signInBlocked": "Your organization has turned off sign-in"
   },
   "reliability": {
     "setting": "Version reliability from the community",
@@ -2604,13 +2603,13 @@
   },
   "transfer": {
     "title": "App settings to a new PC",
-    "hint": "Settings of the apps you choose, from AppData into one file encrypted with your password – restore it on the new PC.",
+    "hint": "Settings of the apps you choose, from AppData into one file encrypted with your password – restore it on the new PC",
     "export": "Save…",
     "import": "Restore…",
     "exportTitle": "Save app settings",
     "exportText": "Choose the apps whose settings you want to move. Caches and logs aren’t saved.",
     "scanning": "Looking for app settings…",
-    "nothing": "None of the installed apps has settings in AppData to move.",
+    "nothing": "None of the installed apps has settings in AppData to move",
     "warning": "Settings often include sign-ins and passwords, so the file is protected by a password. Without it nobody can open it, not even HubGet; it isn’t stored anywhere.",
     "password": "Password",
     "passwordAgain": "Password again",
@@ -2627,15 +2626,15 @@
     "chooseFile": "Choose file and restore",
     "restored_one": "Restored the settings of {{count}} app: {{names}}",
     "restored_other": "Restored the settings of {{count}} apps: {{names}}",
-    "restoredNothing": "The file didn’t contain any settings that could be restored."
+    "restoredNothing": "The file didn’t contain any settings that could be restored"
   },
   "openWith": {
     "title": "What opens .{{ext}} files?",
     "titleEmpty": "What opens this file?",
-    "subtitle": "Apps from the catalog that open files with this extension – installed ones first.",
+    "subtitle": "Apps from the catalog that open files with this extension – installed ones first",
     "file": "File {{file}}",
     "placeholder": "File extension, e.g. .psd",
-    "hint": "Type a file extension, or drag a file anywhere onto the HubGet window.",
+    "hint": "Type a file extension, or drag a file anywhere onto the HubGet window",
     "none": "No app in the catalog says it opens .{{ext}} files. Try searching by file type.",
     "installed_one": "Installed ({{count}})",
     "installed_other": "Installed ({{count}})",
@@ -2663,22 +2662,22 @@
     "hint": "HubGet and Windows versions, package manager status, main settings, recent errors and the log in one text – without the PC name, user name or emails. Nothing is sent; attach it to your problem report.",
     "save": "Save…",
     "copy": "Copy",
-    "copied": "Diagnostics copied to the clipboard."
+    "copied": "Diagnostics copied to the clipboard"
   },
   "windowsHealth": {
     "title": "Windows status",
     "supported": "{{version}} – security updates until {{date}}",
     "supportedOpen": "{{version}} – receives security updates",
     "ending": "{{version}} gets security updates only until {{date}}",
-    "endingHint": "Install a newer Windows version (Settings → Windows Update) to stay protected.",
+    "endingHint": "Install a newer Windows version (Settings → Windows Update) to stay protected",
     "ended": "{{version}} hasn’t received security updates since {{date}}",
-    "endedHint": "Update to a newer Windows 11 version in Settings → Windows Update.",
-    "endedHint10": "Unless you have Extended Security Updates (ESU), move to Windows 11 – free if your PC supports it.",
+    "endedHint": "Update to a newer Windows 11 version in Settings → Windows Update",
+    "endedHint10": "Unless you have Extended Security Updates (ESU), move to Windows 11 – free if your PC supports it",
     "reboot": "Windows is waiting for a restart after updates",
-    "rebootHint": "A restart finishes the Windows updates; some installations may fail until then.",
+    "rebootHint": "A restart finishes the Windows updates; some installations may fail until then",
     "uptime_one": "The PC has run without a restart for {{count}} day",
     "uptime_other": "The PC has run without a restart for {{count}} days",
-    "uptimeHint": "Windows Fast Startup doesn’t restart the PC when you shut it down – choose Restart now and then.",
+    "uptimeHint": "Windows Fast Startup doesn’t restart the PC when you shut it down – choose Restart now and then",
     "disk": "Drive {{drive}} – {{free}} free of {{total}}",
     "diskHint": "Space is running low – installs and updates may fail. Clean up the caches below and uninstall unused apps.",
     "protectionOn": "System protection is on – restore points can be created",
@@ -2687,8 +2686,8 @@
   },
   "recentlyUpdated": {
     "title": "Recently updated",
-    "subtitle_one": "Apps HubGet updated in the last {{count}} day.",
-    "subtitle_other": "Apps HubGet updated in the last {{count}} days.",
+    "subtitle_one": "Apps HubGet updated in the last {{count}} day",
+    "subtitle_other": "Apps HubGet updated in the last {{count}} days",
     "showAll_one": "Show all ({{count}})",
     "showAll_other": "Show all ({{count}})",
     "automatic": "automatically",
@@ -2698,8 +2697,8 @@
     "title": "Preinstalled apps",
     "hint": "Games, news, tips and partner apps that Windows or your PC maker installs with a new account. They're removed only for you and can be restored from the Microsoft Store.",
     "review": "Review",
-    "failed": "The app list couldn't be loaded.",
-    "none": "None of the known preinstalled apps are here.",
+    "failed": "The app list couldn't be loaded",
+    "none": "None of the known preinstalled apps are here",
     "found_one": "{{count}} preinstalled app found",
     "found_other": "{{count}} preinstalled apps found",
     "recommendedCount_one": "{{count}} recommended to remove",
@@ -2727,8 +2726,8 @@
   },
   "compare": {
     "title": "Compare apps",
-    "subtitle_one": "Up to {{count}} app side by side – ratings, license, size, ARM64 support and more from the catalog.",
-    "subtitle_other": "Up to {{count}} apps side by side – ratings, license, size, ARM64 support and more from the catalog.",
+    "subtitle_one": "Up to {{count}} app side by side – ratings, license, size, ARM64 support and more from the catalog",
+    "subtitle_other": "Up to {{count}} apps side by side – ratings, license, size, ARM64 support and more from the catalog",
     "clear": "Clear comparison",
     "empty": "Nothing to compare yet. Add apps by searching above, by right-clicking an app card (Add to comparison), or tick several apps and choose Compare.",
     "caption": "Comparison: {{names}}",
@@ -2762,15 +2761,15 @@
     "menuAdd": "Add to comparison",
     "menuRemove": "Remove from comparison",
     "added": "{{name}} – added to comparison ({{count}}/{{max}})",
-    "full_one": "You can compare at most {{count}} app.",
-    "full_other": "You can compare at most {{count}} apps."
+    "full_one": "You can compare at most {{count}} app",
+    "full_other": "You can compare at most {{count}} apps"
   },
   "a11y": {
     "skipToContent": "Skip to content",
     "title": "Accessibility",
     "textSize": "Text size",
-    "textSizeHint": "Makes text and controls in the whole window larger or smaller.",
-    "textSizeWindows": "Follows the Windows text size (now {{size}}); in a large window the interface grows on its own.",
+    "textSizeHint": "Makes text and controls in the whole window larger or smaller",
+    "textSizeWindows": "Follows the Windows text size (now {{size}}); in a large window the interface grows on its own",
     "textSizeSystem": "Automatic",
     "textSizeDefault": "Default",
     "motion": "Animations",
@@ -2778,7 +2777,7 @@
     "motionSystem": "Same as Windows",
     "motionReduce": "Reduce",
     "underlineLinks": "Underline links",
-    "underlineLinksHint": "Links stand out from other text even without color.",
+    "underlineLinksHint": "Links stand out from other text even without color",
     "keyboardHint": "You can use HubGet entirely with the keyboard: Tab and Shift+Tab move between items, the first Tab offers Skip to content, Ctrl+K searches, Enter opens an app and the Menu key (Shift+F10) opens its menu. HubGet supports Windows contrast themes and Narrator on its own."
   },
   "adopt": {
@@ -2805,9 +2804,9 @@
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "added": "Added: {{when}}",
-    "trackedSince": "The catalog has tracked new apps since {{date}} – there's no data for a longer period yet.",
-    "empty_one": "Nothing was added to the catalog in the last {{count}} day.",
-    "empty_other": "Nothing was added to the catalog in the last {{count}} days.",
+    "trackedSince": "The catalog has tracked new apps since {{date}} – there's no data for a longer period yet",
+    "empty_one": "Nothing was added to the catalog in the last {{count}} day",
+    "empty_other": "Nothing was added to the catalog in the last {{count}} days",
     "count_one": "{{count}} app",
     "count_other": "{{count}} apps"
   },
@@ -2824,7 +2823,7 @@
     "changedTitle": "A different publisher signed the installer",
     "changedText": "Version {{version}} was signed by “{{to}}”, earlier installers by “{{from}}”, so HubGet didn't install it. If you trust the change (the company was renamed or changed its certificate), update.",
     "missingTitle": "The installer has no digital signature",
-    "missingText": "Earlier installers were signed by “{{from}}”, version {{version}} has no signature, so HubGet didn't install it.",
+    "missingText": "Earlier installers were signed by “{{from}}”, version {{version}} has no signature, so HubGet didn't install it",
     "trust": "Trust and update",
     "unverifiedTitle": "The installer’s signature couldn’t be verified",
     "unverifiedText": "HubGet couldn’t download version {{version}} itself, so it didn’t verify that “{{from}}” signed it as before. Trying again later usually helps. If you allow the update, WinGet downloads it and HubGet won’t check the signature.",
@@ -2844,14 +2843,14 @@
   },
   "newPc": {
     "title": "New PC",
-    "subtitle": "Tick the apps you want and HubGet installs them all at once – one after another, no clicking through installers.",
+    "subtitle": "Tick the apps you want and HubGet installs them all at once – one after another, no clicking through installers",
     "saveBundle": "Save as bundle",
     "install_one": "Install selected ({{count}})",
     "install_other": "Install selected ({{count}})",
     "installed": "Installed",
     "details": "Details of {{name}}",
     "more": "More",
-    "hint": "Find more apps in the catalog and add them to a bundle; you can take the bundle to another PC too."
+    "hint": "Find more apps in the catalog and add them to a bundle; you can take the bundle to another PC too"
   },
   "drivers": {
     "title": "Drivers from Windows Update",
@@ -2859,12 +2858,12 @@
     "searching": "Searching…",
     "check": "Check drivers",
     "hint": "Drivers Windows Update offers that aren't installed. Windows Update installs them (Optional updates) – and can roll them back.",
-    "none": "Windows Update offers no new drivers."
+    "none": "Windows Update offers no new drivers"
   },
   "year": {
     "title": "Your {{year}} with HubGet",
-    "subtitle": "What HubGet did on this PC during the year – from local history only, nothing is sent.",
-    "empty": "HubGet hasn't installed or updated anything this year yet.",
+    "subtitle": "What HubGet did on this PC during the year – from local history only, nothing is sent",
+    "empty": "HubGet hasn't installed or updated anything this year yet",
     "installs": "Apps installed",
     "updates": "Updates",
     "automatic_one": "{{count}} of them automatic",
@@ -2886,14 +2885,14 @@
     "title": "Suggested apps",
     "subtitle": "Apps people miss in HubGet. Vote for the ones you want too – the most wanted get added to the catalog.",
     "suggest": "Suggest an app",
-    "unavailable": "Suggested apps aren't available right now.",
-    "empty": "Nobody has suggested anything yet – be the first.",
+    "unavailable": "Suggested apps aren't available right now",
+    "empty": "Nobody has suggested anything yet – be the first",
     "vote": "Vote for {{name}}",
     "unvote": "Remove vote for {{name}}",
     "added": "Added",
     "web": "Website",
     "failed": "Something went wrong: {{error}}",
-    "thanks": "Thanks! Others will see {{name}} once we’ve reviewed it.",
+    "thanks": "Thanks. Others will see {{name}} once we’ve reviewed it.",
     "suggestTitle": "Suggest an app",
     "suggestText": "Tell us which app you miss in HubGet. Suggestions are published after a review; if someone already suggested it, your vote is added.",
     "send": "Suggest",
@@ -2913,9 +2912,9 @@
     "edit": "Edit reply",
     "approved": "You're a verified developer of this app",
     "requested": "Request sent – once approved, you can reply to reviews.",
-    "githubOnly": "Replying to reviews requires a GitHub account – sign in with GitHub.",
-    "pending": "Your request to reply to reviews is waiting for approval.",
-    "youAreMaintainer": "You're a developer of this app – open a review to reply.",
+    "githubOnly": "Replying to reviews requires a GitHub account – sign in with GitHub",
+    "pending": "Your request to reply to reviews is waiting for approval",
+    "youAreMaintainer": "You're a developer of this app – open a review to reply",
     "claim": "I'm a developer of this app",
     "claimTitle": "Reply to reviews of {{name}}",
     "claimText": "Once approved, you can reply under reviews. We check that your GitHub account belongs to the app's repository – enter it.",
@@ -2927,7 +2926,7 @@
     "title": "Your app's statistics",
     "text": "How many times people installed your app through HubGet – from opt-in anonymous reports. Fewer than 3 installs aren't shown.",
     "search": "Find an app in the catalog…",
-    "unavailable": "Statistics aren't available right now.",
+    "unavailable": "Statistics aren't available right now",
     "few": "fewer than 3",
     "days_one": "in {{count}} day",
     "days_other": "in {{count}} days",
@@ -2935,7 +2934,7 @@
   },
   "previous": {
     "title": "Previously installed",
-    "subtitle": "Apps you’ve had before – reinstall them with one click on the cloud.",
+    "subtitle": "Apps you’ve had before – reinstall them with one click on the cloud",
     "here": "This PC ({{n}})",
     "devices": "Other PCs ({{n}})",
     "hidden": "Hidden ({{n}})",
@@ -2946,34 +2945,34 @@
     "offloadedNoBackup": "Offloaded {{when}} – settings stayed in the app’s folder",
     "onDevices": "On {{names}}",
     "hint": {
-      "here": "Apps that were installed here and aren’t anymore.",
-      "devices": "Apps from your other PCs (My PCs) that aren’t on this one.",
-      "hidden": "Hidden apps – the eye button brings them back to the list."
+      "here": "Apps that were installed here and aren’t anymore",
+      "devices": "Apps from your other PCs (My PCs) that aren’t on this one",
+      "hidden": "Hidden apps – the eye button brings them back to the list"
     }
   },
   "offload": {
     "done": "{{name}} was offloaded – its settings are saved. Reinstall it from Previously installed.",
-    "restored": "{{name}}’s settings are back – as before offloading."
+    "restored": "{{name}}’s settings are back – as before offloading"
   },
   "majorUpdate": {
     "title": "Major updates",
     "label": "Major update",
     "badge": "Major",
     "version": "New version {{version}}",
-    "noNotes": "New major version {{to}} (you have {{from}}) – see what’s new.",
+    "noNotes": "New major version {{to}} (you have {{from}}) – see what’s new",
     "manual": "Major versions manually only",
-    "manualHint": "A new major version (e.g. OBS 32 → 33) often changes controls and settings – it isn’t installed automatically and waits for a click in Available updates.",
-    "skippedAuto": "{{name}} {{version}} is a new major version – not installed automatically, waiting for a manual update."
+    "manualHint": "A new major version (e.g. OBS 32 → 33) often changes controls and settings – it isn’t installed automatically and waits for a click in Available updates",
+    "skippedAuto": "{{name}} {{version}} is a new major version – not installed automatically, waiting for a manual update"
   },
   "ratePrompt": {
     "title": "How do you like {{name}}?",
     "never": "Don’t ask",
     "later": "Not now",
     "setting": "Ask to rate new apps",
-    "settingHint": "A few days after installing, Home asks how you like the app – a one-click rating helps others.",
+    "settingHint": "A few days after installing, Home asks how you like the app – a one-click rating helps others",
     "text_one": "You’ve had it for {{count}} day. Your rating helps others choose.",
     "text_other": "You’ve had it for {{count}} days. Your rating helps others choose.",
-    "thanks": "Thanks for rating!",
+    "thanks": "Thanks for rating",
     "writeHint": "Want to write a few words about {{name}}? A review helps others even more."
   },
   "forYou": {
@@ -2998,7 +2997,7 @@
   },
   "downloadLimit": {
     "label": "Limit download speed",
-    "hint": "Installers HubGet downloads won’t saturate your connection – handy on a slow network or during a video call.",
+    "hint": "Installers HubGet downloads won’t saturate your connection – handy on a slow network or during a video call",
     "none": "No limit",
     "kbps": "{{n}} KB/s",
     "mbps": "{{n}} MB/s"
@@ -3021,17 +3020,17 @@
     "checking": "Checking what stopped the operation…",
     "fix": "Fix and try again",
     "defer": "Finish at next sign-in",
-    "deferHint": "At the next sign-in, the apps holding the files aren’t running yet – the update finishes on its own (HubGet needs to start with Windows, otherwise the next time you open it).",
+    "deferHint": "At the next sign-in, the apps holding the files aren’t running yet – the update finishes on its own (HubGet needs to start with Windows, otherwise the next time you open it)",
     "running": "{{name}} is running",
-    "runningHint": "It’s closed before trying again – politely first, so it can ask you to save your work.",
+    "runningHint": "It’s closed before trying again – politely first, so it can ask you to save your work",
     "holders": "The app’s files are in use by: {{names}}",
     "holdersHint": "The installer can’t overwrite them. Trying again closes them and keeps them from restarting during the install. Close an elevated program or a service yourself, or restart the PC.",
     "reboot": "Windows is waiting for a restart",
-    "rebootHint": "Installs often succeed after a restart – unfinished Windows updates can block installers.",
+    "rebootHint": "Installs often succeed after a restart – unfinished Windows updates can block installers",
     "admin": "The operation needs administrator rights",
-    "adminHint": "Trying again runs as administrator right away – confirm the UAC prompt.",
+    "adminHint": "Trying again runs as administrator right away – confirm the UAC prompt",
     "network": "The installer can’t be downloaded",
-    "networkHint": "Check your internet connection (or VPN / proxy) and try again.",
+    "networkHint": "Check your internet connection (or VPN / proxy) and try again",
     "disk": "The disk is low on space",
     "diskLink": "Free up space in PC overview",
     "signature": "The installer signature doesn’t match",
@@ -3040,11 +3039,11 @@
     "manifestHint": "A link, checksum or installer codes in the winget catalog don’t match. Reporting it to the maintainers helps –",
     "manifestReport": "prefill a report on GitHub",
     "nothing": "I didn’t find anything obvious",
-    "nothingHint": "Try again – it may have been a temporary glitch."
+    "nothingHint": "Try again – it may have been a temporary glitch"
   },
   "failedRetry": {
-    "text_one": "{{count}} operation failed ({{names}}).",
-    "text_other": "{{count}} operations failed ({{names}}).",
+    "text_one": "{{count}} operation failed ({{names}})",
+    "text_other": "{{count}} operations failed ({{names}})",
     "retry": "Retry failed"
   },
   "afterBatch": {
@@ -3073,21 +3072,21 @@
     }
   },
   "deferred": {
-    "running_one": "Finishing a deferred update: {{names}}.",
-    "running_other": "Finishing {{count}} deferred updates: {{names}}."
+    "running_one": "Finishing a deferred update: {{names}}",
+    "running_other": "Finishing {{count}} deferred updates: {{names}}"
   },
   "autoPause": {
     "label": "Pause automatic updates",
     "hint": "Install nothing on its own for a few days – before a presentation or while travelling. Checks and notifications keep running.",
-    "until": "Paused until {{until}} – automatic updates then resume on their own.",
+    "until": "Paused until {{until}} – automatic updates then resume on their own",
     "resume": "Resume",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "skipped": "Automatic updates are paused until {{until}} – nothing is installed."
+    "skipped": "Automatic updates are paused until {{until}} – nothing is installed"
   },
   "prefetchUpdates": {
     "label": "Download updates in advance",
-    "hint": "Installers for pending winget updates are downloaded in the background (not on a metered connection) – Update all then mostly just installs."
+    "hint": "Installers for pending winget updates are downloaded in the background (not on a metered connection) – Update all then mostly just installs"
   },
   "updatesOverview": {
     "title_one": "Update {{count}} app",
@@ -3095,15 +3094,15 @@
     "dontShow": "Don’t show next time",
     "start_one": "Update {{count}}",
     "start_other": "Update {{count}}",
-    "size": "{{size}} to download in total.",
-    "sizeAtLeast": "At least {{size}} to download (size unknown for some apps).",
-    "sizeUnknown": "Download size unknown.",
+    "size": "{{size}} to download in total",
+    "sizeAtLeast": "At least {{size}} to download (size unknown for some apps)",
+    "sizeUnknown": "Download size unknown",
     "setting": "Overview before Update all",
-    "settingHint": "Before a bulk update, shows what gets updated, from which version to which and how much will be downloaded – you can untick individual apps.",
+    "settingHint": "Before a bulk update, shows what gets updated, from which version to which and how much will be downloaded – you can untick individual apps",
     "checkingHosts": "Checking where the installers come from…"
   },
   "postCheck": {
-    "ok": "{{name}}: post-update check passed.",
+    "ok": "{{name}}: post-update check passed",
     "missing": "{{name}}: the main program is missing after the update ({{file}}). The app may not start – you can roll it back to the previous version in the app’s details.",
     "invalid": "{{name}}: the main program has an invalid signature after the update ({{file}}). The file may be damaged or tampered with – consider rolling back in the app’s details.",
     "unsigned": "{{name}}: the main program was signed, but has no signature after the update ({{file}}). Consider rolling back in the app’s details."
@@ -3126,21 +3125,21 @@
     "custom": "Custom time",
     "hint": "HubGet has to be running (hidden by the clock is enough). Until then the PC won’t go to sleep on its own; if it’s off, the install runs the next time HubGet starts.",
     "submit": "Schedule",
-    "done": "{{name}} is scheduled for {{when}}.",
-    "running_one": "Scheduled install starting: {{names}}.",
-    "running_other": "Scheduled installs starting: {{names}}.",
+    "done": "{{name}} is scheduled for {{when}}",
+    "running_one": "Scheduled install starting: {{names}}",
+    "running_other": "Scheduled installs starting: {{names}}",
     "banner": "Scheduled installs",
     "cancel": "Cancel scheduled install of {{name}}"
   },
   "trial": {
     "menu": "Try for a week",
-    "menuHint": "Installs the app; if you don’t open it once within a week, HubGet offers to uninstall it.",
-    "kept": "{{name}}: trial week is over – you use the app, it stays.",
+    "menuHint": "Installs the app; if you don’t open it once within a week, HubGet offers to uninstall it",
+    "kept": "{{name}}: trial week is over – you use the app, it stays",
     "notify_one": "Trial week is over: you never opened {{names}}. Keep or uninstall? (Home)",
     "notify_other": "Trial week is over: you never opened {{names}}. Keep or uninstall? (Home)",
     "title": "Did you try {{name}}?",
-    "text_one": "You haven’t opened the app once in the {{count}} day since installing it.",
-    "text_other": "You haven’t opened the app once in the {{count}} days since installing it.",
+    "text_one": "You haven’t opened the app once in the {{count}} day since installing it",
+    "text_other": "You haven’t opened the app once in the {{count}} days since installing it",
     "keep": "Keep",
     "uninstall": "Uninstall"
   },
@@ -3164,30 +3163,30 @@
     "timersOff": "Wake timers are turned off in Windows Power Options – the PC won’t wake on its own. Allow them (Sleep → Allow wake timers).",
     "time": "Wake-up time",
     "sleepAfter": "Put the PC back to sleep",
-    "sleepAfterHint": "Only when nobody is using it – with a countdown you can cancel.",
-    "failed": "Couldn’t set up the task for updates from sleep ({{error}}).",
-    "started": "The PC woke up for updates – HubGet is checking and installing updates."
+    "sleepAfterHint": "Only when nobody is using it – with a countdown you can cancel",
+    "failed": "Couldn’t set up the task for updates from sleep ({{error}})",
+    "started": "The PC woke up for updates – HubGet is checking and installing updates"
   },
   "phone": {
     "title": "Phone notifications",
     "enabled": "Send notifications to your phone (ntfy)",
     "hint": "Via ntfy – open source, free and no account. In the ntfy app (Android, iOS), subscribe to the topic below. Messages include app names; only someone who knows the topic name can read it.",
     "topic": "Topic",
-    "topicHint": "The random name works like a password – don’t share it.",
+    "topicHint": "The random name works like a password – don’t share it",
     "newTopic": "New random topic",
     "server": "ntfy server",
-    "serverHint": "ntfy.sh by default; your own server works too (https).",
+    "serverHint": "ntfy.sh by default; your own server works too (https)",
     "failures": "Failed operations",
     "finished": "Finished installs and updates",
-    "finishedHint": "One summary for a batch.",
+    "finishedHint": "One summary for a batch",
     "updates": "Updates found",
     "subscribe": "Subscribe on your phone",
-    "invalid": "Enter an https server and a topic (at least 6 characters: letters, digits, - and _).",
+    "invalid": "Enter an https server and a topic (at least 6 characters: letters, digits, - and _)",
     "open": "Open topic",
     "test": "Send a test",
-    "testMessage": "Test notification from HubGet – it works.",
-    "testSent": "Test notification sent – it should arrive on your phone.",
-    "testFailed": "Couldn’t send the notification – check the server and your connection."
+    "testMessage": "Test notification from HubGet – it works",
+    "testSent": "Test notification sent – it should arrive on your phone",
+    "testFailed": "Couldn’t send the notification – check the server and your connection"
   },
   "bloat": {
     "title_one": "{{count}} unwanted program",
@@ -3206,7 +3205,7 @@
     "hint": "Cumulative and security updates, .NET and Defender offered by Windows Update. Installing needs administrator rights; you restart when you want.",
     "check": "Check",
     "searching": "Searching…",
-    "none": "Windows is up to date.",
+    "none": "Windows is up to date",
     "install_one": "Install {{count}}",
     "install_other": "Install {{count}}",
     "installing": "Installing…",
@@ -3214,7 +3213,7 @@
     "needsReboot": "needs a restart",
     "open": "Open Windows Update",
     "reboot": "Restart the PC to finish.",
-    "error": "Couldn’t install Windows updates ({{error}}).",
+    "error": "Couldn’t install Windows updates ({{error}})",
     "done": "Windows updates are installed.",
     "partial": "Windows updates are installed, some with errors – details in Windows Update.",
     "failed": "Couldn’t install Windows updates – details in Windows Update.",
@@ -3234,30 +3233,30 @@
     "disable": "Turn off",
     "approved_one": "{{count}} app without a PIN",
     "approved_other": "{{count}} apps without a PIN",
-    "approvedHint": "Approved apps can be installed without a PIN.",
+    "approvedHint": "Approved apps can be installed without a PIN",
     "clearApproved": "Clear approvals",
     "setTitle": "Parental lock PIN",
     "setHint": "4 to 8 digits. After entering the PIN, HubGet stays unlocked for 10 minutes.",
     "newPin": "New PIN",
     "repeatPin": "Repeat PIN",
     "save": "Save",
-    "invalid": "The PIN must have 4 to 8 digits.",
-    "mismatch": "The PINs don’t match.",
+    "invalid": "The PIN must have 4 to 8 digits",
+    "mismatch": "The PINs don’t match",
     "askTitle": "Enter PIN",
-    "ask_install": "Installing {{name}} is protected by the parental lock.",
-    "ask_uninstall": "Uninstalling {{name}} is protected by the parental lock.",
-    "ask_settings": "Confirm the parental lock change with the PIN.",
+    "ask_install": "Installing {{name}} is protected by the parental lock",
+    "ask_uninstall": "Uninstalling {{name}} is protected by the parental lock",
+    "ask_settings": "Confirm the parental lock change with the PIN",
     "pin": "PIN",
     "unlock": "Unlock",
     "remember": "Install this app without a PIN next time",
-    "wrong": "Wrong PIN.",
-    "wait": "Too many attempts – try again in 30 seconds.",
-    "skipped": "{{name}}: parental lock – the background operation was skipped."
+    "wrong": "Wrong PIN",
+    "wait": "Too many attempts – try again in 30 seconds",
+    "skipped": "{{name}}: parental lock – the background operation was skipped"
   },
   "publisher": {
     "subtitle_one": "{{count}} app in the catalog",
     "subtitle_other": "{{count}} apps in the catalog",
-    "empty": "The catalog has no apps from “{{name}}”.",
+    "empty": "The catalog has no apps from “{{name}}”",
     "open": "All apps by {{name}}",
     "more": "More apps by {{name}}"
   },
@@ -3270,7 +3269,7 @@
     "months_other": "{{count}} months",
     "started_one": "HubGet is offloading an unused app: {{names}}. Its settings stay saved; bring it back from Previously installed.",
     "started_other": "HubGet is offloading {{count}} unused apps: {{names}}. Their settings stay saved; bring them back from Previously installed.",
-    "noBackup": "{{name}}: its settings couldn’t be backed up (an error, or they’re too large) – it won’t be offloaded automatically.",
+    "noBackup": "{{name}}: its settings couldn’t be backed up (an error, or they’re too large) – it won’t be offloaded automatically",
     "preview_one": "The next check would offload: {{names}}.",
     "preview_other": "The next check would offload {{count}} apps: {{names}}.",
     "previewNone": "No app meets the conditions right now.",
@@ -3295,15 +3294,15 @@
     "decimal": ".",
     "verified": "Verified publishers only",
     "clear": "Clear filters",
-    "empty": "No catalog apps match these filters.",
-    "repoHidden": "Packages straight from package managers aren’t in the catalog (they have no category or license), so they’re hidden while a filter is on.",
+    "empty": "No catalog apps match these filters",
+    "repoHidden": "Packages straight from package managers aren’t in the catalog (they have no category or license), so they’re hidden while a filter is on",
     "button": "Filters"
   },
   "editorsChoice": {
     "title": "Editors’ Choice",
     "badge": "Editors’ Choice",
-    "subtitle": "Apps we recommend – reliable, ad-free and well maintained.",
-    "empty": "Editors’ Choice can’t be shown right now – the catalog is still loading or filtered.",
+    "subtitle": "Apps we recommend – reliable, ad-free and well maintained",
+    "empty": "Editors’ Choice can’t be shown right now – the catalog is still loading or filtered",
     "count_one": "{{count}} app",
     "count_other": "{{count}} apps"
   },
@@ -3332,7 +3331,7 @@
     },
     "denied": "Turned off for all apps",
     "settings": "Windows settings",
-    "none": "No app has used it yet.",
+    "none": "No app has used it yet",
     "more": "Show more ({{count}})",
     "less": "Show less",
     "now": "now",
@@ -3340,21 +3339,21 @@
   },
   "myReviews": {
     "title": "My reviews",
-    "intro": "All your ratings and reviews in one place.",
+    "intro": "All your ratings and reviews in one place",
     "subtitle_one": "1 rating · {{reviews}}",
     "subtitle_other": "{{count}} ratings · {{reviews}}",
     "reviewsN_one": "1 review",
     "reviewsN_other": "{{count}} reviews",
-    "signIn": "Sign in to see all your ratings and reviews.",
-    "loadFailed": "Couldn’t load your ratings.",
+    "signIn": "Sign in to see all your ratings and reviews",
+    "loadFailed": "Couldn’t load your ratings",
     "empty": "You haven’t rated anything yet. You can rate an app on its page.",
     "hidden": "Hidden – others can’t see it",
     "edit": "Edit",
     "addText": "Write a review",
     "delete": "Delete",
     "deleteOf": "Delete your rating of {{name}}",
-    "deleted": "Rating deleted.",
-    "deleteFailed": "Couldn’t delete the rating.",
+    "deleted": "Rating deleted",
+    "deleteFailed": "Couldn’t delete the rating",
     "confirmTitle": "Delete rating?",
     "confirmText": "Your rating and review of {{name}} will be deleted. This can’t be undone.",
     "confirmRating": "Your rating of {{name}} will be deleted. This can’t be undone."
@@ -3364,16 +3363,16 @@
     "label": "Update with administrator rights without asking",
     "hint": "HubGet installs winget updates that need administrator rights on its own – automatically in the background too. You confirm turning this on or off once in a Windows dialog.",
     "note": "How it works: HubGet copies a helper to Program Files and creates a Task Scheduler task for it that runs under the System account. The helper only accepts winget updates – by id, from the official source, without custom parameters – and only for apps installed for all users into folders that only administrators can change. Everything else (installs, uninstalls, Chocolatey, apps installed just for you or in other folders) still asks. Another program running under your account could use it to start, at most, an update of an installed app. Turn this off before uninstalling HubGet.",
-    "notAdmin": "Your Windows account isn’t an administrator – this option isn’t available.",
-    "enabled": "winget updates that need administrator rights will now run without asking – including those waiting for confirmation (at the next automatic update).",
-    "disabled": "The administrator task was deleted.",
-    "declined": "You closed the Windows dialog – nothing changed.",
+    "notAdmin": "Your Windows account isn’t an administrator – this option isn’t available",
+    "enabled": "winget updates that need administrator rights will now run without asking – including those waiting for confirmation (at the next automatic update)",
+    "disabled": "The administrator task was deleted",
+    "declined": "You closed the Windows dialog – nothing changed",
     "failed": "Failed: {{error}}",
-    "missing": "The helper in Program Files is missing – updates that need administrator rights wait for confirmation again.",
+    "missing": "The helper in Program Files is missing – updates that need administrator rights wait for confirmation again",
     "repair": "Create again",
     "outdated": "The helper is from HubGet {{version}}. Refresh it to get the fixes from this version.",
     "refresh": "Refresh",
-    "prohibitedInstalled": "Elevation is prohibited, but the helper for updates without asking is still installed – turn it off.",
+    "prohibitedInstalled": "Elevation is prohibited, but the helper for updates without asking is still installed – turn it off",
     "turnOff": "Turn off",
     "pendingLink": "Don’t ask next time…"
   },

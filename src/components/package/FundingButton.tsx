@@ -45,7 +45,7 @@ export function FundingButton({ entry }: { entry: CatalogEntry }) {
         onClick={() => setOpen(!open)}
         className={cn(
           "flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-          open ? "bg-pink-500 text-white" : "bg-surface-2 text-pink-500 hover:bg-surface-3",
+          open ? "bg-surface-3 text-fg" : "bg-surface-2 text-fg hover:bg-surface-3",
         )}
       >
         <HandHeart className="size-5" />

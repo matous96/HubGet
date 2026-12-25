@@ -5,7 +5,7 @@
  * a zamčeným zdrojem. Katalog nové aplikace sleduje od určitého dne – dřívější zmizí z výběru,
  * na což stránka upozorní.
  */
-import { Info, Sparkles } from "lucide-react";
+import { BadgePlus, Info } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ArchFilter } from "@/components/package/ArchFilter";
@@ -67,7 +67,7 @@ export function NewPage() {
       {isLoading ? (
         <CardSkeletons count={6} />
       ) : packages.length === 0 ? (
-        <EmptyState icon={Sparkles} message={t("newApps.empty", { count: Number(period) })} />
+        <EmptyState icon={BadgePlus} message={t("newApps.empty", { count: Number(period) })} />
       ) : (
         <>
           <div className="mb-5 flex items-center justify-between gap-4">

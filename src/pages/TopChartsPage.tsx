@@ -201,7 +201,7 @@ export function TopChartsPage() {
             const growth = sort === "movers" && hasMovers ? p.weeklyGrowth : undefined;
             return (
               <li key={p.id} className="flex break-inside-avoid items-center gap-1 border-b border-line">
-                <span className="w-9 shrink-0 text-center font-display text-lg font-bold text-muted tabular-nums">
+                <span className="w-9 shrink-0 text-center font-display text-lg font-semibold text-muted tabular-nums">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -223,14 +223,14 @@ export function TopChartsPage() {
                     title={t("top.installCount", { count: installCount, formatted: installCount.toLocaleString(language) })}
                     className="flex shrink-0 items-center gap-1 pr-2 text-sm font-semibold tabular-nums"
                   >
-                    <Download className="size-3.5 text-accent" aria-hidden />
+                    <Download className="size-3.5 text-muted" aria-hidden />
                     {installCount.toLocaleString(language)}
                   </span>
                 )}
                 {growth !== undefined && (
                   <span
                     title={t("top.weeklyDownloads", { count: p.weeklyDownloads, formatted: (p.weeklyDownloads ?? 0).toLocaleString(language) })}
-                    className="flex shrink-0 items-center gap-1 pr-2 text-sm font-semibold text-emerald-600 tabular-nums dark:text-emerald-400"
+                    className="flex shrink-0 items-center gap-1 pr-2 text-sm font-semibold text-success tabular-nums"
                   >
                     <TrendingUp className="size-3.5" />+{growth.toLocaleString(language, { maximumFractionDigits: growth < 10 ? 1 : 0 })} %
                   </span>

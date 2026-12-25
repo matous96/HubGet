@@ -78,12 +78,13 @@ const TITLE: Record<PillarId, string> = { safe: "hero.safeTitle", simple: "hero.
 const SHORT: Record<PillarId, string> = { safe: "hero.safeText", simple: "hero.simpleText", manage: "hero.manageText" };
 
 /**
- * Minimalistický řádek nahoře na domovské stránce: „Obchod s aplikacemi
- * pro Windows“ a tři hlavní sliby – bezpečné (bez virů), jednoduché,
- * vše pod kontrolou. Po najetí myší krátké vysvětlení v bublině, kliknutím
- * okno s podrobnostmi (odkud aplikace jsou, tichá instalace, aktualizace…).
+ * Minimalistický řádek vedle nadpisu „Dnes“ na domovské stránce a na stránce
+ * O HubGetu: tři hlavní sliby – bezpečné (bez virů), jednoduché, vše pod
+ * kontrolou; s `eyebrow` před nimi i „Obchod s aplikacemi pro Windows“.
+ * Po najetí myší krátké vysvětlení v bublině, kliknutím okno s podrobnostmi
+ * (odkud aplikace jsou, tichá instalace, aktualizace…).
  */
-export function ValuePillars({ className }: { className?: string }) {
+export function ValuePillars({ className, eyebrow }: { className?: string; eyebrow?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<PillarId | null>(null);
   // Naposledy otevřený slib – obsah zůstane při animaci zavírání
@@ -98,14 +99,17 @@ export function ValuePillars({ className }: { className?: string }) {
 
   return (
     <div className={cn("flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm", className)}>
-      {/* Nadpis „Obchod s aplikacemi pro Windows“ jen tam, kde je místo (jinak se řádek nevejde vedle „Dnes“) */}
-      <span className="hidden items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase 2xl:flex">
-        <HubGetLogo size={16} className="rounded-[4px]" />
-        {t("hero.eyebrow")}
-      </span>
-      <ul className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        {PILLARS.map(({ id, Icon, tone }) => (
-          <li key={id} className="relative">
+      {/* Až od 1400 px – výchozí okno má 1440 a vedle „Dnes“ se vejde ve všech jazycích */}
+      {eyebrow && (
+        <span className="hidden items-center gap-2 text-xs font-medium text-muted min-[1400px]:flex">
+          <HubGetLogo size={16} className="rounded-[4px]" />
+          {t("hero.eyebrow")}
+        </span>
+      )}
+      {/* Pod 1024 px (velké písmo v malém okně) se sliby zalomí – bublina pak patří k celému řádku, u kraje by přečnívala */}
+      <ul className="relative flex flex-wrap items-center gap-x-2 gap-y-2">
+        {PILLARS.map(({ id, Icon, tone }, i) => (
+          <li key={id} className="lg:relative">
             <button
               type="button"
               onClick={() => openPillar(id)}
@@ -116,7 +120,8 @@ export function ValuePillars({ className }: { className?: string }) {
               <Icon className={cn("size-4", tone)} />
               {t(TITLE[id])}
             </button>
-            <HoverHint id={`${tooltipBase}-${id}`} hint={t("pillars.hint")}>
+            {/* Poslední slib bývá u pravého okraje stránky – bublina na střed by přečnívala */}
+            <HoverHint id={`${tooltipBase}-${id}`} hint={t("pillars.hint")} alignRight={i === PILLARS.length - 1}>
               {t(SHORT[id])}
             </HoverHint>
           </li>

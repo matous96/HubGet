@@ -1,11 +1,10 @@
-import { Check, Download, Loader2, RefreshCw, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { BrushCleaning, Check, Download, Loader2, RefreshCw, Upload, type LucideIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { useUpdates } from "@/hooks/useInstalledItems";
 import { PROFILE_ACCEPT, useProfileTransfer } from "@/hooks/useProfileTransfer";
-import { cn } from "@/lib/utils";
 import { CleanupDialog } from "./CleanupDialog";
 
 /**
@@ -15,15 +14,20 @@ import { CleanupDialog } from "./CleanupDialog";
  */
 export function SystemStatus() {
   return (
-    <div className="mb-8 grid gap-4 lg:grid-cols-2">
+    <div className="mb-10 grid gap-4 lg:grid-cols-2">
       <UpdatesCard />
       <QuickActionsCard />
     </div>
   );
 }
 
-function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-card", className)}>{children}</section>;
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-card">
+      <h2 className="text-sm font-medium text-muted">{title}</h2>
+      {children}
+    </section>
+  );
 }
 
 /** Dostupné aktualizace a hromadná aktualizace jedním kliknutím. */
@@ -33,11 +37,7 @@ function UpdatesCard() {
   const count = updatable.length;
 
   return (
-    <Card className={cn(count > 0 && "border-accent/30 bg-gradient-to-br from-accent/12 to-surface")}>
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
-        <RefreshCw className="size-3.5" />
-        {t("status.updates")}
-      </p>
+    <Card title={t("status.updates")}>
       {isLoading ? (
         <div className="mt-3 h-14 animate-pulse rounded-xl bg-surface-2" />
       ) : count === 0 ? (
@@ -53,24 +53,20 @@ function UpdatesCard() {
       ) : (
         <>
           <p className="mt-2 text-lg leading-snug font-semibold">{t("status.updatesReady", { count })}</p>
-          <div className="mt-3 flex items-center -space-x-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             {updatable.slice(0, 6).map(({ entry }) => (
-              <Link key={entry.id} to={`/package/${encodeURIComponent(entry.id)}`} title={entry.name} className="rounded-[10px] ring-2 ring-surface hover:z-10">
-                <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={32} />
+              <Link key={entry.id} to={`/package/${encodeURIComponent(entry.id)}`} title={entry.name} className="rounded-xl transition-opacity hover:opacity-80">
+                <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={40} />
               </Link>
             ))}
-            {count > 6 && (
-              <span className="flex size-8 items-center justify-center rounded-[10px] bg-surface-3 text-[11px] font-bold ring-2 ring-surface">
-                +{count - 6}
-              </span>
-            )}
+            {count > 6 && <span className="ml-1 text-sm font-medium text-muted tabular-nums">+{count - 6}</span>}
           </div>
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
             {pending > 0 ? (
               <button
                 type="button"
                 onClick={updateAll}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg shadow-lg shadow-accent/25 transition hover:brightness-110"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
               >
                 <RefreshCw className="size-4" />
                 {t("status.updateAll")}
@@ -99,15 +95,11 @@ function QuickActionsCard() {
   const [cleanupOpen, setCleanupOpen] = useState(false);
 
   return (
-    <Card>
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted uppercase">
-        <Sparkles className="size-3.5" />
-        {t("status.quickActions")}
-      </p>
-      <div className="mt-3 flex flex-col gap-1.5">
+    <Card title={t("status.quickActions")}>
+      <div className="-mx-2 mt-2 flex flex-col gap-1">
         <Action icon={Download} title={t("profile.export")} hint={t("profile.exportHint", { count: portableCount })} onClick={() => void exportProfile()} />
         <Action icon={Upload} title={t("profile.import")} hint={t("profile.importHint")} onClick={() => fileInput.current?.click()} />
-        <Action icon={Sparkles} title={t("cleanup.title")} hint={t("cleanup.hint")} onClick={() => setCleanupOpen(true)} />
+        <Action icon={BrushCleaning} title={t("cleanup.title")} hint={t("cleanup.hint")} onClick={() => setCleanupOpen(true)} />
       </div>
       <input
         ref={fileInput}
@@ -132,9 +124,7 @@ function Action({ icon: Icon, title, hint, onClick }: { icon: LucideIcon; title:
       onClick={onClick}
       className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-surface-2"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
-        <Icon className="size-4" />
-      </span>
+      <Icon className="size-[18px] shrink-0 text-muted" />
       <span className="min-w-0">
         <span className="block text-sm font-medium">{title}</span>
         <span className="block truncate text-xs text-muted">{hint}</span>

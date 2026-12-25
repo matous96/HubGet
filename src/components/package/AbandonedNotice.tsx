@@ -15,6 +15,7 @@ import { openSourceAlternatives } from "@/lib/alternatives";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 import type { CatalogEntry } from "@/types";
+import { Notice } from "@/components/ui/Notice";
 
 const detailUrl = (id: string) => `/package/${encodeURIComponent(id)}`;
 
@@ -76,8 +77,8 @@ export function AbandonedPanel({ items }: { items: InstalledItem[] }) {
   const abandoned = useAbandonedItems(items);
   if (!abandoned.length) return null;
   return (
-    <section aria-label={t("abandoned.title", { count: abandoned.length })} className="mb-5 flex gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/8 px-4 py-3">
-      <Construction className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+    <section aria-label={t("abandoned.title", { count: abandoned.length })} className="mb-5 flex gap-4 rounded-2xl border border-line bg-surface px-4 py-3">
+      <Construction className="mt-0.5 size-5 shrink-0 text-warning" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
@@ -120,12 +121,9 @@ export function AbandonedNote({ entry }: { entry: CatalogEntry }) {
   const reason = abandonedReason(entry);
   if (!reason) return null;
   return (
-    <p className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 text-sm">
-      <Construction className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-      <span>
-        {t("abandoned.note", { reason: reasonText(reason) })}
-        <Replacements list={replacements(entry)} />
-      </span>
-    </p>
+    <Notice icon={Construction} tone="warning" className="max-w-2xl">
+      {t("abandoned.note", { reason: reasonText(reason) })}
+      <Replacements list={replacements(entry)} />
+    </Notice>
   );
 }

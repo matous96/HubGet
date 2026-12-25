@@ -57,7 +57,7 @@ export function AdminPendingPanel() {
       title={t("autoUpdates.pendingText")}
       className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface py-2 pr-2 pl-4 text-sm"
     >
-      <ShieldAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+      <ShieldAlert className="size-4 shrink-0 text-warning" />
       <span className="shrink-0 font-semibold">{t("autoUpdates.pendingTitle", { n: items.length })}</span>
       <span className="min-w-0 flex-1 basis-40 truncate text-muted" title={names.join(", ")}>
         {t("autoUpdates.pendingNames", { names: shown })}

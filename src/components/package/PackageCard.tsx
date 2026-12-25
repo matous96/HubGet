@@ -40,7 +40,7 @@ export type NoteTone = "warning" | "info" | "danger";
 
 /** Barva poznámky místo popisu – společná pro kartu i řádek. */
 export const noteToneClass = (tone: NoteTone) =>
-  tone === "warning" ? "font-medium text-amber-600 dark:text-amber-400" : tone === "danger" ? "font-medium text-danger" : "text-fg/80";
+  tone === "warning" ? "font-medium text-warning" : tone === "danger" ? "font-medium text-danger" : "text-fg/80";
 
 /**
  * Karta balíčku pro mřížku a police. Celá karta je klikací (odkaz na detail
@@ -75,7 +75,7 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
       {...menuHandlers}
       className={cn(
         "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-card",
-        "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover",
+        "transition-colors duration-150 hover:border-fg/20",
         job && "ring-2 ring-accent/40",
         selected && "ring-2 ring-accent",
         className,
@@ -86,13 +86,7 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
 
       {/* Horní řádek: ikona (pevná výška – karty začínají názvem ve stejné výšce) */}
       <div className="flex h-14 shrink-0 items-start">
-        <PackageIcon
-          id={entry.id}
-          name={entry.name}
-          iconUrl={entry.iconUrl}
-          size={56}
-          className="transition-transform duration-300 group-hover:scale-105"
-        />
+        <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={56} />
       </div>
 
       {/* Pravý horní roh jen pro důležité: instalátor nové verze z jiného serveru (winget, oranžově),
@@ -102,7 +96,7 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
           className={cn(
             // Kliknutí propadne na kartu (odkaz na detail), i když odznak po najetí zmizí
             "pointer-events-none absolute top-4 right-4 z-10 inline-flex h-6 max-w-[60%] items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-opacity group-hover:opacity-0 group-focus-within:opacity-0",
-            hostChange ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-danger/12 text-danger",
+            hostChange ? "bg-warning/12 text-warning" : "bg-danger/12 text-danger",
           )}
         >
           {hostChange ? <TriangleAlert className="size-3 shrink-0" /> : <ShieldAlert className="size-3 shrink-0" />}
@@ -114,7 +108,7 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
         className="absolute top-3 right-3 rounded-full border border-line bg-surface/95 p-0.5 opacity-0 shadow-card backdrop-blur transition-opacity group-hover:opacity-100 focus-within:opacity-100"
       />
 
-      <h3 className="mt-3 flex h-6 min-w-0 items-center gap-1.5 text-[15px] font-semibold">
+      <h3 className="mt-3 flex h-6 min-w-0 items-center gap-1.5 text-sm font-semibold">
         <Link
           to={`/package/${encodeURIComponent(entry.id)}`}
           className="block min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-accent"
@@ -148,7 +142,7 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
       {(note || !hideDescription) && (
         <p
           className={cn(
-            "mt-2 line-clamp-2 h-10 shrink-0 text-[13px] leading-5 break-words",
+            "mt-2 line-clamp-2 h-10 shrink-0 text-sm leading-5 break-words",
             note ? noteToneClass(noteTone) : "text-muted",
           )}
           title={note ?? (entry.description || undefined)}

@@ -10,16 +10,18 @@ const BUBBLE = "rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs l
  * zpožděním, ať při přejíždění neproblikává, a hned při přechodu klávesnicí.
  * Druhý řádek (hint) říká, že kliknutím se otevřou podrobnosti.
  * Tlačítko na ni odkazuje přes aria-describedby={id}.
+ * U pravého okraje stránky alignRight – i neviditelná bublina by jinak přečnívala
+ * a stránka by dostala vodorovný posuvník.
  */
-export function HoverHint({ id, hint, children, className }: { id: string; hint: ReactNode; children: ReactNode; className?: string }) {
+export function HoverHint({ id, hint, children, alignRight }: { id: string; hint: ReactNode; children: ReactNode; alignRight?: boolean }) {
   return (
     <span
       id={id}
       role="tooltip"
       className={cn(
         BUBBLE,
-        "pointer-events-none absolute top-full left-1/2 z-30 mt-2 w-72 -translate-x-1/2 translate-y-1 text-muted opacity-0 transition duration-150 peer-hover:translate-y-0 peer-hover:opacity-100 peer-hover:delay-300 peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100",
-        className,
+        "pointer-events-none absolute top-full z-30 mt-2 w-64 translate-y-1 text-muted opacity-0 transition duration-150 peer-hover:translate-y-0 peer-hover:opacity-100 peer-hover:delay-300 peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100",
+        alignRight ? "right-0" : "left-1/2 -translate-x-1/2",
       )}
     >
       <span className="block text-fg/90">{children}</span>
@@ -37,6 +39,8 @@ const GAP = 8;
 const EDGE = 8;
 
 const titled = (node: EventTarget | null) => (node instanceof Element ? node.closest(`[title], [${PARKED}]`) : null);
+/** Rozepsané pole – bublina by překrývala našeptávač pod ním. */
+const typingIn = (el: Element) => el === document.activeElement && el.matches("input, textarea");
 const titleOf = (el: Element) => (el.getAttribute("title") ?? el.getAttribute(PARKED) ?? "").trim();
 
 /**
@@ -44,7 +48,7 @@ const titleOf = (el: Element) => (el.getAttribute("title") ?? el.getAttribute(PA
  * systémové bubliny Windows. Prvek pod myší dočasně přijde o title (i nadřazené
  * prvky – jinak by se ukázal jejich), po odchodu myši ho dostane zpátky.
  * Při přechodu klávesnicí se bublina ukáže hned a title zůstane (systémová se
- * u fokusu neukazuje). Skryje ji kliknutí, Esc, posun stránky i změna okna.
+ * u fokusu neukazuje). Skryje ji kliknutí, psaní do pole, Esc, posun stránky i změna okna.
  */
 export function Tooltips() {
   const [tip, setTip] = useState<{ id: number; text: string; anchor: DOMRect } | null>(null);
@@ -56,6 +60,8 @@ export function Tooltips() {
     let parked: Element[] = [];
     let timer = 0;
     let shown = 0;
+    // Textové pole je :focus-visible i po kliknutí myší – bublina jen při přechodu klávesnicí
+    let byMouse = false;
 
     const park = (node: Element) => {
       const text = node.getAttribute("title");
@@ -102,6 +108,7 @@ export function Tooltips() {
       for (const node of focus ? [el] : parked) watcher.observe(node, { attributes: true, attributeFilter: ["title"] });
       timer = window.setTimeout(
         () => {
+          if (!focus && typingIn(el)) return;
           const text = titleOf(el);
           if (target === el && el.isConnected && text) setTip({ id: ++shown, text, anchor: el.getBoundingClientRect() });
         },
@@ -122,19 +129,25 @@ export function Tooltips() {
     };
     const onFocusIn = (e: FocusEvent) => {
       const el = titled(e.target);
-      if (el && e.target instanceof Element && e.target.matches(":focus-visible")) show(el, true);
+      if (el && !byMouse && e.target instanceof Element && e.target.matches(":focus-visible")) show(el, true);
     };
     const onFocusOut = () => {
       if (viaFocus) release();
     };
+    const onDown = () => {
+      byMouse = true;
+      hide();
+    };
     const onKey = (e: KeyboardEvent) => {
+      byMouse = false;
       if (e.key === "Escape") hide();
     };
 
     // Po kliknutí, posunu nebo změně okna bublina zmizí; title zůstane odložený, dokud myš prvek neopustí
     document.addEventListener("pointerover", onOver);
     document.addEventListener("pointerout", onOut);
-    document.addEventListener("pointerdown", hide, true);
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("input", hide, true);
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKey, true);
@@ -145,7 +158,8 @@ export function Tooltips() {
       release();
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerout", onOut);
-      document.removeEventListener("pointerdown", hide, true);
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("input", hide, true);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("keydown", onKey, true);

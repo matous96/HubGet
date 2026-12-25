@@ -1,25 +1,10 @@
 <!--
-  Ikona testovací verze HubGetu pro oznamovací oblast:
-  stejná kresba jako tray-icon.svg, jen krabice je plná a je v ní vyříznutý nápis „test“,
-  aby šla odlišit od nainstalovaného HubGetu, který běží vedle. Tečku stavu kreslí tray.rs
-  vpravo nahoře (vpravo dole by zakryla nápis).
-  PNG:  pnpm tauri icon assets/tray-icon-test.svg -o <složka> -p 64  → 64x64.png do src-tauri/icons/tray-test.png
+  Ikona testovací verze HubGetu pro oznamovací oblast (u hodin):
+  plný čtverec s vyříznutým H, aby šla odlišit od nainstalovaného HubGetu, který běží vedle.
+  Mřížka 32 × 32, hrany vycházejí na celé pixely i v 16 px. Tečku stavu kreslí tray.rs vpravo dole.
+  Bílá pro tmavý hlavní panel; tmavá varianta je tray-icon-test-dark.svg.
+  PNG (src-tauri/icons/tray-test.png) vytvoří:  node scripts/build-icons.mjs
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32">
-  <defs>
-  <mask id="m">
-  <rect width="32" height="32" fill="#fff"/>
-  <text x="16" y="27.6" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="-0.3" fill="#000">test</text>
-  </mask>
-  </defs>
-  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M5.5 17 L2 12 H13.5 L16 17"/>
-  <path d="M26.5 17 L30 12 H18.5 L16 17"/>
-  </g>
-  <rect x="4" y="15.5" width="24" height="15" rx="3.5" fill="#ffffff" mask="url(#m)"/>
-  <g fill="#ffffff">
-  <rect x="5.75" y="3.25" width="5.5" height="5.5" rx="1.5" transform="rotate(-15 8.5 6)"/>
-  <rect x="13.25" y="1" width="5.5" height="5.5" rx="1.5"/>
-  <rect x="20.75" y="3.25" width="5.5" height="5.5" rx="1.5" transform="rotate(15 23.5 6)"/>
-  </g>
+  <path fill="#ffffff" fill-rule="evenodd" d="M9 2h14a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7ZM6.5 6h7.5v6h-4l6 6 6-6h-4V6h7.5a.5.5 0 0 1 .5.5v19a.5.5 0 0 1-.5.5H20v-4h-8v4H6.5a.5.5 0 0 1-.5-.5v-19a.5.5 0 0 1 .5-.5Z"/>
 </svg>

@@ -6,22 +6,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  Archive,
-  DatabaseBackup,
-  GitFork,
-  CheckCircle2,
-  Clock,
-  HardDrive,
-  Package,
-  Power,
-  RefreshCw,
-  ShieldCheck,
-  ShieldOff,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -59,20 +44,17 @@ interface CacheInfo {
 type SignatureStatus = "signed" | "unsigned" | "invalid" | "unknown";
 
 /** Dlaždice s číslem. */
-function Stat({ icon: Icon, label, value, hint, to, tone }: { icon: LucideIcon; label: string; value: string; hint?: string; to?: string; tone?: "warn" }) {
+function Stat({ label, value, hint, to }: { label: string; value: string; hint?: string; to?: string }) {
   const body = (
     <>
-      <span className="flex items-center gap-2 text-xs font-medium text-muted">
-        <Icon className={cn("size-4", tone === "warn" ? "text-amber-500" : "text-accent")} />
-        {label}
-      </span>
-      <span className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</span>
+      <span className="text-xs font-medium text-muted">{label}</span>
+      <span className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</span>
       {hint && <span className="mt-0.5 text-xs text-muted">{hint}</span>}
     </>
   );
   const className = "flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-card";
   return to ? (
-    <Link to={to} className={cn(className, "transition-colors hover:border-accent/50")}>
+    <Link to={to} className={cn(className, "transition-colors hover:border-fg/20")}>
       {body}
     </Link>
   ) : (
@@ -80,14 +62,11 @@ function Stat({ icon: Icon, label, value, hint, to, tone }: { icon: LucideIcon; 
   );
 }
 
-function Panel({ title, icon: Icon, children, action }: { title: string; icon: LucideIcon; children: React.ReactNode; action?: React.ReactNode }) {
+function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-          <Icon className="size-5 text-accent" />
-          {title}
-        </h2>
+        <h2 className="font-display text-lg font-semibold">{title}</h2>
         {action}
       </div>
       {children}
@@ -128,22 +107,19 @@ export function OverviewPage() {
       ) : (
         <>
           <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat icon={Package} label={t("overview.apps")} value={String(items.length)} hint={t("overview.managed", { count: managed })} to="/installed" />
+            <Stat label={t("overview.apps")} value={String(items.length)} hint={t("overview.managed", { count: managed })} to="/installed" />
             <Stat
-              icon={HardDrive}
               label={t("overview.size")}
               value={usage.isLoading ? "…" : totalSize ? formatSizeText(totalSize, language) : "–"}
               hint={t("overview.sizeHint", { count: usage.sizes.size })}
             />
-            <Stat icon={RefreshCw} label={t("overview.updates")} value={String(updatable.length)} hint={t("overview.updatedMonth", { count: updatedMonth })} to="/installed?filter=updates" />
+            <Stat label={t("overview.updates")} value={String(updatable.length)} hint={t("overview.updatedMonth", { count: updatedMonth })} to="/installed?filter=updates" />
             <Stat
-              icon={Clock}
               label={t("overview.unused")}
               // Záznamy o spuštění se ještě načítají – ne „0“, které by pak poskočilo
               value={usage.isLoading ? "…" : String(usage.unused.length)}
               hint={usage.unusedSize ? formatSizeText(usage.unusedSize, language) : t("overview.unusedHint", { days: UNUSED_DAYS })}
               to="/installed?filter=unused"
-              tone={usage.unused.length ? "warn" : undefined}
             />
           </div>
 
@@ -156,7 +132,7 @@ export function OverviewPage() {
           <div className="grid gap-6 xl:grid-cols-2">
             <div>
               {largest.length > 0 && (
-                <Panel title={t("overview.largest")} icon={HardDrive}>
+                <Panel title={t("overview.largest")}>
                   <ul className="flex flex-col gap-2">
                     {largest.map((i) => {
                       const bytes = usage.sizes.get(i.entry.id)!;
@@ -167,7 +143,7 @@ export function OverviewPage() {
                           </Link>
                           <span className="shrink-0 text-muted tabular-nums">{formatSizeText(bytes, language)}</span>
                           <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-3">
-                            <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(4, (bytes / usage.sizes.get(largest[0].entry.id)!) * 100)}%` }} />
+                            <span className="block h-full rounded-full bg-(--accent)" style={{ width: `${Math.max(4, (bytes / usage.sizes.get(largest[0].entry.id)!) * 100)}%` }} />
                           </span>
                         </li>
                       );
@@ -204,7 +180,6 @@ function IdleAutostart({ apps }: { apps: ReturnType<typeof useUnusedApps>["idleA
   return (
     <Panel
       title={t("overview.idleAutostart")}
-      icon={Power}
       action={
         <Link to="/startup" className="text-sm font-semibold text-accent hover:underline">
           {t("overview.openStartup")}
@@ -246,7 +221,7 @@ function OpenSourcePanel({ items }: { items: ReturnType<typeof useInstalledItems
   }, [data, byId, items]);
   if (!rows.length) return null;
   return (
-    <Panel title={t("overview.openSource")} icon={GitFork}>
+    <Panel title={t("overview.openSource")}>
       <p className="mb-3 text-sm text-muted">{t("overview.openSourceHint")}</p>
       <ul className="flex flex-col gap-2 text-sm">
         {rows.map(({ item, alternatives }) => (
@@ -292,7 +267,6 @@ function BackupsPanel() {
   return (
     <Panel
       title={t("settingsBackup.title")}
-      icon={DatabaseBackup}
       action={
         data.count > 0 && (
           <Button variant="secondary" onClick={() => clear.mutate()} disabled={clear.isPending}>
@@ -333,11 +307,10 @@ function CachesPanel({ busy }: { busy: boolean }) {
   return (
     <Panel
       title={t("overview.caches")}
-      icon={Archive}
       action={
         total > 0 && (
-          <Button onClick={() => clean.mutate((data ?? []).map((c) => c.id))} disabled={busy || clean.isPending} title={busy ? t("overview.cachesBusy") : undefined}>
-            {clean.isPending ? <Spinner className="size-4 text-accent-fg" /> : <Trash2 className="size-4" />}
+          <Button variant="secondary" onClick={() => clean.mutate((data ?? []).map((c) => c.id))} disabled={busy || clean.isPending} title={busy ? t("overview.cachesBusy") : undefined}>
+            {clean.isPending ? <Spinner className="size-4" /> : <Trash2 className="size-4" />}
             {t("overview.freeAll", { size: formatSizeText(total, language) })}
           </Button>
         )
@@ -410,7 +383,6 @@ function SignaturesPanel({ items }: { items: ReturnType<typeof useInstalledItems
   return (
     <Panel
       title={t("overview.signatures")}
-      icon={ShieldCheck}
       action={
         <Button variant="secondary" onClick={() => check.mutate()} disabled={check.isPending || !items.length}>
           {check.isPending ? <Spinner className="size-4" /> : <ShieldCheck className="size-4" />}

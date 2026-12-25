@@ -24,8 +24,8 @@ export function ChannelLinks({ entry }: { entry: CatalogEntry }) {
   // Předběžná verze: upozornění a cesta zpět na stabilní
   if (channels.channel) {
     return (
-      <p className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 text-sm">
-        <FlaskConical className="size-4 shrink-0 text-amber-500" />
+      <p className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+        <FlaskConical className="size-4 shrink-0 text-warning" />
         <span className="min-w-0 flex-1">{t("channels.prerelease", { channel: t(`channels.name.${channels.channel}`) })}</span>
         {channels.stable && (
           <Link to={detailUrl(channels.stable.id)} className={chip}>

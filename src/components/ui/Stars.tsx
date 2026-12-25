@@ -44,7 +44,7 @@ export function StarInput({ value, onChange, size = 28, label }: StarInputProps)
           aria-pressed={value === n}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(n)}
-          className="cursor-pointer text-accent transition-transform hover:scale-110 active:scale-95"
+          className="cursor-pointer text-accent transition-[opacity,scale] hover:opacity-80 active:scale-95"
         >
           <Star
             style={{ width: size, height: size }}

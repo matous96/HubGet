@@ -47,7 +47,7 @@ export function InstalledTips({ items, urgentOnly }: { items: InstalledItem[]; u
           urgent ? "border-danger/30" : "border-line",
         )}
       >
-        <Icon className={cn("size-4 shrink-0", urgent ? "text-danger" : "text-accent")} />
+        <Icon className={cn("size-4 shrink-0", urgent ? "text-danger" : "text-muted")} />
         <span className="shrink-0 font-semibold">{title}</span>
         <span className="min-w-0 flex-1 truncate text-muted">
           {shown.map((key, i) => (

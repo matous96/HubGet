@@ -143,6 +143,22 @@ pub async fn scoop_installed() -> Result<Vec<Installed>, String> {
     .await
 }
 
+/// Názvy aplikací ze Scoopu (uživatele i společných) – do registru se nezapisují.
+pub(crate) fn installed_names() -> Vec<String> {
+    names_in(&[root(), global_root()])
+}
+
+fn names_in(roots: &[PathBuf]) -> Vec<String> {
+    roots
+        .iter()
+        .filter_map(|root| std::fs::read_dir(root.join("apps")).ok())
+        .flat_map(|entries| entries.flatten())
+        .filter(|entry| entry.path().join("current").is_dir())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name != "scoop")
+        .collect()
+}
+
 /// Výsledek hledání v bucketech.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -476,6 +492,10 @@ mod tests {
         std::fs::create_dir_all(&bucket).unwrap();
         std::fs::write(bucket.join("aimp.json"), r#"{ "version": "5.40.2727" }"#).unwrap();
         std::fs::create_dir_all(base.join(r"apps\scoop\current")).unwrap();
+
+        // Jen skutečně nainstalované (bez samotného Scoopu a zbytku bez „current“)
+        std::fs::create_dir_all(base.join(r"apps\signal\7.0")).unwrap();
+        assert_eq!(names_in(&[base.clone(), base.join("neni")]), ["aimp"]);
 
         let mut out = Vec::new();
         installed_in(&base, &base.join("buckets"), &mut out);

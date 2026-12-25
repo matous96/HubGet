@@ -112,9 +112,9 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
   };
 
   return (
-    <section className="mb-10">
+    <section className="mt-6 mb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold">
+        <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold">
           {t("package.screenshots")}
           {count > 0 && <span className="text-base font-medium text-muted tabular-nums">{count}</span>}
         </h2>
@@ -163,7 +163,7 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
                     draggable={false}
                     onLoad={() => markLoaded(item.id)}
                     onError={() => markFailed(item.id)}
-                    className="relative size-full object-contain p-3 drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.02]"
+                    className="relative size-full object-contain p-3 drop-shadow-xl"
                   />
                   {item.badge && <span className="pointer-events-none absolute top-3 left-3">{item.badge}</span>}
                   {/* Ikona zvětšení při najetí */}
@@ -194,8 +194,8 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
                   aria-current={i === active}
                   onClick={() => scrollTo(i)}
                   className={cn(
-                    "h-2 cursor-pointer rounded-full transition-all duration-300",
-                    i === active ? "w-6 bg-accent" : "w-2 bg-fg/20 hover:bg-fg/40",
+                    "h-2 cursor-pointer rounded-full transition-[width,background-color] duration-300",
+                    i === active ? "w-6 bg-(--accent)" : "w-2 bg-fg/20 hover:bg-fg/40",
                   )}
                 />
               ))}
@@ -239,8 +239,8 @@ function CarouselArrow({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface/90 text-fg shadow-card backdrop-blur transition-all",
-        "opacity-0 group-hover/gallery:opacity-100 hover:scale-105 disabled:pointer-events-none disabled:opacity-0",
+        "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface/90 text-fg shadow-card backdrop-blur transition-[opacity,background-color] hover:bg-surface-2",
+        "opacity-0 group-hover/gallery:opacity-100 disabled:pointer-events-none disabled:opacity-0",
         side === "left" ? "left-3" : "right-3",
       )}
     >
@@ -361,7 +361,7 @@ function Lightbox({ items, name, index, onChange, onClose }: LightboxProps) {
                     onChange(i);
                   }}
                   className={cn(
-                    "aspect-[16/10] w-24 cursor-pointer overflow-hidden rounded-lg ring-2 transition-all",
+                    "aspect-[16/10] w-24 cursor-pointer overflow-hidden rounded-lg ring-2 transition-[box-shadow,opacity]",
                     i === index ? "opacity-100 ring-white" : "opacity-50 ring-transparent hover:opacity-80",
                   )}
                 >

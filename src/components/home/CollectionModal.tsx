@@ -23,6 +23,7 @@ import { useCollectionInstall } from "@/hooks/useCollectionInstall";
 import { useOverlay } from "@/hooks/useOverlay";
 import { useCatalogIndex } from "@/hooks/usePackages";
 import { tintOf } from "@/lib/iconTile";
+import { SETTLE } from "@/lib/motion";
 import { useCollectionModal } from "@/store/collectionModal";
 import { useSettings } from "@/store/settings";
 import type { CatalogEntry } from "@/types";
@@ -91,7 +92,7 @@ function CollectionPanel({ story, onClose }: { story: CollectionStory; onClose: 
       animate={{ opacity: 1, scale: 1, y: 0 }}
       // Otevření pružinou, zavření krátkým plynulým zmizením (bez dokmitávání)
       exit={{ opacity: 0, scale: 0.96, y: 12, transition: { duration: 0.18, ease: "easeIn" } }}
-      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+      transition={SETTLE}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Zavírací tlačítko – výrazné, vpravo nahoře nad záhlavím */}
@@ -101,10 +102,10 @@ function CollectionPanel({ story, onClose }: { story: CollectionStory; onClose: 
         onClick={onClose}
         aria-label={t("common.close")}
         title={`${t("common.close")} (Esc)`}
-        className="absolute top-4 right-4 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full backdrop-blur-md transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-black/20 focus-visible:outline-none"
+        className="absolute top-4 right-4 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full backdrop-blur-md transition-opacity hover:opacity-80 focus-visible:ring-4 focus-visible:ring-black/20 focus-visible:outline-none"
         style={{ background: glass(ink, 22), color: ink }}
       >
-        <X className="size-5" strokeWidth={2.5} />
+        <X className="size-5" strokeWidth={2} />
       </button>
 
       <div className="min-h-0 overflow-y-auto">
@@ -112,8 +113,8 @@ function CollectionPanel({ story, onClose }: { story: CollectionStory; onClose: 
         <header className="tint-surface relative overflow-hidden px-8 pt-10 pb-8" style={{ color: ink }}>
           <Doodles seedKey={story.id} category={entries[0]?.categories[0]} ink={pattern} cols={8} rows={3} opacity={0.2} />
           <div className="relative max-w-2xl pr-10">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase opacity-75">{localize(story.eyebrow, language)}</p>
-            <h2 className="mt-2 font-display text-4xl leading-[1.08] font-bold tracking-tight">{localize(story.title, language)}</h2>
+            <p className="text-sm font-medium opacity-80">{localize(story.eyebrow, language)}</p>
+            <h2 className="mt-2 font-display text-4xl leading-[1.08] font-semibold tracking-tight">{localize(story.title, language)}</h2>
             <p className="mt-3 text-lg opacity-90">{localize(story.subtitle, language)}</p>
             {story.description && <p className="mt-3 text-sm leading-6 opacity-80">{localize(story.description, language)}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -159,7 +160,7 @@ function CollectionRow({ entry, onNavigate }: { entry: CatalogEntry; onNavigate:
     <li className="group relative flex items-center gap-4 rounded-2xl px-2 py-3.5 transition-colors hover:bg-surface-2">
       <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={56} />
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-[15px] font-semibold">
+        <p className="flex items-center gap-1.5 text-sm font-semibold">
           <Link
             to={`/package/${encodeURIComponent(entry.id)}`}
             onClick={onNavigate}
@@ -169,8 +170,8 @@ function CollectionRow({ entry, onNavigate }: { entry: CatalogEntry; onNavigate:
           </Link>
           {isVerified(entry) && <VerifiedBadge size={15} />}
         </p>
-        <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">{entry.description || entry.publisher}</p>
-        {category && <p className="mt-0.5 text-xs text-muted/80">{t(`categories.${category}`)}</p>}
+        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{entry.description || entry.publisher}</p>
+        {category && <p className="mt-0.5 text-xs text-muted">{t(`categories.${category}`)}</p>}
       </div>
       <PackageAction entry={entry} className="relative z-10 shrink-0" />
     </li>

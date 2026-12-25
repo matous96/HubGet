@@ -48,8 +48,8 @@ Jsi zkušený webový vývojář a designér. Budeme spolu tvořit web (landing 
 
 ## Vizuální identita
 
-- **Logo:** zaoblený čtverec s modrým gradientem (#5b77ff → #4560f5), uvnitř otevřená bílá krabice, ze které vyskakují tři barevné „aplikace“ (oranžová #f59e0b, modrá #38bdf8, zelená #10b981). Soubor `assets/unibox-logo.svg` dodám.
-- **Barvy aplikace:** akcent #4f6bff (světlý motiv) / #6b83ff (tmavý motiv); tmavé pozadí #0d0f14, karty #171a21; světlé pozadí #f4f5f8, karty #ffffff; text #0f172a / #eef0f5.
+- **Logo:** zaoblený čtverec s písmenem H, v jehož mezeře je šipka dolů. Na webu je bez barvy: černé s bílou kresbou, v tmavém motivu obráceně (`website/assets/unibox-logo.svg`).
+- **Barvy webu:** bez barvy značky – tlačítka a odkazy v barvě písma. Aplikace má zvýraznění limetkové (#b4e02f světlý motiv, #c5f04a tmavý); tmavé pozadí #0d0f14, karty #171a21; světlé pozadí #f4f5f8, karty #ffffff; text #0f172a / #eef0f5.
 - **Písmo:** v aplikaci Segoe UI Variable (Display pro nadpisy) – na webu použij vhodnou náhradu (např. Inter nebo jiný moderní grotesk).
 - **Styl:** čistý a moderní, inspirovaný App Storem a Windows 11 – zaoblené karty, jemné stíny, hodně vzduchu, tmavý i světlý motiv.
 - Mám snímky obrazovky aplikace (domovská stránka, detail aplikace s galerií, nainstalované aplikace, nastavení) – připrav pro ně zástupné pozice.

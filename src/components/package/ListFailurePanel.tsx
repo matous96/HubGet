@@ -18,9 +18,9 @@ export function ListFailurePanel({ onRetry, retrying }: { onRetry: () => void; r
   return (
     <section
       role="status"
-      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/8 px-4 py-3"
+      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface px-4 py-3"
     >
-      <TriangleAlert className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+      <TriangleAlert className="size-5 shrink-0 text-warning" />
       <div className="min-w-0 flex-1 basis-64">
         <p className="text-sm font-semibold">{t("installed.incompleteTitle")}</p>
         <p className="text-xs text-muted">{t("installed.incompleteText", { names })}</p>

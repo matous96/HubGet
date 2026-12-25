@@ -5,7 +5,7 @@
  * hledání v jeho registru (oblíbené balíčky jedním klikem) a balíčky,
  * které jsou přes něj nainstalované.
  */
-import { AlertTriangle, CheckCircle2, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -106,17 +106,14 @@ export function DevSourceOverview({ source }: { source: SourceId }) {
 
       {/* Hledání v registru: pole nahoře hledá jen u tohoto správce, oblíbené jedním klikem */}
       <section className="mb-10">
-        <h2 className="mb-1.5 flex items-center gap-2 font-display text-lg font-bold">
-          <Search className="size-4.5 text-accent" />
-          {t("devSource.searchTitle")}
-        </h2>
+        <h2 className="mb-1.5 font-display text-lg font-semibold">{t("devSource.searchTitle")}</h2>
         <p className="mb-3 text-sm text-muted">{t("devSource.searchHint", { source: meta.label })}</p>
         <div className="flex flex-wrap gap-2">
           {(POPULAR[source] ?? []).map((name) => (
             <Link
               key={name}
               to={`/search?q=${encodeURIComponent(name)}`}
-              className="rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-[13px] transition-colors hover:border-accent/50 hover:text-accent"
+              className="rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-sm transition-colors hover:border-accent/50 hover:text-accent"
             >
               {name}
             </Link>
@@ -127,7 +124,7 @@ export function DevSourceOverview({ source }: { source: SourceId }) {
       {/* Nainstalované přes tohoto správce s hromadnou aktualizací */}
       <section>
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <h2 className="font-display text-lg font-bold">
+          <h2 className="font-display text-lg font-semibold">
             {t("devSource.installed", { source: meta.label })}
             {!isLoading && <span className="ml-2 text-sm font-medium text-muted tabular-nums">{entries.length}</span>}
           </h2>
@@ -140,7 +137,7 @@ export function DevSourceOverview({ source }: { source: SourceId }) {
             {updatable.length > 0 && (
               <Button size="sm" onClick={updateAll} disabled={pending === 0}>
                 {t("installed.updateAll")}
-                <span className="rounded-full bg-white/25 px-1.5 text-[11px] leading-5">{updatable.length}</span>
+                <span className="rounded-full bg-accent-fg px-1.5 text-[11px] leading-5 text-(--accent-fill)">{updatable.length}</span>
               </Button>
             )}
           </div>

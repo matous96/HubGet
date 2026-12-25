@@ -1,4 +1,4 @@
-import { ExternalLink, History, ShieldAlert } from "lucide-react";
+import { ExternalLink, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isSecurityNote } from "@/lib/securityUpdates";
@@ -26,10 +26,7 @@ export function ReleaseHistory({ entry, installed }: { entry: CatalogEntry; inst
 
   return (
     <section className="border-b border-line py-6">
-      <h2 className="mb-1 flex items-center gap-2 font-display text-2xl font-bold">
-        <History className="size-5 text-accent" />
-        {t("releaseHistory.title", { version: installed.installedVersion })}
-      </h2>
+      <h2 className="mb-1 font-display text-2xl font-semibold">{t("releaseHistory.title", { version: installed.installedVersion })}</h2>
       <p className="mb-4 text-sm text-muted">{t("releaseHistory.subtitle", { count: notes.length, version: installed.availableVersion })}</p>
       <ol className="flex max-w-3xl flex-col gap-4">
         {shown.map((note) => {

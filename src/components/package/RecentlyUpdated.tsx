@@ -42,7 +42,7 @@ export function RecentlyUpdated() {
 
   return (
     <section className="mt-10" aria-label={t("recentlyUpdated.title")}>
-      <h2 className="mb-1 font-display text-lg font-bold">{t("recentlyUpdated.title")}</h2>
+      <h2 className="mb-1 font-display text-lg font-semibold">{t("recentlyUpdated.title")}</h2>
       <p className="mb-4 text-sm text-muted">{t("recentlyUpdated.subtitle", { count: RECENT_DAYS })}</p>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
         {shown.map(({ h, entry }) => (

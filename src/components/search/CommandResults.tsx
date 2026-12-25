@@ -124,7 +124,7 @@ export function CommandResults({ query }: { query: string }) {
   if (!matches.length) return null;
   return (
     <section className="mb-8" aria-label={t("commandSearch.title")}>
-      <h2 className="mb-3 font-display text-lg font-bold">{t("commandSearch.title")}</h2>
+      <h2 className="mb-3 font-display text-lg font-semibold">{t("commandSearch.title")}</h2>
       <div className="flex flex-wrap gap-2">
         {matches.map(({ id, label, icon: Icon, run }) => (
           <button

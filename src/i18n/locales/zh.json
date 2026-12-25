@@ -11,7 +11,7 @@
     "simpleTitle": "简单",
     "simpleText": "一键安装，无需安装向导。没有捆绑插件，也没有广告。",
     "manageTitle": "一切尽在掌控",
-    "manageText": "在一个地方更新和卸载所有应用，包括您之前安装的应用。"
+    "manageText": "在一个地方更新和卸载所有应用，包括您之前安装的应用"
   },
   "pillars": {
     "hint": "点击查看详情",
@@ -111,8 +111,8 @@
   },
   "startup": {
     "title": "启动应用",
-    "subtitle": "登录 Windows 时启动的程序——来自注册表、启动文件夹、任务计划程序和应用商店应用。",
-    "desktopOnly": "只能在桌面应用中管理启动应用。",
+    "subtitle": "登录 Windows 时启动的程序——来自注册表、启动文件夹、任务计划程序和应用商店应用",
+    "desktopOnly": "只能在桌面应用中管理启动应用",
     "refresh": "重新加载",
     "measure": "测量影响",
     "measureHint": "Windows 在每次登录时测量影响。只有管理员才能读取——HubGet 会询问一次（UAC）。",
@@ -125,9 +125,9 @@
     "filterEnabled": "已启用",
     "filterDisabled": "已禁用",
     "search": "搜索程序…",
-    "tasksError": "无法加载任务计划程序中的任务——列表中不包含这些任务。",
-    "empty": "登录时没有程序启动。",
-    "noMatch": "未找到任何内容。",
+    "tasksError": "无法加载任务计划程序中的任务——列表中不包含这些任务",
+    "empty": "登录时没有程序启动",
+    "noMatch": "未找到任何内容",
     "colApp": "程序",
     "colSource": "来源",
     "colImpact": "影响",
@@ -154,7 +154,7 @@
     "disable": "在启动时禁用 {{name}}",
     "enabledToast": "{{name}} 将在登录时启动",
     "disabledToast": "{{name}} 将不再在登录时启动",
-    "needsAdmin": "这需要管理员权限——请确认 Windows 提示，或在“设置 → 管理员权限”中允许提升权限。",
+    "needsAdmin": "这需要管理员权限——请确认 Windows 提示，或在“设置 → 管理员权限”中允许提升权限",
     "failed": "更改失败：{{error}}",
     "more": "更多操作",
     "reveal": "打开文件所在位置",
@@ -174,27 +174,27 @@
   },
   "about": {
     "version": "版本 {{version}}",
-    "tagline": "一个商店，涵盖所有 Windows 应用。",
+    "tagline": "一个商店，涵盖所有 Windows 应用",
     "intro": "HubGet 将 WinGet、Chocolatey 和 Scoop 整合为一个清晰的商店，拥有 {{count}} 个应用——此外还为开发者提供 npm、Bun、pip、Cargo、vcpkg、.NET Tool 和 PowerShell。一键安装，批量更新，无需再操心应用来自哪里。",
     "hlSources": "{{count}} 个来源合而为一",
     "hlSourcesText": "一个应用 = 一个页面。您可以选择用哪个管理器安装。",
     "hlOpen": "开源",
-    "hlOpenText": "源代码在 GitHub 上公开——任何人都可以参与贡献。",
+    "hlOpenText": "源代码在 GitHub 上公开——任何人都可以参与贡献",
     "hlSafe": "安全",
-    "hlSafeText": "安装来自官方仓库；管理员权限只能通过 UAC 提示获得。",
+    "hlSafeText": "安装来自官方仓库；管理员权限只能通过 UAC 提示获得",
     "hlLang": "七种语言",
-    "hlLangText": "捷克语、英语、德语、西班牙语、法语、葡萄牙语和中文。",
+    "hlLangText": "捷克语、英语、德语、西班牙语、法语、葡萄牙语和中文",
     "sourcesTitle": "软件包来源",
     "techTitle": "技术支持",
-    "techText": "感谢优秀的开源项目以及维护软件包仓库的社区。",
+    "techText": "HubGet 基于开源项目以及维护软件包仓库的社区",
     "communityTitle": "社区",
-    "communityText": "欢迎提出想法、反馈错误和提问。",
+    "communityText": "欢迎提出想法、反馈错误和提问",
     "disclaimer": "HubGet 是一个独立的开源项目，与 Microsoft 及其支持的软件包管理器项目均无关联。Windows、WinGet、.NET、PowerShell 和 vcpkg 是 Microsoft 的商标；Chocolatey 是 Chocolatey Software, Inc. 的商标；npm 是 npm, Inc. 的商标；Python 和 PyPI 是 Python Software Foundation 的商标；Rust 和 Cargo 是 Rust Foundation 的商标。应用和软件包归其作者所有。"
   },
   "privacy": {
     "title": "应用隐私",
     "intro": "使用厂商官方的策略和设置关闭已安装应用的遥测。随时可以恢复。",
-    "introNoLink": "开发者 <b>{{publisher}}</b> 表示，该应用的隐私做法可能包括下述数据处理方式。",
+    "introNoLink": "开发者 <b>{{publisher}}</b> 表示，该应用的隐私做法可能包括下述数据处理方式",
     "notProvided": "开发者尚未提供此应用所处理数据的详细信息。",
     "policyLink": "开发者的隐私政策",
     "trackingTitle": "用于追踪您的数据",
@@ -204,7 +204,7 @@
     "notLinkedTitle": "未与您关联的数据",
     "notLinkedText": "以下数据可能会被收集，但不会与您的身份关联：",
     "noDataTitle": "未收集数据",
-    "noDataText": "开发者声明此应用不收集任何数据。",
+    "noDataText": "开发者声明此应用不收集任何数据",
     "disclaimer": "信息由开发者提供，未经 HubGet 验证。",
     "forDevelopers": "如何添加",
     "categories": {
@@ -221,19 +221,19 @@
       "diagnostics": "诊断"
     },
     "row": "{{name}}：不发送遥测",
-    "machine": "适用于这台电脑的所有用户——需要确认 UAC 提示。",
-    "failed": "无法更改隐私设置（{{error}}）。",
+    "machine": "适用于这台电脑的所有用户——需要确认 UAC 提示",
+    "failed": "无法更改隐私设置（{{error}}）",
     "hint": {
-      "firefox": "DisableTelemetry 策略——Firefox 不发送技术数据和使用数据。",
-      "thunderbird": "DisableTelemetry 策略——Thunderbird 不发送技术数据和使用数据。",
-      "chrome": "MetricsReportingEnabled 策略——Chrome 不发送使用统计和崩溃报告。",
-      "edge": "DiagnosticData 策略——Edge 不发送诊断数据。",
-      "brave": "MetricsReportingEnabled、BraveP3AEnabled 和 BraveStatsPingEnabled 策略——不发送统计或匿名测量数据。",
-      "vscode": "TelemetryLevel 策略——VS Code 不发送遥测（扩展可能有自己的遥测）。",
-      "visualStudio": "客户体验改善计划（SQM）已关闭。",
-      "office": "SendTelemetry 策略——Office 不发送客户端诊断数据。",
-      "dotnet": "DOTNET_CLI_TELEMETRY_OPTOUT 变量——dotnet 命令不发送遥测。",
-      "powershell": "POWERSHELL_TELEMETRY_OPTOUT 变量——PowerShell 7 启动时不发送遥测。"
+      "firefox": "DisableTelemetry 策略——Firefox 不发送技术数据和使用数据",
+      "thunderbird": "DisableTelemetry 策略——Thunderbird 不发送技术数据和使用数据",
+      "chrome": "MetricsReportingEnabled 策略——Chrome 不发送使用统计和崩溃报告",
+      "edge": "DiagnosticData 策略——Edge 不发送诊断数据",
+      "brave": "MetricsReportingEnabled、BraveP3AEnabled 和 BraveStatsPingEnabled 策略——不发送统计或匿名测量数据",
+      "vscode": "TelemetryLevel 策略——VS Code 不发送遥测（扩展可能有自己的遥测）",
+      "visualStudio": "客户体验改善计划（SQM）已关闭",
+      "office": "SendTelemetry 策略——Office 不发送客户端诊断数据",
+      "dotnet": "DOTNET_CLI_TELEMETRY_OPTOUT 变量——dotnet 命令不发送遥测",
+      "powershell": "POWERSHELL_TELEMETRY_OPTOUT 变量——PowerShell 7 启动时不发送遥测"
     }
   },
   "arch": {
@@ -247,19 +247,18 @@
   },
   "verified": {
     "label": "已验证的官方应用",
-    "tooltip": "已验证的官方应用——知名发布者和经过验证的安全来源（软件包管理器的官方仓库）。"
+    "tooltip": "已验证的官方应用——知名发布者和经过验证的安全来源（软件包管理器的官方仓库）"
   },
   "publish": {
-    "eyebrow": "面向开发者",
     "title": "发布您的应用",
-    "subtitle": "与其他 {{count}} 个应用一起触达 HubGet 用户——无需费用，也无需自建商店。",
+    "subtitle": "与其他 {{count}} 个应用一起触达 HubGet 用户——无需费用，也无需自建商店",
     "howTitle": "工作原理",
     "step1Title": "发布到软件包管理器",
     "step1Text": "一个就够了——应用发布到 WinGet、Chocolatey 或 Scoop，工具和库发布到 npm、PyPI、crates.io、NuGet 或 PowerShell Gallery。HubGet 没有自己的仓库，它展示的是这些仓库中的软件包。",
     "step2Title": "HubGet 自动收录",
     "step2Text": "目录每天更新。您的应用会显示其所在所有来源的版本。",
     "step3Title": "完善页面并获得验证",
-    "step3Text": "添加截图、横幅和分类，并确认应用归您所有——您将获得蓝色认证标记。",
+    "step3Text": "添加截图、横幅和分类，并确认应用归您所有——您将获得蓝色认证标记",
     "whereTitle": "在哪里发布",
     "whereSubtitle": "每个管理器都有自己的流程。WinGet 随 Windows 提供，覆盖用户最多。",
     "recommended": "推荐",
@@ -282,18 +281,18 @@
     "improvePrivacy": "隐私标签——应用处理哪些数据",
     "improveCta": "在 GitHub 上打开目录",
     "verifyTitle": "获得验证",
-    "verifyText": "蓝色认证标记向用户表明应用确实出自您之手，而不是别人冒用您的名义。",
+    "verifyText": "蓝色认证标记向用户表明应用确实出自您之手，而不是别人冒用您的名义",
     "verifyStep1": "在清单中的域名（PublisherUrl）上添加 DNS TXT 记录",
-    "verifyStep2": "或从清单中列出的 GitHub 组织发布软件包。",
+    "verifyStep2": "或从清单中列出的 GitHub 组织发布软件包",
     "verifyCta": "申请验证",
     "questionsTitle": "有疑问？",
-    "questionsText": "联系我们，我们很乐意提供帮助。"
+    "questionsText": "联系我们，我们很乐意提供帮助"
   },
   "publishWinget": {
     "back": "发布",
     "title": "发布到 WinGet",
     "intro": "WinGet 是 Windows 的软件包管理器，其社区仓库 microsoft/winget-pkgs 开放且免费。HubGet 基于它构建目录——一旦获批，您的应用就会自动出现在这里。向导会准备清单、进行验证并以拉取请求的形式提交。",
-    "desktopOnly": "清单向导只能在 HubGet 桌面应用中运行（它会下载并检查安装程序，并运行 winget validate）。",
+    "desktopOnly": "清单向导只能在 HubGet 桌面应用中运行（它会下载并检查安装程序，并运行 winget validate）",
     "step1": "安装程序",
     "step1Hint": "特定版本的下载 URL（https）。HubGet 会下载安装程序、计算其 SHA-256 并检测类型和架构——但绝不会运行它。",
     "analyze": "获取详细信息",
@@ -325,10 +324,10 @@
       "name": "应用名称",
       "publisher": "发布者",
       "identifier": "软件包 ID",
-      "identifierHint": "发布者.应用——不含空格，永久有效（用户按此安装）。",
+      "identifierHint": "发布者.应用——不含空格，永久有效（用户按此安装）",
       "version": "版本",
       "shortDescription": "简短描述",
-      "englishHint": "清单的默认语言为英语（en-US）。",
+      "englishHint": "清单的默认语言为英语（en-US）",
       "description": "描述（可选）",
       "license": "许可证",
       "licenseHint": "例如 MIT、GPL-3.0、Freeware、Proprietary。",
@@ -338,15 +337,15 @@
       "supportUrl": "支持",
       "releaseNotesUrl": "发行说明",
       "tags": "标签",
-      "tagsHint": "以逗号分隔，小写（最多 16 个）。",
+      "tagsHint": "以逗号分隔，小写（最多 16 个）",
       "moniker": "别名",
-      "monikerHint": "用于 winget install <moniker> 的简称（可选）。",
+      "monikerHint": "用于 winget install <moniker> 的简称（可选）",
       "copyright": "版权",
       "silent": "静默安装参数",
-      "silentHint": "没有这些参数，WinGet 无法静默安装 EXE 安装程序（例如 /S、/quiet）。",
+      "silentHint": "没有这些参数，WinGet 无法静默安装 EXE 安装程序（例如 /S、/quiet）",
       "silentWithProgress": "显示进度的参数（可选）",
       "nestedFile": "压缩包中的程序",
-      "nestedFileHint": "ZIP 中 EXE 的路径，例如 tool\\app.exe。",
+      "nestedFileHint": "ZIP 中 EXE 的路径，例如 tool\\app.exe",
       "commandAlias": "命令（可选）"
     },
     "fieldName": {
@@ -388,7 +387,7 @@
       "relative": "压缩包内的相对路径"
     },
     "step3": "检查",
-    "step3Hint": "HubGet 会检查各项信息并使用 winget validate 验证清单——与 WinGet 审核员的做法相同。",
+    "step3Hint": "HubGet 会检查各项信息并使用 winget validate 验证清单——与 WinGet 审核员的做法相同",
     "validate": "验证清单",
     "save": "保存到文件夹",
     "saved": "清单已保存：{{path}}",
@@ -401,9 +400,9 @@
     "copied": "已复制",
     "repoPath": "仓库中的文件夹：",
     "step4": "提交到 WinGet",
-    "step4Hint": "从您的 GitHub 帐户向 microsoft/winget-pkgs 提交拉取请求——免费。",
+    "step4Hint": "从您的 GitHub 帐户向 microsoft/winget-pkgs 提交拉取请求——免费",
     "submit": "创建拉取请求",
-    "submitNeedsValid": "请先验证清单——只有有效的清单才能提交。",
+    "submitNeedsValid": "请先验证清单——只有有效的清单才能提交",
     "afterSubmit": "自动测试和 WinGet 审核员会审查拉取请求（通常在几天内）。合并后，应用将随下一次目录更新出现在 HubGet 中。",
     "manualIntro": "将清单保存到文件夹（第 3 步），然后通过以下方式之一提交：",
     "manualWingetcreate": "使用 Microsoft 的 wingetcreate 工具（开源）——提交时会登录 GitHub：",
@@ -422,10 +421,10 @@
     "submitted": "拉取请求已创建。您可以在 GitHub 上跟踪审核进度。",
     "openPr": "打开拉取请求",
     "submitError": {
-      "denied": "未授予 GitHub 访问权限。",
-      "expired": "代码已过期——请重试。",
-      "exists": "此版本已收录在 WinGet 中。",
-      "fork": "无法准备 winget-pkgs 的复刻——请稍后重试。",
+      "denied": "未授予 GitHub 访问权限",
+      "expired": "代码已过期——请重试",
+      "exists": "此版本已收录在 WinGet 中",
+      "fork": "无法准备 winget-pkgs 的复刻——请稍后重试",
       "github": "GitHub 拒绝了请求："
     }
   },
@@ -453,20 +452,20 @@
       "installs": "所选时间段内安装该应用的 HubGet 用户数"
     },
     "moversPending": "目录收集满一周的下载数据后，将显示本周飙升的应用。在此之前，显示有最新更新的热门应用。",
-    "noRatings": "还没有应用获得用户评分。",
+    "noRatings": "还没有应用获得用户评分",
     "ratingCount_one": "{{count}} 个评分",
     "ratingCount_other": "{{count}} 个评分",
     "weeklyDownloads_one": "过去 7 天下载 {{formatted}} 次",
     "weeklyDownloads_other": "过去 7 天下载 {{formatted}} 次",
     "period_other": "{{count}} 天",
-    "noInstalls": "HubGet 用户开始匿名分享安装记录后，排行榜就会填充——应用达到 3 次安装后才会出现。",
-    "installsUnavailable": "安装排行榜暂不可用。",
+    "noInstalls": "HubGet 用户开始匿名分享安装记录后，排行榜就会填充——应用达到 3 次安装后才会出现",
+    "installsUnavailable": "安装排行榜暂不可用",
     "installCount_other": "{{formatted}} 次安装"
   },
   "recent": {
     "title": "最近查看",
     "subtitle": "您最近查看过详细信息的应用",
-    "empty": "您还没有查看过任何应用。",
+    "empty": "您还没有查看过任何应用",
     "clear": "清除历史记录"
   },
   "quick": {
@@ -522,10 +521,10 @@
     "installAll": "全部安装",
     "queued_one": "已将 {{count}} 个安装加入队列",
     "queued_other": "已将 {{count}} 个安装加入队列",
-    "nothingToInstall": "所选应用已安装或正在队列中等待。",
+    "nothingToInstall": "所选应用已安装或正在队列中等待",
     "opened_one": "已加载合集（{{count}} 个应用）",
     "opened_other": "已加载合集（{{count}} 个应用）",
-    "openFailed": "无法打开该文件——它不是 HubGet 合集。",
+    "openFailed": "无法打开该文件——它不是 HubGet 合集",
     "commandsCopied_one": "已复制 {{count}} 条命令",
     "commandsCopied_other": "已复制 {{count}} 条命令",
     "configuration": "保存为 winget configure"
@@ -539,9 +538,9 @@
     "releaseNotes": "发行说明",
     "checkUpdates": "检查 HubGet 更新",
     "checking": "正在检查更新…",
-    "upToDate": "您使用的是最新版 HubGet（{{version}}）。",
-    "updateAvailable": "HubGet {{version}} 已推出。",
-    "updateFailed": "无法检查更新。",
+    "upToDate": "您使用的是最新版 HubGet（{{version}}）",
+    "updateAvailable": "HubGet {{version}} 已推出",
+    "updateFailed": "无法检查更新",
     "help": "帮助",
     "about": "关于",
     "latest": "最新",
@@ -565,7 +564,7 @@
     "clear": "清除历史记录",
     "confirmClear": "要清除全部操作历史吗？",
     "empty": "这里还没有内容。首次安装、更新或卸载后会出现记录。",
-    "emptyFilter": "没有符合此筛选条件的操作。",
+    "emptyFilter": "没有符合此筛选条件的操作",
     "filterAll": "全部",
     "filterFailed": "失败和已取消",
     "kind": {
@@ -609,7 +608,7 @@
       "versions_other": "有 {{count}} 个可用版本",
       "asAdmin": "正在以管理员权限运行。",
       "cacheCleared": "缓存已清除。",
-      "skipHash": "校验和验证已关闭——安装程序未经验证！",
+      "skipHash": "校验和验证已关闭——安装程序未经验证。",
       "downloadDone": "安装程序已保存到“下载”文件夹（{{seconds}} 秒）。",
       "installDone": "安装成功（{{seconds}} 秒）。",
       "updateDone": "更新成功（{{seconds}} 秒）。",
@@ -694,13 +693,13 @@
       }
     },
     "contactTitle": "仍然没解决？",
-    "contactText": "在 GitHub 上报告错误，或直接联系我们。",
+    "contactText": "在 GitHub 上报告错误，或直接联系我们",
     "bug": "报告错误",
     "bugHint": "在 GitHub 上新建 issue",
     "contactForm": "联系我们",
     "contactFormHint": "应用内表单，我们会通过电子邮件回复",
     "commandsTitle": "终端命令",
-    "commandsText": "WinGet、Chocolatey、Scoop 及开发者包管理器的搜索、安装、更新和维护命令——附带说明。"
+    "commandsText": "WinGet、Chocolatey、Scoop 及开发者包管理器的搜索、安装、更新和维护命令——附带说明"
   },
   "commands": {
     "title": "终端命令",
@@ -737,79 +736,79 @@
     "cmd": {
       "version": {
         "title": "包管理器版本",
-        "text": "显示 {{manager}} 的版本——并确认它已安装。"
+        "text": "显示 {{manager}} 的版本——并确认它已安装"
       },
       "selfUpdate": {
         "title": "更新包管理器",
-        "text": "将 {{manager}} 自身更新到最新版本。"
+        "text": "将 {{manager}} 自身更新到最新版本"
       },
       "search": {
         "title": "搜索应用",
-        "text": "按名称或描述查找软件包。"
+        "text": "按名称或描述查找软件包"
       },
       "info": {
         "title": "应用信息",
-        "text": "描述、发布者、版本和链接。"
+        "text": "描述、发布者、版本和链接"
       },
       "versions": {
         "title": "可用版本",
-        "text": "列出可以安装的版本。"
+        "text": "列出可以安装的版本"
       },
       "install": {
         "title": "安装",
-        "text": "安装最新版本。"
+        "text": "安装最新版本"
       },
       "installVersion": {
         "title": "安装特定版本",
-        "text": "安装指定版本——把 <版本> 替换为版本号。"
+        "text": "安装指定版本——把 <版本> 替换为版本号"
       },
       "download": {
         "title": "仅下载不安装",
-        "text": "把安装程序（软件包）下载到当前文件夹。"
+        "text": "把安装程序（软件包）下载到当前文件夹"
       },
       "uninstall": {
         "title": "卸载",
-        "text": "从电脑中移除应用。"
+        "text": "从电脑中移除应用"
       },
       "outdated": {
         "title": "可用更新",
-        "text": "列出有新版本的已安装软件包。"
+        "text": "列出有新版本的已安装软件包"
       },
       "update": {
         "title": "更新应用",
-        "text": "将一个应用更新到最新版本。"
+        "text": "将一个应用更新到最新版本"
       },
       "updateAll": {
         "title": "全部更新",
-        "text": "更新所有有新版本的软件包。"
+        "text": "更新所有有新版本的软件包"
       },
       "pin": {
         "title": "固定版本",
-        "text": "应用保持当前版本——全部更新时会跳过它。"
+        "text": "应用保持当前版本——全部更新时会跳过它"
       },
       "unpin": {
         "title": "取消固定",
-        "text": "取消固定——应用会重新获得更新。"
+        "text": "取消固定——应用会重新获得更新"
       },
       "list": {
         "title": "已安装",
-        "text": "列出已安装的软件包。"
+        "text": "列出已安装的软件包"
       },
       "export": {
         "title": "导出列表",
-        "text": "把已安装软件包的列表保存到文件——在另一台电脑上导入即可安装。"
+        "text": "把已安装软件包的列表保存到文件——在另一台电脑上导入即可安装"
       },
       "import": {
         "title": "导入列表",
-        "text": "安装导出文件中的所有软件包。"
+        "text": "安装导出文件中的所有软件包"
       },
       "sources": {
         "title": "软件包来源",
-        "text": "列出 {{manager}} 获取软件包的仓库。"
+        "text": "列出 {{manager}} 获取软件包的仓库"
       },
       "refresh": {
         "title": "刷新来源",
-        "text": "从来源下载最新的软件包列表。"
+        "text": "从来源下载最新的软件包列表"
       },
       "cache": {
         "title": "清除缓存",
@@ -817,31 +816,31 @@
       },
       "diagnose": {
         "title": "诊断",
-        "text": "显示环境详情，帮助查找安装问题。"
+        "text": "显示环境详情，帮助查找安装问题"
       },
       "settings": {
         "title": "包管理器设置",
-        "text": "打开或列出 {{manager}} 的设置。"
+        "text": "打开或列出 {{manager}} 的设置"
       },
       "pinList": {
         "title": "已固定的应用",
-        "text": "列出版本已固定的应用。"
+        "text": "列出版本已固定的应用"
       },
       "addSource": {
         "title": "添加来源",
-        "text": "添加另一个应用来源——对 Scoop 来说，就是包含 Firefox、VLC 等的“extras” bucket。"
+        "text": "添加另一个应用来源——对 Scoop 来说，就是包含 Firefox、VLC 等的“extras” bucket"
       },
       "repair": {
         "title": "修复应用",
-        "text": "修复损坏的安装（运行应用安装程序中的修复功能）。"
+        "text": "修复损坏的安装（运行应用安装程序中的修复功能）"
       },
       "hash": {
         "title": "安装程序校验和",
-        "text": "计算文件的 SHA-256——编写清单时很方便。"
+        "text": "计算文件的 SHA-256——编写清单时很方便"
       },
       "validate": {
         "title": "验证清单",
-        "text": "在提交到 winget-pkgs 仓库之前检查清单。"
+        "text": "在提交到 winget-pkgs 仓库之前检查清单"
       }
     }
   },
@@ -856,7 +855,7 @@
     "fromRepo": "包管理器仓库中的更多结果",
     "searchingRepo": "正在搜索已启用包管理器的仓库…",
     "empty": "没有找到结果。换个关键词试试。",
-    "typeToSearch": "开始输入，结果会即时显示。",
+    "typeToSearch": "开始输入，结果会即时显示",
     "didYouMean": "您是不是要找 <link>{{suggestion}}</link>？"
   },
   "home": {
@@ -887,8 +886,8 @@
     },
     "categoryCollection": {
       "eyebrow": "来自分类",
-      "title": "{{category}}精选",
-      "subtitle": "{{names}} 等热门应用。",
+      "title": "{{category}}热门应用",
+      "subtitle": "{{names}} 等热门应用",
       "description": "HubGet 目录中{{category}}分类的热门应用——按人气和用户反馈挑选。可以逐个安装，也可以一次全部安装。下次我们会挑选别的应用。"
     },
     "seeAllNew": "全部新增应用"
@@ -922,8 +921,8 @@
     "network": "网络与互联网",
     "personalization": "个性化",
     "other": "其他",
-    "notFound": "该分类不存在。",
-    "empty": "此分类中还没有应用。"
+    "notFound": "该分类不存在",
+    "empty": "此分类中还没有应用"
   },
   "origins": {
     "local": "本地"
@@ -933,14 +932,14 @@
     "allSources": "所有包管理器",
     "originLabel": "按安装来源筛选",
     "allOrigins": "所有来源",
-    "emptyForSource": "此分类中没有可通过 {{source}} 获取的应用。",
+    "emptyForSource": "此分类中没有可通过 {{source}} 获取的应用",
     "archLabel": "按平台（处理器）筛选",
     "allArches": "所有平台",
     "allArchesHint": "适用于所有处理器类型的应用",
     "thisDevice": "此电脑",
     "hiddenByArch": "已隐藏非 {{arch}} 平台的结果：{{hidden}}",
     "showAllArches": "显示所有平台",
-    "emptyForArch": "这里没有适用于 {{arch}} 的内容。"
+    "emptyForArch": "这里没有适用于 {{arch}} 的内容"
   },
   "package": {
     "install": "安装",
@@ -971,7 +970,7 @@
     "installedVia": "安装方式",
     "managedBySteam": "此游戏由 Steam 管理——更新和文件验证在 Steam 中进行。",
     "openInSteam": "在 Steam 中打开",
-    "localInstall": "在包管理器之外安装——HubGet 可以卸载它，但无法更新。",
+    "localInstall": "在包管理器之外安装——HubGet 可以卸载它，但无法更新",
     "webOnlyNote": "{{publisher}} 仅在其官网提供 {{name}} 下载，因此 HubGet 无法安装、更新或卸载它。安装后，HubGet 仍能识别并打开它。",
     "webSource": "官网",
     "webBadge": "官网",
@@ -1008,8 +1007,8 @@
     "screenshotOf": "第 {{index}} 张，共 {{total}} 张",
     "previous": "上一张",
     "next": "下一张",
-    "notInCatalog": "此软件包不在目录中，因此没有描述和图标。",
-    "notFound": "未找到软件包。",
+    "notInCatalog": "此软件包不在目录中，因此没有描述和图标",
+    "notFound": "未找到软件包",
     "confirmUninstall": "确定要卸载 {{name}}（通过 {{source}}）吗？",
     "confirmPortableUninstall": "卸载 {{name}}？文件夹 {{folder}} 将被移到回收站。",
     "cliInfo": "信息",
@@ -1018,7 +1017,7 @@
     "cliMore": "更多命令和说明",
     "cliUnsupported": "{{manager}} 不支持此操作",
     "openSourceAlternatives": "{{name}} 的开源替代品",
-    "managedByStore": "此游戏由 {{store}} 管理——更新和文件验证在 {{store}} 中进行。",
+    "managedByStore": "此游戏由 {{store}} 管理——更新和文件验证在 {{store}} 中进行",
     "pause": "暂停下载",
     "resume": "继续下载",
     "paused": "已暂停"
@@ -1034,7 +1033,7 @@
       "malicious": "可疑或恶意软件包",
       "other": "其他问题"
     },
-    "maliciousHint": "也请将可疑软件包报告给来源的维护者（{{source}}）——他们可以迅速将其从仓库中移除。",
+    "maliciousHint": "也请将可疑软件包报告给来源的维护者（{{source}}）——他们可以迅速将其从仓库中移除",
     "details": "描述",
     "detailsPlaceholder": "发生了什么？如果可以，请附上错误信息或重现步骤。",
     "attached": "附带的详细信息",
@@ -1044,7 +1043,7 @@
     "diagType": "问题类型",
     "sendMessage": "联系我们",
     "sendGithub": "在 GitHub 上报告",
-    "thanks": "感谢你的报告！"
+    "thanks": "感谢你的报告"
   },
   "share": {
     "button": "分享",
@@ -1068,58 +1067,59 @@
     "account": "账户",
     "notSignedIn": "你尚未登录",
     "title": "登录 HubGet",
-    "reasonGeneral": "撰写评价，并在多台电脑之间同步设置。",
-    "reasonReview": "只有登录用户才能评分和评价——这样评价才可信。",
-    "reasonScreenshot": "只有登录用户才能添加截图——这样不当内容可以被追溯。",
+    "reasonGeneral": "撰写评价，并在多台电脑之间同步设置",
+    "reasonReview": "只有登录用户才能评分和评价——这样评价才可信",
+    "reasonScreenshot": "只有登录用户才能添加截图——这样不当内容可以被追溯",
     "benefitReviews": "以你的名字发布评分和评价",
     "benefitSync": "偏好设置在多台电脑间同步",
     "benefitFavorites": "收藏的应用和软件包合集出现在你的所有电脑上",
     "continueWith": "使用 {{provider}} 继续",
     "waiting": "请在浏览器中完成登录（{{provider}}）…",
-    "privacy": "登录在你的浏览器中进行——HubGet 永远看不到你的密码。",
-    "sample": "演示模式——登录仅为模拟。",
+    "privacy": "登录在你的浏览器中进行——HubGet 永远看不到你的密码",
+    "sample": "演示模式——登录仅为模拟",
     "sampleShort": "演示",
     "via": "通过 {{provider}}",
-    "welcome": "欢迎，{{name}}！",
+    "welcome": "欢迎，{{name}}",
     "failed": "登录失败，请重试。",
     "signedOut": "你已退出登录"
   },
   "sync": {
     "title": "同步",
     "signedOut": "在多台电脑间同步",
-    "signedOutHint": "登录后，你的收藏、软件包合集和偏好设置会出现在你的所有电脑上。",
+    "signedOutHint": "登录后，你的收藏、软件包合集和偏好设置会出现在你的所有电脑上",
     "enabled": "在多台电脑间同步",
-    "enabledHint": "更改会自动保存到你的账户，你的其他电脑会在登录后、返回窗口时以及每 10 分钟获取一次。",
+    "enabledHint": "更改会自动保存到你的账户，你的其他电脑会在登录后、返回窗口时以及每 10 分钟获取一次",
     "kind": {
       "favorites": "收藏",
-      "favoritesHint": "用心形标记的应用。",
+      "favoritesHint": "用心形标记的应用",
       "bundle": "软件包合集",
-      "bundleHint": "你为批量安装而整理的应用合集。",
+      "bundleHint": "你为批量安装而整理的应用合集",
       "settings": "偏好设置",
-      "settingsHint": "主题、强调色、语言、模式、视图和已启用的包管理器。",
+      "settingsHint": "主题、强调色、语言、模式、视图和已启用的包管理器",
       "notifications": "通知偏好",
-      "notificationsHint": "HubGet 会就哪些事件通知你。",
+      "notificationsHint": "HubGet 会就哪些事件通知你",
       "looks": "应用外观",
       "looksHint": "你为应用设置的横幅颜色和图标，仅你本人可见。",
       "devices": "我的电脑",
-      "devicesHint": "每台电脑上的应用概览——哪里需要更新，哪些可以安装到其他电脑。"
+      "devicesHint": "每台电脑上的应用概览——哪里需要更新，哪些可以安装到其他电脑"
     },
     "status": "状态",
     "syncing": "正在同步…",
-    "failed": "同步失败——稍后会重试。",
+    "failed": "同步失败——稍后会重试",
     "lastSynced": "{{when}}已同步",
     "never": "尚未同步",
     "off": "关闭",
     "failedShort": "失败——将重试",
     "syncNow": "立即同步",
-    "localOnly": "自定义安装参数和命令、权限、残留清理以及自动更新计划只保留在这台电脑上。",
+    "localOnly": "自定义安装参数和命令、权限、残留清理以及自动更新计划只保留在这台电脑上",
     "clear": "删除账户中的数据",
     "clearHint": "从你的账户中删除已同步的数据并关闭同步。数据仍会保留在你的电脑上。",
     "clearConfirm": "确定删除吗？你的其他电脑将不再从你的账户获取更改。",
     "clearYes": "删除",
     "cleared": "账户数据已删除，同步已关闭",
     "clearFailed": "无法删除账户数据，请重试。",
-    "sample": "示例——未配置服务器时，账户数据仅保存在这台电脑上。"
+    "accountSwitched": "上一个账户的收藏和合集已暂存，重新登录该账户后会恢复。",
+    "sample": "示例——未配置服务器时，账户数据仅保存在这台电脑上"
   },
   "sourceLock": {
     "title": "仅 {{source}}",
@@ -1131,7 +1131,7 @@
     "lockHint": "仅显示来自 {{source}} 的应用",
     "lockHintDev": "仅显示来自 {{source}} 的软件包",
     "unlockHint": "清除筛选——显示所有来源",
-    "developerOn": "开发者模式已开启——开发者软件包只在此模式下显示。",
+    "developerOn": "开发者模式已开启——开发者软件包只在此模式下显示",
     "notInSource": "此应用在 {{source}} 中不可用。目录已筛选为仅显示该来源。"
   },
   "offline": {
@@ -1171,7 +1171,7 @@
     "finish": "开始使用 HubGet",
     "settingsTitle": "欢迎导览",
     "settingsRow": "重新观看欢迎导览",
-    "settingsHint": "HubGet 主要功能的简短导览——与首次启动时相同。",
+    "settingsHint": "HubGet 主要功能的简短导览——与首次启动时相同",
     "settingsButton": "开始",
     "welcome": {
       "title": "欢迎使用 HubGet",
@@ -1179,6 +1179,8 @@
       "point1": "超过 {{count}} 个应用尽在一处",
       "point2": "安全，来自官方来源——没有病毒、广告或捆绑软件",
       "point3": "一键安装、更新和卸载",
+      "point4": "徽标和整个应用的颜色由你选择",
+      "where": "可直接在徽标下方选择，之后也可在“设置 → 外观”中更改。",
       "pill1": "安全",
       "pill2": "一站式",
       "pill3": "尽在掌控"
@@ -1220,7 +1222,7 @@
       "point2": "开启安装监视后，会精确删除安装程序创建的内容",
       "point3": "卸载前会结束应用正在运行的进程",
       "toggle": "开启高级卸载",
-      "toggleHint": "除 AppData 外，还会搜索 Program Files、ProgramData 和注册表。"
+      "toggleHint": "除 AppData 外，还会搜索 Program Files、ProgramData 和注册表"
     },
     "startup": {
       "title": "启动应用和备份",
@@ -1263,13 +1265,13 @@
     "searchTitle": "搜索软件包",
     "searchHint": "在顶部搜索框中输入——结果只来自 {{source}}。或者试试热门软件包：",
     "installed": "通过 {{source}} 安装",
-    "none": "你还没有通过 {{source}} 安装任何软件包。"
+    "none": "你还没有通过 {{source}} 安装任何软件包"
   },
   "community": {
     "openSource": "开源",
     "openSourceTitle": "HubGet 是开源的——代码在 GitHub 上",
     "openSourceInfo": {
-      "lead": "HubGet 公开开发：源代码完全公开，任何人都可以查看应用在做什么，或参与开发。",
+      "lead": "HubGet 公开开发：源代码完全公开，任何人都可以查看应用在做什么，或参与开发",
       "github": "在 GitHub 上查看源代码",
       "points": {
         "code": {
@@ -1296,16 +1298,16 @@
     "off": "关闭",
     "sourcesTitle": "软件包来源——在设置中管理",
     "addSource": "添加来源",
-    "addSourceText": "HubGet 是开放的，设计上就支持扩展更多包管理器。",
+    "addSourceText": "HubGet 是开放的，设计上就支持扩展更多包管理器",
     "ideas": "更多来源的想法",
-    "devHint": "面向开发者：实现 PackageManager 接口即可添加来源。",
+    "devHint": "面向开发者：实现 PackageManager 接口即可添加来源",
     "suggest": "在 GitHub 上推荐来源",
     "manage": "管理来源"
   },
   "appLook": {
     "button": "自定义外观",
     "title": "自定义应用外观",
-    "onlyYou": "仅你本人可见——在这台电脑上，登录后也会出现在你的其他电脑上。",
+    "onlyYou": "仅你本人可见——在这台电脑上，登录后也会出现在你的其他电脑上",
     "color": "横幅颜色",
     "colorAuto": "跟随图标（默认）",
     "colorCustom": "自定义颜色",
@@ -1314,9 +1316,9 @@
     "iconOriginal": "原始图标",
     "iconFormats": "PNG、JPG、WebP、SVG 或 ICO",
     "iconProblem": {
-      "unreadable": "{{file}} 不是可以加载的图片。",
-      "empty": "图片 {{file}} 是空的（完全透明）。",
-      "tooLarge": "图片 {{file}} 过于复杂，请换一张更小或更简单的图片。"
+      "unreadable": "{{file}} 不是可以加载的图片",
+      "empty": "图片 {{file}} 是空的（完全透明）",
+      "tooLarge": "图片 {{file}} 过于复杂，请换一张更小或更简单的图片"
     },
     "reset": "恢复原始外观",
     "settingsLabel": "自定义应用外观",
@@ -1349,14 +1351,14 @@
     "from": "可用版本——{{source}}",
     "latest": "最新",
     "installed": "已安装",
-    "none": "没有其他可用版本。"
+    "none": "没有其他可用版本"
   },
   "reviews": {
     "title": "评分和评价",
     "sample": "示例数据",
     "ratingsCount": "{{formatted}} 个评分",
     "statRatings": "{{formatted}} 个评分",
-    "noReviews": "还没有评价。来写第一条吧！",
+    "noReviews": "还没有评价——来写第一条",
     "rateByClick": "点击评分：",
     "starLabel_one": "{{count}} 星",
     "starLabel_other": "{{count}} 星",
@@ -1367,15 +1369,15 @@
     "formTitle": "标题",
     "formBody": "你的评价（可选）",
     "submit": "发送",
-    "thanks": "感谢你的评分！",
+    "thanks": "感谢你的评分",
     "titleRatings": "评分",
-    "noRatings": "还没有评分——来做第一个吧！",
+    "noRatings": "还没有评分——来打第一个分",
     "loadFailed": "暂时无法加载评分。请检查网络连接。",
     "retry": "重试",
     "yourRating": "你的评分：",
     "failed": "无法保存你的评分，请重试。",
     "cardTitle": "平均评分 {{average}}/5（{{formatted}} 个评分）",
-    "publicName": "你的评价将以 {{provider}} 账户中的名字“{{name}}”公开显示。",
+    "publicName": "你的评价将以 {{provider}} 账户中的名字“{{name}}”公开显示",
     "delete": "删除评价",
     "deleted": "评价已删除，你的星级评分仍保留",
     "report": "举报评价",
@@ -1399,11 +1401,11 @@
       "critical": "最差评",
       "helpful": "最有帮助"
     },
-    "noneWithStars_other": "最近的评价中没有 {{count}} 星评价。",
+    "noneWithStars_other": "最近的评价中没有 {{count}} 星评价",
     "filterLabel": "按评分筛选评价",
     "ratingsN_other": "{{count}} 个评分",
     "filterStars_other": "{{count}} 星 – {{ratings}}",
-    "helpfulFailed": "无法保存投票。",
+    "helpfulFailed": "无法保存投票",
     "helpfulAsk": "这条评价有帮助吗？",
     "helpfulYes": "有帮助",
     "helpfulCount_other": "{{count}} 人觉得有帮助",
@@ -1413,23 +1415,23 @@
     "add": "添加截图",
     "addTitle": "添加截图——{{name}}",
     "choose": "选择图片、拖到这里，或从剪贴板粘贴（Ctrl+V）",
-    "formats": "PNG、JPEG、WebP、GIF 或 BMP——缩小后以不含元数据的 WebP 格式保存。",
-    "remaining_one": "你还可以添加 {{count}} 张截图。",
-    "remaining_other": "你还可以添加 {{count}} 张截图。",
-    "limitReached": "你已为此应用添加了 4 张截图——删除一张才能再添加。",
-    "privacy": "请确保截图中没有个人信息——电子邮件、文件名或打开的文档。",
-    "publicName": "截图经版主批准后，将以 {{provider}} 账户中的名字“{{name}}”显示。",
+    "formats": "PNG、JPEG、WebP、GIF 或 BMP——缩小后以不含元数据的 WebP 格式保存",
+    "remaining_one": "你还可以添加 {{count}} 张截图",
+    "remaining_other": "你还可以添加 {{count}} 张截图",
+    "limitReached": "你已为此应用添加了 4 张截图——删除一张才能再添加",
+    "privacy": "请确保截图中没有个人信息——电子邮件、文件名或打开的文档",
+    "publicName": "截图经版主批准后，将以 {{provider}} 账户中的名字“{{name}}”显示",
     "upload": "上传",
     "uploading": "正在上传…",
-    "thanks": "谢谢！截图通过审核后其他人就能看到。",
-    "published": "谢谢！截图已发布。",
+    "thanks": "谢谢。截图通过审核后其他人就能看到。",
+    "published": "截图已发布，谢谢",
     "failed": "无法上传截图，请重试。",
-    "limit": "每个应用最多 4 张截图，总计最多 20 张。",
+    "limit": "每个应用最多 4 张截图，总计最多 20 张",
     "problem": {
-      "type": "“{{file}}”不是受支持的图片。",
-      "size": "“{{file}}”太大。",
-      "decode": "无法读取“{{file}}”。",
-      "small": "“{{file}}”太小，不适合作为截图。"
+      "type": "“{{file}}”不是受支持的图片",
+      "size": "“{{file}}”太大",
+      "decode": "无法读取“{{file}}”",
+      "small": "“{{file}}”太小，不适合作为截图"
     },
     "remove": "移除",
     "community": "来自社区",
@@ -1437,7 +1439,7 @@
     "by": "由 {{name}} 添加 · {{date}}",
     "delete": "删除",
     "deleteConfirm": "确定删除吗？",
-    "deleted": "截图已删除。",
+    "deleted": "截图已删除",
     "deleteFailed": "无法删除截图，请重试。",
     "report": "举报",
     "reportWhy": "你为什么要举报这张截图？",
@@ -1471,10 +1473,10 @@
   "status": {
     "updates": "更新",
     "upToDate": "一切都是最新的",
-    "upToDateText": "没有应用等待更新。",
+    "upToDateText": "没有应用等待更新",
     "updatesReady_one": "有 {{count}} 个应用可以更新",
     "updatesReady_other": "有 {{count}} 个应用可以更新",
-    "updateAll": "一键全部更新",
+    "updateAll": "全部更新",
     "updating_one": "正在更新 {{count}} 个应用…",
     "updating_other": "正在更新 {{count}} 个应用…",
     "showUpdates": "显示",
@@ -1487,10 +1489,10 @@
     "exportedTo_one": "已保存包含 {{count}} 个应用的列表：{{path}}",
     "exportedTo_other": "已保存包含 {{count}} 个应用的列表：{{path}}",
     "import": "导入配置",
-    "importHint": "安装另一台电脑上的应用配置",
+    "importHint": "另一台电脑上的应用",
     "imported_one": "配置已载入——{{count}} 个应用已放入软件包合集",
     "imported_other": "配置已载入——{{count}} 个应用已放入软件包合集",
-    "importFailed": "无法载入文件——它既不是 HubGet 配置，也不是 WinGet 导出文件。",
+    "importFailed": "无法载入文件——它既不是 HubGet 配置，也不是 WinGet 导出文件",
     "configurationTitle": "新电脑的应用"
   },
   "profileImport": {
@@ -1516,21 +1518,21 @@
     "hint": "清除包管理器缓存",
     "intro": "只会删除包管理器缓存中已下载的安装程序、软件包压缩档和旧版本。已安装的应用不受影响。",
     "scanning": "正在查找包管理器缓存…",
-    "nothing": "没有需要清理的内容——缓存是空的。",
+    "nothing": "没有需要清理的内容——缓存是空的",
     "cacheOf": "{{source}} 缓存",
     "clean": "清理（{{size}}）",
     "done": "完成——释放了 {{size}}",
-    "failed": "无法清除 {{source}} 缓存。"
+    "failed": "无法清除 {{source}} 缓存"
   },
   "profiles": {
     "title": "按兴趣分类的合集",
-    "subtitle": "游戏、创作、学习和编程所需的一切——一键搞定。",
+    "subtitle": "游戏、创作、学习和编程所需的一切",
     "toBundle": "加入合集",
     "toBundleHint": "加入软件包合集——在那里编辑和分享",
     "addedToBundle": "已将“{{name}}”加入软件包合集",
     "customTitle": "创建你自己的合集",
-    "customText": "把应用挑进软件包合集——只需点击卡片上的加号图标。",
-    "customShare": "然后通过链接把合集分享给朋友。",
+    "customText": "把应用挑进软件包合集——只需点击卡片上的加号图标",
+    "customShare": "然后通过链接把合集分享给朋友",
     "customStart": "新建合集",
     "customOpen_one": "打开合集（{{count}} 个应用）",
     "customOpen_other": "打开合集（{{count}} 个应用）"
@@ -1541,9 +1543,9 @@
     "subtitle_one": "来自朋友的 {{count}} 个应用——一键安装",
     "subtitle_other": "来自朋友的 {{count}} 个应用——一键安装",
     "save": "保存为我的合集",
-    "invalid": "合集链接无效或不完整。",
-    "missing_one": "链接中有 {{count}} 个应用在目录和你已启用的来源中都找不到。",
-    "missing_other": "链接中有 {{count}} 个应用在目录和你已启用的来源中都找不到。"
+    "invalid": "合集链接无效或不完整",
+    "missing_one": "链接中有 {{count}} 个应用在目录和你已启用的来源中都找不到",
+    "missing_other": "链接中有 {{count}} 个应用在目录和你已启用的来源中都找不到"
   },
   "userMode": {
     "label": "视图模式",
@@ -1551,7 +1553,7 @@
     "developer": "开发者",
     "regularHint": "仅桌面应用——不含 npm、pip、Cargo 等的库",
     "developerHint": "开发者工具置顶，包括来自 npm、pip、Cargo 等的软件包",
-    "settingsHint": "普通用户看不到开发者库和工具（npm、pip、Cargo…）；开发者会在首页顶部看到它们。"
+    "settingsHint": "普通用户看不到开发者库和工具（npm、pip、Cargo…）；开发者会在首页顶部看到它们"
   },
   "installerTypes": {
     "msi": "MSI（Windows Installer）",
@@ -1577,7 +1579,7 @@
     "silent": "静默安装",
     "silentHint": "在后台安装，不显示安装向导窗口。关闭此项可查看安装程序的向导。",
     "asAdmin": "以管理员身份",
-    "machineNeedsAdmin": "为所有用户安装很可能会要求 UAC 确认。"
+    "machineNeedsAdmin": "为所有用户安装很可能会要求 UAC 确认"
   },
   "whatsNew": {
     "title": "新功能",
@@ -1610,27 +1612,27 @@
     "osOk": "你的系统（{{os}}）符合要求",
     "osTooOld": "你的系统（{{os}}）比应用要求的旧（内部版本 {{build}}）",
     "checksum": "SHA-256 校验和",
-    "checksumVerified": "{{source}} 会在安装前核对它——被篡改的安装程序无法通过。",
-    "checksumRegistry": "来自 {{source}} 注册表的软件包校验和。",
-    "checksumNone": "该来源未提供校验和。",
+    "checksumVerified": "{{source}} 会在安装前核对它——被篡改的安装程序无法通过",
+    "checksumRegistry": "来自 {{source}} 注册表的软件包校验和",
+    "checksumNone": "该来源未提供校验和",
     "scope": "安装范围",
-    "scopeUnknown": "由包管理器决定软件包的安装位置。",
+    "scopeUnknown": "由包管理器决定软件包的安装位置",
     "scopeMachine": "所有用户",
     "scopeUser": "当前用户",
-    "scopeAlsoUser": "也可选择仅为当前用户安装（User）。",
-    "scopeAlsoMachine": "也可选择为所有用户安装（Machine）。",
+    "scopeAlsoUser": "也可选择仅为当前用户安装（User）",
+    "scopeAlsoMachine": "也可选择为所有用户安装（Machine）",
     "scopeChange": "在安装选项中更改",
     "size": "大小",
-    "sizeUnknown": "该来源未列出大小。",
+    "sizeUnknown": "该来源未列出大小",
     "download": "下载",
     "onDisk": "安装后占用磁盘",
     "uninstall": "卸载",
-    "uninstallApps": "该应用已在 Windows 应用中注册——可在 HubGet 或 Windows 设置中一键卸载。",
-    "uninstallScoop": "便携安装于 Scoop 文件夹——卸载会删除整个文件夹，不留任何残留。",
+    "uninstallApps": "该应用已在 Windows 应用中注册——可在 HubGet 或 Windows 设置中一键卸载",
+    "uninstallScoop": "便携安装于 Scoop 文件夹——卸载会删除整个文件夹，不留任何残留",
     "uninstallDev": "使用 {{source}} 命令卸载：",
-    "frees": "可释放约 {{size}}。",
+    "frees": "可释放约 {{size}}",
     "dependencies": "依赖项",
-    "noDependencies": "该应用不需要其他任何东西——一切都包含在安装程序中。",
+    "noDependencies": "该应用不需要其他任何东西——一切都包含在安装程序中",
     "depInstalled": "已安装",
     "depFeature": "安装时启用",
     "depAuto": "自动安装",
@@ -1662,12 +1664,12 @@
     "repair": "修复",
     "repairHint": "从安装程序恢复应用损坏的文件——适用于应用无法启动或报错的情况。设置会保留。",
     "offload": "卸载并保留数据",
-    "offloadHint": "卸载应用，但保留其设置和数据——重新安装后会恢复。"
+    "offloadHint": "卸载应用，但保留其设置和数据——重新安装后会恢复"
   },
   "installOptions": {
     "title": "安装选项——{{name}}",
-    "subtitle": "设置会为此应用保存，“安装”按钮也会使用这些设置。",
-    "noSource": "该应用在任何已启用的包管理器中都不可用。",
+    "subtitle": "设置会为此应用保存，“安装”按钮也会使用这些设置",
+    "noSource": "该应用在任何已启用的包管理器中都不可用",
     "source": "来源",
     "version": "版本",
     "latest": "最新（{{version}}）",
@@ -1677,33 +1679,33 @@
     "scopeUser": "仅我自己",
     "scopeMachine": "所有用户",
     "asAdmin": "以管理员身份运行",
-    "asAdminHint": "安装将以管理员权限运行——你需要在 UAC 提示中确认。",
+    "asAdminHint": "安装将以管理员权限运行——你需要在 UAC 提示中确认",
     "interactive": "交互式安装",
-    "interactiveHint": "显示安装向导，方便你修改其设置。",
+    "interactiveHint": "显示安装向导，方便你修改其设置",
     "skipHash": "跳过校验和",
-    "skipHashHint": "即使安装程序的校验和与清单不符也继续安装。",
+    "skipHashHint": "即使安装程序的校验和与清单不符也继续安装",
     "skipHashWarning": "校验和可以保护你免受被篡改的安装程序侵害。只有在确定发布者更换了安装程序、而清单尚未更新时才关闭它。",
     "location": "安装位置",
     "customArgs": "自定义安装程序参数",
-    "customArgsHint": "在默认参数之外额外传给安装程序。",
+    "customArgsHint": "在默认参数之外额外传给安装程序",
     "preview": "最终命令",
     "reset": "恢复默认",
     "save": "保存",
     "saved": "已保存 {{name}} 的安装选项",
-    "asAdminProhibited": "已在“设置 → 管理员权限”中禁用提权。",
-    "customArgsDisabled": "自定义参数已关闭——请在“设置 → 管理员权限”中允许。",
+    "asAdminProhibited": "已在“设置 → 管理员权限”中禁用提权",
+    "customArgsDisabled": "自定义参数已关闭——请在“设置 → 管理员权限”中允许",
     "preCommand": "安装前命令",
-    "preCommandHint": "在安装前于命令提示符（cmd）中运行；如果失败，安装不会开始。",
+    "preCommandHint": "在安装前于命令提示符（cmd）中运行；如果失败，安装不会开始",
     "postCommand": "安装后命令",
-    "postCommandHint": "在安装成功后于命令提示符（cmd）中运行。",
+    "postCommandHint": "在安装成功后于命令提示符（cmd）中运行",
     "updateTitle": "更新时",
-    "updateHint": "已保存的选项（管理员身份、交互式、架构、文件夹、参数和命令）同样适用于更新——手动、批量和自动更新。",
+    "updateHint": "已保存的选项（管理员身份、交互式、架构、文件夹、参数和命令）同样适用于更新——手动、批量和自动更新",
     "uninstallPrevious": "卸载旧版本",
-    "uninstallPreviousHint": "当安装程序把旧版本与新版本并存时（winget --uninstall-previous）。",
+    "uninstallPreviousHint": "当安装程序把旧版本与新版本并存时（winget --uninstall-previous）",
     "updateArgs": "更新时的自定义参数",
     "updateArgsPlaceholder": "留空 = 与安装时相同",
     "variant": "软件包变体",
-    "variantHint": "同一应用在 WinGet 中的其他语言版本或其他类型的安装程序。",
+    "variantHint": "同一应用在 WinGet 中的其他语言版本或其他类型的安装程序",
     "variantDefault": "默认（{{id}}）",
     "variantInstaller": "{{type}} 安装程序"
   },
@@ -1711,7 +1713,7 @@
     "title": "手动安装——{{name}}",
     "intro": "复制命令并在终端（PowerShell 或 Windows 终端）中运行。命令包含你已保存的安装选项。",
     "downloadOnly": "仅下载安装程序：",
-    "adminHint": "以管理员身份运行终端（右键 → 以管理员身份运行）。"
+    "adminHint": "以管理员身份运行终端（右键 → 以管理员身份运行）"
   },
   "installed": {
     "title": "已安装",
@@ -1719,8 +1721,8 @@
     "updates": "可用更新",
     "updateAll": "全部更新",
     "refresh": "刷新",
-    "empty": "没有已安装的软件包。",
-    "noUpdates": "一切都是最新的。🎉",
+    "empty": "没有已安装的软件包",
+    "noUpdates": "一切都是最新的",
     "filterPlaceholder": "筛选…",
     "incompleteTitle": "列表不完整",
     "incompleteText": "无法加载以下来源的列表：{{names}}。其应用虽已安装，但此处未显示。",
@@ -1742,10 +1744,9 @@
     "title": "设置",
     "searchPlaceholder": "搜索设置…",
     "searchClear": "清除搜索",
-    "searchEmpty": "未找到任何内容——请换个词试试。",
-    "appearance": "外观",
+    "searchEmpty": "未找到任何内容——请换个词试试",
     "theme": "主题",
-    "themeHint": "“系统”会跟随 Windows 设置；如果无法检测，则使用深色主题。",
+    "themeHint": "“系统”会跟随 Windows 设置；如果无法检测，则使用深色主题",
     "themeSystem": "系统",
     "themeDark": "深色",
     "themeLight": "浅色",
@@ -1764,20 +1765,19 @@
     "catalogPackages": "应用",
     "catalogGenerated": "更新时间",
     "catalogReload": "重新加载",
-    "managers": "包管理器",
     "managerInstalled": "已安装（版本 {{version}}）",
     "managerMissing": "未安装",
     "installManager": "安装 {{name}}",
     "needsAdmin": "安装需要管理员权限",
     "preferredSource": "默认来源",
     "preferredSourceHint": "当应用可从多个来源获取时使用。你随时可以在应用页面上更改。",
-    "mockNotice": "演示模式——操作仅为模拟。",
+    "mockNotice": "演示模式——操作仅为模拟",
     "desktopNotice": "每个包管理器都会真实运行——安装是真实的。开发者包管理器（npm、pip、Cargo…）在开发者模式下使用。",
     "desktop": "桌面应用",
     "closeToTray": "关闭后继续运行",
     "closeToTrayHint": "关闭窗口会把 HubGet 隐藏到时钟旁的通知区域，正在进行的安装会继续完成。可从图标菜单中退出。",
     "trayBadge": "通知区域图标上的状态",
-    "trayBadgeHint": "通知区域图标上的彩色圆点：橙色——有可用更新，蓝色——正在进行操作或检查，红色——出错，绿色——已完成。",
+    "trayBadgeHint": "通知区域图标上的彩色圆点：橙色——有可用更新，蓝色——正在进行操作或检查，红色——出错，绿色——已完成",
     "uninstall": "卸载和正在运行的应用",
     "closeBackgroundProcesses": "不经询问关闭在后台运行的应用",
     "closeBackgroundProcessesHint": "在安装、更新或卸载之前，HubGet 会结束该应用没有窗口的进程（例如通知区域图标或卡在内存中的进程）。如果应用有打开的窗口，会提供一键关闭。",
@@ -1788,7 +1788,7 @@
     "autoCleanup": "自动删除残留文件和注册表项，不显示确认窗口",
     "autoCleanupHint": "残留会在卸载后立即删除，你只会收到一条简短通知。Program Files 或 HKLM 中的项目需要管理员权限——Windows 只会询问一次。",
     "newsCurrent": "版本 {{version}} 的新功能",
-    "newsCurrentHint": "更新后显示的新功能窗口——以防你不小心关掉了。",
+    "newsCurrentHint": "更新后显示的新功能窗口——以防你不小心关掉了",
     "newsOpen": "查看新功能",
     "newsHistory": "所有版本",
     "trackInstalls": "监视安装（系统快照）",
@@ -1799,24 +1799,23 @@
     "traceItems": "文件夹和快捷方式：{{folders}}，注册表：{{keys}}",
     "forgetTrace": "忘记",
     "managerPlanned": "桌面版支持即将推出",
-    "devModeOnly": "开发者包管理器只在开发者模式下使用——届时它们的软件包会出现在搜索和已安装应用中。",
+    "devModeOnly": "开发者包管理器只在开发者模式下使用——届时它们的软件包会出现在搜索和已安装应用中",
     "switchToDeveloper": "切换到开发者模式",
-    "managerPlannedError": "桌面应用对 {{name}} 的支持尚未完成。",
     "autostart": "随 Windows 启动 HubGet",
-    "autostartHint": "登录后，HubGet 会隐藏在时钟旁的通知区域中启动，并提示可用更新。",
-    "autostartFailed": "无法更改随 Windows 启动的设置。",
+    "autostartHint": "登录后，HubGet 会隐藏在时钟旁的通知区域中启动，并提示可用更新",
+    "autostartFailed": "无法更改随 Windows 启动的设置",
     "backup": "备份和迁移应用",
     "exportHubGet": "导出应用配置",
     "exportHubGetHint": "所有受管理的应用（{{count}} 个）及其设置——忽略和自动更新以及安装选项。JSON 用于导入 HubGet，HTML 是易读的网页（也可以导入）。",
     "exportWinget": "导出为 WinGet 格式",
-    "exportWingetHint": "用于 winget import 命令的 JSON 文件（来自 WinGet 和 Microsoft Store 的 {{count}} 个应用）。",
+    "exportWingetHint": "用于 winget import 命令的 JSON 文件（来自 WinGet 和 Microsoft Store 的 {{count}} 个应用）",
     "exportButton": "导出…",
     "importApps": "导入并安装",
     "importAppsHint": "配置（.json、.html）、合集（.ubundle）或 WinGet 导出文件——HubGet 会显示摘要，并一键安装缺少的应用。已安装的应用会被跳过。",
     "importButton": "选择文件…",
     "globalShortcut": "键盘快捷键 Win+Shift+H",
-    "globalShortcutHint": "在任何地方打开 HubGet 并将光标置于搜索框——即使它隐藏在通知区域中。",
-    "globalShortcutTaken": "无法启用 Win+Shift+H——可能已被其他程序占用。",
+    "globalShortcutHint": "在任何地方打开 HubGet 并将光标置于搜索框——即使它隐藏在通知区域中",
+    "globalShortcutTaken": "无法启用 Win+Shift+H——可能已被其他程序占用",
     "cliCommand": "终端中的 hubget 命令",
     "cliCommandHint": "在命令提示符或 PowerShell 中输入如 hubget install vlc、hubget update 或 hubget help。HubGet 会执行命令并在应用中显示进度。",
     "cliCommandFailed": "无法启用 hubget 命令：{{error}}",
@@ -1825,7 +1824,7 @@
   },
   "files": {
     "saved": "已保存：{{path}}",
-    "saveFailed": "无法保存文件。"
+    "saveFailed": "无法保存文件"
   },
   "appUpdate": {
     "title": "HubGet 有新版本可用",
@@ -1838,7 +1837,7 @@
     "installing": "正在安装——HubGet 即将重启…",
     "failed": "无法安装更新，请稍后重试。",
     "version": "HubGet {{version}}",
-    "versionHint": "新版本从 GitHub Releases 下载，安装前会验证其签名。",
+    "versionHint": "新版本从 GitHub Releases 下载，安装前会验证其签名",
     "auto": "启动时检查更新",
     "autoHint": "有新版本发布时，HubGet 会提示你。跳过的版本不会再次提示。"
   },
@@ -1855,24 +1854,24 @@
     "removeChosen_other": "删除 {{count}} 个项目（{{size}}）",
     "groupFiles": "文件和文件夹",
     "groupRegistry": "Windows 注册表",
-    "registryBackup": "注册表项在删除前会保存到备份（.reg 文件）中——双击即可恢复。",
+    "registryBackup": "注册表项在删除前会保存到备份（.reg 文件）中——双击即可恢复",
     "startupValue": "登录时启动",
-    "tracedNote_one": "{{count}} 个项目来自安装记录——由此应用的安装程序创建。",
-    "tracedNote_other": "{{count}} 个项目来自安装记录——由此应用的安装程序创建。",
+    "tracedNote_one": "{{count}} 个项目来自安装记录——由此应用的安装程序创建",
+    "tracedNote_other": "{{count}} 个项目来自安装记录——由此应用的安装程序创建",
     "adminItem": "需要管理员权限",
-    "adminNote": "HubGet 会以管理员身份删除带盾牌标记的项目——Windows 只会为全部项目询问一次。",
+    "adminNote": "HubGet 会以管理员身份删除带盾牌标记的项目——Windows 只会为全部项目询问一次",
     "removedItems_one": "已删除 {{count}} 个残留（{{size}}）",
     "removedItems_other": "已删除 {{count}} 个残留（{{size}}）",
-    "needsAdmin_one": "{{count}} 个项目只能以管理员权限删除。",
-    "needsAdmin_other": "{{count}} 个项目只能以管理员权限删除。",
+    "needsAdmin_one": "{{count}} 个项目只能以管理员权限删除",
+    "needsAdmin_other": "{{count}} 个项目只能以管理员权限删除",
     "backupSaved": "注册表备份：{{folder}}",
     "autoRemoved_one": "高级卸载：已自动删除 {{count}} 个残留文件或注册表项。",
     "autoRemoved_other": "高级卸载：已自动删除 {{count}} 个残留文件和注册表项。",
     "autoLeft_one": "有 {{count}} 个项目无法删除。",
     "autoLeft_other": "有 {{count}} 个项目无法删除。",
-    "partlyFailed_one": "有 {{count}} 个项目无法删除——可能正在被其他程序使用。",
-    "partlyFailed_other": "有 {{count}} 个项目无法删除——可能正在被其他程序使用。",
-    "failed": "无法删除残留。"
+    "partlyFailed_one": "有 {{count}} 个项目无法删除——可能正在被其他程序使用",
+    "partlyFailed_other": "有 {{count}} 个项目无法删除——可能正在被其他程序使用",
+    "failed": "无法删除残留"
   },
   "selection": {
     "select": "选择 {{name}}",
@@ -2052,7 +2051,7 @@
   },
   "common": {
     "loading": "正在加载…",
-    "error": "出了点问题。",
+    "error": "出了点问题",
     "retry": "重试",
     "close": "关闭",
     "back": "返回",
@@ -2062,7 +2061,7 @@
   },
   "accent": {
     "label": "强调色",
-    "hint": "整个应用中的按钮、徽章、活动选项卡和其他突出显示的元素。",
+    "hint": "整个应用中的徽标、按钮、徽章、活动选项卡和其他突出显示的元素",
     "default": "HubGet（默认）",
     "purple": "紫色",
     "blue": "蓝色",
@@ -2100,22 +2099,22 @@
     "name": "姓名",
     "optional": "选填",
     "email": "电子邮件",
-    "emailInvalid": "请输入有效的电子邮件地址，否则我们无法回复你。",
+    "emailInvalid": "请输入有效的电子邮件地址，否则我们无法回复你",
     "message": "留言",
     "messagePlaceholder": "有什么可以帮你的？",
-    "messageShort": "请至少写几个字。",
+    "messageShort": "请至少写几个字",
     "images": "屏幕截图",
     "imagesChoose": "粘贴截图（Ctrl+V）、拖到此处或选择文件",
     "imagesHint": "最多 3 张图片。图片会被缩小并去除元数据，以链接形式随邮件发送。",
-    "imagesLogin": "登录后即可附上问题截图。",
+    "imagesLogin": "登录后即可附上问题截图",
     "attach": "附上技术信息",
-    "attachHint": "有助于我们更快找到错误原因。",
+    "attachHint": "有助于我们更快找到错误原因",
     "diagLanguage": "语言",
     "send": "发送",
     "sending": "正在发送…",
     "privacy": "留言由 Web3Forms 服务投递。你的电子邮件地址仅用于回复。",
     "sentTitle": "留言已发送",
-    "sentText": "谢谢！回复将发送到 {{email}}。",
+    "sentText": "回复将发送到 {{email}}",
     "another": "再写一条留言",
     "errorOffline": "留言发送失败。请检查网络连接。",
     "errorRateLimit": "暂时无法再发送留言，请稍后再试。",
@@ -2127,27 +2126,27 @@
   "notifPrefs": {
     "main": "通知",
     "enabled": "启用 HubGet 通知",
-    "enabledHint": "弹出通知的总开关——包括 Windows 中的通知（HubGet 在后台或通知区域时）和应用窗口内的通知。",
+    "enabledHint": "弹出通知的总开关——包括 Windows 中的通知（HubGet 在后台或通知区域时）和应用窗口内的通知",
     "batchSummary": "一批操作完成后显示汇总通知",
-    "batchSummaryHint": "安装或更新多个应用时，最后只显示一条汇总，而不是每个应用一条（错误会立即报告）。",
+    "batchSummaryHint": "安装或更新多个应用时，最后只显示一条汇总，而不是每个应用一条（错误会立即报告）",
     "types": "通知类型",
     "updatesAvailable": "有可用更新时显示通知",
-    "updatesAvailableHint": "在后台自动检查后，出现新更新时。",
+    "updatesAvailableHint": "在后台自动检查后，出现新更新时",
     "ignoreSources": "不通知以下包管理器的更新",
-    "ignoreSourcesHint": "被划掉的包管理器的更新不会出现在通知中（仍保留在更新列表里）。",
+    "ignoreSourcesHint": "被划掉的包管理器的更新不会出现在通知中（仍保留在更新列表里）",
     "progress": "操作进行时显示静默通知",
-    "progressHint": "开始安装、更新或卸载时显示一条无声的 Windows 通知。",
+    "progressHint": "开始安装、更新或卸载时显示一条无声的 Windows 通知",
     "failure": "操作失败时显示通知",
-    "failureHint": "推荐——错误也会记录到历史中（铃铛）。",
+    "failureHint": "推荐——错误也会记录到历史中（铃铛）",
     "success": "操作成功时显示通知",
-    "successHint": "已安装、已更新、已卸载。",
-    "historyNote": "通知类型也会控制通知历史（顶部栏中的铃铛）；即使关闭总开关，历史也会继续记录。",
+    "successHint": "已安装、已更新、已卸载",
+    "historyNote": "通知类型也会控制通知历史（顶部栏中的铃铛）；即使关闭总开关，历史也会继续记录",
     "test": "测试通知",
-    "testHint": "发送一条 Windows 通知，以确认通知能正常显示（Windows 设置 → 通知）。",
+    "testHint": "发送一条 Windows 通知，以确认通知能正常显示（Windows 设置 → 通知）",
     "testButton": "发送",
-    "testMessage": "HubGet 通知工作正常。",
+    "testMessage": "HubGet 通知工作正常",
     "weeklySummary": "每周摘要",
-    "weeklySummaryHint": "每周一次：HubGet 安装了多少更新、还有多少在等待，以及有多少应用你很久没打开了。"
+    "weeklySummaryHint": "每周一次：HubGet 安装了多少更新、还有多少在等待，以及有多少应用你很久没打开了"
   },
   "autoUpdates": {
     "found_one": "有 {{count}} 个可用更新：{{names}}",
@@ -2199,8 +2198,8 @@
     "mode_all": "全部",
     "mode_selected": "仅选定的",
     "selectedTitle": "选定的应用",
-    "selectedHint": "你也可以在已安装应用的页面上添加（自动更新）。",
-    "selectedEmpty": "暂无。",
+    "selectedHint": "你也可以在已安装应用的页面上添加（自动更新）",
+    "selectedEmpty": "暂无",
     "remove": "移除",
     "addUpdatable": "有更新的：",
     "installWhen": "安装时间",
@@ -2208,14 +2207,14 @@
     "install_daily": "每天",
     "install_days": "在选定日期",
     "skipOnBattery": "使用电池时不安装",
-    "skipOnBatteryHint": "笔记本电脑未接电源——安装会等到接上充电器。",
+    "skipOnBatteryHint": "笔记本电脑未接电源——安装会等到接上充电器",
     "skipOnSaver": "节电模式开启时不安装",
-    "skipOnSaverHint": "当 Windows 中开启了节电模式时（即使接通电源）。",
+    "skipOnSaverHint": "当 Windows 中开启了节电模式时（即使接通电源）",
     "skipOnMetered": "按流量计费的连接下不安装",
     "skipOnMeteredHint": "移动数据、热点，或在 Windows 中设为按流量计费的连接。HubGet 会提示推迟的更新，并在 15 分钟后重试安装。",
     "missedTitle": "错过的计划",
     "missed": "如果错过了计划时间",
-    "missedHint": "当时 HubGet 未运行，或电脑处于睡眠状态。",
+    "missedHint": "当时 HubGet 未运行，或电脑处于睡眠状态",
     "missed_delay": "延迟补做",
     "missed_startup": "启动后立即进行",
     "missed_skip": "等待下一次",
@@ -2238,8 +2237,8 @@
     "stuckAfter_other": "尝试 {{count}} 次后停止",
     "listTitle": "更新列表",
     "preselect": "默认选中所有更新",
-    "preselectHint": "打开“更新”时全部勾选——在底部栏一键更新。",
-    "optionsNote": "应用已保存的安装选项（管理员身份、参数、文件夹…）同样适用于其更新——可在“安装选项”中设置。",
+    "preselectHint": "打开“更新”时全部勾选——在底部栏一键更新",
+    "optionsNote": "应用已保存的安装选项（管理员身份、参数、文件夹…）同样适用于其更新——可在“安装选项”中设置",
     "trayNote": "自动更新失败时会记录到通知历史（铃铛）中，HubGet 下次会重试——失败三次后交由你处理。正在运行的应用会等你关闭后再更新。",
     "allApps": "自动更新（设置 → 软件包更新）",
     "thisApp": "自动更新",
@@ -2249,9 +2248,9 @@
     "pendingText": "这些更新需要管理员权限，因此自动更新没有在后台运行它们。只需一个 Windows 对话框即可全部确认。",
     "pendingAction": "以管理员身份更新",
     "skipWhileBusy": "游戏或演示时不安装",
-    "skipWhileBusyHint": "全屏游戏、视频或演示模式——安装会等到结束后再进行。",
+    "skipWhileBusyHint": "全屏游戏、视频或演示模式——安装会等到结束后再进行",
     "onlyWhenIdle": "仅在电脑空闲时安装",
-    "onlyWhenIdleHint": "至少 {{minutes}} 分钟没有键盘和鼠标操作——更新不会拖慢你，也不会关闭你正在使用的应用。",
+    "onlyWhenIdleHint": "至少 {{minutes}} 分钟没有键盘和鼠标操作——更新不会拖慢你，也不会关闭你正在使用的应用",
     "restorePoint": "全部更新前创建还原点",
     "restorePointHint": "使用“全部更新”（至少 2 个应用）时——如果出现问题，可以将 Windows 恢复到更新前的状态。需要管理员批准并开启系统保护；Windows 每 24 小时最多创建一个还原点。后台自动更新不会创建。",
     "restorePointCreating": "正在创建系统还原点…",
@@ -2271,8 +2270,8 @@
     "pendingNames": "需要管理员权限：{{names}}"
   },
   "security": {
-    "warningTitle": "警告！",
-    "warning": "以下设置可能带来安全风险，因此默认处于关闭状态。只有在你完全了解它们的作用以及可能带来的后果和危险时，才可以开启。",
+    "warningTitle": "只开启你了解的选项",
+    "warning": "这些设置可能降低电脑的安全性，因此默认处于关闭状态。开启前请先阅读说明。",
     "elevationTitle": "更改操作请求管理员权限的方式",
     "elevateAlways": "每次操作都请求管理员权限",
     "elevateAlwaysHint": "通过 WinGet 和 Chocolatey 进行的每次安装、更新和卸载都会以管理员权限运行（UAC 提示）。Scoop 始终不使用管理员权限。",
@@ -2282,7 +2281,7 @@
     "elevationProhibitedHint": "此选项会导致问题。任何无法自行提权的操作都会失败。",
     "broker": "将软件包操作委托给 Devolutions Agent 代理",
     "brokerHint": "在使用权限管理（Devolutions PEDM）的公司中，代理会代替 HubGet 执行操作。HubGet 尚不支持委托——因此开关处于关闭状态；下方的检查显示代理的状态。",
-    "brokerWeb": "仅在桌面应用中可用。",
+    "brokerWeb": "仅在桌面应用中可用",
     "brokerAgent": "Devolutions Agent",
     "brokerRunning": "正在运行",
     "brokerStopped": "已停止",
@@ -2293,25 +2292,26 @@
     "allowCustomArgs": "允许自定义命令行参数",
     "allowCustomArgsHint": "安装选项将接受自定义安装程序参数。否则后端会忽略它们（来自 HubGet 选项的参数——PATH、不重启——仍然有效）。",
     "allowPrePost": "允许运行自定义的安装前和安装后命令",
-    "allowPrePostHint": "安装选项将接受在安装前后运行的命令（cmd）——以你的权限运行。",
+    "allowPrePostHint": "安装选项将接受在安装前后运行的命令（cmd）——以你的权限运行",
     "managersTitle": "包管理器限制",
     "allowPaths": "允许更改包管理器可执行文件的路径",
-    "allowPathsHint": "HubGet 将使用指定的 winget.exe、choco.exe 或 scoop.ps1，而不是在系统中找到的那个。",
-    "pathHint": "留空 = 默认位置。",
+    "allowPathsHint": "HubGet 将使用指定的 winget.exe、choco.exe 或 scoop.ps1，而不是在系统中找到的那个",
+    "pathHint": "留空 = 默认位置",
     "importTitle": "软件包导入限制",
     "importCustomArgs": "从合集导入软件包时，允许导入自定义命令行参数",
-    "importCustomArgsHint": "否则合集文件（.ubundle）中的自定义参数会被丢弃。",
+    "importCustomArgsHint": "否则合集文件（.ubundle）中的自定义参数会被丢弃",
     "importPrePost": "从合集导入软件包时，允许导入自定义的安装前和安装后命令",
-    "importPrePostHint": "否则合集文件中的命令会被丢弃——来自他人的合集无法运行任何东西。",
+    "importPrePostHint": "否则合集文件中的命令会被丢弃——来自他人的合集无法运行任何东西",
     "badge": "安全修复",
     "note": "安全修复 · {{text}}",
     "noteShort": "修复了安全问题",
     "panelTitle_other": "{{count}} 个更新修复了安全问题：",
     "updateThese_other": "立即更新",
     "noWait": "安全更新无需等待",
-    "noWaitHint": "版本说明中标明修复安全问题（CVE、“security fix”）的更新会立即提供并安装，无需等待最短发布时间。",
+    "noWaitHint": "版本说明中标明修复安全问题（CVE、“security fix”）的更新会立即提供并安装，无需等待最短发布时间",
     "osv": "已知漏洞（OSV.dev）",
-    "osvHint": "对开发者模式的包（npm、Bun、pip、Cargo、.NET Tool），在开放漏洞数据库 OSV.dev 中检查已安装的版本。只发送包名和版本。"
+    "osvHint": "对开发者模式的包（npm、Bun、pip、Cargo、.NET Tool），在开放漏洞数据库 OSV.dev 中检查已安装的版本。只发送包名和版本。",
+    "brokerInspect": "检查代理状态"
   },
   "fallbackOffer": {
     "title": "无法安装 {{name}}",
@@ -2346,7 +2346,7 @@
     "retry": "重试",
     "notFound": "找不到该应用正在运行的进程——请手动关闭它（包括通知区域图标）后重试。",
     "stubborn": "应用没有关闭（可能在等待保存工作）。请保存工作并关闭它，或强制关闭——未保存的更改将会丢失。",
-    "hint": "会先以正常方式关闭应用——如果有未保存的数据，它会提示保存。",
+    "hint": "会先以正常方式关闭应用——如果有未保存的数据，它会提示保存",
     "beforeTitle": "{{name}} 正在运行",
     "beforeText": "{{name}} 运行期间{{kind}}会失败——安装程序无法覆盖它的文件。请先关闭它，并保存未保存的工作。",
     "closeAndContinue": "关闭应用并继续",
@@ -2377,52 +2377,51 @@
     "menu": "回退到 {{version}} 版本",
     "title": "将 {{name}} 回退到 {{version}} 版本？",
     "text": "HubGet 会卸载已安装的 {{current}} 版本，并安装上次更新前的 {{version}} 版本。卸载通常会保留应用的设置和数据。",
-    "skipNote": "自动更新将跳过 {{current}} 版本，只提供更新的版本。",
+    "skipNote": "自动更新将跳过 {{current}} 版本，只提供更新的版本",
     "confirm": "回退到 {{version}}",
     "hint": "更新到 {{current}} 后应用出现问题？将其回退到更新前的版本。",
-    "unavailable": "包管理器已不再提供 {{version}} 版本——无法回退。",
+    "unavailable": "包管理器已不再提供 {{version}} 版本——无法回退",
     "settingsNote": "应用在更新前的设置也会从备份中恢复。当前设置将移至回收站。",
-    "settingsRestored": "已从 {{version}} 版本的备份恢复 {{name}} 的设置。"
+    "settingsRestored": "已从 {{version}} 版本的备份恢复 {{name}} 的设置"
   },
   "watch": {
     "start": "有新版本时通知我",
     "startWeb": "HubGet 可以安装时通知我",
     "stop": "停止通知",
     "title": "关注的应用",
-    "subtitle": "有新版本发布，或开发者网站上的应用可以通过 HubGet 安装时，HubGet 会通知你。",
-    "newVersion": "{{version}} 版本已发布。",
-    "nowInstallable": "{{name}} 现在可以通过 HubGet 一键安装，并可自动更新。"
+    "subtitle": "有新版本发布，或开发者网站上的应用可以通过 HubGet 安装时，HubGet 会通知你",
+    "newVersion": "{{version}} 版本已发布",
+    "nowInstallable": "{{name}} 现在可以通过 HubGet 一键安装，并可自动更新"
   },
   "unused": {
     "lastUsed": "上次打开：{{when}}",
     "never": "安装后从未打开",
     "intro": "超过 {{days}} 天未打开（根据 Windows 记录）。",
     "selectAll": "全选",
-    "none": "过去 {{days}} 天内你使用过所有应用——这里没有未使用的应用。",
-    "totalSize": "共占用 {{size}}。"
+    "none": "过去 {{days}} 天内你使用过所有应用——这里没有未使用的应用",
+    "totalSize": "共占用 {{size}}"
   },
   "devices": {
-    "title": "我的电脑",
     "intro": "登录你账户的电脑。可以把其他电脑上有、而这台电脑缺少的应用安装到这里。",
-    "signIn": "登录后，HubGet 会显示你的所有电脑及其应用。",
-    "syncOff": "请开启“我的电脑”同步（设置 → 备份与目录 → 同步）。",
-    "onlyThis": "目前只有这台电脑——在其他电脑上登录 HubGet 后，它们会显示在这里。",
+    "signIn": "登录后，HubGet 会显示你的所有电脑及其应用",
+    "syncOff": "请开启“我的电脑”同步（设置 → 备份与目录 → 同步）",
+    "onlyThis": "目前只有这台电脑——在其他电脑上登录 HubGet 后，它们会显示在这里",
     "this": "此电脑",
     "seen": "上次在线：{{when}}",
     "apps_other": "{{count}} 个应用",
     "updates_other": "{{count}} 个更新",
     "installHere": "安装到这里（{{count}}）",
-    "autoInstall": "{{name}}：正在自动安装——它已添加到 {{device}}。",
+    "autoInstall": "{{name}}：正在自动安装——它已添加到 {{device}}",
     "autoInstallSetting": "自动安装其他电脑上的应用",
     "autoInstallHint": "你在账户中另一台电脑上安装的应用，HubGet 也会在后台安装到这里。仅限开启后的新安装——不包括你在此处卸载的应用。",
     "updateThere": "在那里更新",
-    "updateThereHint": "{{device}} 上运行 HubGet 后会立即更新所有应用。",
+    "updateThereHint": "{{device}} 上运行 HubGet 后会立即更新所有应用",
     "updateRequested": "已发送——那台电脑运行 HubGet 后执行",
-    "remoteUpdate_other": "{{device}} 请求了更新——正在更新 {{count}} 个应用。",
-    "remoteUpdateNone": "{{device}} 请求了更新——这里的一切都已是最新。",
+    "remoteUpdate_other": "{{device}} 请求了更新——正在更新 {{count}} 个应用",
+    "remoteUpdateNone": "{{device}} 请求了更新——这里的一切都已是最新",
     "remoteInstall_other": "{{device}} 发送了 {{count}} 个应用待安装：{{names}}。请在 HubGet 窗口中确认安装。",
-    "remoteInstallPresent": "{{name}}：{{device}} 发送了安装请求，但这里已经安装。",
-    "remoteInstallUnavailable": "{{name}}：{{device}} 发送了安装请求，但这里没有已启用的来源可以安装它。",
+    "remoteInstallPresent": "{{name}}：{{device}} 发送了安装请求，但这里已经安装",
+    "remoteInstallUnavailable": "{{name}}：{{device}} 发送了安装请求，但这里没有已启用的来源可以安装它",
     "acceptSetting": "提供从其他电脑发送的应用",
     "acceptHint": "当您在账户中的其他电脑上选择“安装到其他电脑”时，HubGet 会在此处提供该应用，确认后才会安装。"
   },
@@ -2439,7 +2438,7 @@
     "text": "同一应用来自两个来源——占用双倍空间且分别更新。如果不需要其中一个安装，请打开并卸载它。"
   },
   "weekly": {
-    "message": "本周：{{parts}}。",
+    "message": "本周：{{parts}}",
     "updated_other": "已安装 {{count}} 个更新",
     "installed_other": "{{count}} 个新应用",
     "waiting_other": "{{count}} 个更新待安装",
@@ -2448,7 +2447,7 @@
   },
   "overview": {
     "title": "电脑概览",
-    "desktopOnly": "电脑概览仅在 Windows 版 HubGet 应用中提供。",
+    "desktopOnly": "电脑概览仅在 Windows 版 HubGet 应用中提供",
     "apps": "已安装的应用",
     "managed": "其中 {{count}} 个由 HubGet 管理",
     "size": "磁盘占用",
@@ -2463,10 +2462,10 @@
     "openStartup": "打开启动应用",
     "caches": "包管理器缓存",
     "cachesHint": "包管理器留在磁盘上的已下载安装程序和旧版本。可以放心删除——需要时会重新下载。",
-    "cachesEmpty": "缓存为空。",
-    "cachesBusy": "清理将等待队列中的操作完成。",
+    "cachesEmpty": "缓存为空",
+    "cachesBusy": "清理将等待队列中的操作完成",
     "freeAll": "释放 {{size}}",
-    "freed": "已释放 {{size}}。",
+    "freed": "已释放 {{size}}",
     "clean": "清理",
     "cache_winget": "WinGet – 已下载的安装程序",
     "cache_chocolatey": "Chocolatey – 已下载的包",
@@ -2484,18 +2483,18 @@
     "sig_unknown": "未找到程序",
     "showUnsigned": "显示未签名的程序（{{count}}）",
     "openSource": "开源替代品",
-    "openSourceHint": "这些闭源应用有免费的开源替代品。"
+    "openSourceHint": "这些闭源应用有免费的开源替代品"
   },
   "cli": {
     "installQueued": "正在从终端安装：{{names}}",
     "alreadyInstalled": "已安装：{{names}}",
-    "notFound": "“{{names}}”无法唯一匹配一个应用——请在搜索结果中选择。",
+    "notFound": "“{{names}}”无法唯一匹配一个应用——请在搜索结果中选择",
     "updateAll_other": "正在从终端更新 {{count}} 个应用",
-    "noUpdates": "所有应用均为最新。",
+    "noUpdates": "所有应用均为最新",
     "updateQueued": "正在从终端更新：{{names}}",
     "upToDate": "已是最新：{{names}}",
-    "notInstalled": "“{{names}}”无法唯一匹配一个已安装的应用。",
-    "confirmOutside": "{{names}} 不在 HubGet 目录中，请在列表中确认安装。"
+    "notInstalled": "“{{names}}”无法唯一匹配一个已安装的应用",
+    "confirmOutside": "{{names}} 不在 HubGet 目录中，请在列表中确认安装"
   },
   "jumpList": {
     "updates": "可用更新",
@@ -2513,10 +2512,10 @@
     "setting": "更新前备份应用设置",
     "settingHint": "应用在 AppData 中的文件夹（不含缓存，最多 200 MB）。回退更新时，更新前的设置也会一并恢复。",
     "title": "应用设置备份",
-    "summary_other": "{{count}} 个应用在上次更新前的设置备份——{{size}}。",
-    "off": "更新前备份设置已关闭（设置 → 软件包更新）。",
+    "summary_other": "{{count}} 个应用在上次更新前的设置备份——{{size}}",
+    "off": "更新前备份设置已关闭（设置 → 软件包更新）",
     "clear": "删除备份",
-    "cleared": "设置备份已删除。"
+    "cleared": "设置备份已删除"
   },
   "vulnerable": {
     "title_other": "{{count}} 个包存在已知漏洞",
@@ -2546,7 +2545,7 @@
     },
     "appBlocked": "{{name}}：你的组织未批准此应用",
     "sourceBlocked": "{{name}}：你的组织已禁用 {{source}}",
-    "signInBlocked": "你的组织已关闭登录。"
+    "signInBlocked": "你的组织已关闭登录"
   },
   "reliability": {
     "setting": "社区版本可靠性",
@@ -2556,13 +2555,13 @@
   },
   "transfer": {
     "title": "将应用设置迁移到新电脑",
-    "hint": "将所选应用在 AppData 中的设置保存到一个用你的密码加密的文件中，在新电脑上恢复即可。",
+    "hint": "将所选应用在 AppData 中的设置保存到一个用你的密码加密的文件中，在新电脑上恢复即可",
     "export": "保存…",
     "import": "恢复…",
     "exportTitle": "保存应用设置",
     "exportText": "选择要迁移设置的应用。缓存和日志不会保存。",
     "scanning": "正在查找应用设置…",
-    "nothing": "已安装的应用在 AppData 中都没有可迁移的设置。",
+    "nothing": "已安装的应用在 AppData 中都没有可迁移的设置",
     "warning": "设置中通常包含登录信息和密码，因此文件由密码保护。没有密码任何人都无法打开，包括 HubGet；密码不会被保存。",
     "password": "密码",
     "passwordAgain": "再次输入密码",
@@ -2576,15 +2575,15 @@
     "importText": "选择一个 .hubget-settings 文件并输入保存时使用的密码。文件中的设置会替换当前设置（当前设置将移到回收站）。恢复前请关闭相关应用。",
     "chooseFile": "选择文件并恢复",
     "restored_other": "已恢复 {{count}} 个应用的设置：{{names}}",
-    "restoredNothing": "文件中没有可恢复的设置。"
+    "restoredNothing": "文件中没有可恢复的设置"
   },
   "openWith": {
     "title": "用什么打开 .{{ext}} 文件？",
     "titleEmpty": "用什么打开这个文件？",
-    "subtitle": "目录中可打开此扩展名文件的应用——已安装的排在前面。",
+    "subtitle": "目录中可打开此扩展名文件的应用——已安装的排在前面",
     "file": "文件 {{file}}",
     "placeholder": "文件扩展名，例如 .psd",
-    "hint": "输入文件扩展名，或将文件拖到 HubGet 窗口任意位置。",
+    "hint": "输入文件扩展名，或将文件拖到 HubGet 窗口任意位置",
     "none": "目录中没有应用声明可打开 .{{ext}} 文件。请尝试按文件类型搜索。",
     "installed_other": "已安装（{{count}}）",
     "available_other": "可下载（{{count}}）",
@@ -2607,21 +2606,21 @@
     "hint": "将 HubGet 与 Windows 版本、包管理器状态、主要设置、最近错误和日志汇总为一段文本——不含电脑名、用户名和电子邮件。不会发送任何内容；请将其附在问题报告中。",
     "save": "保存…",
     "copy": "复制",
-    "copied": "诊断信息已复制到剪贴板。"
+    "copied": "诊断信息已复制到剪贴板"
   },
   "windowsHealth": {
     "title": "Windows 状态",
     "supported": "{{version}}——安全更新截至 {{date}}",
     "supportedOpen": "{{version}}——仍在接收安全更新",
     "ending": "{{version}} 的安全更新仅到 {{date}} 为止",
-    "endingHint": "请安装更新的 Windows 版本（设置 → Windows 更新）以保持受保护。",
+    "endingHint": "请安装更新的 Windows 版本（设置 → Windows 更新）以保持受保护",
     "ended": "{{version}} 自 {{date}} 起不再接收安全更新",
-    "endedHint": "请在“设置 → Windows 更新”中升级到更新的 Windows 11 版本。",
-    "endedHint10": "如果没有扩展安全更新（ESU），请升级到 Windows 11——电脑支持的话可免费升级。",
+    "endedHint": "请在“设置 → Windows 更新”中升级到更新的 Windows 11 版本",
+    "endedHint10": "如果没有扩展安全更新（ESU），请升级到 Windows 11——电脑支持的话可免费升级",
     "reboot": "Windows 更新后等待重启",
-    "rebootHint": "重启后才能完成 Windows 更新；在此之前部分安装可能失败。",
+    "rebootHint": "重启后才能完成 Windows 更新；在此之前部分安装可能失败",
     "uptime_other": "电脑已连续运行 {{count}} 天未重启",
-    "uptimeHint": "Windows 快速启动在关机时不会真正重启电脑——请不时选择“重启”。",
+    "uptimeHint": "Windows 快速启动在关机时不会真正重启电脑——请不时选择“重启”",
     "disk": "{{drive}} 盘：可用 {{free}}，共 {{total}}",
     "diskHint": "空间不足——安装和更新可能失败。请清理下方的缓存并卸载不用的应用。",
     "protectionOn": "系统保护已开启——可以创建还原点",
@@ -2630,7 +2629,7 @@
   },
   "recentlyUpdated": {
     "title": "最近更新",
-    "subtitle_other": "HubGet 在过去 {{count}} 天内更新的应用。",
+    "subtitle_other": "HubGet 在过去 {{count}} 天内更新的应用",
     "showAll_other": "全部显示（{{count}}）",
     "automatic": "自动",
     "more": "更多"
@@ -2639,8 +2638,8 @@
     "title": "预装应用",
     "hint": "Windows 或电脑制造商在新帐户中安装的游戏、资讯、提示和合作伙伴应用。仅为你移除，可从 Microsoft Store 恢复。",
     "review": "查看",
-    "failed": "无法加载应用列表。",
-    "none": "这里没有已知的预装应用。",
+    "failed": "无法加载应用列表",
+    "none": "这里没有已知的预装应用",
     "found_other": "找到 {{count}} 个预装应用",
     "recommendedCount_other": "建议移除 {{count}} 个",
     "intro": "仅从你的 Windows 帐户中移除（无需管理员权限），随时可从 Microsoft Store 恢复。推荐移除的是大多数人不用的应用——已停用或推广类应用。Windows 组件以及被其他程序依赖的应用不在列表中。",
@@ -2662,7 +2661,7 @@
   },
   "compare": {
     "title": "比较应用",
-    "subtitle_other": "最多并排比较 {{count}} 个应用——评分、许可证、大小、ARM64 支持等目录信息。",
+    "subtitle_other": "最多并排比较 {{count}} 个应用——评分、许可证、大小、ARM64 支持等目录信息",
     "clear": "清空比较",
     "empty": "还没有要比较的应用。可在上方搜索添加、右键单击应用卡片（添加到比较），或勾选多个应用后选择“比较”。",
     "caption": "比较：{{names}}",
@@ -2695,14 +2694,14 @@
     "menuAdd": "添加到比较",
     "menuRemove": "从比较中移除",
     "added": "{{name}} – 已添加到比较（{{count}}/{{max}}）",
-    "full_other": "最多可比较 {{count}} 个应用。"
+    "full_other": "最多可比较 {{count}} 个应用"
   },
   "a11y": {
     "skipToContent": "跳到内容",
     "title": "辅助功能",
     "textSize": "文本大小",
-    "textSizeHint": "放大或缩小整个窗口中的文本和控件。",
-    "textSizeWindows": "跟随 Windows 文本大小（当前为 {{size}}）；窗口较大时界面会自动放大。",
+    "textSizeHint": "放大或缩小整个窗口中的文本和控件",
+    "textSizeWindows": "跟随 Windows 文本大小（当前为 {{size}}）；窗口较大时界面会自动放大",
     "textSizeSystem": "自动",
     "textSizeDefault": "默认",
     "motion": "动画",
@@ -2710,7 +2709,7 @@
     "motionSystem": "跟随 Windows",
     "motionReduce": "减少",
     "underlineLinks": "为链接添加下划线",
-    "underlineLinksHint": "即使不依靠颜色，也能将链接与其他文本区分开。",
+    "underlineLinksHint": "即使不依靠颜色，也能将链接与其他文本区分开",
     "keyboardHint": "HubGet 可完全使用键盘操作：Tab 和 Shift+Tab 在项目间切换，第一次按 Tab 会出现“跳到内容”，Ctrl+K 搜索，Enter 打开应用，菜单键（Shift+F10）打开其菜单。HubGet 自身支持 Windows 对比度主题和讲述人。"
   },
   "adopt": {
@@ -2732,8 +2731,8 @@
     "subtitle_other": "过去 {{count}} 天内加入 HubGet 目录的应用",
     "days_other": "{{count}} 天",
     "added": "加入时间：{{when}}",
-    "trackedSince": "目录自 {{date}} 起记录新增应用——暂无更长时间段的数据。",
-    "empty_other": "过去 {{count}} 天内目录中没有新增应用。",
+    "trackedSince": "目录自 {{date}} 起记录新增应用——暂无更长时间段的数据",
+    "empty_other": "过去 {{count}} 天内目录中没有新增应用",
     "count_other": "{{count}} 个应用"
   },
   "selfUpdating": {
@@ -2748,7 +2747,7 @@
     "changedTitle": "安装程序由其他发布者签名",
     "changedText": "{{version}} 版本由“{{to}}”签名，以前的安装程序由“{{from}}”签名，因此 HubGet 未安装。如果你信任此变更（公司更名或更换证书），请更新。",
     "missingTitle": "安装程序没有数字签名",
-    "missingText": "以前的安装程序由“{{from}}”签名，{{version}} 版本没有签名，因此 HubGet 未安装。",
+    "missingText": "以前的安装程序由“{{from}}”签名，{{version}} 版本没有签名，因此 HubGet 未安装",
     "trust": "信任并更新",
     "unverifiedTitle": "无法验证安装程序的签名",
     "unverifiedText": "HubGet 无法自行下载版本 {{version}}，因此未能核实它是否仍由“{{from}}”签名。通常稍后重试即可。如果您允许此更新，将由 WinGet 下载，HubGet 不会检查签名。",
@@ -2765,13 +2764,13 @@
   },
   "newPc": {
     "title": "新电脑",
-    "subtitle": "勾选需要的应用，HubGet 会一次性依次安装，无需在安装程序中点击。",
+    "subtitle": "勾选需要的应用，HubGet 会一次性依次安装，无需在安装程序中点击",
     "saveBundle": "保存为套装",
     "install_other": "安装所选（{{count}}）",
     "installed": "已安装",
     "details": "{{name}} 的详细信息",
     "more": "更多",
-    "hint": "可在目录中找到更多应用并加入套装；套装也可迁移到其他电脑。"
+    "hint": "可在目录中找到更多应用并加入套装；套装也可迁移到其他电脑"
   },
   "drivers": {
     "title": "Windows 更新中的驱动程序",
@@ -2779,12 +2778,12 @@
     "searching": "正在搜索…",
     "check": "检查驱动程序",
     "hint": "Windows 更新提供但尚未安装的驱动程序。由 Windows 更新（可选更新）安装，也可回滚。",
-    "none": "Windows 更新没有提供新的驱动程序。"
+    "none": "Windows 更新没有提供新的驱动程序"
   },
   "year": {
     "title": "你的 {{year}} HubGet 年度回顾",
-    "subtitle": "HubGet 今年在这台电脑上做了什么——仅来自本地历史记录，不会发送任何数据。",
-    "empty": "今年 HubGet 尚未安装或更新任何应用。",
+    "subtitle": "HubGet 今年在这台电脑上做了什么——仅来自本地历史记录，不会发送任何数据",
+    "empty": "今年 HubGet 尚未安装或更新任何应用",
     "installs": "已安装应用",
     "updates": "更新",
     "automatic_other": "其中 {{count}} 次自动",
@@ -2804,14 +2803,14 @@
     "title": "建议的应用",
     "subtitle": "大家希望 HubGet 收录的应用。为你也想要的投票——呼声最高的会加入目录。",
     "suggest": "建议应用",
-    "unavailable": "建议的应用暂不可用。",
-    "empty": "还没有人提出建议——来做第一个吧。",
+    "unavailable": "建议的应用暂不可用",
+    "empty": "还没有人提出建议——来做第一个吧",
     "vote": "为 {{name}} 投票",
     "unvote": "取消为 {{name}} 投票",
     "added": "已添加",
     "web": "网站",
     "failed": "失败：{{error}}",
-    "thanks": "谢谢！我们审核后，其他人就能看到 {{name}}。",
+    "thanks": "谢谢。我们审核后，其他人就能看到 {{name}}。",
     "suggestTitle": "建议应用",
     "suggestText": "告诉我们你希望 HubGet 收录哪个应用。建议经审核后公开；如果已有人建议，将计入你的投票。",
     "send": "提交建议",
@@ -2831,9 +2830,9 @@
     "edit": "编辑回复",
     "approved": "你是此应用的已验证开发者",
     "requested": "请求已发送——批准后即可回复评价。",
-    "githubOnly": "回复评价需要 GitHub 帐户——请使用 GitHub 登录。",
-    "pending": "你回复评价的请求正在等待批准。",
-    "youAreMaintainer": "你是此应用的开发者——打开评价即可回复。",
+    "githubOnly": "回复评价需要 GitHub 帐户——请使用 GitHub 登录",
+    "pending": "你回复评价的请求正在等待批准",
+    "youAreMaintainer": "你是此应用的开发者——打开评价即可回复",
     "claim": "我是此应用的开发者",
     "claimTitle": "回复 {{name}} 的评价",
     "claimText": "批准后即可在评价下回复。我们会核实你的 GitHub 帐户是否属于该应用的仓库——请填写仓库。",
@@ -2845,14 +2844,14 @@
     "title": "你的应用统计",
     "text": "你的应用通过 HubGet 安装的次数——来自自愿匿名报告。少于 3 次不显示。",
     "search": "在目录中查找应用…",
-    "unavailable": "统计暂不可用。",
+    "unavailable": "统计暂不可用",
     "few": "少于 3",
     "days_other": "{{count}} 天内",
     "requests": "大家希望 HubGet 收录的应用——建议的应用"
   },
   "previous": {
     "title": "以前安装过",
-    "subtitle": "你以前用过的应用——点云朵图标即可重新安装。",
+    "subtitle": "你以前用过的应用——点云朵图标即可重新安装",
     "here": "此电脑（{{n}}）",
     "devices": "其他电脑（{{n}}）",
     "hidden": "已隐藏（{{n}}）",
@@ -2863,33 +2862,33 @@
     "offloadedNoBackup": "{{when}}已卸载——设置留在应用文件夹中",
     "onDevices": "在 {{names}} 上",
     "hint": {
-      "here": "曾在此电脑上安装、现已不在的应用。",
-      "devices": "你的其他电脑（我的电脑）上有、而此电脑上没有的应用。",
-      "hidden": "已隐藏的应用——点眼睛按钮可放回列表。"
+      "here": "曾在此电脑上安装、现已不在的应用",
+      "devices": "你的其他电脑（我的电脑）上有、而此电脑上没有的应用",
+      "hidden": "已隐藏的应用——点眼睛按钮可放回列表"
     }
   },
   "offload": {
     "done": "已卸载 {{name}} 并保留设置。可在“以前安装过”中重新安装。",
-    "restored": "{{name}} 的设置已恢复，与卸载前相同。"
+    "restored": "{{name}} 的设置已恢复，与卸载前相同"
   },
   "majorUpdate": {
     "title": "重大更新",
     "label": "重大更新",
     "badge": "重大",
     "version": "新版本 {{version}}",
-    "noNotes": "新的主要版本 {{to}}（你当前为 {{from}}）——看看有什么新内容。",
+    "noNotes": "新的主要版本 {{to}}（你当前为 {{from}}）——看看有什么新内容",
     "manual": "主版本仅手动更新",
-    "manualHint": "新的主版本（如 OBS 32 → 33）常会改变操作和设置——不会自动安装，等待你在“可用更新”中点击。",
-    "skippedAuto": "{{name}} {{version}} 是新的主版本——不会自动安装，等待手动更新。"
+    "manualHint": "新的主版本（如 OBS 32 → 33）常会改变操作和设置——不会自动安装，等待你在“可用更新”中点击",
+    "skippedAuto": "{{name}} {{version}} 是新的主版本——不会自动安装，等待手动更新"
   },
   "ratePrompt": {
     "title": "你觉得 {{name}} 怎么样？",
     "never": "不再询问",
     "later": "以后再说",
     "setting": "邀请为新应用评分",
-    "settingHint": "安装几天后，主页会询问你对应用的看法——一键评分能帮助其他人。",
+    "settingHint": "安装几天后，主页会询问你对应用的看法——一键评分能帮助其他人",
     "text_other": "你已使用 {{count}} 天。你的评分能帮助其他人选择。",
-    "thanks": "感谢你的评分！",
+    "thanks": "感谢你的评分",
     "writeHint": "想为 {{name}} 写几句话吗？评论能更好地帮助其他人。"
   },
   "forYou": {
@@ -2914,7 +2913,7 @@
   },
   "downloadLimit": {
     "label": "限制下载速度",
-    "hint": "HubGet 下载的安装程序不会占满你的网络——适合慢速网络或视频通话时使用。",
+    "hint": "HubGet 下载的安装程序不会占满你的网络——适合慢速网络或视频通话时使用",
     "none": "不限制",
     "kbps": "{{n}} KB/s",
     "mbps": "{{n}} MB/s"
@@ -2935,17 +2934,17 @@
     "checking": "正在检查是什么阻止了操作…",
     "fix": "修复并重试",
     "defer": "下次登录时完成",
-    "deferHint": "下次登录时，占用文件的应用还未运行——更新会自动完成（HubGet 需要随 Windows 启动，否则在下次打开 HubGet 时完成）。",
+    "deferHint": "下次登录时，占用文件的应用还未运行——更新会自动完成（HubGet 需要随 Windows 启动，否则在下次打开 HubGet 时完成）",
     "running": "{{name}} 正在运行",
-    "runningHint": "重试前会先关闭它——先正常关闭，以便提示保存工作。",
+    "runningHint": "重试前会先关闭它——先正常关闭，以便提示保存工作",
     "holders": "应用的文件正被以下程序使用：{{names}}",
     "holdersHint": "安装程序无法覆盖它们。重试会关闭它们，并防止它们在安装期间重新启动。以管理员身份运行的程序或服务请手动关闭，或重启电脑。",
     "reboot": "Windows 正在等待重启",
-    "rebootHint": "重启后安装通常会成功——未完成的 Windows 更新可能会阻止安装程序。",
+    "rebootHint": "重启后安装通常会成功——未完成的 Windows 更新可能会阻止安装程序",
     "admin": "此操作需要管理员权限",
-    "adminHint": "重试会直接以管理员身份运行——请确认 UAC 提示。",
+    "adminHint": "重试会直接以管理员身份运行——请确认 UAC 提示",
     "network": "无法下载安装程序",
-    "networkHint": "请检查网络连接（或 VPN / 代理）后重试。",
+    "networkHint": "请检查网络连接（或 VPN / 代理）后重试",
     "disk": "磁盘空间不足",
     "diskLink": "在“电脑概览”中释放空间",
     "signature": "安装程序的签名不匹配",
@@ -2954,10 +2953,10 @@
     "manifestHint": "winget 目录中的链接、校验和或安装程序代码不匹配。向维护者报告会有帮助——",
     "manifestReport": "在 GitHub 上预填报告",
     "nothing": "没有发现明显问题",
-    "nothingHint": "请重试——可能只是暂时性故障。"
+    "nothingHint": "请重试——可能只是暂时性故障"
   },
   "failedRetry": {
-    "text_other": "{{count}} 个操作失败（{{names}}）。",
+    "text_other": "{{count}} 个操作失败（{{names}}）",
     "retry": "重试失败项"
   },
   "afterBatch": {
@@ -2984,33 +2983,33 @@
     }
   },
   "deferred": {
-    "running_other": "正在完成 {{count}} 个推迟的更新：{{names}}。"
+    "running_other": "正在完成 {{count}} 个推迟的更新：{{names}}"
   },
   "autoPause": {
     "label": "暂停自动更新",
     "hint": "几天内不自动安装任何内容——例如演示前或旅途中。检查和通知照常进行。",
-    "until": "已暂停至 {{until}}——之后自动更新会自行恢复。",
+    "until": "已暂停至 {{until}}——之后自动更新会自行恢复",
     "resume": "恢复",
     "days_other": "{{count}} 天",
-    "skipped": "自动更新已暂停至 {{until}}——不会安装任何内容。"
+    "skipped": "自动更新已暂停至 {{until}}——不会安装任何内容"
   },
   "prefetchUpdates": {
     "label": "提前下载更新",
-    "hint": "在后台下载待处理的 winget 更新安装程序（按流量计费的连接除外）——之后“全部更新”几乎只需安装。"
+    "hint": "在后台下载待处理的 winget 更新安装程序（按流量计费的连接除外）——之后“全部更新”几乎只需安装"
   },
   "updatesOverview": {
     "title_other": "更新 {{count}} 个应用",
     "dontShow": "下次不再显示",
     "start_other": "更新 {{count}} 个",
-    "size": "共需下载 {{size}}。",
-    "sizeAtLeast": "至少需下载 {{size}}（部分应用大小未知）。",
-    "sizeUnknown": "下载大小未知。",
+    "size": "共需下载 {{size}}",
+    "sizeAtLeast": "至少需下载 {{size}}（部分应用大小未知）",
+    "sizeUnknown": "下载大小未知",
     "setting": "“全部更新”前显示概览",
-    "settingHint": "批量更新前显示要更新的内容、版本变化和下载量——可以取消勾选单个应用。",
+    "settingHint": "批量更新前显示要更新的内容、版本变化和下载量——可以取消勾选单个应用",
     "checkingHosts": "正在检查安装程序的来源……"
   },
   "postCheck": {
-    "ok": "{{name}}：更新后检查正常。",
+    "ok": "{{name}}：更新后检查正常",
     "missing": "{{name}}：更新后主程序缺失（{{file}}）。应用可能无法启动——可在应用详情中回退到上一版本。",
     "invalid": "{{name}}：更新后主程序签名无效（{{file}}）。文件可能已损坏或被篡改——请考虑在应用详情中回退到上一版本。",
     "unsigned": "{{name}}：主程序原本有签名，更新后却没有签名（{{file}}）。请考虑在应用详情中回退到上一版本。"
@@ -3033,18 +3032,18 @@
     "custom": "自定义时间",
     "hint": "HubGet 必须在运行（隐藏在时钟旁即可）。在此之前电脑不会自动睡眠；如果电脑关机，将在下次启动 HubGet 时安装。",
     "submit": "计划",
-    "done": "{{name}} 将于 {{when}} 安装。",
-    "running_other": "计划安装开始：{{names}}。",
+    "done": "{{name}} 将于 {{when}} 安装",
+    "running_other": "计划安装开始：{{names}}",
     "banner": "计划安装",
     "cancel": "取消 {{name}} 的计划安装"
   },
   "trial": {
     "menu": "试用一周",
-    "menuHint": "安装应用；如果一周内一次都没有打开，HubGet 会提议卸载。",
-    "kept": "{{name}}：试用周已结束——你在使用该应用，将保留。",
+    "menuHint": "安装应用；如果一周内一次都没有打开，HubGet 会提议卸载",
+    "kept": "{{name}}：试用周已结束——你在使用该应用，将保留",
     "notify_other": "试用周已结束：你从未打开过 {{names}}。保留还是卸载？（主页）",
     "title": "你试用过 {{name}} 吗？",
-    "text_other": "安装后的 {{count}} 天里你一次都没有打开该应用。",
+    "text_other": "安装后的 {{count}} 天里你一次都没有打开该应用",
     "keep": "保留",
     "uninstall": "卸载"
   },
@@ -3068,30 +3067,30 @@
     "timersOff": "电源选项中的唤醒定时器已关闭——电脑不会自行唤醒。请启用它（睡眠 → 允许使用唤醒定时器）。",
     "time": "唤醒时间",
     "sleepAfter": "之后让电脑重新睡眠",
-    "sleepAfterHint": "仅在无人使用电脑时——带可取消的倒计时。",
-    "failed": "无法设置从睡眠中更新的任务（{{error}}）。",
-    "started": "电脑已唤醒以进行更新——HubGet 正在查找并安装更新。"
+    "sleepAfterHint": "仅在无人使用电脑时——带可取消的倒计时",
+    "failed": "无法设置从睡眠中更新的任务（{{error}}）",
+    "started": "电脑已唤醒以进行更新——HubGet 正在查找并安装更新"
   },
   "phone": {
     "title": "手机通知",
     "enabled": "向手机发送通知（ntfy）",
     "hint": "通过 ntfy——开源、免费、无需账户。在 ntfy 应用（Android、iOS）中订阅下方主题。消息包含应用名称；只有知道主题名称的人才能读取。",
     "topic": "主题",
-    "topicHint": "随机名称相当于密码——请勿分享。",
+    "topicHint": "随机名称相当于密码——请勿分享",
     "newTopic": "新的随机主题",
     "server": "ntfy 服务器",
-    "serverHint": "默认为 ntfy.sh，也可使用自己的服务器（https）。",
+    "serverHint": "默认为 ntfy.sh，也可使用自己的服务器（https）",
     "failures": "失败的操作",
     "finished": "完成的安装和更新",
-    "finishedHint": "批量操作只发一条摘要。",
+    "finishedHint": "批量操作只发一条摘要",
     "updates": "发现的更新",
     "subscribe": "在手机上订阅",
-    "invalid": "请输入 https 服务器和主题（至少 6 个字符：字母、数字、- 和 _）。",
+    "invalid": "请输入 https 服务器和主题（至少 6 个字符：字母、数字、- 和 _）",
     "open": "打开主题",
     "test": "发送测试",
-    "testMessage": "来自 HubGet 的测试通知——一切正常。",
-    "testSent": "测试通知已发送——应会到达手机。",
-    "testFailed": "无法发送通知——请检查服务器和网络连接。"
+    "testMessage": "来自 HubGet 的测试通知——一切正常",
+    "testSent": "测试通知已发送——应会到达手机",
+    "testFailed": "无法发送通知——请检查服务器和网络连接"
   },
   "bloat": {
     "title_other": "{{count}} 个不需要的程序",
@@ -3109,14 +3108,14 @@
     "hint": "Windows 更新提供的累积更新、安全更新、.NET 和 Defender 更新。安装需要管理员权限；何时重启由你决定。",
     "check": "检查",
     "searching": "正在查找…",
-    "none": "Windows 已是最新。",
+    "none": "Windows 已是最新",
     "install_other": "安装 {{count}} 个",
     "installing": "正在安装…",
     "size": "最多 {{size}}",
     "needsReboot": "需要重启",
     "open": "打开 Windows 更新",
     "reboot": "请重启电脑以完成。",
-    "error": "无法安装 Windows 更新（{{error}}）。",
+    "error": "无法安装 Windows 更新（{{error}}）",
     "done": "Windows 更新已安装。",
     "partial": "Windows 更新已安装，部分有错误——详情见 Windows 更新。",
     "failed": "无法安装 Windows 更新——详情见 Windows 更新。",
@@ -3135,29 +3134,29 @@
     "change": "更改 PIN",
     "disable": "关闭",
     "approved_other": "{{count}} 个应用无需 PIN",
-    "approvedHint": "已批准的应用无需 PIN 即可安装。",
+    "approvedHint": "已批准的应用无需 PIN 即可安装",
     "clearApproved": "取消批准",
     "setTitle": "家长锁 PIN",
     "setHint": "4 到 8 位数字。输入 PIN 后，HubGet 保持解锁 10 分钟。",
     "newPin": "新 PIN",
     "repeatPin": "再次输入 PIN",
     "save": "保存",
-    "invalid": "PIN 必须为 4 到 8 位数字。",
-    "mismatch": "两次输入的 PIN 不一致。",
+    "invalid": "PIN 必须为 4 到 8 位数字",
+    "mismatch": "两次输入的 PIN 不一致",
     "askTitle": "输入 PIN",
-    "ask_install": "安装 {{name}} 受家长锁保护。",
-    "ask_uninstall": "卸载 {{name}} 受家长锁保护。",
-    "ask_settings": "请用 PIN 确认更改家长锁。",
+    "ask_install": "安装 {{name}} 受家长锁保护",
+    "ask_uninstall": "卸载 {{name}} 受家长锁保护",
+    "ask_settings": "请用 PIN 确认更改家长锁",
     "pin": "PIN",
     "unlock": "解锁",
     "remember": "下次安装此应用无需 PIN",
-    "wrong": "PIN 错误。",
-    "wait": "尝试次数过多——请 30 秒后再试。",
-    "skipped": "{{name}}：家长锁——已跳过后台操作。"
+    "wrong": "PIN 错误",
+    "wait": "尝试次数过多——请 30 秒后再试",
+    "skipped": "{{name}}：家长锁——已跳过后台操作"
   },
   "publisher": {
     "subtitle_other": "目录中有 {{count}} 个应用",
-    "empty": "目录中没有来自“{{name}}”的应用。",
+    "empty": "目录中没有来自“{{name}}”的应用",
     "open": "{{name}} 的所有应用",
     "more": "{{name}} 的更多应用"
   },
@@ -3168,7 +3167,7 @@
     "after": "卸载超过以下时间未打开的应用",
     "months_other": "{{count}} 个月",
     "started_other": "HubGet 正在卸载 {{count}} 个不常用的应用：{{names}}。设置会保留，可在“以前安装过”中恢复。",
-    "noBackup": "{{name}}：无法备份设置（出错或过大），不会自动卸载。",
+    "noBackup": "{{name}}：无法备份设置（出错或过大），不会自动卸载",
     "preview_other": "下次检查将卸载 {{count}} 个应用：{{names}}。",
     "previewNone": "目前没有符合条件的应用。",
     "previewLoading": "正在确定哪些应用会被卸载…",
@@ -3192,15 +3191,15 @@
     "decimal": ".",
     "verified": "仅已验证的发布者",
     "clear": "清除筛选",
-    "empty": "目录中没有符合这些筛选条件的应用。",
-    "repoHidden": "直接来自包管理器的软件包不在目录中（没有类别和许可证），因此开启筛选时会隐藏。",
+    "empty": "目录中没有符合这些筛选条件的应用",
+    "repoHidden": "直接来自包管理器的软件包不在目录中（没有类别和许可证），因此开启筛选时会隐藏",
     "button": "筛选"
   },
   "editorsChoice": {
     "title": "编辑精选",
     "badge": "编辑精选",
-    "subtitle": "我们推荐的应用：可靠、无广告、维护良好。",
-    "empty": "暂时无法显示编辑精选：目录仍在加载或已被筛选。",
+    "subtitle": "我们推荐的应用：可靠、无广告、维护良好",
+    "empty": "暂时无法显示编辑精选：目录仍在加载或已被筛选",
     "count_other": "{{count}} 个应用"
   },
   "searchSuggest": {
@@ -3228,7 +3227,7 @@
     },
     "denied": "已对所有应用关闭",
     "settings": "Windows 设置",
-    "none": "还没有应用使用过。",
+    "none": "还没有应用使用过",
     "more": "显示更多（{{count}}）",
     "less": "收起",
     "now": "正在使用",
@@ -3236,19 +3235,19 @@
   },
   "myReviews": {
     "title": "我的评价",
-    "intro": "你的所有评分和评价都在这里。",
+    "intro": "你的所有评分和评价都在这里",
     "subtitle_other": "{{count}} 个评分 · {{reviews}}",
     "reviewsN_other": "{{count}} 条评价",
-    "signIn": "登录后即可查看你的所有评分和评价。",
-    "loadFailed": "无法加载你的评分。",
+    "signIn": "登录后即可查看你的所有评分和评价",
+    "loadFailed": "无法加载你的评分",
     "empty": "你还没有评分。可以在应用详情页中评分。",
     "hidden": "已隐藏 – 其他人看不到",
     "edit": "编辑",
     "addText": "撰写评价",
     "delete": "删除",
     "deleteOf": "删除你对 {{name}} 的评分",
-    "deleted": "评分已删除。",
-    "deleteFailed": "无法删除评分。",
+    "deleted": "评分已删除",
+    "deleteFailed": "无法删除评分",
     "confirmTitle": "删除评分？",
     "confirmText": "你对 {{name}} 的评分和评价将被删除，且无法恢复。",
     "confirmRating": "你对 {{name}} 的评分将被删除，且无法恢复。"
@@ -3258,16 +3257,16 @@
     "label": "以管理员权限更新，无需询问",
     "hint": "需要管理员权限的 winget 更新将由 HubGet 自行安装，也会在后台自动进行。开启和关闭时只需在 Windows 对话框中确认一次。",
     "note": "工作原理：HubGet 会将一个助手复制到 Program Files，并在任务计划程序中为它创建一个以 System 账户运行的任务。助手只接受 winget 更新（按 ID、来自官方源且不带自定义参数），并且只针对为所有用户安装在仅管理员可更改的文件夹中的应用。其他情况（安装、卸载、Chocolatey、仅为你安装或位于其他文件夹的应用）仍会询问。你账户下的其他程序最多只能借此启动已安装应用的更新。卸载 HubGet 前请先关闭此选项。",
-    "notAdmin": "你的 Windows 账户不是管理员，此选项不可用。",
-    "enabled": "需要管理员权限的 winget 更新现在将无需询问即可运行，包括正在等待确认的更新（在下次自动更新时）。",
-    "disabled": "管理员任务已删除。",
-    "declined": "你关闭了 Windows 对话框，未做任何更改。",
+    "notAdmin": "你的 Windows 账户不是管理员，此选项不可用",
+    "enabled": "需要管理员权限的 winget 更新现在将无需询问即可运行，包括正在等待确认的更新（在下次自动更新时）",
+    "disabled": "管理员任务已删除",
+    "declined": "你关闭了 Windows 对话框，未做任何更改",
     "failed": "失败：{{error}}",
-    "missing": "Program Files 中的助手缺失，需要管理员权限的更新将再次等待确认。",
+    "missing": "Program Files 中的助手缺失，需要管理员权限的更新将再次等待确认",
     "repair": "重新创建",
     "outdated": "助手来自 HubGet {{version}}。请刷新，以获得此版本的修复。",
     "refresh": "刷新",
-    "prohibitedInstalled": "已禁止提升权限，但无需询问即可更新的助手仍已安装——请将其关闭。",
+    "prohibitedInstalled": "已禁止提升权限，但无需询问即可更新的助手仍已安装——请将其关闭",
     "turnOff": "关闭",
     "pendingLink": "下次不再询问…"
   },

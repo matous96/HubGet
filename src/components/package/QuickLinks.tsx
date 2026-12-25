@@ -34,7 +34,7 @@ export function QuickLinks({ entry }: { entry: CatalogEntry }) {
 
   return (
     <nav aria-label={t("links.title")} className="flex flex-wrap items-center gap-2 border-b border-line py-4">
-      <span className="mr-1 text-xs font-semibold tracking-wider text-muted uppercase">{t("links.title")}</span>
+      <span className="mr-1 text-xs font-medium text-muted">{t("links.title")}</span>
       {links.map(({ label, href, Icon }) => (
         <a
           key={label}

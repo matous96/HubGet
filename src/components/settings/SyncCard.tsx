@@ -61,9 +61,7 @@ export function SyncCard() {
   return (
     <Card title={t("sync.title")}>
       {syncBackend.isSample && (
-        <p className="mx-4 mt-2 mb-1 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-          {t("sync.sample")}
-        </p>
+        <p className="px-4 pt-3 text-xs text-muted">{t("sync.sample")}</p>
       )}
       <SwitchRow label={t("sync.enabled")} hint={t("sync.enabledHint")} checked={enabled} onChange={setEnabled} />
       <div className="pl-6">

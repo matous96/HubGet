@@ -29,6 +29,7 @@ interface PackageActionProps {
  *  - nainstalováno a jde spustit → Otevřít (nabídka Start, EXE, Steam – lib/launch.ts),
  *    jde otevřít jen složka programu → Otevřít složku,
  *  - jinak → informace „Nainstalováno“.
+ * Plnou barvu má jen v detailu (size lg). Na kartách je tlačítek desítky vedle sebe – tam tiché.
  */
 export function PackageAction({ entry, source, size = "sm", className }: PackageActionProps) {
   const { t } = useTranslation();
@@ -52,6 +53,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
   };
 
   const iconSize = size === "sm" ? "size-3.5" : "size-4";
+  const variant = actionVariant(size);
 
   if (status === "available") {
     if (isWebOnly(entry)) return <WebDownloadButton entry={entry} size={size} className={className} />;
@@ -83,7 +85,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
       );
     }
     return (
-      <Button size={size} onClick={run("install")} disabled={!effective} className={className}>
+      <Button size={size} variant={variant} onClick={run("install")} disabled={!effective} className={className}>
         <Download className={iconSize} />
         {t("package.install")}
       </Button>
@@ -92,7 +94,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
 
   if (status === "updatable" && !isWebOnly(entry)) {
     return (
-      <Button size={size} onClick={run("update")} className={className}>
+      <Button size={size} variant={variant} onClick={run("update")} className={className}>
         <RefreshCw className={iconSize} />
         {t("package.update")}
       </Button>
@@ -101,8 +103,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
 
   if (canLaunch) {
     // V detailu hlavní akce, na kartě decentně (Instalovat / Aktualizovat mají vyniknout)
-    const variant = size === "lg" ? "primary" : "secondary";
-    return <LaunchButton entry={entry} installed={actions.installed} size={size} variant={variant} className={className} />;
+    return <LaunchButton entry={entry} installed={actions.installed} size={size} variant={size === "lg" ? "primary" : "secondary"} className={className} />;
   }
 
   return (
@@ -115,6 +116,8 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
   );
 }
 
+const actionVariant = (size: PackageActionProps["size"]) => (size === "lg" ? "primary" : "tinted");
+
 /** Stáhnout z webu – aplikace jen z webu výrobce: otevře oficiální stránku ke stažení. */
 function WebDownloadButton({ entry, size, className }: { entry: CatalogEntry; size: "sm" | "md" | "lg"; className?: string }) {
   const { t } = useTranslation();
@@ -125,7 +128,7 @@ function WebDownloadButton({ entry, size, className }: { entry: CatalogEntry; si
     openDownloadPage(entry);
   };
   return (
-    <Button size={size} onClick={open} title={t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })} className={className}>
+    <Button size={size} variant={actionVariant(size)} onClick={open} title={t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })} className={className}>
       <ExternalLink className={size === "sm" ? "size-3.5" : "size-4"} />
       {t("package.webDownload")}
     </Button>

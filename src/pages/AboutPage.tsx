@@ -46,10 +46,9 @@ export function AboutPage() {
     <div className="mx-auto max-w-4xl">
       {/* Úvod */}
       <section className="relative mb-10 overflow-hidden rounded-3xl border border-line bg-surface px-10 py-12 text-center shadow-card">
-        <div aria-hidden className="absolute -top-28 left-1/2 size-96 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative flex flex-col items-center">
-          <HubGetLogo size={104} className="rounded-[25px] shadow-2xl shadow-accent/30" title="HubGet" />
-          <h1 className="mt-5 font-display text-5xl font-bold tracking-tight">HubGet</h1>
+          <HubGetLogo size={104} className="rounded-[25px]" title="HubGet" />
+          <h1 className="mt-5 font-display text-5xl font-semibold tracking-tight">HubGet</h1>
           <p className="mt-1 text-sm text-muted tabular-nums">{t("about.version", { version: pkgJson.version })}</p>
           <p className="mt-4 max-w-xl text-lg">{t("about.tagline")}</p>
           <p className="mt-3 max-w-2xl text-sm text-muted">
@@ -68,7 +67,7 @@ export function AboutPage() {
       <div className="mb-10 grid gap-4 sm:grid-cols-2">
         {highlights.map(({ Icon, title, text }) => (
           <div key={title} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
               <Icon className="size-5" />
             </span>
             <div>
@@ -83,7 +82,7 @@ export function AboutPage() {
       <Block title={t("about.sourcesTitle")}>
         {(["apps", "dev"] as const).map((group) => (
           <div key={group} className="mb-5 last:mb-0">
-            <p className="mb-2 text-xs font-semibold tracking-wider text-muted uppercase">{t(`sources.group.${group}`)}</p>
+            <p className="mb-2 text-xs font-medium text-muted">{t(`sources.group.${group}`)}</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {SOURCES.filter((s) => s.group === group).map((s) => (
                 <a
@@ -153,7 +152,7 @@ export function AboutPage() {
 function Block({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <section className="mb-10">
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      <h2 className="font-display text-2xl font-semibold">{title}</h2>
       {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </section>

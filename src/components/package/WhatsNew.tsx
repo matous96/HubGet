@@ -1,4 +1,4 @@
-import { ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
+import { CircleArrowUp, ExternalLink, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInstalledEntry } from "@/hooks/usePackages";
@@ -23,18 +23,15 @@ export function WhatsNew({ entry }: { entry: CatalogEntry }) {
   return (
     <section className="border-b border-line py-6">
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
-          <Sparkles className="size-5 text-amber-400" />
-          {t("whatsNew.title")}
-        </h2>
+        <h2 className="font-display text-2xl font-semibold">{t("whatsNew.title")}</h2>
         <span className="text-sm text-muted tabular-nums">
           {t("whatsNew.version", { version: entry.latestVersion })}
           {entry.releaseDate && ` · ${formatRelative(entry.releaseDate, language)}`}
         </span>
         {/* Nainstalovaná aplikace dostane novou hlavní verzi (OBS 32 → 33) */}
         {installed && isMajorUpdate(installed.installedVersion, entry.latestVersion) && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2 py-0.5 text-xs font-semibold text-accent">
-            <Sparkles className="size-3.5" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted">
+            <CircleArrowUp className="size-3.5" />
             {t("majorUpdate.label")}
           </span>
         )}
@@ -57,7 +54,7 @@ export function WhatsNew({ entry }: { entry: CatalogEntry }) {
           </a>
         )}
       </div>
-      <p className={`max-w-3xl text-[15px] leading-relaxed whitespace-pre-line ${!expanded && long ? "line-clamp-3" : ""}`}>
+      <p className={`max-w-3xl text-sm leading-relaxed whitespace-pre-line ${!expanded && long ? "line-clamp-3" : ""}`}>
         {entry.releaseNotes}
       </p>
       {long && (

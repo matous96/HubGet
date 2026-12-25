@@ -165,7 +165,7 @@ function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void })
           ))
         )}
       </div>
-      <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">{t("transfer.warning")}</p>
+      <p className="mt-3 text-xs text-warning">{t("transfer.warning")}</p>
       <div className="mt-3">
         <PasswordFields password={password} setPassword={setPassword} confirm={confirm} setConfirm={setConfirm} />
         {password.length > 0 && password.length < MIN_PASSWORD && <p className="mt-1 text-xs text-danger">{t("transfer.passwordShort", { count: MIN_PASSWORD })}</p>}

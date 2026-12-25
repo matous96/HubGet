@@ -103,7 +103,7 @@ export function SearchSuggestions({ id, options, trending, active, onChoose, onR
     const selected = i === active;
     const row = cn(
       "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm",
-      selected ? "bg-accent/12 text-fg" : "hover:bg-surface-2",
+      selected ? "bg-accent/12 text-fg ring-1 ring-accent/40 ring-inset" : "hover:bg-surface-2",
     );
     if (o.kind === "recent") {
       return (
@@ -135,7 +135,7 @@ export function SearchSuggestions({ id, options, trending, active, onChoose, onR
             <span className="truncate">{entry.name}</span>
             {isVerified(entry) && <VerifiedBadge size={13} className="shrink-0" />}
           </span>
-          <span className="block truncate text-xs text-muted">{shownPublisher(entry.publisher)}</span>
+          <span className={cn("block truncate text-xs", selected ? "text-fg/80" : "text-muted")}>{shownPublisher(entry.publisher)}</span>
         </span>
       </div>
     );
@@ -153,7 +153,7 @@ export function SearchSuggestions({ id, options, trending, active, onChoose, onR
       {recentCount > 0 && (
         <div role="group" aria-labelledby={`${id}-recent`}>
           <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
-            <span id={`${id}-recent`} className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            <span id={`${id}-recent`} className="text-xs font-medium text-muted">
               {t("searchSuggest.recent")}
             </span>
             {trending && (
@@ -167,7 +167,7 @@ export function SearchSuggestions({ id, options, trending, active, onChoose, onR
       )}
       {options.length > recentCount && (
         <div role="group" aria-labelledby={`${id}-apps`} className={cn(recentCount > 0 && "mt-1 border-t border-line pt-1")}>
-          <span id={`${id}-apps`} className="flex items-center gap-1.5 px-3 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">
+          <span id={`${id}-apps`} className="flex items-center gap-1.5 px-3 pt-1.5 pb-1 text-xs font-medium text-muted">
             {trending && <TrendingUp className="size-3" aria-hidden />}
             {t(trending ? "searchSuggest.trending" : "searchSuggest.apps")}
           </span>

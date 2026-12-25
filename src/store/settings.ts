@@ -30,7 +30,7 @@ interface SettingsState {
   cliCommand: boolean;
   /** Před aktualizací zálohovat nastavení aplikace (AppData) – obnoví se při vrácení aktualizace. */
   backupSettings: boolean;
-  /** Barva zvýraznění (tlačítka, odznaky, aktivní stavy) jako HEX; null = výchozí modrá HubGetu. */
+  /** Barva zvýraznění (tlačítka, odznaky, aktivní stavy) jako HEX; null = výchozí limetka z loga HubGetu. */
   accentColor: string | null;
   /** Před operací ukončit procesy aplikace běžící na pozadí (bez okna) bez dotazu. */
   closeBackgroundProcesses: boolean;

@@ -11,11 +11,12 @@ import { getSource, isTauri } from "@/services/managers";
 import { logsToText, useLogs, type LogLevel } from "@/store/logs";
 import { useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
+import { Notice } from "@/components/ui/Notice";
 
 /** Barva řádku podle úrovně. */
 const LEVEL_CLASS: Record<LogLevel, string> = {
   command: "text-sky-300",
-  output: "text-zinc-500",
+  output: "text-zinc-400",
   info: "text-zinc-300",
   success: "text-emerald-400",
   warning: "text-amber-300",
@@ -75,10 +76,9 @@ export function LogsPage() {
 
       {/* Ve webové verzi jsou správci jen simulovaní – protokol tomu odpovídá */}
       {!isTauri() && (
-        <p className="mb-4 flex items-center gap-2 rounded-2xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-300">
-          <FlaskConical className="size-4 shrink-0" />
+        <Notice icon={FlaskConical} className="mb-4">
           {t("logs.mockNote")}
-        </p>
+        </Notice>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -117,20 +117,20 @@ export function LogsPage() {
         ref={consoleRef}
         role="log"
         aria-live="polite"
-        className="h-[calc(100vh-20rem)] min-h-80 overflow-y-auto rounded-2xl border border-line bg-[#0d1117] p-4 font-mono text-[12.5px] leading-6"
+        className="h-[calc(100vh-20rem)] min-h-80 overflow-y-auto rounded-2xl border border-line bg-[#0d1117] p-4 font-mono text-xs leading-6"
       >
         {shown.length === 0 ? (
-          <p className="text-zinc-500">{t("logs.empty")}</p>
+          <p className="text-zinc-400">{t("logs.empty")}</p>
         ) : (
           shown.map((e) => (
             <div key={e.id} className="flex gap-3 whitespace-pre-wrap break-all">
-              <span className="shrink-0 text-zinc-500 tabular-nums">{new Date(e.time).toLocaleTimeString(language)}</span>
+              <span className="shrink-0 text-zinc-400 tabular-nums">{new Date(e.time).toLocaleTimeString(language)}</span>
               <span className="flex w-36 shrink-0 items-center gap-1.5 whitespace-nowrap text-zinc-400">
                 <span className={cn("size-1.5 shrink-0 rounded-full", getSource(e.source).dot)} />
                 {getSource(e.source).label}
               </span>
               <span className={LEVEL_CLASS[e.level]}>
-                {e.level === "command" && <span className="text-zinc-500 select-none">&gt; </span>}
+                {e.level === "command" && <span className="text-zinc-400 select-none">&gt; </span>}
                 {e.text}
               </span>
             </div>

@@ -3,7 +3,6 @@
  * nainstalovaných aplikací. Bez aplikací, které uživatel má, kdysi měl (store/everInstalled –
  * odinstaloval je, nechce je), a bez balíčků jen pro vývojáře u běžného uživatele.
  */
-import { Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { PackageCard } from "@/components/package/PackageCard";
@@ -38,15 +37,13 @@ export function ForYou() {
   return (
     <>
       {shelves.map(({ seed, items }) => (
-        <div key={seed.id} className="mb-8">
-          <Shelf title={t("forYou.because", { name: seed.name })} icon={<Sparkles className="size-5 text-accent" />}>
-            {items.map((entry) => (
-              <ShelfItem key={entry.id}>
-                <PackageCard entry={entry} />
-              </ShelfItem>
-            ))}
-          </Shelf>
-        </div>
+        <Shelf key={seed.id} title={t("forYou.because", { name: seed.name })}>
+          {items.map((entry) => (
+            <ShelfItem key={entry.id}>
+              <PackageCard entry={entry} />
+            </ShelfItem>
+          ))}
+        </Shelf>
       ))}
     </>
   );

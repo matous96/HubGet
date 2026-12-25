@@ -475,6 +475,11 @@ export interface Job {
    * nainstalovaná novější verze“), proto nejdřív odinstalovat a pak nainstalovat `version`.
    */
   replaceInstalled?: boolean;
+  /**
+   * Pokračování `replaceInstalled`: HubGet novější verzi už odinstaloval, zbývá starší. Nejde-li
+   * nainstalovat, vrátit aspoň nejnovější – jinak by aplikace zůstala odinstalovaná.
+   */
+  restoreLatest?: boolean;
   /** Vrácení aktualizace: po úspěchu tuto (vadnou) verzi automatické aktualizace přeskočí. */
   skipVersion?: string;
   /** Volby instalace (jako správce, interaktivně…). */

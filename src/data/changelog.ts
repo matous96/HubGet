@@ -28,6 +28,52 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.3.8",
+    date: "2026-12-25",
+    highlights: [
+      {
+        cs: "Nové logo: písmeno H se šipkou stahování. Tlačítka a aktivní prvky mají stejnou barvu jako logo a barvu si vyberete sami (Nastavení → Vzhled) – logo v aplikaci se přebarví s nimi.",
+        en: "A new logo: the letter H with a download arrow. Buttons and active elements share the logo’s color, and you can pick your own (Settings → Appearance) – the logo in the app changes with them.",
+      },
+      {
+        cs: "Klidnější vzhled v celé aplikaci: výrazné je jen hlavní tlačítko, ostatní jsou tichá, bez záře a nápisů velkými písmeny.",
+        en: "A calmer look across the whole app: only the main button stands out, the others stay quiet, with no glow and no all-caps labels.",
+      },
+      {
+        cs: "Bezpečnější úklid po odinstalaci: HubGet nabídne jen data odinstalované aplikace. Složky podobně pojmenovaných programů, jiných aplikací stejného vydavatele i společné složky .NET a PowerShellu nechá být – a když máte aplikaci nainstalovanou dvakrát, nesáhne na data druhé kopie.",
+        en: "Safer cleanup after uninstalling: HubGet only offers data of the app you removed. Folders of similarly named programs, other apps by the same publisher and the shared .NET and PowerShell folders are left alone, and if you have an app installed twice, the other copy keeps its data.",
+      },
+      {
+        cs: "Víc účtů v jednom počítači: oblíbené, sada balíčků, seznam počítačů a vzhled aplikací se mezi účty nemíchají. Po přihlášení jiného účtu se odloží a po návratu se zase objeví.",
+        en: "Several accounts on one PC: favorites, the bundle, the list of PCs and app looks no longer mix between accounts. They are set aside when another account signs in and come back when you return.",
+      },
+      {
+        cs: "Opakování po chybě zopakuje přesně stejnou operaci: uvolnění aplikace zůstane uvolněním a nastavení nechá, vrácená vadná verze se znovu nenainstaluje.",
+        en: "Retrying after an error repeats exactly the same operation: offloading an app stays an offload and keeps its settings, and a faulty version you rolled back is not installed again.",
+      },
+      {
+        cs: "Hodnocení hvězdičkami už nepřepíše text vaší dřívější recenze.",
+        en: "Rating with stars no longer overwrites the text of your earlier review.",
+      },
+    ],
+    featured: [
+      {
+        title: { cs: "Nové logo, vaše barva", en: "A new logo in your color" },
+        text: {
+          cs: "Logo a celé rozhraní mají jednu barvu. Vyberete si ji v Nastavení.",
+          en: "The logo and the whole interface share one color. Pick it in Settings.",
+        },
+      },
+      {
+        title: { cs: "Bezpečnější úklid", en: "Safer cleanup" },
+        text: {
+          cs: "Po odinstalaci se nabídnou jen data aplikace, kterou jste odebrali.",
+          en: "After uninstalling, you are only offered data of the app you removed.",
+        },
+      },
+    ],
+  },
+  {
     version: "0.3.7",
     date: "2026-12-15",
     highlights: [

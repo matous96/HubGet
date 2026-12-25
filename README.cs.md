@@ -47,7 +47,7 @@ ověřené aplikace jsou ve výsledcích první.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/img/screens/kolekce.webp">
-  <img src="website/img/screens/kolekce-svetly.webp" alt="Kolekce aplikací podle zaměření a žebříček Trendy">
+  <img src="website/img/screens/kolekce-svetly.webp" alt="Kolekce aplikací podle zaměření a doporučení podle nainstalovaných">
 </picture>
 
 ### Detail aplikace jako v App Storu
@@ -591,12 +591,12 @@ uživatel dostane srozumitelnou hlášku s doporučením jiného zdroje.
   a Chocolatey omezují počet požadavků – a 5xx) jen 15 minut. Stahuje se nejvýš
   6 ikon najednou.
   Clearbit Logo API už neexistuje a Icons8 vyžaduje klíč, proto je nepoužíváme.
-- Ikona v oznamovací oblasti je jednobarevná verze loga (tahy 3 px na mřížce 32 × 32)
+- Ikona v oznamovací oblasti je jednobarevná verze loga (mřížka 32 × 32)
   na průhledném pozadí jako systémové ikony: `app.trayIcon` v `tauri.conf.json` →
   `icons/tray.png` (předloha 64 × 64, zdroj `assets/tray-icon.svg`, bílá). Na světlém
   hlavním panelu se přepne na tmavou `icons/tray-dark.png` (`assets/tray-icon-dark.svg`).
-  PNG vzniknou příkazem `pnpm tauri icon assets/tray-icon.svg -o <složka> -p 64`
-  (soubor `64x64.png`). `tray.rs` předlohu zmenší přesně na velikost ikon v oznamovací
+  PNG vzniknou příkazem `node scripts/build-icons.mjs`
+  (stejně jako všechny ostatní ikony aplikace). `tray.rs` předlohu zmenší přesně na velikost ikon v oznamovací
   oblasti (16 px × měřítko Windows – 24 px při 150 %, 32 px při 200 %) a přidá tečku
   stavu operací: modrá = probíhá instalace / aktualizace, červená = chyba, zelená =
   hotovo (`set_tray_status`, stav počítá `hooks/useTrayStatus.ts`; výsledek zmizí po
@@ -1783,8 +1783,9 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   pod Program Files, ProgramData, AppData, nabídkou Start a plochou, klíče
   `Software\X` / `Software\Vendor\X`, záznamy Uninstall a hodnoty Run (jen názvy,
   ~50 ms). Nové položky (jen nejvyšší) se uloží k aplikaci do `install-traces\`; po
-  odinstalaci je `leftover_scan` přidá ke zbytkům (i bez pokročilé odinstalace) a smažou
-  se stejně bezpečně (Koš, záloha registru, pravidla `allowed`, povýšený pomocník).
+  odinstalaci `leftover_scan` přidá ty, které patří aplikaci (snímek zachytí i to, co mezitím
+  zapsal někdo jiný), ke zbytkům (i bez pokročilé odinstalace) a smažou se stejně bezpečně
+  (Koš, záloha registru, pravidla `allowed`, povýšený pomocník).
   Záznam, ze kterého nic nezbylo, se smaže sám; v Nastavení jde záznam zapomenout.
 - **Hromadný výběr**: zaškrtávátko v rohu karty / řádku (po najetí myší), výběr platí
   napříč stránkami; lišta dole nabídne Instalovat / Aktualizovat / Do sady balíčků.
@@ -1793,7 +1794,9 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   a `%LocalAppData%\Programs` (podle názvu a id, i pod složkou vydavatele –
   `Google\Chrome`) a nabídne přesun do Koše. Hledá 2,5 s po odinstalaci (odinstalátory
   NSIS / MSI dokončují úklid až po návratu správce); dokud je aplikace pořád
-  nainstalovaná (záznam v registru, jiná kopie či verze), nenabídne nic a zkusí to znovu.
+  nainstalovaná (záznam v registru, jiná verze, kopie ze Scoopu, z Microsoft Storu nebo od
+  jiného správce – `lib/otherCopy.ts`), nenabídne nic a zkusí to znovu. Těsně před smazáním
+  se to ověří ještě jednou. Víc nálezů naráz ukáže dialog postupně.
 - **Pokročilá odinstalace** (Nastavení → Obecné, výchozí vypnuto, styl Revo Uninstaller)
   hledá navíc složky v Program Files a ProgramData, zástupce v nabídce Start a na ploše,
   klíče `HKCU\Software`, `HKLM\SOFTWARE` (i `WOW6432Node`) a záznam „Programy a funkce“,
@@ -1804,7 +1807,8 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
     zálohy se nesmaže.
   - Položky, které vyžadují práva správce (Program Files, ProgramData, HKLM), smaže
     povýšený pomocník (`unibox.exe --unibox-elevated-cleanup`, jedno UAC); každou
-    položku znovu ověří (`allowed`): nejvýš `vydavatel\aplikace` pod kořenem hledání,
+    položku znovu ověří (`allowed_elevated`): jen složky počítače a HKLM, nejvýš
+    `vydavatel\aplikace` pod kořenem hledání,
     bez odkazů a „..“, klíč jen `Software\<aplikace>`, `Software\<vydavatel>\<aplikace>`
     nebo záznam Uninstall. Se zákazem povýšení se nespustí.
   - Nikdy se nenabídne: složka, na kterou odkazuje nainstalovaný program, složka či klíč

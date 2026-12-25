@@ -1,4 +1,4 @@
-import { BellRing, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { PackageCollection } from "@/components/package/PackageCollection";
@@ -57,10 +57,7 @@ export function FavoritesPage() {
       )}
       {watched.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
-            <BellRing className="size-5 text-accent" />
-            {t("watch.title")}
-          </h2>
+          <h2 className="mb-1 font-display text-lg font-semibold">{t("watch.title")}</h2>
           <p className="mb-4 text-sm text-muted">{t("watch.subtitle")}</p>
           <PackageCollection packages={watched} />
         </section>

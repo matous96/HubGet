@@ -2,11 +2,11 @@
 //!
 //! - Ikonu vytvoří Tauri z `tauri.conf.json` (`app.trayIcon`): jednobarevná
 //!   verze loga na průhledném pozadí (`icons/tray.png`, 64 × 64, zdroj
-//!   `assets/tray-icon.svg`, v krabici nápis „hubget“, u testovací verze „test“) – vypadá
+//!   `assets/tray-icon.svg`, u testovací verze plný čtverec s vyříznutým H) – vypadá
 //!   jako systémové ikony Windows. Na světlém hlavním panelu se přepne na tmavou variantu.
 //!   Předloha se zmenší přesně na velikost ikon v oznamovací oblasti (16 px × měřítko
 //!   Windows: 24 px při 150 %, 32 px při 200 %) – Windows ji pak už neškáluje.
-//! - Stav je barevná tečka vpravo nahoře (`set_tray_status`, dole by zakryla nápis): modrá = probíhá
+//! - Stav je barevná tečka vpravo dole (`set_tray_status`): modrá = probíhá
 //!   instalace / aktualizace, červená = chyba, zelená = hotovo, oranžová = čekají
 //!   aktualizace. Frontend posílá Idle, když je tečka v Nastavení vypnutá.
 //! - Zavření okna ho jen schová, HubGet běží dál (fronta instalací doběhne);
@@ -67,7 +67,7 @@ impl Default for TrayLabels {
 /// Bílá ikona (tmavý hlavní panel) a tmavá (světlý hlavní panel) – předlohy 64 × 64.
 const ICON_LIGHT: &[u8] = include_bytes!("../icons/tray.png");
 const ICON_DARK: &[u8] = include_bytes!("../icons/tray-dark.png");
-/// Testovací verze: plná krabice s nápisem „test“ (zdroj `assets/tray-icon-test.svg`).
+/// Testovací verze: plný čtverec s vyříznutým H (zdroj `assets/tray-icon-test.svg`).
 const ICON_TEST_LIGHT: &[u8] = include_bytes!("../icons/tray-test.png");
 const ICON_TEST_DARK: &[u8] = include_bytes!("../icons/tray-test-dark.png");
 
@@ -167,7 +167,7 @@ fn menu<R: Runtime>(app: &AppHandle<R>, labels: &TrayLabels) -> tauri::Result<Me
 /// Nastaví ikonu: barva podle hlavního panelu (bílá na tmavém, tmavá na světlém),
 /// velikost podle měřítka Windows a tečka podle stavu operací.
 fn apply_icon<R: Runtime>(tray: &TrayIcon<R>) {
-    // Testovací verze má v krabici nápis „test“ místo „hubget“
+    // Testovací verze má H vyříznuté v plném čtverci
     let master = match (is_test_build(tray.app_handle()), taskbar_is_light()) {
         (false, false) => ICON_LIGHT,
         (false, true) => ICON_DARK,
@@ -180,7 +180,7 @@ fn apply_icon<R: Runtime>(tray: &TrayIcon<R>) {
     }
 }
 
-/// Ikona okna testovací verze (hlavní panel, Alt+Tab): oranžové logo s nápisem „test“
+/// Ikona okna testovací verze (hlavní panel, Alt+Tab): oranžové logo s bílým H
 /// (zdroj `assets/unibox-test.svg`), ať nejde zaměnit s nainstalovaným HubGetem.
 const WINDOW_ICON_TEST: &[u8] = include_bytes!("../icons/window-test.png");
 
@@ -222,11 +222,12 @@ fn tray_icon_size() -> u32 {
 }
 
 /// Poloměr tečky stavu a její odstup od okraje (podíl velikosti ikony).
-const DOT_RADIUS: f32 = 0.22;
+const DOT_RADIUS: f32 = 0.19;
 const DOT_MARGIN: f32 = 0.02;
 
-/// Zmenší předlohu na `size` × `size` a vpravo nahoře (místo pravé aplikace, nápis v krabici
-/// zůstane) přidá tečku stavu s průhledným lemem, aby se oddělila od kresby (vyhlazené okraje).
+/// Zmenší předlohu na `size` × `size` a vpravo dole (přes konec pravé nohy písmene,
+/// šipka zůstane vidět) přidá tečku stavu s průhledným lemem, aby se oddělila od
+/// kresby (vyhlazené okraje).
 fn render_icon(master_png: &[u8], size: u32, status: TrayStatus) -> Option<RgbaImage> {
     let master = image::load_from_memory(master_png).ok()?.to_rgba8();
     let mut icon = imageops::resize(&master, size, size, imageops::FilterType::Lanczos3);
@@ -236,7 +237,7 @@ fn render_icon(master_png: &[u8], size: u32, status: TrayStatus) -> Option<RgbaI
     let radius = s * DOT_RADIUS;
     let gap = (s * 0.07).max(1.0);
     let center_x = s - radius - s * DOT_MARGIN;
-    let center_y = radius + s * DOT_MARGIN;
+    let center_y = center_x;
     for (x, y, pixel) in icon.enumerate_pixels_mut() {
         let distance = ((x as f32 + 0.5 - center_x).powi(2) + (y as f32 + 0.5 - center_y).powi(2)).sqrt();
         // Lem: kresba pod ním zmizí (podíl pokrytí pixelu kvůli vyhlazení)
@@ -342,14 +343,17 @@ mod tests {
                 let plain = render_icon(master, size, TrayStatus::Idle).unwrap();
                 assert_eq!(plain.dimensions(), (size, size));
                 let busy = render_icon(master, size, TrayStatus::Busy).unwrap();
-                // Střed tečky vpravo nahoře má barvu stavu a je neprůhledný
-                let x = (size as f32 * (1.0 - DOT_RADIUS - DOT_MARGIN)) as u32;
-                let y = (size as f32 * (DOT_RADIUS + DOT_MARGIN)) as u32;
-                let pixel = busy.get_pixel(x, y);
+                // Střed tečky vpravo dole má barvu stavu a je neprůhledný
+                let center = (size as f32 * (1.0 - DOT_RADIUS - DOT_MARGIN)) as u32;
+                let pixel = busy.get_pixel(center, center);
                 assert_eq!((pixel[0], pixel[1], pixel[2], pixel[3]), (0x3B, 0x82, 0xF6, 255), "velikost {size}");
-                // Krabice s nápisem dole zůstane beze změny
-                assert_eq!(busy.get_pixel(size / 2, size - 3), plain.get_pixel(size / 2, size - 3));
-                assert_eq!(busy.get_pixel(x, size - 3), plain.get_pixel(x, size - 3));
+                // Celá horní polovina písmene se šipkou zůstane beze změny (barva průhledného bodu nehraje roli)
+                let visible = |icon: &RgbaImage, x, y| Some(*icon.get_pixel(x, y)).filter(|pixel| pixel[3] > 0);
+                for y in 0..size / 2 {
+                    for x in 0..size {
+                        assert_eq!(visible(&busy, x, y), visible(&plain, x, y), "velikost {size}, bod {x}, {y}");
+                    }
+                }
             }
         }
         // Náhled ikon pro kontrolu očima: UNIBOX_TRAY_PREVIEW=<složka> cargo test status_dot

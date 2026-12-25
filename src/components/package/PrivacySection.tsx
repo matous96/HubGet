@@ -63,7 +63,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
   return (
     <section className="border-t border-line py-6">
       <div className="flex items-center gap-3">
-        <h2 className="font-display text-2xl font-bold">
+        <h2 className="font-display text-2xl font-semibold">
           {entry.privacyUrl ? (
             <a href={entry.privacyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent">
               {t("privacy.title")}
@@ -74,7 +74,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
           )}
         </h2>
         {isSample && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
             <FlaskConical className="size-3" />
             {t("reviews.sample")}
           </span>
@@ -82,7 +82,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
       </div>
 
       {privacy ? (
-        <p className="mt-2 max-w-4xl text-[15px] leading-relaxed">
+        <p className="mt-2 max-w-4xl text-sm leading-relaxed">
           <Trans
             i18nKey={entry.privacyUrl ? "privacy.intro" : "privacy.introNoLink"}
             values={{ publisher: entry.publisher }}
@@ -90,7 +90,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
           />
         </p>
       ) : (
-        <p className="mt-2 text-[15px] text-muted">
+        <p className="mt-2 text-sm text-muted">
           {t("privacy.notProvided")}{" "}
           {entry.privacyUrl && policyLink(t("privacy.policyLink"))}
         </p>
@@ -139,7 +139,7 @@ function PrivacyCard({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center rounded-2xl bg-surface p-6 text-center shadow-card ring-1 ring-line">
-      <Icon className={tone === "success" ? "size-9 text-success" : "size-9 text-accent"} strokeWidth={1.75} />
+      <Icon className={tone === "success" ? "size-9 text-success" : "size-9 text-muted"} strokeWidth={1.75} />
       <p className="mt-3 text-lg font-semibold">{title}</p>
       <p className="mt-1 max-w-xs text-sm text-muted">{text}</p>
       {items && (

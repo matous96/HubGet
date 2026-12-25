@@ -466,7 +466,7 @@ fn folder_entries() -> Vec<Entry> {
 
 /// Cíl a argumenty zástupce (.lnk) přes IShellLink.
 #[cfg(windows)]
-fn shell_link(path: &Path) -> Option<(String, String)> {
+pub(crate) fn shell_link(path: &Path) -> Option<(String, String)> {
     use windows::core::{Interface, HSTRING};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, STGM_READ,
@@ -498,7 +498,7 @@ fn shell_link(path: &Path) -> Option<(String, String)> {
 }
 
 #[cfg(not(windows))]
-fn shell_link(_path: &Path) -> Option<(String, String)> {
+pub(crate) fn shell_link(_path: &Path) -> Option<(String, String)> {
     None
 }
 
@@ -702,6 +702,36 @@ fn indirect_string(source: &str) -> Option<String> {
 #[cfg(not(windows))]
 fn indirect_string(_source: &str) -> Option<String> {
     None
+}
+
+/// Aplikace ze Storu (MSIX) aktuálního uživatele: zobrazovaný název a název balíčku bez vydavatele
+/// („Telegram Desktop“, „TelegramDesktop“). Doplňky klasických programů (rozšíření Průzkumníka WinRAR
+/// a Mp3tag, VS Code) mají složku u svého programu, ne ve WindowsApps – ty aplikací nejsou.
+pub(crate) fn store_apps() -> Vec<(Option<String>, String)> {
+    let repository = format!(r"{APPMODEL}\Repository\Packages");
+    registry::subkeys(false, &repository)
+        .into_iter()
+        .filter_map(|full| {
+            let family = package_family(&full)?;
+            let key = format!(r"{repository}\{full}");
+            let root = registry::string_value(false, &key, "PackageRootFolder")?;
+            if !store_folder(Path::new(&root)) {
+                return None;
+            }
+            // Přeložené názvy součástí Windows („Notepad“) by splynuly s cizími aplikacemi („Notepad++“)
+            let microsoft = ["_8wekyb3d8bbwe", "_cw5n1h2txyewy"].iter().any(|id| family.ends_with(id));
+            let name = registry::string_value(false, &key, "DisplayName")
+                .filter(|name| !microsoft || !name.starts_with("ms-resource:"))
+                .and_then(|name| package_string(&full, &name));
+            let package = full.split('_').next().unwrap_or_default();
+            Some((name, package.split_once('.').map_or(package, |(_, app)| app).to_string()))
+        })
+        .collect()
+}
+
+/// Je složka balíčku ve WindowsApps (i na jiném disku) a nezmizela mezitím?
+fn store_folder(root: &Path) -> bool {
+    root.components().any(|part| part.as_os_str().eq_ignore_ascii_case("WindowsApps")) && !matches!(root.try_exists(), Ok(false))
 }
 
 /// Spouštěcí úlohy aplikací ze Storu aktuálního uživatele: stav z registru
@@ -1314,6 +1344,23 @@ mod registry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Aplikace ze Storu ano, doplněk klasického programu a odebraný balíček ne.
+    #[test]
+    fn store_folders() {
+        let root = std::env::temp_dir().join(format!("hubget-slozka-storu-{}", std::process::id()));
+        let app = root.join("WindowsApps").join("Vendor.App_1.0_x64__abc");
+        std::fs::create_dir_all(&app).unwrap();
+        assert!(store_folder(&app));
+        assert!(!store_folder(&root));
+        assert!(!store_folder(&root.join("WindowsApps").join("Vendor.Pryc_1.0_x64__abc")));
+        assert!(!store_folder(Path::new(r"C:\Program Files\WinRAR")));
+        let _ = std::fs::remove_dir_all(&root);
+        // Skutečný výpis: Windows má vždy nějaké aplikace ze Storu (server v CI je mít nemusí)
+        let apps = store_apps();
+        assert!(!apps.is_empty() || std::env::var_os("CI").is_some());
+        assert!(apps.iter().all(|(name, package)| !package.is_empty() && name.as_deref().map_or(true, |n| !n.starts_with("ms-resource:"))));
+    }
 
     #[test]
     fn location_ids_round_trip() {

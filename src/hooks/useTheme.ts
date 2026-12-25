@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
-import { accentInk } from "@/lib/color";
+import { accentColors, accentVariables } from "@/lib/color";
 import { useSettings } from "@/store/settings";
 
 /**
  * Aplikuje motiv na <html>. Při volbě „Systém“ sleduje změny v systému.
  * Pokud systém světlý motiv výslovně nehlásí, zůstává tmavý (výchozí).
  *
- * Vlastní barva zvýraznění (Nastavení → Vzhled) přepíše proměnné --accent
- * a --accent-fg – přebarví se všechna tlačítka, odznaky a aktivní stavy
- * (Tailwind bg-accent, text-accent…) hned, bez restartu. V tmavém motivu
- * se barva mírně zesvětlí, stejně jako výchozí modrá.
+ * Vlastní barva zvýraznění (Nastavení → Vzhled) přepíše proměnné --accent,
+ * --accent-fill a --accent-fg – přebarví se všechna tlačítka, odznaky a aktivní
+ * stavy (Tailwind bg-accent, text-accent…) hned, bez restartu. S nimi i logo
+ * (--logo-fill a --logo-fg, components/ui/Logo). Když by na ní nebo
+ * na kartách nebyl text čitelný, mírně se ztmaví nebo zesvětlí (lib/color).
  *
  * Změna za běhu se ukáže jedním plynulým prolnutím celého okna (View
  * Transitions). Bez něj by se každá část přebarvovala jinou rychlostí –
@@ -31,12 +32,10 @@ export function useTheme() {
       const dark = isDark();
       root.classList.toggle("dark", dark);
       root.style.colorScheme = dark ? "dark" : "light";
-      if (accent) {
-        root.style.setProperty("--accent", dark ? `color-mix(in srgb, ${accent} 82%, white)` : accent);
-        root.style.setProperty("--accent-fg", accentInk(accent));
-      } else {
-        root.style.removeProperty("--accent");
-        root.style.removeProperty("--accent-fg");
+      const colors = accent ? accentColors(accent, dark, getComputedStyle(root).getPropertyValue("--surface-3").trim()) : null;
+      for (const [name, value] of Object.entries(accentVariables(colors))) {
+        if (value) root.style.setProperty(name, value);
+        else root.style.removeProperty(name);
       }
     };
     const apply = () => {

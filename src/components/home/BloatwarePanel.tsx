@@ -3,7 +3,6 @@
  * reklamní lišty a pochybné optimalizátory mezi nainstalovanými programy – s důvodem a tlačítkem
  * Odinstalovat (s potvrzením, UninstallButton). „Ponechat“ program ze seznamu skryje natrvalo.
  */
-import { ShieldAlert } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
@@ -39,10 +38,7 @@ export function BloatwarePanel({ items }: { items: InstalledItem[] }) {
 
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
-      <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
-        <ShieldAlert className="size-5 text-accent" />
-        {t("bloat.title", { count: found.length })}
-      </h2>
+      <h2 className="mb-1 font-display text-lg font-semibold">{t("bloat.title", { count: found.length })}</h2>
       <p className="mb-3 text-sm text-muted">{t("bloat.intro")}</p>
       <ul className="-mx-2">
         {found.map(({ item, rule }) => (

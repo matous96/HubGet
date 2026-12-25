@@ -1,7 +1,8 @@
-// Ikony aplikace (src-tauri/icons) ze tří předloh loga:
-//   assets/unibox-logo.svg        – s tenkým nápisem „hubget“ (velké ikony, 64 px a víc)
-//   assets/unibox-logo-small.svg  – s výraznějším nápisem (24–48 px: hlavní panel, Alt+Tab)
-//   assets/unibox-mark.svg        – bez nápisu (16 px a malé dlaždice, kde by byl jen šmouha)
+// Všechny ikony aplikace (src-tauri/icons) z předloh v assets/:
+//   unibox-logo.svg   – logo (24 px a víc)
+//   unibox-mark.svg   – logo s hranami na mřížce 16 × 16 (16 px a nejmenší dlaždice)
+//   unibox-test.svg   – ikona okna testovací verze
+//   tray-icon*.svg    – jednobarevné ikony u hodin
 // icon.ico se skládá ručně z PNG záznamů, protože `tauri icon` umí jen jednu předlohu.
 //   node scripts/build-icons.mjs
 import { execFileSync } from "node:child_process";
@@ -16,18 +17,24 @@ const work = mkdtempSync(join(tmpdir(), "unibox-icons-"));
 const tauriIcon = (...args) =>
   execFileSync(process.execPath, [join(root, "node_modules", "@tauri-apps", "cli", "tauri.js"), "icon", ...args], { cwd: root, stdio: "pipe" });
 
-const SOURCES = { text: "assets/unibox-logo.svg", small: "assets/unibox-logo-small.svg", mark: "assets/unibox-mark.svg" };
+const SOURCES = { logo: "assets/unibox-logo.svg", mark: "assets/unibox-mark.svg" };
 /** Záznamy v icon.ico: velikost → předloha. */
 const ICO = [
   [16, "mark"],
-  [24, "small"],
-  [32, "small"],
-  [48, "small"],
-  [64, "text"],
-  [256, "text"],
+  [24, "logo"],
+  [32, "logo"],
+  [48, "logo"],
+  [64, "logo"],
+  [256, "logo"],
 ];
-/** PNG v repozitáři z jiné předlohy než s tenkým nápisem. */
-const PNG_SOURCE = { "32x32.png": "small", "Square30x30Logo.png": "mark", "Square44x44Logo.png": "small" };
+/** Ikony mimo sadu `tauri icon`: soubor → předloha a velikost (zmenšuje je až tray.rs). */
+const EXTRA = {
+  "tray.png": ["assets/tray-icon.svg", 64],
+  "tray-dark.png": ["assets/tray-icon-dark.svg", 64],
+  "tray-test.png": ["assets/tray-icon-test.svg", 64],
+  "tray-test-dark.png": ["assets/tray-icon-test-dark.svg", 64],
+  "window-test.png": ["assets/unibox-test.svg", 256],
+};
 
 try {
   for (const [name, source] of Object.entries(SOURCES)) {
@@ -40,9 +47,16 @@ try {
     }
   }
 
-  // Soubory, které repozitář má a `tauri icon` je vytváří (ne ikony oznamovací oblasti ani okna testovací verze)
-  const existing = readdirSync(icons).filter((file) => file.endsWith(".png") && existsSync(join(work, "text", file)));
-  for (const file of existing) copyFileSync(join(work, PNG_SOURCE[file] ?? "text", file), join(icons, file));
+  for (const [file, [source, size]] of Object.entries(EXTRA)) {
+    const out = join(work, file.replace(".png", ""));
+    mkdirSync(out);
+    tauriIcon(source, "-o", out, "-p", String(size));
+    copyFileSync(join(out, `${size}x${size}.png`), join(icons, file));
+  }
+
+  // Soubory, které repozitář má a `tauri icon` je vytváří
+  const existing = readdirSync(icons).filter((file) => file.endsWith(".png") && existsSync(join(work, "logo", file)));
+  for (const file of existing) copyFileSync(join(work, file === "Square30x30Logo.png" ? "mark" : "logo", file), join(icons, file));
 
   const frames = ICO.map(([size, from]) => ({ size, data: readFileSync(join(work, `${from}-ico`, `${size}x${size}.png`)) }));
   const header = Buffer.alloc(6);
@@ -63,7 +77,7 @@ try {
   });
   writeFileSync(join(icons, "icon.ico"), Buffer.concat([header, ...entries, ...frames.map((frame) => frame.data)]));
   console.log("icon.ico:", ICO.map(([size, from]) => `${size} (${from})`).join(", "));
-  console.log("PNG:", existing.length, "souborů");
+  console.log("PNG:", existing.length + Object.keys(EXTRA).length, "souborů");
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

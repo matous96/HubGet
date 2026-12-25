@@ -65,11 +65,8 @@ export function PreinstalledPanel() {
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-          <PackageX className="size-5 text-accent" />
-          {t("preinstalled.title")}
-        </h2>
-        {(!!data?.length || removed.length > 0) && <Button onClick={() => setOpen(true)}>{t("preinstalled.review")}</Button>}
+        <h2 className="font-display text-lg font-semibold">{t("preinstalled.title")}</h2>
+        {(!!data?.length || removed.length > 0) && <Button variant="secondary" onClick={() => setOpen(true)}>{t("preinstalled.review")}</Button>}
       </div>
       <p className="mb-3 text-sm text-muted">{t("preinstalled.hint")}</p>
       {isLoading ? (
@@ -185,7 +182,7 @@ function PreinstalledDialog({ open, onClose }: { open: boolean; onClose: () => v
           ) : undefined
         }
       >
-        <p className="-mt-1 mb-4 flex gap-2 text-sm text-muted">
+        <p className="mb-4 flex gap-2 text-sm text-muted">
           <Info className="mt-0.5 size-4 shrink-0" />
           {t("preinstalled.intro")}
         </p>
@@ -195,7 +192,7 @@ function PreinstalledDialog({ open, onClose }: { open: boolean; onClose: () => v
           if (!items.length) return null;
           return (
             <div key={group} className="mb-4">
-              <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{t(`preinstalled.group.${group}`)}</h3>
+              <h3 className="mb-2 text-xs font-medium text-muted">{t(`preinstalled.group.${group}`)}</h3>
               <ul className="overflow-hidden rounded-2xl border border-line">
                 {items.map((app) => {
                   const icon = iconOf(app.family);
@@ -217,7 +214,7 @@ function PreinstalledDialog({ open, onClose }: { open: boolean; onClose: () => v
                           <span className="block truncate text-[11px] text-muted">{app.name}</span>
                         </span>
                         {app.recommended && (
-                          <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">{t("preinstalled.recommended")}</span>
+                          <span className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-fg/80">{t("preinstalled.recommended")}</span>
                         )}
                       </label>
                     </li>
@@ -237,7 +234,7 @@ function PreinstalledDialog({ open, onClose }: { open: boolean; onClose: () => v
 
         {removed.length > 0 && (
           <div className="mt-2">
-            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{t("preinstalled.removedTitle")}</h3>
+            <h3 className="mb-2 text-xs font-medium text-muted">{t("preinstalled.removedTitle")}</h3>
             <ul className="flex flex-col gap-1.5 text-sm">
               {removed.map((r) => (
                 <li key={r.name} className="flex items-center gap-3">

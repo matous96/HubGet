@@ -75,7 +75,7 @@ export function ArchFilter() {
                 <span className={cn("flex items-center gap-2 text-sm font-medium", value === option && "font-semibold text-accent")}>
                   {label(option)}
                   {option === device && (
-                    <span className="rounded-full bg-surface-3 px-1.5 text-[10px] leading-4 font-semibold text-muted">
+                    <span className="rounded-full bg-surface-3 px-1.5 text-[11px] leading-4 font-semibold text-fg/80">
                       {t("filters.thisDevice")}
                     </span>
                   )}

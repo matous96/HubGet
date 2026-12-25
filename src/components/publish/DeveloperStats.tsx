@@ -5,7 +5,7 @@
  * na Navržené aplikace – co lidé v katalogu postrádají.
  */
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Lightbulb, Search } from "lucide-react";
+import { Lightbulb, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -42,10 +42,7 @@ export function DeveloperStats() {
   if (!communityAvailable()) return null;
   return (
     <section className="mb-10 rounded-3xl border border-line bg-surface p-7 shadow-card">
-      <h2 className="mb-1 flex items-center gap-2 font-display text-2xl font-bold">
-        <BarChart3 className="size-6 text-accent" />
-        {t("devStats.title")}
-      </h2>
+      <h2 className="mb-1 font-display text-2xl font-semibold">{t("devStats.title")}</h2>
       <p className="mb-4 text-sm text-muted">{t("devStats.text")}</p>
       <div className="relative mb-4 max-w-md">
         <label className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 focus-within:border-accent">
@@ -91,7 +88,7 @@ export function DeveloperStats() {
               const installs = data?.find((d) => d.days === days)?.installs;
               return (
                 <span key={days} className="flex flex-col">
-                  <span className="font-display text-2xl font-bold tabular-nums">
+                  <span className="font-display text-2xl font-semibold tabular-nums">
                     {isFetching ? "…" : installs != null ? installs.toLocaleString(language) : t("devStats.few")}
                   </span>
                   <span className="text-xs text-muted">{t("devStats.days", { count: days })}</span>

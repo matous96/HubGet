@@ -89,6 +89,8 @@ export interface ReviewsService {
   getMine(packageId: string): Promise<ReviewDraft | null>;
   /** Uloží hodnocení / recenzi uživatele (přepíše předchozí; prázdný nadpis = bez recenze). */
   submit(packageId: string, draft: ReviewDraft): Promise<void>;
+  /** Uloží jen hvězdičky (kliknutí na hodnocení) – text dřívější recenze nechá, jak je. */
+  rate(packageId: string, rating: Review["rating"]): Promise<void>;
   /** Nahlásí cizí recenzi (opakované nahlášení nic nezmění). */
   report(reviewId: string, reason: ReportReason): Promise<void>;
   /** Hlasy „Užitečná“ u recenzí aplikace (id recenze → hlasy). Chyba = služba je nemá. */
@@ -229,6 +231,11 @@ export const mockReviewsService: ReviewsService = {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   },
 
+  async rate(packageId, rating) {
+    const mine = await mockReviewsService.getMine(packageId);
+    await mockReviewsService.submit(packageId, { title: "", body: "", ...mine, rating });
+  },
+
   async report(reviewId) {
     await sleep(200);
     localStorage.setItem(REPORTED_KEY, JSON.stringify([...new Set([...loadReported(), reviewId])]));
@@ -337,7 +344,12 @@ const UNIQUE_VIOLATION = "23505";
 
 export function supabaseReviewsService(client: SupabaseClient): ReviewsService {
   /** Id přihlášeného uživatele (hlasovat a číst vlastní hlas může jen on – RLS). */
-  const userId = async () => (await client.auth.getSession()).data.session?.user.id ?? null;
+  const userId = async () => {
+    const { data, error } = await client.auth.getSession();
+    // Přihlášení nejde obnovit (offline) ≠ nepřihlášený – „žádná recenze“ by otevřela prázdný formulář
+    if (error) throw error;
+    return data.session?.user.id ?? null;
+  };
 
   return {
     isSample: false,
@@ -387,6 +399,14 @@ export function supabaseReviewsService(client: SupabaseClient): ReviewsService {
           { app_id: packageId, user_id: user, rating: draft.rating, title, body: title ? draft.body.trim() || null : null },
           { onConflict: "app_id,user_id" },
         );
+      if (error) throw error;
+    },
+
+    async rate(packageId, rating) {
+      const user = await userId();
+      if (!user) throw new Error("Hodnotit může jen přihlášený uživatel");
+      // Bez sloupců title a body: u dřívější recenze se změní jen hvězdičky
+      const { error } = await client.from("ratings").upsert({ app_id: packageId, user_id: user, rating }, { onConflict: "app_id,user_id" });
       if (error) throw error;
     },
 

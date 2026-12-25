@@ -229,14 +229,14 @@ export function DevicesSection() {
 
   if (!user || !syncOn) {
     return (
-      <Card title={t("devices.title")}>
+      <Card>
         <p className="px-4 py-4 text-sm text-muted">{t(user ? "devices.syncOff" : "devices.signIn")}</p>
       </Card>
     );
   }
 
   return (
-    <Card title={t("devices.title")}>
+    <Card>
       <p className="px-4 pt-3 text-sm text-muted">{t("devices.intro")}</p>
       {/* Co přibude na jiném počítači, nainstalovat i tady (jako Automatické stahování v App Storu) */}
       <SwitchRow
@@ -293,18 +293,18 @@ function DeviceRow({ id, device, self, when, requested }: DeviceRowProps) {
   const Icon = /notebook|laptop/i.test(device.name) ? Laptop : Monitor;
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <Icon className="size-5 shrink-0 text-accent" />
+      <Icon className="size-5 shrink-0 text-muted" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">
           {device.name}
-          {self && <span className="ml-2 rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent">{t("devices.this")}</span>}
+          {self && <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">{t("devices.this")}</span>}
         </p>
         <p className="truncate text-xs text-muted">
           {[self ? null : t("devices.seen", { when }), device.os, t("devices.apps", { count: device.apps.length })].filter(Boolean).join(" · ")}
         </p>
       </div>
       {updates > 0 && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-xs font-semibold text-accent">
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">
           <RefreshCw className="size-3.5" />
           {t("devices.updates", { count: updates })}
         </span>

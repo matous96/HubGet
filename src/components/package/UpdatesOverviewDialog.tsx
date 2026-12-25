@@ -4,7 +4,7 @@
  * a celkem ke stažení; zaškrtnutím jde vybrat jen některé. Vypnout jde v Nastavení →
  * Aktualizace balíčků (nebo zaškrtnutím „Příště neukazovat“).
  */
-import { ArrowRight, RefreshCw, ShieldAlert, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowRight, CircleArrowUp, RefreshCw, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
@@ -132,8 +132,8 @@ function Overview() {
                       </span>
                     )}
                     {major && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent">
-                        <Sparkles className="size-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-fg/80">
+                        <CircleArrowUp className="size-3" />
                         {t("majorUpdate.badge")}
                       </span>
                     )}
@@ -141,11 +141,11 @@ function Overview() {
                   <span className="flex items-center gap-1.5 text-xs text-muted tabular-nums">
                     {pkg.installedVersion}
                     <ArrowRight className="size-3" />
-                    <span className="font-semibold text-accent">{pkg.availableVersion}</span>
+                    <span className="font-medium text-fg">{pkg.availableVersion}</span>
                     {size !== null && <span>· {formatSizeText(size, language)}</span>}
                   </span>
                   {host && (
-                    <span className="mt-0.5 flex items-start gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                    <span className="mt-0.5 flex items-start gap-1.5 text-xs font-medium text-warning">
                       <TriangleAlert className="mt-px size-3.5 shrink-0" />
                       {t("hostChange.title", { from: host.from, to: host.to })}
                     </span>

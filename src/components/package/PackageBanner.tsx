@@ -62,7 +62,7 @@ export function PackageBanner({ entry }: { entry: CatalogEntry }) {
           />
           <span
             // Vyšší řádkování + padding, aby truncate neořízl ocásky písmen (p, y, g)
-            className="cursor-text truncate py-2 font-display text-6xl leading-[1.15] font-bold tracking-tight select-text"
+            className="cursor-text truncate py-2 font-display text-6xl leading-[1.15] font-semibold tracking-tight select-text"
             style={{ color: ink, transition: COLOR_TRANSITION }}
           >
             {entry.name}

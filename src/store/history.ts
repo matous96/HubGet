@@ -24,6 +24,12 @@ export interface HistoryEntry {
   toVersion?: string;
   /** Volby instalace – kvůli zopakování operace se stejným nastavením. */
   options?: InstallOptions;
+  /** Sledovaná instalace, starší verze místo nainstalované, vrácená verze, uvolnění aplikace (Job) – taky kvůli zopakování. */
+  track?: boolean;
+  replaceInstalled?: boolean;
+  skipVersion?: string;
+  offload?: boolean;
+  requireBackup?: boolean;
   outcome: OperationOutcome;
   error?: string;
   /** Klíč chyby od backendu (inUseByOther, linkBroken…) – průvodce „Proč aktualizace selhala?“. */

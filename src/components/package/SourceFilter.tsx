@@ -109,7 +109,7 @@ function SourceDropdown({ value, onChange, enabled }: SourceFilterProps & { enab
           </Option>
           {groups.map(({ group, ids }) => (
             <div key={group}>
-              <p className="px-3 pt-3 pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase">
+              <p className="px-3 pt-3 pb-1 text-xs font-medium text-muted">
                 {t(`sources.group.${group}`)}
               </p>
               {ids.map((id) => (

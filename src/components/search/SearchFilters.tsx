@@ -63,7 +63,7 @@ export function FiltersButton({ open, count, onClick }: { open: boolean; count: 
     >
       <SlidersHorizontal className="size-4" />
       {t("searchFilters.button")}
-      {count > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] leading-5 font-bold text-accent-fg tabular-nums">{count}</span>}
+      {count > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] leading-5 font-semibold text-accent-fg tabular-nums">{count}</span>}
     </button>
   );
 }

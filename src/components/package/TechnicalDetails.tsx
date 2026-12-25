@@ -58,13 +58,13 @@ export function TechnicalDetails({ entry, pkg }: { entry: CatalogEntry; pkg: Pac
   return (
     <section className="mb-10 border-t border-line pt-6">
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h2 className="font-display text-2xl font-bold">{t("tech.title")}</h2>
+        <h2 className="font-display text-2xl font-semibold">{t("tech.title")}</h2>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted">
           <span className={cn("size-1.5 rounded-full", meta.dot)} />
           {t("tech.forSource", { source: meta.label })}
         </span>
         {isSample && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
             <FlaskConical className="size-3" />
             {t("reviews.sample")}
           </span>
@@ -120,7 +120,7 @@ function Card({ icon: Icon, title, children, className }: { icon: LucideIcon; ti
   return (
     <div className={cn("rounded-2xl border border-line bg-surface p-5", className)}>
       <p className="mb-3 flex items-center gap-2 text-sm font-semibold">
-        <Icon className="size-4 text-accent" />
+        <Icon className="size-4 text-muted" />
         {title}
       </p>
       {children}
@@ -153,7 +153,7 @@ function Requirements({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource 
 
   return (
     <Card icon={Cpu} title={t("tech.requirements")}>
-      <p className="text-[15px] font-medium">{os}</p>
+      <p className="text-sm font-medium">{os}</p>
       {archs.length > 0 && (
         <p className="mt-1 text-sm text-muted">
           {only64 ? t("tech.bits64") : t("tech.bits3264")} · {ARCHES.filter((a) => archs.includes(a)).map((a) => ARCH_LABEL[a]).join(", ")}
@@ -162,8 +162,8 @@ function Requirements({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource 
       {compat && (
         <p
           className={cn(
-            "mt-3 flex items-center gap-1.5 text-xs font-medium",
-            compat === "unsupported" ? "text-danger" : "text-success",
+            "mt-3 flex items-center gap-1.5 text-xs",
+            compat === "unsupported" ? "font-medium text-danger" : "text-muted [&>svg]:text-success",
           )}
         >
           {compat === "unsupported" ? <CircleAlert className="size-3.5" /> : <MonitorCheck className="size-3.5" />}
@@ -172,7 +172,7 @@ function Requirements({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource 
       )}
       {/* Verze Windows tohoto počítače (jen v desktopové aplikaci) */}
       {system && system.osBuild > 0 && (
-        <p className={cn("mt-1.5 flex items-center gap-1.5 text-xs font-medium", osOk ? "text-success" : "text-danger")}>
+        <p className={cn("mt-1.5 flex items-center gap-1.5 text-xs", osOk ? "text-muted [&>svg]:text-success" : "font-medium text-danger")}>
           {osOk ? <MonitorCheck className="size-3.5" /> : <CircleAlert className="size-3.5" />}
           {t(osOk ? "tech.osOk" : "tech.osTooOld", {
             os: [system.osName, system.osDisplayVersion].filter(Boolean).join(" "),
@@ -196,7 +196,7 @@ function Checksum({ pkg }: { pkg: PackageSource }) {
       {pkg.sha256 ? (
         <>
           <CopyCommand command={pkg.sha256} />
-          <p className={cn("mt-2 flex items-start gap-1.5 text-xs", verified ? "text-success" : "text-muted")}>
+          <p className={cn("mt-2 flex items-start gap-1.5 text-xs text-muted", verified && "[&>svg]:text-success")}>
             {verified ? <Check className="mt-px size-3.5 shrink-0" /> : <ShieldCheck className="mt-px size-3.5 shrink-0" />}
             {verified ? t("tech.checksumVerified", { source: meta.label }) : t("tech.checksumRegistry", { source: meta.label })}
           </p>
@@ -235,7 +235,7 @@ function Scope({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
         <p className="text-sm text-muted">{t("tech.scopeUnknown")}</p>
       ) : (
         <>
-          <p className="text-[15px] font-medium">
+          <p className="text-sm font-medium">
             {machine ? t("tech.scopeMachine") : t("tech.scopeUser")}{" "}
             <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-muted">{machine ? "Machine" : "User"}</code>
           </p>
@@ -296,7 +296,7 @@ function Sizes({ pkg, language }: { pkg: PackageSource; language: string }) {
       {/* Poměr stažení / místo na disku */}
       {disk && (
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-3">
-          <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(ratio * 100, 4)}%` }} />
+          <div className="h-full rounded-full bg-(--accent)" style={{ width: `${Math.max(ratio * 100, 4)}%` }} />
         </div>
       )}
     </Card>
@@ -341,10 +341,7 @@ function Dependencies({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource 
 
   return (
     <div className="mt-6">
-      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-        <Layers className="size-5 text-accent" />
-        {t("tech.dependencies")}
-      </h3>
+      <h3 className="mb-3 text-lg font-semibold">{t("tech.dependencies")}</h3>
       {deps.length === 0 ? (
         <p className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-muted">
           <Check className="size-4 text-success" />
@@ -376,8 +373,8 @@ function DependencyRow({ dep, pkg, isRuntime }: { dep: Dependency; pkg: PackageS
   let state: { text: string; tone: string };
   if (installed) state = { text: t("tech.depInstalled"), tone: "text-success" };
   else if (dep.kind === "feature") state = { text: t("tech.depFeature"), tone: "text-muted" };
-  else if (pkg.source === "winget" && dep.kind === "package") state = { text: t("tech.depAuto"), tone: "text-accent" };
-  else state = { text: dep.optional ? t("tech.depRecommended") : t("tech.depNeeded"), tone: dep.optional ? "text-muted" : "text-amber-500" };
+  else if (pkg.source === "winget" && dep.kind === "package") state = { text: t("tech.depAuto"), tone: "text-muted" };
+  else state = { text: dep.optional ? t("tech.depRecommended") : t("tech.depNeeded"), tone: dep.optional ? "text-muted" : "text-warning" };
 
   const name = (
     <span className="font-medium">

@@ -98,7 +98,7 @@ function report(source: SourceId, packageId: string, version: string, outcome: "
  */
 export function reportJobOutcome(job: Job, result: OperationResult, target: string | undefined) {
   if (!useAutoUpdates.getState().communityReliability || !supabase) return;
-  if (job.kind === "install" && job.replaceInstalled && job.skipVersion) {
+  if (job.kind === "install" && job.skipVersion) {
     if (result.outcome === "success") report(job.source, job.packageId, job.skipVersion, "rolledBack");
     return;
   }

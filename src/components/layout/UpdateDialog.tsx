@@ -3,9 +3,10 @@
  * spuštění nebo ruční kontrola (nabídka ⋯, Nastavení). Nabízí aktualizaci,
  * odložení a přeskočení verze; během instalace ukazuje průběh stažení.
  */
-import { AlertTriangle, Download, Sparkles } from "lucide-react";
+import { AlertTriangle, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { HubGetLogo } from "@/components/ui/Logo";
 import { Modal } from "@/components/ui/Modal";
 import { useAppUpdate } from "@/store/appUpdate";
 import { useSettings } from "@/store/settings";
@@ -42,11 +43,9 @@ export function UpdateDialog() {
       }
     >
       <div className="flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-          <Sparkles className="size-6" />
-        </span>
+        <HubGetLogo size={48} className="shrink-0 rounded-xl" />
         <div className="min-w-0">
-          <p className="text-[15px]">{t("appUpdate.question", { version: update.version, current: update.currentVersion })}</p>
+          <p className="text-sm">{t("appUpdate.question", { version: update.version, current: update.currentVersion })}</p>
           {date && !Number.isNaN(date.getTime()) && (
             <p className="mt-1 text-xs text-muted">
               {t("appUpdate.released", { date: date.toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" }) })}
@@ -67,7 +66,7 @@ export function UpdateDialog() {
               : t("appUpdate.installing")}
           </p>
           <div className="h-2 overflow-hidden rounded-full bg-surface-3">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${progress ?? 100}%` }} />
+            <div className="h-full rounded-full bg-(--accent) transition-[width] duration-300" style={{ width: `${progress ?? 100}%` }} />
           </div>
         </div>
       )}

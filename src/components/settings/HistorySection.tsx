@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/States";
 import { fallbackEntry, useCatalogIndex } from "@/hooks/usePackages";
+import { userRequestOf } from "@/lib/jobRequest";
 import { cn } from "@/lib/utils";
 import { useHistory, type HistoryEntry } from "@/store/history";
 import { useJobs } from "@/store/jobs";
@@ -134,7 +135,7 @@ export function HistorySection() {
           ) : (
             groups.map(([key, entries]) => (
               <section key={key} className="mb-6">
-                <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted uppercase first-letter:uppercase">
+                <h2 className="mb-2 px-1 text-xs font-medium text-muted first-letter:uppercase">
                   {dayLabel(key)}
                 </h2>
                 <div className="overflow-hidden rounded-2xl border border-line bg-surface">
@@ -242,17 +243,7 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
             disabled={running}
             aria-label={t("history.retry")}
             title={t("history.retry")}
-            onClick={() =>
-              enqueue({
-                appId: entry.appId,
-                appName: entry.appName,
-                source: entry.source,
-                packageId: entry.packageId,
-                kind: entry.kind,
-                version: entry.version,
-                options: entry.options,
-              })
-            }
+            onClick={() => enqueue(userRequestOf(entry))}
             className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-40"
           >
             <RotateCcw className="size-4" />

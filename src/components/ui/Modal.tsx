@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOverlay } from "@/hooks/useOverlay";
+import { SETTLE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./Button";
 
@@ -47,7 +48,7 @@ export function Modal({ open, onClose, title, children, footer, className }: Mod
             initial={{ scale: 0.95, y: 10 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 10 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            transition={SETTLE}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-3">

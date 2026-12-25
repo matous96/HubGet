@@ -65,8 +65,8 @@ export function FileDropOpenWith() {
   return (
     <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-accent/10 p-8 backdrop-blur-[2px]">
       <div className="flex max-w-md flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-accent bg-surface/95 px-10 py-8 text-center shadow-card-hover">
-        <FileQuestion className="size-10 text-accent" />
-        <p className="font-display text-lg font-bold">{t("openWith.dropTitle")}</p>
+        <FileQuestion className="size-10 text-muted" />
+        <p className="font-display text-lg font-semibold">{t("openWith.dropTitle")}</p>
         <p className="text-sm text-muted">{t("openWith.dropText")}</p>
       </div>
     </div>

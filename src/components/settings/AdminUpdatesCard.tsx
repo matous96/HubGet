@@ -99,7 +99,7 @@ export function AdminUpdatesCard() {
       />
       {problem && (
         <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <p className="min-w-0 flex-1 basis-64 text-xs text-amber-700 dark:text-amber-400">{problem.text}</p>
+          <p className="min-w-0 flex-1 basis-64 text-xs text-warning">{problem.text}</p>
           <Button size="sm" variant="secondary" onClick={() => toggle.mutate(problem.on)} disabled={busy}>
             {problem.action}
           </Button>

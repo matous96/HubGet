@@ -30,8 +30,8 @@ export function OfflineBar() {
   if (online) return null;
 
   return (
-    <div role="status" className="flex items-center gap-3 border-b border-line bg-amber-500/10 px-6 py-2 text-sm lg:px-8 2xl:px-10">
-      <WifiOff className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+    <div role="status" className="flex items-center gap-3 border-b border-line bg-surface px-6 py-2 text-sm lg:px-8 2xl:px-10">
+      <WifiOff className="size-4 shrink-0 text-warning" />
       <p className="min-w-0 flex-1 truncate">
         <span className="font-semibold">{t("offline.title")}</span>
         <span className="text-muted">

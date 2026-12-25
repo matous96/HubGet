@@ -75,11 +75,11 @@ export const useBundle = create<BundleState>()(
         const items = get().items.filter((i) => i.appId !== item.appId);
         set({ items: [...items, item], selected: [...new Set([...get().selected, item.appId])] });
       },
-      remove: (appIds) =>
-        set({
-          items: get().items.filter((i) => !appIds.includes(i.appId)),
-          selected: get().selected.filter((id) => !appIds.includes(id)),
-        }),
+      remove: (appIds) => {
+        const items = get().items.filter((i) => !appIds.includes(i.appId));
+        // Prázdná sada je nová sada – starý název by dostala ta, která začne příště
+        set({ items, selected: get().selected.filter((id) => !appIds.includes(id)), ...(items.length === 0 && { name: "" }) });
+      },
       toggle: (item) => (get().has(item.appId) ? get().remove([item.appId]) : get().add(item)),
       has: (appId) => get().items.some((i) => i.appId === appId),
       update: (appId, changes) =>

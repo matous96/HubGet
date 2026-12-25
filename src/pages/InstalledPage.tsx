@@ -155,7 +155,7 @@ export function InstalledPage() {
             <Button onClick={() => (useAutoUpdates.getState().overviewBeforeUpdateAll ? useUpdatesOverview.getState().show() : void updateAll())} disabled={pendingUpdates === 0}>
               {t("installed.updateAll")}
               {pendingUpdates > 0 && (
-                <span className="rounded-full bg-white/25 px-1.5 text-[11px] leading-5">{pendingUpdates}</span>
+                <span className="rounded-full bg-accent-fg px-1.5 text-[11px] leading-5 text-(--accent-fill)">{pendingUpdates}</span>
               )}
             </Button>
           </>
@@ -187,7 +187,7 @@ export function InstalledPage() {
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-[11px] leading-5 font-semibold",
-                    tab.id === "updates" && tab.count > 0 ? "bg-accent text-accent-fg" : "bg-surface-3 text-muted",
+                    tab.id === "updates" && tab.count > 0 ? "bg-accent text-accent-fg" : "bg-surface-3 text-fg/80",
                   )}
                 >
                   {tab.count}

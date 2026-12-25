@@ -41,7 +41,7 @@ export function ProfileCollections() {
   return (
     <section className="mb-10">
       <div className="mb-4">
-        <h2 className="font-display text-2xl font-bold">{t("profiles.title")}</h2>
+        <h2 className="font-display text-2xl font-semibold">{t("profiles.title")}</h2>
         <p className="text-sm text-muted">{t("profiles.subtitle")}</p>
       </div>
       {/* Počet sloupců podle šířky okna (na velkém monitoru víc kolekcí vedle sebe) */}
@@ -104,8 +104,8 @@ function ProfileCard({ story, entries }: { story: CollectionStory; entries: Cata
           aria-label={t("collection.open", { name: title })}
           className="block cursor-pointer rounded-xl text-left outline-none focus-visible:ring-4 focus-visible:ring-black/20"
         >
-          <p className="text-[11px] font-semibold tracking-[0.12em] uppercase opacity-75">{localize(story.eyebrow, language)}</p>
-          <h3 className="mt-1 font-display text-2xl leading-tight font-bold">{title}</h3>
+          <p className="text-sm font-medium opacity-80">{localize(story.eyebrow, language)}</p>
+          <h3 className="mt-1 font-display text-2xl leading-tight font-semibold">{title}</h3>
           <p className="mt-1 text-sm opacity-80">{localize(story.subtitle, language)}</p>
         </button>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -115,7 +115,7 @@ function ProfileCard({ story, entries }: { story: CollectionStory; entries: Cata
               to={`/package/${encodeURIComponent(e.id)}`}
               title={e.name}
               onClick={(event) => event.stopPropagation()}
-              className="rounded-[10px] transition-transform hover:-translate-y-0.5"
+              className="rounded-[10px] transition-opacity hover:opacity-80"
             >
               <PackageIcon id={e.id} name={e.name} iconUrl={e.iconUrl} size={40} className="icon-lifted" />
             </Link>
@@ -131,14 +131,14 @@ function ProfileCard({ story, entries }: { story: CollectionStory; entries: Cata
           <button
             type="button"
             onClick={only(installAll)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-opacity hover:opacity-80"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-opacity hover:opacity-80"
             style={{ background: glass(ink, 18) }}
           >
             <Download className="size-3.5 shrink-0" />
             {t("home.installAll", { count: pending.length })}
           </button>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap opacity-80">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold whitespace-nowrap opacity-80">
             <Check className="size-4" />
             {t("home.allInstalled")}
           </span>
@@ -147,7 +147,7 @@ function ProfileCard({ story, entries }: { story: CollectionStory; entries: Cata
           type="button"
           onClick={only(toBundle)}
           title={t("profiles.toBundleHint")}
-          className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap opacity-85 transition-opacity hover:opacity-100"
+          className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap opacity-85 transition-opacity hover:opacity-100"
         >
           <PackagePlus className="size-3.5 shrink-0" />
           {t("profiles.toBundle")}
@@ -165,10 +165,8 @@ function CustomCollectionCard() {
   return (
     <article className="flex flex-col justify-between rounded-3xl border-2 border-dashed border-line p-5">
       <div>
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-          <PackagePlus className="size-6" />
-        </span>
-        <h3 className="mt-3 font-display text-xl font-bold">{t("profiles.customTitle")}</h3>
+        <PackagePlus className="size-6 text-muted" />
+        <h3 className="mt-3 font-display text-xl font-semibold">{t("profiles.customTitle")}</h3>
         <p className="mt-1 text-sm text-muted">{t("profiles.customText")}</p>
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
           <Link2 className="size-3.5" />
@@ -177,7 +175,7 @@ function CustomCollectionCard() {
       </div>
       <Link
         to="/bundles"
-        className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+        className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-surface-2 px-5 text-sm font-semibold transition-colors hover:bg-surface-3"
       >
         {count > 0 ? t("profiles.customOpen", { count }) : t("profiles.customStart")}
         <ArrowRight className="size-4" />

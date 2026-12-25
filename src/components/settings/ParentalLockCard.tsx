@@ -37,7 +37,7 @@ export function ParentalLockCard() {
             </Button>
           </div>
         ) : (
-          <Button size="sm" onClick={() => setSetting(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setSetting(true)}>
             <Lock className="size-3.5" />
             {t("parental.enable")}
           </Button>

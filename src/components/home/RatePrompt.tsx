@@ -50,19 +50,21 @@ export function RatePrompt() {
   // Ohodnoceno – poděkování s nabídkou napsat i recenzi (než se výzva zavře)
   const [rated, setRated] = useState<{ id: string; name: string } | null>(null);
   const submit = useMutation({
-    mutationFn: (draft: ReviewDraft) => reviews.submit(entry!.id, draft),
-    onSuccess: () => {
-      for (const key of [queryKeys.ratingSummary(entry!.id), queryKeys.ratingSummaries, ["my-review", entry!.id], ["my-reviews"]]) void queryClient.invalidateQueries({ queryKey: key });
-      if (reviews.supportsText) setRated({ id: entry!.id, name: entry!.name });
+    // Jen hvězdičky – po přihlášení se může ukázat, že uživatel už recenzi napsal
+    // a výzva se mezitím přesune na další aplikaci, proto aplikaci nese sám požadavek
+    mutationFn: ({ id, rating }: { id: string; name: string; rating: ReviewDraft["rating"] }) => reviews.rate(id, rating),
+    onSuccess: (_, { id, name }) => {
+      for (const key of [queryKeys.ratingSummary(id), queryKeys.ratingSummaries, ["my-review", id], ["my-reviews"]]) void queryClient.invalidateQueries({ queryKey: key });
+      if (reviews.supportsText) setRated({ id, name });
       else toast("success", t("reviews.thanks"));
-      finish(entry!.id);
+      finish(id);
     },
     onError: () => toast("error", t("reviews.failed")),
   });
 
   if (rated) {
     return (
-      <section className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-card">
+      <section className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-card">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{t("ratePrompt.thanks")}</h2>
           <p className="text-sm text-muted">{t("ratePrompt.writeHint", { name: rated.name })}</p>
@@ -80,7 +82,7 @@ export function RatePrompt() {
   if (!candidate || !entry || mine) return null;
 
   return (
-    <section aria-label={t("ratePrompt.title", { name: entry.name })} className="relative mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-card">
+    <section aria-label={t("ratePrompt.title", { name: entry.name })} className="relative mb-10 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-card">
       <Link to={detailUrl(entry.id)} className="shrink-0">
         <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={56} />
       </Link>
@@ -91,7 +93,7 @@ export function RatePrompt() {
       <StarInput
         value={0}
         // Hodnotit mohou jen přihlášení – po přihlášení se hodnocení rovnou uloží
-        onChange={(rating) => requireAuth(() => submit.mutate({ rating, title: "", body: "" }), "review")}
+        onChange={(rating) => requireAuth(() => submit.mutate({ id: entry.id, name: entry.name, rating }), "review")}
         label={(n) => t("reviews.starLabel", { count: n })}
       />
       <div className="flex items-center gap-1">

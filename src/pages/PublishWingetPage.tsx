@@ -43,6 +43,7 @@ import {
   type SubmitStep,
 } from "@/services/publish";
 import { useToasts } from "@/store/toasts";
+import { Notice } from "@/components/ui/Notice";
 
 const TYPES: InstallerType[] = ["exe", "inno", "nullsoft", "burn", "msi", "wix", "msix", "zip"];
 const ARCHES: Architecture[] = ["x64", "x86", "arm64", "neutral"];
@@ -148,7 +149,9 @@ export function PublishWingetPage() {
     return (
       <div>
         <BackLink />
-        <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm text-amber-700 dark:text-amber-300">{t("publishWinget.desktopOnly")}</p>
+        <Notice icon={AlertTriangle} tone="warning">
+          {t("publishWinget.desktopOnly")}
+        </Notice>
       </div>
     );
   }
@@ -158,7 +161,7 @@ export function PublishWingetPage() {
   return (
     <div className="max-w-4xl">
       <BackLink />
-      <h1 className="font-display text-3xl font-bold tracking-tight">{t("publishWinget.title")}</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight">{t("publishWinget.title")}</h1>
       <p className="mt-2 max-w-2xl text-muted">{t("publishWinget.intro")}</p>
 
       {/* 1 – Instalátor */}
@@ -178,7 +181,7 @@ export function PublishWingetPage() {
             spellCheck={false}
           />
           <Button type="submit" size="lg" disabled={analyzing || !url.trim()}>
-            {analyzing ? <Spinner className="size-4" /> : <Search className="size-4" />}
+            {analyzing ? <Spinner className="size-4 text-accent-fg" /> : <Search className="size-4" />}
             {t("publishWinget.analyze")}
           </Button>
         </form>
@@ -191,7 +194,7 @@ export function PublishWingetPage() {
             <Fact label={t("publishWinget.type")}>{t(`publishWinget.typeName.${analysis.installerType}`)}</Fact>
             <Fact label={t("publishWinget.architecture")}>
               {analysis.architecture}
-              {analysis.architectureSource === "guess" && <span className="ml-2 text-amber-600 dark:text-amber-400">{t("publishWinget.archGuess")}</span>}
+              {analysis.architectureSource === "guess" && <span className="ml-2 text-warning">{t("publishWinget.archGuess")}</span>}
             </Fact>
             <Fact label="SHA-256">
               <code className="font-mono text-xs break-all select-text">{analysis.sha256}</code>
@@ -267,7 +270,7 @@ export function PublishWingetPage() {
           </Field>
         </div>
 
-        <h3 className="mt-6 mb-3 text-sm font-semibold tracking-wide text-muted uppercase">{t("publishWinget.installerTitle")}</h3>
+        <h3 className="mt-6 mb-3 text-sm font-medium text-muted">{t("publishWinget.installerTitle")}</h3>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("publishWinget.type")}>
             <select className={inputClass} value={data.installer.type} onChange={(e) => updateInstaller({ type: e.target.value as InstallerType })}>
@@ -326,7 +329,7 @@ export function PublishWingetPage() {
       <Step number={3} title={t("publishWinget.step3")} hint={t("publishWinget.step3Hint")} disabled={!analysis}>
         <div className="flex flex-wrap gap-2">
           <Button size="lg" onClick={() => void check()} disabled={validating}>
-            {validating ? <Spinner className="size-4" /> : <ShieldCheck className="size-4" />}
+            {validating ? <Spinner className="size-4 text-accent-fg" /> : <ShieldCheck className="size-4" />}
             {t("publishWinget.validate")}
           </Button>
           <Button size="lg" variant="secondary" onClick={() => void save()} disabled={errors.length > 0}>
@@ -339,7 +342,7 @@ export function PublishWingetPage() {
           <div
             className={cn(
               "mt-4 rounded-xl border px-4 py-3 text-sm",
-              validation.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "border-danger/30 bg-danger/10 text-danger",
+              validation.ok ? "border-line bg-surface-2 text-success" : "border-danger/30 bg-danger/10 text-danger",
             )}
           >
             <p className="flex items-center gap-2 font-semibold">
@@ -412,9 +415,9 @@ function Step({ number, title, hint, disabled, children }: { number: number; tit
   return (
     <section className={cn("mt-6 rounded-3xl border border-line bg-surface p-6 shadow-card", disabled && "pointer-events-none opacity-50")} aria-disabled={disabled}>
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-accent-fg">{number}</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 font-display text-sm font-semibold tabular-nums">{number}</span>
         <div>
-          <h2 className="font-display text-xl font-bold">{title}</h2>
+          <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="mt-0.5 text-sm text-muted">{hint}</p>
         </div>
       </div>
@@ -558,7 +561,7 @@ function SubmitDialog({ open, onClose, data, validated }: { open: boolean; onClo
           </Button>
         ) : (
           <Button onClick={() => void start()} disabled={running}>
-            {running ? <Spinner className="size-4" /> : <GitPullRequest className="size-4" />}
+            {running ? <Spinner className="size-4 text-accent-fg" /> : <GitPullRequest className="size-4" />}
             {t("publishWinget.signInAndSubmit")}
           </Button>
         )
@@ -568,7 +571,7 @@ function SubmitDialog({ open, onClose, data, validated }: { open: boolean; onClo
       {code && (
         <div className="mt-4 rounded-xl bg-surface-2 p-4 text-center">
           <p className="text-sm">{t("publishWinget.enterCode")}</p>
-          <p className="mt-2 font-mono text-3xl font-bold tracking-[0.2em] select-text">{code.userCode}</p>
+          <p className="mt-2 font-mono text-3xl font-semibold tracking-[0.2em] select-text">{code.userCode}</p>
           <button type="button" onClick={() => void openUrl(code.verificationUri)} className="mt-2 cursor-pointer text-sm font-semibold text-accent hover:underline">
             {code.verificationUri}
           </button>
@@ -581,14 +584,14 @@ function SubmitDialog({ open, onClose, data, validated }: { open: boolean; onClo
             const current = !prUrl && s === step;
             return (
               <li key={s} className={cn("flex items-center gap-2", !done && !current && "text-muted")}>
-                {done ? <Check className="size-4 text-emerald-500" /> : current ? <Spinner className="size-4" /> : <span className="size-4" />}
+                {done ? <Check className="size-4 text-success" /> : current ? <Spinner className="size-4" /> : <span className="size-4" />}
                 {t(`publishWinget.submitStep.${s}`)}
               </li>
             );
           })}
         </ol>
       )}
-      {prUrl && <p className="mt-4 text-sm font-semibold text-emerald-600 dark:text-emerald-400">{t("publishWinget.submitted")}</p>}
+      {prUrl && <p className="mt-4 text-sm font-semibold text-success">{t("publishWinget.submitted")}</p>}
       {error && <p className="mt-4 text-sm text-danger">{error}</p>}
     </Modal>
   );

@@ -47,7 +47,7 @@ export function AdoptPanel({ items }: { items: InstalledItem[] }) {
 
   return (
     <section aria-label={t("adopt.title", { count: candidates.length })} className="mb-5 flex gap-4 rounded-2xl border border-line bg-surface px-4 py-3">
-      <PackageCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+      <PackageCheck className="mt-0.5 size-5 shrink-0 text-muted" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
@@ -64,7 +64,7 @@ export function AdoptPanel({ items }: { items: InstalledItem[] }) {
               {t(open ? "adopt.hide" : "adopt.show")}
               <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
             </button>
-            <Button size="sm" onClick={adoptAll}>
+            <Button variant="secondary" size="sm" onClick={adoptAll}>
               {t("adopt.adoptAll", { count: candidates.length })}
             </Button>
           </div>
@@ -127,9 +127,10 @@ export function AdoptNote({ pkg, entry }: { pkg: InstalledPackage | undefined; e
   if (!source) return null;
   return (
     <div className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
-      <PackageCheck className="size-4 shrink-0 text-accent" />
+      <PackageCheck className="size-4 shrink-0 text-muted" />
       <span className="min-w-0 flex-1">{t("adopt.offer", { id: source.packageId })}</span>
       <Button
+        variant="secondary"
         size="sm"
         onClick={() => {
           adopt(pinKey(pkg), { wingetId: source.packageId, name: pkg.name });

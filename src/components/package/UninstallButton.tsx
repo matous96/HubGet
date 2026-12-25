@@ -52,7 +52,7 @@ export function UninstallButton({ entry, variant = "icon", onHover }: UninstallB
           <Trash2 className="size-4" />
         </IconButton>
       ) : (
-        <Button variant="danger" size="lg" onClick={open}>
+        <Button variant="secondary" size="lg" onClick={open} className="hover:text-danger">
           <Trash2 className="size-4" />
           {t("package.uninstall")}
         </Button>

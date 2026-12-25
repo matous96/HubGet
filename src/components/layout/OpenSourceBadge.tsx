@@ -32,9 +32,9 @@ export function OpenSourceBadge() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-describedby={tooltip}
-        className="peer inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 transition-colors hover:bg-emerald-500/15 focus-visible:bg-emerald-500/15 focus-visible:outline-none dark:text-emerald-400"
+        className="peer inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none"
       >
-        <Heart className="size-3 fill-current" />
+        <Heart className="size-3 fill-current text-success" />
         {t("community.openSource")}
       </button>
       <HoverHint id={tooltip} hint={t("pillars.hint")}>
@@ -47,8 +47,8 @@ export function OpenSourceBadge() {
         className="max-w-xl"
         title={
           <span className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/12">
-              <Heart className="size-5 fill-current text-emerald-500" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-success/12">
+              <Heart className="size-5 fill-current text-success" />
             </span>
             {t("community.openSource")}
           </span>
@@ -74,7 +74,7 @@ export function OpenSourceBadge() {
           {POINTS.map(([key, PointIcon]) => (
             <li key={key} className="flex gap-3">
               <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2">
-                <PointIcon className="size-4 text-emerald-500" />
+                <PointIcon className="size-4 text-muted" />
               </span>
               <div className="min-w-0">
                 <p className="font-semibold">{t(`community.openSourceInfo.points.${key}.title`)}</p>

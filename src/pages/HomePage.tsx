@@ -1,4 +1,3 @@
-import { Award, Code } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +11,7 @@ import { RestoreFromDevice } from "@/components/home/RestoreFromDevice";
 import { RatePrompt } from "@/components/home/RatePrompt";
 import { TrialPrompt } from "@/components/home/TrialPrompt";
 import { SystemStatus } from "@/components/home/SystemStatus";
+import { ValuePillars } from "@/components/home/ValuePillars";
 import { PackageCard } from "@/components/package/PackageCard";
 import { Shelf, ShelfItem } from "@/components/ui/Shelf";
 import { PackageCollection } from "@/components/package/PackageCollection";
@@ -19,6 +19,7 @@ import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, ErrorState } from "@/components/ui/States";
 import { useEditorsChoice } from "@/hooks/useEditorsChoice";
 import { isDevOnly, useCatalog, useCatalogIndex, useModeFilter } from "@/hooks/usePackages";
+import { SETTLE } from "@/lib/motion";
 import { NO_SHIFT, todayPicks, type TodayShift } from "@/lib/today";
 import { trendingScore } from "@/lib/trending";
 import { cn, topN } from "@/lib/utils";
@@ -151,10 +152,15 @@ export function HomePage() {
 
   return (
     <>
-      <div className="mb-5">
-        <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">{dateLabel}</p>
-        {/* Nadpis stránky (h1 – čtečky obrazovky podle něj stránku pojmenují a přeskakují na ni) */}
-        <h1 className="font-display text-4xl font-bold tracking-tight">{t("home.today")}</h1>
+      {/* ── Dnes: vlevo datum a nadpis, vedle tři sliby HubGetu; když se vedle nevejdou, zalomí se pod nadpis ── */}
+      <div className="mb-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div>
+          <p className="text-sm font-medium text-muted first-letter:uppercase">{dateLabel}</p>
+          {/* Nadpis stránky (h1 – čtečky obrazovky podle něj stránku pojmenují a přeskakují na ni) */}
+          <h1 className="font-display text-4xl font-semibold tracking-tight">{t("home.today")}</h1>
+        </div>
+        {/* Bezpečné (bez virů), jednoduché, vše pod kontrolou – v rovině s nadpisem „Dnes“ */}
+        <ValuePillars eyebrow className="flex-auto pb-1.5" />
       </div>
 
       <div className="mb-10 grid gap-5 lg:grid-cols-3">
@@ -199,15 +205,13 @@ export function HomePage() {
 
           {/* Režim Vývojář: nástroje pro vývojáře hned pod přehledem */}
           {devTools.length > 0 && (
-            <div className="mb-8">
-              <Shelf title={t("home.devTools")} icon={<Code className="size-5 text-accent" />}>
-                {devTools.map((p) => (
-                  <ShelfItem key={p.id}>
-                    <PackageCard entry={p} />
-                  </ShelfItem>
-                ))}
-              </Shelf>
-            </div>
+            <Shelf title={t("home.devTools")}>
+              {devTools.map((p) => (
+                <ShelfItem key={p.id}>
+                  <PackageCard entry={p} />
+                </ShelfItem>
+              ))}
+            </Shelf>
           )}
 
           {/* Kolekce podle zaměření + vlastní sada sdílená odkazem */}
@@ -218,23 +222,20 @@ export function HomePage() {
 
           {/* Výběr redakce (jako Editors' Choice) – odkaz na celý výběr */}
           {editorsChoice.length > 0 && (
-            <div className="mb-8">
-              <Shelf
-                title={t("editorsChoice.title")}
-                icon={<Award className="size-5 text-amber-500" />}
-                action={
-                  <Link to="/editors-choice" className="text-sm font-semibold text-accent hover:underline">
-                    {t("common.seeAll")}
-                  </Link>
-                }
-              >
-                {editorsChoice.map((p) => (
-                  <ShelfItem key={p.id}>
-                    <PackageCard entry={p} />
-                  </ShelfItem>
-                ))}
-              </Shelf>
-            </div>
+            <Shelf
+              title={t("editorsChoice.title")}
+              action={
+                <Link to="/editors-choice" className="text-sm font-semibold text-accent hover:underline">
+                  {t("common.seeAll")}
+                </Link>
+              }
+            >
+              {editorsChoice.map((p) => (
+                <ShelfItem key={p.id}>
+                  <PackageCard entry={p} />
+                </ShelfItem>
+              ))}
+            </Shelf>
           )}
 
           {/* Celoobrazovkový detail kolekce – otevírají ho karty kolekcí výše */}
@@ -260,7 +261,7 @@ export function HomePage() {
                     <motion.span
                       layoutId="home-tab-indicator"
                       className="absolute inset-0 rounded-full bg-surface shadow-sm"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      transition={SETTLE}
                     />
                   )}
                   <span className="relative">{t(`home.tabs.${id}`)}</span>

@@ -16,6 +16,7 @@ import { getSource } from "@/services/managers";
 import { useSecurity, type PathManager } from "@/store/security";
 import { ParentalLockCard } from "./ParentalLockCard";
 import { Card, SwitchRow } from "./SettingsUi";
+import { Notice } from "@/components/ui/Notice";
 
 export function SecuritySection() {
   const { t } = useTranslation();
@@ -23,13 +24,11 @@ export function SecuritySection() {
 
   return (
     <>
-      {/* Výrazné upozornění na začátku sekce */}
-      <div className="mb-6 flex gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3.5 text-sm text-amber-700 dark:text-amber-300">
-        <ShieldAlert className="mt-0.5 size-5 shrink-0" />
-        <p>
-          <strong>{t("security.warningTitle")}</strong> {t("security.warning")}
-        </p>
-      </div>
+      {/* Upozornění na začátku sekce */}
+      <Notice icon={ShieldAlert} tone="warning" className="mb-6">
+        <p className="font-semibold">{t("security.warningTitle")}</p>
+        <p className="mt-0.5">{t("security.warning")}</p>
+      </Notice>
 
       {/* Rodičovský zámek – instalace a odinstalace jen s PINem */}
       <ParentalLockCard />
@@ -104,7 +103,7 @@ export function SecuritySection() {
 /**
  * Delegování na broker Devolutions Agent: HubGet umí zjistit, jestli agent
  * v počítači je, ale operace mu zatím předat neumí – přepínač je proto vypnutý
- * a „Inspect active package broker policy“ ukáže skutečný stav.
+ * a „Zkontrolovat stav agenta“ ukáže skutečný stav.
  */
 function BrokerRow() {
   const { t } = useTranslation();
@@ -126,7 +125,7 @@ function BrokerRow() {
           className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-accent hover:underline"
         >
           <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-          Inspect active package broker policy
+          {t("security.brokerInspect")}
         </button>
         {open && (
           <div className="mt-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5 font-mono text-xs leading-5">

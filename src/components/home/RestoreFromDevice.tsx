@@ -52,8 +52,8 @@ export function RestoreFromDevice() {
   const { id, device, missing } = offer;
 
   return (
-    <section className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-accent/30 bg-accent/8 px-5 py-4">
-      <History className="size-8 shrink-0 text-accent" />
+    <section className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-line bg-surface px-5 py-4">
+      <History className="size-6 shrink-0 text-muted" />
       <div className="min-w-0 flex-1">
         <h2 className="font-semibold">{t("restore.title")}</h2>
         <p className="text-sm text-muted">

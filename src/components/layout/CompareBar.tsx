@@ -30,7 +30,7 @@ export function CompareBar() {
         >
           <Link
             to="/compare"
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
           >
             <Columns3 className="size-4" aria-hidden />
             {t("compare.open", { count: ids.length })}

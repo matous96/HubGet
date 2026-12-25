@@ -124,10 +124,7 @@ export function SensorAccessPanel() {
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-          <ScanEye className="size-5 text-accent" />
-          {t("sensors.title")}
-        </h2>
+        <h2 className="font-display text-lg font-semibold">{t("sensors.title")}</h2>
         <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={showSystem} onChange={(e) => setShowSystem(e.target.checked)} className="size-3.5 accent-[var(--accent)]" />
           {t("sensors.showSystem")}
@@ -148,7 +145,7 @@ export function SensorAccessPanel() {
                   <Icon className="size-4 text-muted" aria-hidden />
                   {t(`sensors.cap.${capability}`)}
                   {denied.includes(capability) && (
-                    <span className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-muted">{t("sensors.denied")}</span>
+                    <span className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-fg/80">{t("sensors.denied")}</span>
                   )}
                   <button type="button" onClick={() => void openSettings(capability)} className="ml-auto text-xs font-semibold text-accent hover:underline">
                     {t("sensors.settings")}
@@ -169,8 +166,8 @@ export function SensorAccessPanel() {
                             {row.name}
                           </span>
                         )}
-                        <span className={cn("flex shrink-0 items-center gap-1.5 text-xs tabular-nums", row.lastStop === null ? "font-semibold text-emerald-600 dark:text-emerald-400" : "text-muted")}>
-                          {row.lastStop === null && <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />}
+                        <span className={cn("flex shrink-0 items-center gap-1.5 text-xs tabular-nums", row.lastStop === null ? "font-semibold text-success" : "text-muted")}>
+                          {row.lastStop === null && <span className="size-1.5 rounded-full bg-success" aria-hidden />}
                           {when(row)}
                         </span>
                       </li>
@@ -209,7 +206,7 @@ export function SensorAccessNote({ appId }: { appId: string }) {
       <ScanEye className="size-3.5" aria-hidden />
       {t("sensors.lastUsed")}
       {mine.map((row, i) => (
-        <span key={row.capability} className={cn(row.lastStop === null && "font-semibold text-emerald-600 dark:text-emerald-400")}>
+        <span key={row.capability} className={cn(row.lastStop === null && "font-semibold text-success")}>
           {t(`sensors.capShort.${row.capability}`)} {when(row)}
           {i < mine.length - 1 && " ·"}
         </span>

@@ -10,7 +10,7 @@ export function TestBuildBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "pointer-events-none flex w-fit items-center gap-1 rounded-full bg-orange-500 px-2 text-[10px] leading-4 font-semibold text-white shadow-sm",
+        "pointer-events-none flex w-fit items-center gap-1 rounded-full bg-orange-500 px-2 text-[11px] leading-4 font-semibold text-white shadow-sm",
         className,
       )}
     >

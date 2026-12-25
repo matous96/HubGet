@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOverlay } from "@/hooks/useOverlay";
+import { SETTLE } from "@/lib/motion";
 import { Button } from "./Button";
 
 interface ConfirmDialogProps {
@@ -40,7 +41,7 @@ export function ConfirmDialog({ open, title, confirmLabel, danger, onConfirm, on
             initial={{ scale: 0.94, y: 8 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.94, y: 8 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30 }}
+            transition={SETTLE}
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-base font-semibold">{title}</p>

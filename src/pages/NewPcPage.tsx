@@ -87,7 +87,7 @@ export function NewPcPage() {
 
       {groups.map((group) => (
         <section key={group.category} className="mb-7" aria-label={t(`categories.${group.category}`)}>
-          <h2 className="mb-3 font-display text-lg font-bold">{t(`categories.${group.category}`)}</h2>
+          <h2 className="mb-3 font-display text-lg font-semibold">{t(`categories.${group.category}`)}</h2>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
             {group.entries.map((entry) => {
               const installed = installedIndex.has(entry.id);

@@ -41,7 +41,7 @@ async function diagnose(packageId: string, name: string): Promise<Diagnosis> {
 }
 
 function Finding({ icon: Icon, tone = "warning", title, children }: { icon: LucideIcon; tone?: "warning" | "info" | "ok"; title: string; children?: ReactNode }) {
-  const color = tone === "ok" ? "text-success" : tone === "info" ? "text-accent" : "text-amber-500";
+  const color = tone === "ok" ? "text-success" : tone === "info" ? "text-muted" : "text-warning";
   return (
     <li className="flex gap-3 rounded-xl border border-line bg-surface-2/60 px-4 py-3">
       <Icon className={`mt-0.5 size-5 shrink-0 ${color}`} />
@@ -74,7 +74,8 @@ export function UpdateDoctorDialog() {
   const names = (list: RunningProcess[]) => [...new Set(list.map((p) => p.description ?? p.name))].join(", ");
   const holders = data?.blockers ?? [];
   const running = data?.running ?? [];
-  const manifest = entry.source === "winget" && !!key && MANIFEST_ERRORS.has(key);
+  // Starší verze místo novější: selhat mohla odinstalace té novější, ne instalátor z manifestu
+  const manifest = entry.source === "winget" && !!key && MANIFEST_ERRORS.has(key) && !entry.replaceInstalled;
   const nothing = data && !holders.length && !running.length && !data.rebootPending && !key;
 
   const fixAndRetry = async () => {

@@ -14,8 +14,9 @@
 //! položka (nová složka vydavatele zahrne i aplikaci v ní).
 //!
 //! Po odinstalaci najde `leftover_scan` zaznamenané položky, které ještě
-//! existují, a nabídne je ke smazání spolu s ostatními zbytky (Koš, záloha
-//! registru, povýšený pomocník). Záznam, ze kterého už nic nezbylo, se smaže.
+//! existují a patří odinstalované aplikaci (snímek zachytí i to, co mezitím
+//! zapsal někdo jiný), a nabídne je ke smazání spolu s ostatními zbytky (Koš,
+//! záloha registru, povýšený pomocník). Záznam, ze kterého už nic nezbylo, se smaže.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

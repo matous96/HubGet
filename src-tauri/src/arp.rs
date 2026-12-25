@@ -232,7 +232,7 @@ const SYSTEM_TOOLS: &[&str] = &["msiexec.exe", "rundll32.exe", "cmd.exe", "power
 
 /// Cesta ke spustitelnému souboru z hodnoty registru:
 /// `"C:\…\app.exe",0`, `C:\…\Update.exe --uninstall`, `"C:\…\unins000.exe" /SILENT`.
-fn executable_path(value: &str) -> Option<PathBuf> {
+pub(crate) fn executable_path(value: &str) -> Option<PathBuf> {
     let value = value.trim();
     if value.is_empty() {
         return None;
@@ -334,7 +334,7 @@ pub fn folder_key(path: &Path) -> String {
 }
 
 /// Leží cesta ve složce Windows?
-fn in_windows(path: &Path) -> bool {
+pub(crate) fn in_windows(path: &Path) -> bool {
     let Ok(root) = std::env::var("SystemRoot") else { return false };
     let path = folder_key(path);
     let root = root.trim_end_matches('\\').to_lowercase();
@@ -398,6 +398,11 @@ pub fn name_key(name: &str) -> String {
 }
 
 impl ArpEntry {
+    /// Ukazují záznam Programy a funkce (s odinstalací, bez součástí systému a aktualizací)?
+    pub(crate) fn listed(&self) -> bool {
+        !self.hidden && !self.uninstall.trim().is_empty()
+    }
+
     /// Id, pod kterým program vypisuje winget: „ARP\Machine|User\X64|X86\<klíč>“
     /// (hry ze Steamu „ARP\Machine\X64\Steam App <číslo>“).
     pub fn winget_id(&self) -> String {
@@ -520,7 +525,7 @@ impl Registry {
         self.entries.iter().find(|entry| entry.winget_id().eq_ignore_ascii_case(package_id))
     }
 
-    fn from_entries(entries: Vec<ArpEntry>) -> Self {
+    pub(crate) fn from_entries(entries: Vec<ArpEntry>) -> Self {
         let keys = entries.iter().map(|e| name_key(&e.name)).collect();
         Registry { entries, keys }
     }
@@ -576,7 +581,7 @@ impl Registry {
         self.entries
             .iter()
             .zip(&self.keys)
-            .filter(|(e, _)| !e.hidden && !e.uninstall.trim().is_empty() && !is_leftover(e))
+            .filter(|(e, _)| e.listed() && !is_leftover(e))
             .filter(|(e, k)| seen.insert((k.as_str(), e.version.as_str())))
             .map(|(e, _)| e)
             .collect()
@@ -593,6 +598,10 @@ impl ArpEntry {
     /// Záznam jen se složkou instalace a ikonou (pro testy jiných modulů).
     pub fn with_paths(install_location: &str, display_icon: &str) -> Self {
         ArpEntry { install_location: install_location.into(), display_icon: display_icon.into(), ..Default::default() }
+    }
+
+    pub fn with_uninstall(self, uninstall: &str) -> Self {
+        ArpEntry { uninstall: uninstall.into(), ..self }
     }
 }
 

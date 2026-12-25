@@ -253,7 +253,7 @@ export function PackageUpdatesSection() {
                   type="button"
                   onClick={() => auto.toggleSelected(key)}
                   title={t("autoUpdates.remove")}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent/15"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium transition-colors hover:bg-surface-3"
                 >
                   {byKey.get(key)?.name ?? key}
                   <X className="size-3" />
@@ -601,7 +601,7 @@ function UpdateSecurityCard() {
         >
           {t("autoUpdates.minAgePerSource")}
           {Object.keys(auto.minAgeBySource).length > 0 && (
-            <span className="rounded-full bg-accent/12 px-1.5 text-[11px]">{Object.keys(auto.minAgeBySource).length}</span>
+            <span className="rounded-full bg-surface-2 px-1.5 text-[11px]">{Object.keys(auto.minAgeBySource).length}</span>
           )}
           <ChevronDown className={cn("size-3.5 transition-transform", perSource && "rotate-180")} />
         </button>
@@ -712,7 +712,7 @@ function AutoOffloadPreview({ months, last }: { months: number; last: string | n
         : t("autoOffload.previewNone");
   const next = last ? new Date(Date.parse(last) + 24 * 60 * 60_000) : null;
   return (
-    <p role="status" className={cn("px-4 py-3 text-sm", warn ? "text-amber-700 dark:text-amber-300" : "text-muted")}>
+    <p role="status" className={cn("px-4 py-3 text-sm", warn ? "text-warning" : "text-muted")}>
       {text}
       {next && !warn && <> {t("autoOffload.nextCheck", { when: next.toLocaleString(language, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) })}</>}
     </p>

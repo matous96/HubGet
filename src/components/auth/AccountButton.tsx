@@ -45,7 +45,7 @@ export function AccountButton() {
         type="button"
         onClick={() => openLogin()}
         title={t("auth.signIn")}
-        className="ml-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-fg shadow-sm shadow-accent/30 transition hover:brightness-110"
+        className="ml-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 text-xs font-semibold transition-colors hover:bg-surface-3"
       >
         <LogIn className="size-3.5" />
         <span className="hidden lg:inline">{t("auth.signIn")}</span>
@@ -81,7 +81,7 @@ export function AccountButton() {
                 <p className="truncate text-xs text-muted">{user.email}</p>
                 <p className="mt-1 text-[11px] text-muted">
                   {t("auth.via", { provider: PROVIDER_LABEL[user.provider] })}
-                  {auth.isSample && <span className="ml-1.5 text-amber-600 dark:text-amber-400">· {t("auth.sampleShort")}</span>}
+                  {auth.isSample && <span className="ml-1.5 text-muted">· {t("auth.sampleShort")}</span>}
                 </p>
               </div>
             </div>

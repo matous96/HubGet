@@ -333,7 +333,7 @@ export function InstallSplitMenu({ entry, source }: { entry: CatalogEntry; sourc
         onClick={() => setOpen(!open)}
         className={cn(
           "flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-          open ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg hover:bg-surface-3",
+          open ? "bg-surface-3 text-fg" : "bg-surface-2 text-fg hover:bg-surface-3",
         )}
       >
         <ChevronDown className={cn("size-5 transition-transform", open && "rotate-180")} />

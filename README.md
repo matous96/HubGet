@@ -47,7 +47,7 @@ package managers live; verified apps come first.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/img/screens/en/kolekce.webp">
-  <img src="website/img/screens/en/kolekce-svetly.webp" alt="App collections by interest and the Trending chart">
+  <img src="website/img/screens/en/kolekce-svetly.webp" alt="App collections by interest and suggestions based on installed apps">
 </picture>
 
 ### App pages like in the App Store

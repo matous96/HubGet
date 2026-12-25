@@ -5,7 +5,7 @@
  * i v Nastavení (`placeholders` – místo názvu aplikace „<ID>“, „<balíček>“, „<název>“).
  * Správce je v adrese (?source=scoop) – ostatní parametry (?section=…) zůstanou.
  */
-import { Info, Terminal } from "lucide-react";
+import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { CopyCommand } from "@/components/package/ManualInstallDialog";
@@ -49,7 +49,7 @@ export function CommandGuide({ placeholders = false }: { placeholders?: boolean 
       <nav className="mb-6 flex flex-col gap-3" aria-label={t("commands.managers")}>
         {(["apps", "dev"] as const).map((group) => (
           <div key={group} className="flex items-start gap-2">
-            <span className="w-28 shrink-0 pt-2 text-xs font-semibold tracking-wide text-muted uppercase">{t(`sources.group.${group}`)}</span>
+            <span className="w-28 shrink-0 pt-2 text-xs font-medium text-muted">{t(`sources.group.${group}`)}</span>
             {/* Zalomené čipy zůstanou zarovnané vedle popisku */}
             <div className="flex min-w-0 flex-1 flex-wrap gap-2">
               {SOURCES.filter((s) => s.group === group).map((s) => (
@@ -73,8 +73,8 @@ export function CommandGuide({ placeholders = false }: { placeholders?: boolean 
       </nav>
 
       {/* Jak příkazy spouštět a co o správci vědět */}
-      <div className="mb-8 flex gap-3 rounded-2xl border border-line bg-surface-2/60 px-5 py-4 text-sm leading-6">
-        <Info className="mt-1 size-4 shrink-0 text-accent" />
+      <div className="mb-8 flex gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm leading-6">
+        <Info className="mt-1 size-4 shrink-0 text-muted" />
         <div className="flex flex-col gap-1.5">
           <p>{t(placeholders ? "commands.howToPlaceholders" : "commands.howTo")}</p>
           <p className="text-muted">{t(`commands.note.${source}`)}</p>
@@ -83,10 +83,7 @@ export function CommandGuide({ placeholders = false }: { placeholders?: boolean 
 
       {groups.map((group) => (
         <section key={group.id} className="mb-8">
-          <h3 className="mb-3 flex items-center gap-2 font-display text-xl font-bold">
-            <Terminal className="size-5 text-accent" />
-            {t(`commands.group.${group.id}`)}
-          </h3>
+          <h3 className="mb-3 font-display text-xl font-semibold">{t(`commands.group.${group.id}`)}</h3>
           <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
             {group.commands.map(({ id, command }) => (
               <div key={id}>

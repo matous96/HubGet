@@ -39,8 +39,8 @@ export function LoginDialog() {
       className="max-w-md"
     >
       <div className="flex flex-col items-center text-center">
-        <HubGetLogo size={56} className="rounded-[13px] shadow-lg shadow-accent/30" />
-        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight">{t("auth.title")}</h2>
+        <HubGetLogo size={56} className="rounded-[13px]" />
+        <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight">{t("auth.title")}</h2>
         <p className="mt-1.5 text-sm text-muted">{t(reasonKey)}</p>
       </div>
 
@@ -48,9 +48,7 @@ export function LoginDialog() {
       <ul className="mt-5 flex flex-col gap-2.5 rounded-2xl bg-surface-2 p-4">
         {benefits.map(({ Icon, text }) => (
           <li key={text} className="flex items-center gap-3 text-sm">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
-              <Icon className="size-3.5" />
-            </span>
+            <Icon className="size-4 shrink-0 text-muted" />
             {text}
           </li>
         ))}
@@ -82,8 +80,8 @@ export function LoginDialog() {
       </p>
 
       {auth.isSample && (
-        <p className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
-          <FlaskConical className="size-3.5 shrink-0" />
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
+          <FlaskConical className="size-3 shrink-0" />
           {t("auth.sample")}
         </p>
       )}

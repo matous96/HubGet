@@ -52,6 +52,7 @@ import { isVerified } from "@/lib/verified";
 import { isClosed, licenseKind, openSourceAlternatives } from "@/lib/alternatives";
 import { VersionPicker } from "@/components/package/VersionPicker";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
+import { Notice } from "@/components/ui/Notice";
 import { Shelf, ShelfItem } from "@/components/ui/Shelf";
 import { Stars } from "@/components/ui/Stars";
 import { EmptyState, Spinner } from "@/components/ui/States";
@@ -245,21 +246,23 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           (container query na <article>): vlevo název, popis a akce, vpravo pod ikonami
           panel se stavem instalace a ověřením – využije místo pod nimi. Užší detail:
           panel pod akcemi přes celou šířku, jeho skupiny vedle sebe, když je místo. Velmi široký
-          (celá obrazovka): panel v řádku s akcemi vpravo, skupiny vedle sebe – nízká hlavička bez prázdna. */}
-      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-8 pb-8 @6xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,24rem)] @min-[120rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
+          (celá obrazovka): panel v řádku s akcemi vpravo, skupiny vedle sebe – nízká hlavička bez prázdna.
+          Velmi úzký (malé okno s velkým písmem): menší ikona vedle názvu, pod nimi po řádcích ikonová
+          tlačítka, akce a panel přes celou šířku. */}
+      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-8 pb-8 @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-5 @6xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,24rem)] @min-[120rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <PackageIcon
           id={entry.id}
           name={entry.name}
           iconUrl={entry.iconUrl}
           size={150}
-          className="icon-lifted row-span-2"
+          className="icon-lifted row-span-2 @max-2xl:row-span-1 @max-2xl:[zoom:0.6]"
         />
         {/* Úzký detail: obal se „rozpustí“ (contents) a název i akce jsou samostatné položky mřížky –
             akce pod názvem přes celou šířku. Široký: jeden sloupec přes obě řádky, vpravo panel. */}
         <div className="contents @6xl:col-start-2 @6xl:row-span-2 @6xl:row-start-1 @6xl:block @6xl:min-w-0 @6xl:pt-3 @min-[120rem]:contents">
-          <div className="col-start-2 row-start-1 min-w-0 pt-3 @6xl:pt-0 @min-[120rem]:pt-3">
+          <div className="col-start-2 row-start-1 min-w-0 pt-3 @max-2xl:pt-0 @6xl:pt-0 @min-[120rem]:pt-3">
             {/* Název a popis jdou označit a zkopírovat (jinak má okno výběr textu vypnutý) */}
-            <h1 className="font-display text-[40px] leading-tight font-bold tracking-tight">
+            <h1 className="font-display text-[40px] leading-tight font-semibold tracking-tight @max-2xl:text-3xl">
               <span className="cursor-text select-text">
                 <NameWithBadge name={entry.name} verified={isVerified(entry)} size={28} />
               </span>
@@ -273,11 +276,11 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
               <Link
                 to="/editors-choice"
                 title={editorsWhy}
-                className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-amber-500/12 px-3 py-1 text-sm text-amber-800 hover:bg-amber-500/20 dark:text-amber-200"
+                className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm transition-colors hover:bg-surface-3"
               >
-                <Award className="size-4 shrink-0" />
-                <span className="font-semibold">{t("editorsChoice.badge")}</span>
-                <span className="hidden truncate @3xl:inline">· {editorsWhy}</span>
+                <Award className="size-4 shrink-0 text-warning" />
+                <span className="shrink-0 font-semibold">{t("editorsChoice.badge")}</span>
+                <span className="hidden truncate text-muted @3xl:inline">· {editorsWhy}</span>
               </Link>
             )}
             {lockedOut && lock && (
@@ -292,7 +295,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           </div>
 
           {/* Akce; nenainstalovaná aplikace i s výběrem zdroje a parametry instalace */}
-          <div className={cn("col-span-2 col-start-2 row-start-2 mt-6 flex min-w-0 flex-col gap-4 @6xl:col-span-1 @6xl:col-start-2", lockedOut && "hidden")}>
+          <div className={cn("col-span-2 col-start-2 row-start-2 mt-6 flex min-w-0 flex-col gap-4 @max-2xl:col-start-1 @max-2xl:row-start-3 @6xl:col-span-1 @6xl:col-start-2", lockedOut && "hidden")}>
             <div className="flex flex-wrap items-center gap-3">
               {/* Při běžící úloze potřebuje průběh pevnou šířku */}
               <div ref={actionRef} className={cn((job || paused) && "w-80")}>
@@ -323,10 +326,9 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
 
             {/* Aplikace jen z webu výrobce: proč ji HubGet nespravuje */}
             {web && (
-              <p className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-muted">
-                <Info className="mt-0.5 size-4 shrink-0 text-accent" />
-                <span>{t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })}</span>
-              </p>
+              <Notice icon={Info} className="max-w-2xl">
+                {t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })}
+              </Notice>
             )}
 
             {/* Nenainstalovaná aplikace: výběr zdroje instalace */}
@@ -353,7 +355,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
                     >
                       <span className={cn("size-2 rounded-full", getSource(s.source).dot)} />
                       <span className="font-medium">{getSource(s.source).label}</span>
-                      <span className={cn("text-xs tabular-nums", active ? "text-accent/80" : "text-muted")}>
+                      <span className={cn("text-xs tabular-nums", !active && "text-muted")}>
                         {s.version}
                       </span>
                     </button>
@@ -368,7 +370,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
         </div>
 
         {/* Oblíbené, sada balíčků, nahlášení problému a sdílení vpravo nahoře (jako v App Store) */}
-        <div className="col-start-3 row-start-1 flex justify-end gap-2 pt-3">
+        <div className="col-start-3 row-start-1 flex justify-end gap-2 pt-3 @max-2xl:col-span-2 @max-2xl:col-start-1 @max-2xl:row-start-2 @max-2xl:justify-start @max-2xl:pt-5">
           <DetailLibraryButtons entry={entry} pkg={shownSource} />
           <WatchButton entry={entry} />
           <ReportButton entry={entry} pkg={shownSource} installedVersion={installed?.installedVersion} />
@@ -381,7 +383,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
         {(installed || (!unmanaged && !web)) && (
           <div
             className={cn(
-              "col-span-2 col-start-2 row-start-3 mt-6 flex flex-wrap items-start gap-x-10 gap-y-3 self-start rounded-2xl border border-line bg-surface/60 px-5 py-4 text-sm",
+              "col-span-2 col-start-2 row-start-3 mt-6 flex flex-wrap items-start @max-2xl:col-start-1 @max-2xl:row-start-4 gap-x-10 gap-y-3 self-start rounded-2xl border border-line bg-surface/60 px-5 py-4 text-sm",
               "@6xl:col-span-1 @6xl:col-start-3 @6xl:row-start-2 @6xl:mt-5",
               // Velmi široký detail: v řádku s akcemi (stejný horní okraj), skupiny vedle sebe
               "@min-[120rem]:mt-6",
@@ -570,7 +572,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
 
       {/* ── Informace ────────────────────────────────────────────── */}
       <section className="mb-10 border-t border-line pt-6">
-        <h2 className="mb-5 font-display text-2xl font-bold">{t("package.information")}</h2>
+        <h2 className="mb-5 font-display text-2xl font-semibold">{t("package.information")}</h2>
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-10 gap-y-6">
           <InfoItem label={t("package.publisher")}>{entry.publisher}</InfoItem>
           {entry.categories.length > 0 && (
@@ -580,7 +582,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
                   <Link
                     key={c}
                     to={`/categories/${c}`}
-                    className="rounded-full bg-accent/12 px-2.5 py-0.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/20"
+                    className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium transition-colors hover:bg-surface-3"
                   >
                     {t(`categories.${c}`)}
                   </Link>
@@ -737,7 +739,7 @@ const statText = (text: string) =>
     ? "text-2xl truncate py-0.5"
     : text.length <= 14
       ? "text-xl truncate py-0.5"
-      : "text-[15px] leading-4 line-clamp-2 break-words whitespace-normal";
+      : "text-sm leading-4 line-clamp-2 break-words whitespace-normal";
 
 /**
  * Jeden sloupec pruhu s údaji (popisek / hodnota / podpopisek). Dlouhý text
@@ -750,8 +752,8 @@ function Stat({ label, sub, children }: { label: string; sub: ReactNode; childre
   const text = typeof children === "string" ? children : null;
   return (
     <div className="flex min-w-40 flex-1 flex-col items-center justify-start gap-1.5 overflow-hidden border-l border-line px-4 text-center first:border-l-0">
-      <span className="text-[11px] font-semibold tracking-wider text-muted uppercase">{label}</span>
-      <span className="flex h-8 max-w-full items-center justify-center font-display text-2xl leading-none font-bold text-fg/75">
+      <span className="text-xs font-medium text-muted">{label}</span>
+      <span className="flex h-8 max-w-full items-center justify-center font-display text-2xl leading-none font-semibold text-fg/75">
         {text ? (
           <span className={cn("min-w-0", statText(text))} title={text}>
             {text}
@@ -777,7 +779,7 @@ function InfoItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="mb-1 text-xs text-muted">{label}</dt>
-      <dd className="text-[15px] break-words">{children}</dd>
+      <dd className="text-sm break-words">{children}</dd>
     </div>
   );
 }

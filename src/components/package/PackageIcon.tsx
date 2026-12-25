@@ -153,7 +153,7 @@ function CategoryTile({
       />
       {size >= 32 && (
         <span
-          className="absolute font-display leading-none font-bold opacity-70"
+          className="absolute font-display leading-none font-semibold opacity-70"
           style={{ right: size * 0.1, bottom: size * 0.08, fontSize: Math.max(10, size * 0.18) }}
         >
           {look.letter}

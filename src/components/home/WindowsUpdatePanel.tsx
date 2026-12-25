@@ -5,7 +5,7 @@
  */
 import { useMutation } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { CheckCircle2, Download, ExternalLink, MonitorCog, Search } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
@@ -59,12 +59,9 @@ export function WindowsUpdatePanel() {
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-          <MonitorCog className="size-5 text-accent" />
-          {t("windowsUpdate.title")}
-        </h2>
+        <h2 className="font-display text-lg font-semibold">{t("windowsUpdate.title")}</h2>
         {updates?.length ? (
-          <Button onClick={() => install.mutate(chosen)} disabled={!chosen.length || install.isPending}>
+          <Button variant="secondary" onClick={() => install.mutate(chosen)} disabled={!chosen.length || install.isPending}>
             {install.isPending ? <Spinner className="size-4" /> : <Download className="size-4" />}
             {install.isPending ? t("windowsUpdate.installing") : t("windowsUpdate.install", { count: chosen.length })}
           </Button>

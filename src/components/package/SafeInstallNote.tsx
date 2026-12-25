@@ -17,7 +17,7 @@ export function SafeInstallNote({ pkg, skipHash }: { pkg: PackageSource; skipHas
 
   if (apps && skipHash) {
     return (
-      <p title={t("safe.hashOffHint")} className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+      <p title={t("safe.hashOffHint")} className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-warning">
         <ShieldAlert className="size-4 shrink-0" />
         {t("safe.hashOff")}
       </p>
@@ -25,7 +25,7 @@ export function SafeInstallNote({ pkg, skipHash }: { pkg: PackageSource; skipHas
   }
   return (
     <Link to="/help?faq=safe" title={t("safe.how")} className="flex min-w-0 items-center gap-1.5 text-xs text-muted hover:text-fg">
-      <ShieldCheck className="size-4 shrink-0 text-emerald-500" />
+      <ShieldCheck className="size-4 shrink-0 text-success" />
       <span className="min-w-0">{t(apps ? "safe.apps" : "safe.dev", { source: meta.label })}</span>
     </Link>
   );

@@ -88,7 +88,7 @@ function SendDialog({ target }: { target: Target }) {
           const waiting = waitingSince(commands, id, device, (c) => c.kind === "install" && c.app?.appId === entry.id);
           return (
             <li key={id} className="flex flex-wrap items-center gap-3 px-2 py-2.5">
-              <Icon className="size-5 shrink-0 text-accent" />
+              <Icon className="size-5 shrink-0 text-muted" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{device.name}</p>
                 <p className="truncate text-xs text-muted">{t("devices.seen", { when: formatRelative(device.seen, language) })}</p>

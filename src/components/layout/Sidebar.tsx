@@ -1,5 +1,6 @@
 import {
   Award,
+  BadgePlus,
   ChevronDown,
   CloudDownload,
   Gauge,
@@ -13,7 +14,6 @@ import {
   Power,
   RefreshCw,
   Settings,
-  Sparkles,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -49,15 +49,12 @@ export function Sidebar() {
         <Link
           to="/"
           aria-label={t("nav.home")}
-          className={cn(
-            "shrink-0 rounded-[9px] shadow-lg transition-transform hover:scale-105",
-            isTestBuild() ? "shadow-orange-500/30" : "shadow-accent/30",
-          )}
+          className={cn("shrink-0 rounded-[9px]", isTestBuild() && "ring-2 ring-orange-500/70")}
         >
           <HubGetLogo size={38} />
         </Link>
         <div className="leading-tight">
-          <span className="block font-display text-lg font-bold tracking-tight">{t("app.name")}</span>
+          <span className="block font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>
         </div>
       </div>
 
@@ -66,7 +63,7 @@ export function Sidebar() {
           <NavItem to="/" icon={Home} label={t("nav.home")} exact />
           <NavItem to="/categories" icon={LayoutGrid} label={t("nav.categories")} />
           <NavItem to="/top" icon={TrendingUp} label={t("nav.top")} />
-          <NavItem to="/new" icon={Sparkles} label={t("nav.new")} />
+          <NavItem to="/new" icon={BadgePlus} label={t("nav.new")} />
           <MoreItems id="discover" fits={fits.discover} paths={["/editors-choice", "/recent"]}>
             <NavItem to="/editors-choice" icon={Award} label={t("nav.editorsChoice")} />
             <NavItem to="/recent" icon={History} label={t("nav.recent")} />
@@ -78,7 +75,7 @@ export function Sidebar() {
             to="/installed"
             icon={Download}
             label={t("nav.installed")}
-            badge={activeJobs > 0 && <span className="size-2 animate-pulse rounded-full bg-accent" />}
+            badge={activeJobs > 0 && <span className="size-2 animate-pulse rounded-full bg-(--accent)" />}
           />
           {/* Jediné číslo v panelu: co na uživatele čeká */}
           <NavItem
@@ -119,7 +116,7 @@ export function Sidebar() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-4 first:mt-0">
-      <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">{title}</p>
+      <p className="px-3 pb-2 text-xs font-medium text-muted">{title}</p>
       <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
@@ -266,5 +263,5 @@ function NavItem({ to, icon: Icon, label, badge, exact }: NavItemProps) {
 
 /** Počet vpravo u položky (dostupné aktualizace). */
 function Count({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-accent px-1.5 text-[11px] leading-5 font-bold text-accent-fg tabular-nums">{children}</span>;
+  return <span className="rounded-full bg-accent px-1.5 text-[11px] leading-5 font-semibold text-accent-fg tabular-nums">{children}</span>;
 }

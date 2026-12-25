@@ -140,12 +140,9 @@ function CommunityBadge({ pending }: { pending: boolean }) {
   const Icon = pending ? Clock : Users;
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur",
-        pending ? "bg-amber-600/85" : "bg-black/60",
-      )}
+      className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur"
     >
-      <Icon className="size-3" />
+      <Icon className={cn("size-3", pending && "text-amber-300")} />
       {t(pending ? "appScreenshots.pending" : "appScreenshots.community")}
     </span>
   );
@@ -302,7 +299,7 @@ function AddScreenshotsDialog({ open, appId, appName, ownCount, onClose, onUploa
       footer={
         <>
           {appScreenshots.isSample && (
-            <span className="mr-auto inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+            <span className="mr-auto inline-flex items-center gap-1 text-xs text-warning">
               <FlaskConical className="size-3.5" />
               {t("appScreenshots.sample")}
             </span>
@@ -311,7 +308,7 @@ function AddScreenshotsDialog({ open, appId, appName, ownCount, onClose, onUploa
             {t("common.cancel")}
           </Button>
           <Button disabled={ready.length === 0 || processing || upload.isPending} onClick={() => upload.mutate(ready)}>
-            {upload.isPending && <Spinner className="size-4" />}
+            {upload.isPending && <Spinner className="size-4 text-accent-fg" />}
             {t(upload.isPending ? "appScreenshots.uploading" : "appScreenshots.upload")}
           </Button>
         </>
@@ -339,7 +336,7 @@ function AddScreenshotsDialog({ open, appId, appName, ownCount, onClose, onUploa
             full && "cursor-default opacity-60 hover:border-line hover:bg-transparent",
           )}
         >
-          <ImagePlus className="size-8 text-accent" />
+          <ImagePlus className="size-8 text-muted" />
           <span className="text-sm font-medium">{t("appScreenshots.choose")}</span>
           <span className="text-xs text-muted">{t("appScreenshots.formats")}</span>
         </button>

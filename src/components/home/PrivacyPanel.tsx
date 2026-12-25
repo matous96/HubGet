@@ -7,7 +7,6 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { EyeOff } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { queryClient } from "@/app/queryClient";
@@ -47,7 +46,7 @@ function PrivacyRow({ id, states, set }: { id: PrivacyId } & ReturnType<typeof u
   return (
     <SwitchRow
       label={t("privacy.row", { name: app.name })}
-      hint={t(`privacy.hint.${id}`) + (state?.machine ? ` ${t("privacy.machine")}` : "")}
+      hint={t(`privacy.hint.${id}`) + (state?.machine ? ` · ${t("privacy.machine")}` : "")}
       checked={!!state?.off}
       disabled={!state || set.isPending}
       onChange={(off) => set.mutate({ id, off })}
@@ -63,10 +62,7 @@ export function PrivacyPanel() {
   if (!isTauri() || !ids.length) return null;
   return (
     <section className="mb-6 rounded-2xl border border-line bg-surface p-5 shadow-card">
-      <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold">
-        <EyeOff className="size-5 text-accent" />
-        {t("privacy.title")}
-      </h2>
+      <h2 className="mb-1 font-display text-lg font-semibold">{t("privacy.title")}</h2>
       <p className="mb-2 text-sm text-muted">{t("privacy.intro")}</p>
       <div className="-mx-4 divide-y divide-line">
         {ids.map((id) => (

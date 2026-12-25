@@ -26,7 +26,7 @@ export function ManualInstallDialog() {
     <Modal open={!!manual} onClose={closeManual} title={entry ? t("manual.title", { name: entry.name }) : ""} className="max-w-2xl">
       {entry && (
         <div className="flex flex-col gap-4">
-          <p className="-mt-2 text-sm text-muted">{t("manual.intro")}</p>
+          <p className="text-sm text-muted">{t("manual.intro")}</p>
 
           {entry.sources.map((s) => {
             const meta = getSource(s.source);
@@ -86,7 +86,7 @@ export function CopyCommand({ command }: { command: string }) {
 
   return (
     <div className="flex items-center gap-2 rounded-xl bg-surface-2 py-1.5 pr-1.5 pl-3">
-      <code className="min-w-0 flex-1 font-mono text-[13px] break-all select-text">{command}</code>
+      <code className="min-w-0 flex-1 font-mono text-sm break-all select-text">{command}</code>
       <button
         type="button"
         onClick={() => void copy()}

@@ -3,7 +3,7 @@
  * po instalaci se sám ukáže a v sedmi krocích představí HubGet – univerzální
  * katalog, hodnocení a recenze, filtrování podle zdroje, oznámení a aktualizace,
  * pokročilou odinstalaci a správu po spuštění se zálohami. Každý krok má vlevo ukázku (zjednodušený výřez aplikace),
- * vpravo popis. Další / Předchozí (i šipkami), tečky pro skok na krok,
+ * vpravo popis; na prvním si uživatel pod logem rovnou vybere barvu loga a aplikace. Další / Předchozí (i šipkami), tečky pro skok na krok,
  * „Přeskočit úvod“ (i Esc). Znovu ho spustí Nastavení → Obecné.
  */
 import {
@@ -30,6 +30,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { AccentSwatches } from "@/components/settings/AccentColorRow";
 import { Switch } from "@/components/settings/SettingsUi";
 import { SourceIcon } from "@/components/package/SourceIcon";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +38,8 @@ import { Stars } from "@/components/ui/Stars";
 import { HubGetLogo } from "@/components/ui/Logo";
 import { useOverlay } from "@/hooks/useOverlay";
 import { useInstallableStats } from "@/hooks/usePackages";
+import { LOGO_MARK_PATH } from "@/lib/logo";
+import { SETTLE } from "@/lib/motion";
 import { isTauri } from "@/lib/tauri";
 import { cn, formatAppCount } from "@/lib/utils";
 import { getSource } from "@/services/managers";
@@ -82,6 +85,8 @@ export function OnboardingDialog() {
     open,
     (e) => {
       if (e.key === "Escape") complete();
+      // Při výběru barvy klávesnicí šipky krok nepřepínají – vzorník by zmizel i s fokusem
+      else if (e.target instanceof Element && e.target.closest("[role=group]") && e.target.matches(":focus-visible")) return;
       else if (e.key === "ArrowRight") go(index + 1);
       else if (e.key === "ArrowLeft") go(index - 1);
     },
@@ -107,7 +112,7 @@ export function OnboardingDialog() {
             initial={{ scale: 0.95, y: 12 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 12 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            transition={SETTLE}
           >
             <button
               type="button"
@@ -120,20 +125,19 @@ export function OnboardingDialog() {
             {/* Průvodce překryje levý panel se štítkem testovací verze – proto i tady */}
             <TestBuildBadge className="absolute top-4 left-4 z-10" />
 
-            <div className="relative min-h-0 flex-1 overflow-y-auto">
+            <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
               <AnimatePresence mode="wait" initial={false} custom={direction}>
                 <motion.div
                   key={step}
                   custom={direction}
-                  initial={{ opacity: 0, x: direction * 40 }}
+                  initial={{ opacity: 0, x: direction * 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: direction * -40 }}
+                  exit={{ opacity: 0, x: direction * -16 }}
                   transition={{ duration: 0.22, ease: "easeOut" }}
                   className="grid md:grid-cols-[1.1fr_1fr]"
                 >
                   {/* Ukázka */}
-                  <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-gradient-to-br from-accent/25 via-accent/8 to-transparent p-8 md:min-h-[29rem]">
-                    <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-accent/20 blur-3xl" />
+                  <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-surface-2 p-8 md:min-h-[29rem]">
                     <div className="relative w-full max-w-sm">
                       <Visual step={step} />
                     </div>
@@ -165,8 +169,8 @@ export function OnboardingDialog() {
                     aria-current={i === index ? "step" : undefined}
                     onClick={() => go(i)}
                     className={cn(
-                      "h-2 cursor-pointer rounded-full transition-all",
-                      i === index ? "w-6 bg-accent" : "w-2 bg-surface-3 hover:bg-muted/50",
+                      "h-2 cursor-pointer rounded-full transition-[width,background-color]",
+                      i === index ? "w-6 bg-(--accent)" : "w-2 bg-surface-3 hover:bg-muted/50",
                     )}
                   />
                 ))}
@@ -200,21 +204,19 @@ function StepText({ step, index }: { step: Step; index: number }) {
   const stats = useInstallableStats();
   // „Přes 25 000 aplikací“ – zaokrouhleno dolů na tisíce
   const count = formatAppCount(stats.loaded && stats.total >= 1000 ? Math.floor(stats.total / 1000) * 1000 : 25_000, language);
-  const points = [1, 2, 3].map((n) => t(`onboarding.${step}.point${n}`, { count })).filter(Boolean);
+  const points = (step === "welcome" ? [1, 2, 3, 4] : [1, 2, 3]).map((n) => t(`onboarding.${step}.point${n}`, { count })).filter(Boolean);
 
   return (
     <div className="flex flex-col justify-center gap-4 p-8 md:pr-12">
-      <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">
+      <p className="text-xs font-medium text-muted">
         {t("onboarding.stepOf", { current: index + 1, total: STEPS.length })}
       </p>
-      <h2 className="font-display text-3xl font-bold tracking-tight">{t(`onboarding.${step}.title`)}</h2>
-      <p className="text-[15px] leading-relaxed text-muted">{t(`onboarding.${step}.text`)}</p>
+      <h2 className="font-display text-3xl font-semibold tracking-tight">{t(`onboarding.${step}.title`)}</h2>
+      <p className="text-base leading-relaxed text-muted">{t(`onboarding.${step}.text`)}</p>
       <ul className="flex flex-col gap-2">
         {points.map((point) => (
           <li key={point} className="flex gap-2.5 text-sm">
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-              <Check className="size-3" strokeWidth={3} />
-            </span>
+            <Check className="mt-0.5 size-4 shrink-0 text-accent" />
             {point}
           </li>
         ))}
@@ -229,7 +231,7 @@ function StepText({ step, index }: { step: Step; index: number }) {
           <Switch checked={advancedUninstall} onChange={setAdvancedUninstall} label={t("onboarding.uninstall.toggle")} />
         </label>
       )}
-      {(step === "reviews" || step === "notifications" || step === "startup") && <p className="text-xs text-muted">{t(`onboarding.${step}.where`)}</p>}
+      {(step === "welcome" || step === "reviews" || step === "notifications" || step === "startup") && <p className="text-xs text-pretty text-muted">{t(`onboarding.${step}.where`)}</p>}
     </div>
   );
 }
@@ -262,13 +264,13 @@ function WelcomeVisual() {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="rounded-[22px] shadow-2xl shadow-accent/40">
-        <HubGetLogo size={112} />
-      </div>
+      <HubGetLogo size={112} />
+      {/* Barva loga i celé aplikace – přebarví se hned, stejné nastavení jako Nastavení → Vzhled */}
+      <AccentSwatches compact className="justify-center rounded-2xl border border-line bg-surface p-3 shadow-sm" />
       <div className="flex flex-wrap justify-center gap-2">
         {[ShieldCheck, Search, Check].map((Icon, i) => (
           <span key={i} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1.5 text-xs font-medium shadow-sm">
-            <Icon className="size-3.5 text-accent" />
+            <Icon className="size-3.5 text-muted" />
             {t(`onboarding.welcome.pill${i + 1}`)}
           </span>
         ))}
@@ -277,14 +279,11 @@ function WelcomeVisual() {
   );
 }
 
-function SourceChip({ source, active }: { source: SourceId; active?: boolean }) {
+function SourceChip({ source }: { source: SourceId }) {
   const meta = getSource(source);
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm",
-        active ? "border-accent/40 bg-accent/12 text-accent" : "border-line bg-surface",
-      )}
+      className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold shadow-sm"
     >
       <SourceIcon source={source} className="size-3.5" />
       {meta.label}
@@ -303,12 +302,12 @@ function CatalogVisual() {
         ))}
       </div>
       {/* Tři zdroje se slijí do jedné karty */}
-      <svg viewBox="0 0 200 36" className="h-9 w-48 text-accent/60" aria-hidden>
+      <svg viewBox="0 0 200 36" className="h-9 w-48 text-muted/60" aria-hidden>
         <path d="M30 2 C30 22 100 14 100 34 M100 2 V34 M170 2 C170 22 100 14 100 34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
       <Panel className="w-full">
         <div className="flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-orange-500 text-lg font-black text-white">▶</span>
+          <span className="flex size-12 items-center justify-center rounded-xl bg-orange-500 text-lg font-semibold text-white">▶</span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">VLC media player</p>
             <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -318,7 +317,7 @@ function CatalogVisual() {
               ))}
             </p>
           </div>
-          <span className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-fg">{t("onboarding.mock.install")}</span>
+          <span className="rounded-full bg-fg/5 px-3 py-1.5 text-xs font-semibold text-accent">{t("onboarding.mock.install")}</span>
         </div>
       </Panel>
     </div>
@@ -334,7 +333,7 @@ function ReviewsVisual() {
     <div className="flex flex-col gap-3">
       <Panel className="flex items-center gap-5">
         <div className="shrink-0">
-          <p className="font-display text-5xl leading-none font-black tracking-tight">{(4.7).toLocaleString(language)}</p>
+          <p className="font-display text-5xl leading-none font-semibold tracking-tight">{(4.7).toLocaleString(language)}</p>
           <p className="mt-1.5 text-xs text-muted">{t("reviews.ratingsCount", { formatted: (1284).toLocaleString(language) })}</p>
         </div>
         <div className="flex flex-1 flex-col gap-1">
@@ -376,13 +375,13 @@ function FilterVisual() {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-accent/10 px-3 py-2 text-xs shadow-sm">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-sm">
         <span className={cn("size-2 rounded-full", getSource("winget").dot)} />
         <span className="flex-1 font-semibold">{t("onboarding.mock.onlyWinget")}</span>
         <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold">{t("onboarding.mock.showAll")}</span>
       </div>
       <Panel className="relative p-3">
-        <p className="px-2 pb-2 text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">{t("community.sources")}</p>
+        <p className="px-2 pb-2 text-xs font-medium text-muted">{t("community.sources")}</p>
         {APP_SOURCES.map((s, i) => (
           <div
             key={s}
@@ -422,7 +421,7 @@ function NotificationsVisual() {
     <div className="flex flex-col gap-3">
       <Panel className="p-0">
         <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-sm font-semibold">
-          <Bell className="size-4 text-accent" />
+          <Bell className="size-4 text-muted" />
           {t("notifications.title")}
         </p>
         {rows.map(([Icon, tone, name, message]) => (
@@ -439,8 +438,11 @@ function NotificationsVisual() {
       <div className="flex items-center gap-3 self-end rounded-xl border border-line bg-surface px-3 py-2 shadow-sm">
         <span className="text-[11px] text-muted">{t("tray.updatesCount", { count: 3 })}</span>
         <span className="relative">
-          <HubGetLogo size={22} />
-          <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-orange-500 ring-2 ring-surface" />
+          {/* Ikona u hodin je jednobarevná jako systémové ikony, barvu zvýraznění nepřebírá */}
+          <svg viewBox="5 5 54 54" className="size-5" aria-hidden>
+            <path d={LOGO_MARK_PATH} fill="currentColor" />
+          </svg>
+          <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-orange-500 ring-2 ring-surface" />
         </span>
         <span className="text-[11px] font-medium tabular-nums">10:24</span>
       </div>
@@ -487,7 +489,7 @@ function StartupVisual() {
     ["OneDrive", "medium", true],
     ["Discord", "low", true],
   ];
-  const impact = { high: "bg-danger/12 text-danger", medium: "bg-amber-500/15 text-amber-600 dark:text-amber-300", low: "bg-success/12 text-success" };
+  const impact = { high: "bg-danger/12 text-danger", medium: "bg-warning/12 text-warning", low: "bg-success/12 text-success" };
   const actions: [LucideIcon, string][] = [
     [FileJson, t("onboarding.mock.exportJson")],
     [FileCode2, t("onboarding.mock.exportHtml")],
@@ -498,11 +500,11 @@ function StartupVisual() {
       <Panel className="p-3">
         {items.map(([name, level, on]) => (
           <div key={name} className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-surface-2 text-xs font-bold">{name[0]}</span>
+            <span className="flex size-8 items-center justify-center rounded-lg bg-surface-2 text-xs font-semibold">{name[0]}</span>
             <span className="flex-1 text-sm font-medium">{name}</span>
             <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", impact[level])}>{t(`onboarding.mock.impact_${level}`)}</span>
             <span className={cn("relative inline-flex h-5 w-9 items-center rounded-full", on ? "bg-accent" : "bg-surface-3")}>
-              <span className={cn("inline-block size-4 rounded-full bg-white shadow", on ? "translate-x-[18px]" : "translate-x-0.5")} />
+              <span className={cn("inline-block size-4 rounded-full shadow", on ? "translate-x-[18px] bg-accent-fg" : "translate-x-0.5 bg-white")} />
             </span>
           </div>
         ))}
@@ -510,7 +512,7 @@ function StartupVisual() {
       <div className="flex gap-2">
         {actions.map(([Icon, label]) => (
           <span key={label} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-2 text-xs font-semibold shadow-sm">
-            <Icon className="size-3.5 text-accent" />
+            <Icon className="size-3.5 text-muted" />
             {label}
           </span>
         ))}

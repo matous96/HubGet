@@ -24,7 +24,7 @@ export function ArchitectureInfo({ architectures }: { architectures: Arch[] }) {
             title={t(`arch.desc_${a}`)}
             className={cn(
               "rounded-md px-2 py-0.5 font-mono text-xs",
-              a === device ? "bg-accent/15 text-accent ring-1 ring-accent/30" : "bg-surface-2 text-fg/80",
+              a === device ? "bg-surface-3 font-semibold" : "bg-surface-2 text-muted",
             )}
           >
             {ARCH_LABEL[a]}
@@ -33,17 +33,10 @@ export function ArchitectureInfo({ architectures }: { architectures: Arch[] }) {
       </div>
 
       {device && compat && (
-        <p
-          className={cn(
-            "mt-2 flex items-center gap-1.5 text-xs",
-            compat === "native" && "text-success",
-            compat === "emulated" && "text-amber-600 dark:text-amber-400",
-            compat === "unsupported" && "text-danger",
-          )}
-        >
-          {compat === "native" && <CheckCircle2 className="size-3.5 shrink-0" />}
-          {compat === "emulated" && <AlertTriangle className="size-3.5 shrink-0" />}
-          {compat === "unsupported" && <XCircle className="size-3.5 shrink-0" />}
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+          {compat === "native" && <CheckCircle2 className="size-3.5 shrink-0 text-success" />}
+          {compat === "emulated" && <AlertTriangle className="size-3.5 shrink-0 text-warning" />}
+          {compat === "unsupported" && <XCircle className="size-3.5 shrink-0 text-danger" />}
           {t(`arch.${compat}`, { device: ARCH_LABEL[device] })}
         </p>
       )}

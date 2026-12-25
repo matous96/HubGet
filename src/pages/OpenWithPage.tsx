@@ -69,13 +69,13 @@ export function OpenWithPage() {
         <>
           {installed.length > 0 && (
             <section className="mb-10">
-              <h2 className="mb-4 font-display text-lg font-bold">{t("openWith.installed", { count: installed.length })}</h2>
+              <h2 className="mb-4 font-display text-lg font-semibold">{t("openWith.installed", { count: installed.length })}</h2>
               <PackageCollection packages={installed} />
             </section>
           )}
           {others.length > 0 && (
             <section>
-              <h2 className="mb-4 font-display text-lg font-bold">{t("openWith.available", { count: others.length })}</h2>
+              <h2 className="mb-4 font-display text-lg font-semibold">{t("openWith.available", { count: others.length })}</h2>
               <PackageCollection packages={others} />
             </section>
           )}

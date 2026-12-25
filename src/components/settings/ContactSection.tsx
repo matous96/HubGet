@@ -20,6 +20,7 @@ import { CONTACT_MAX_IMAGES, CONTACT_TOPICS, useContact } from "@/store/contact"
 import { useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
 import { Card, Switch } from "./SettingsUi";
+import { Notice } from "@/components/ui/Notice";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_MESSAGE = 10;
@@ -123,7 +124,7 @@ export function ContactSection() {
           <span className="flex size-14 items-center justify-center rounded-full bg-success/12 text-success">
             <CircleCheck className="size-7" />
           </span>
-          <h3 className="mt-4 font-display text-xl font-bold">{t("contact.sentTitle")}</h3>
+          <h3 className="mt-4 font-display text-xl font-semibold">{t("contact.sentTitle")}</h3>
           <p className="mt-1 text-sm text-muted">{t("contact.sentText", { email: sentTo })}</p>
           <Button variant="secondary" className="mt-6" onClick={() => setSentTo(null)}>
             {t("contact.another")}
@@ -140,12 +141,9 @@ export function ContactSection() {
 
         {/* Sestavení bez přístupového klíče: formulář jde vyplnit, ale ne odeslat (odkaz na GitHub) */}
         {!configured && (
-          <p className="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-700 dark:text-amber-300">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-            <span>
-              <Trans i18nKey="contact.notConfigured" components={{ github }} />
-            </span>
-          </p>
+          <Notice icon={TriangleAlert} tone="warning" inset className="mt-4">
+            <Trans i18nKey="contact.notConfigured" components={{ github }} />
+          </Notice>
         )}
 
         {/* Téma */}
@@ -317,7 +315,7 @@ function ContactImages({ disabled }: { disabled: boolean }) {
             (full || disabled) && "cursor-default opacity-60 hover:border-line hover:bg-transparent",
           )}
         >
-          <ImagePlus className="size-6 shrink-0 text-accent" />
+          <ImagePlus className="size-6 shrink-0 text-muted" />
           <span className="min-w-0">
             <span className="block text-sm">{t("contact.imagesChoose")}</span>
             <span className="block text-xs text-muted">{t("contact.imagesHint")}</span>

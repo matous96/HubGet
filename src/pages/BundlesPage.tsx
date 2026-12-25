@@ -105,11 +105,8 @@ export function BundlesPage() {
     <>
       {/* Záhlaví */}
       <header className="mb-5 flex flex-wrap items-center gap-5">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-          <PackagePlus className="size-7" />
-        </span>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-bold tracking-tight">{t("bundles.title")}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{t("bundles.title")}</h1>
           <p className="mt-0.5 text-sm text-muted">
             {empty ? t("bundles.emptySubtitle") : t("bundles.subtitle", { count: items.length, selected: selected.length })}
           </p>
@@ -125,86 +122,86 @@ export function BundlesPage() {
         )}
       </header>
 
-      {/* Panel nástrojů */}
-      <div className="mb-4 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface p-1.5">
-        <InstallSplitButton
-          count={selectedItems.length}
-          // Bez katalogu nejde ověřit, co balíčky ve skutečnosti jsou
-          disabled={empty || !trusted.ready}
-          onInstallSelected={() => install(selectedItems)}
-          onInstallAll={() => install(items)}
-        />
-        <Divider />
-        <ToolbarButton icon={FilePlus2} label={t("bundles.new")} onClick={() => (empty ? reset() : setConfirmNew(true))} />
-        <ToolbarButton icon={FolderOpen} label={t("bundles.open")} onClick={() => fileInput.current?.click()} />
-        <ToolbarButton
-          icon={Save}
-          label={t("bundles.saveAs")}
-          disabled={empty}
-          onClick={() => void saveFile(`${fileBase}.ubundle`, JSON.stringify(toFile(), null, 2), "application/json")}
-        />
-        <ToolbarButton
-          icon={FileTerminal}
-          label={t("bundles.script")}
-          disabled={empty}
-          onClick={() => void saveFile(`${fileBase}.ps1`, buildBundleScript(name, exported, language, `${fileBase}.ps1`))}
-        />
-        <ToolbarButton
-          icon={FileCog}
-          label={t("bundles.configuration")}
-          disabled={!items.some((i) => i.source === "winget")}
-          onClick={() => void saveFile(`${fileBase}.winget`, buildWingetConfiguration(exported, name || t("sharedBundle.untitled")).yaml, "text/yaml")}
-        />
-        {isTauri() && (
-          <ToolbarButton
-            icon={HardDriveDownload}
-            label={t("offline.button")}
-            disabled={offline.running || !offlineCandidates(items).length}
-            onClick={() => void prepareOffline(exported, name || t("sharedBundle.untitled"))}
+      {/* Panel nástrojů – v prázdné sadě by byla skoro všechna tlačítka vypnutá, stačí nabídka níž */}
+      {!empty && (
+        <div className="mb-4 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface p-1.5">
+          <InstallSplitButton
+            count={selectedItems.length}
+            // Bez katalogu nejde ověřit, co balíčky ve skutečnosti jsou
+            disabled={!trusted.ready}
+            onInstallSelected={() => install(selectedItems)}
+            onInstallAll={() => install(items)}
           />
-        )}
-        <ToolbarButton icon={ClipboardCopy} label={t("bundles.copyCommands")} disabled={empty} onClick={() => void copyCommands()} />
-        <ToolbarButton icon={Link2} label={t("bundles.shareLink")} disabled={empty} onClick={() => void shareLink()} />
-        <Divider />
-        <ToolbarButton icon={Trash2} label={t("bundles.removeSelected")} disabled={!selectedItems.length} onClick={() => remove(selected)} danger />
-        <button
-          type="button"
-          aria-label={t("bundles.info")}
-          title={t("bundles.info")}
-          aria-pressed={showInfo}
-          onClick={() => setShowInfo(!showInfo)}
-          className={cn(
-            "ml-auto flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-surface-2",
-            showInfo ? "text-accent" : "text-muted",
+          <Divider />
+          <ToolbarButton icon={FilePlus2} label={t("bundles.new")} onClick={() => setConfirmNew(true)} />
+          <ToolbarButton icon={FolderOpen} label={t("bundles.open")} onClick={() => fileInput.current?.click()} />
+          <ToolbarButton
+            icon={Save}
+            label={t("bundles.saveAs")}
+            onClick={() => void saveFile(`${fileBase}.ubundle`, JSON.stringify(toFile(), null, 2), "application/json")}
+          />
+          <ToolbarButton
+            icon={FileTerminal}
+            label={t("bundles.script")}
+            onClick={() => void saveFile(`${fileBase}.ps1`, buildBundleScript(name, exported, language, `${fileBase}.ps1`))}
+          />
+          <ToolbarButton
+            icon={FileCog}
+            label={t("bundles.configuration")}
+            disabled={!items.some((i) => i.source === "winget")}
+            onClick={() => void saveFile(`${fileBase}.winget`, buildWingetConfiguration(exported, name || t("sharedBundle.untitled")).yaml, "text/yaml")}
+          />
+          {isTauri() && (
+            <ToolbarButton
+              icon={HardDriveDownload}
+              label={t("offline.button")}
+              disabled={offline.running || !offlineCandidates(items).length}
+              onClick={() => void prepareOffline(exported, name || t("sharedBundle.untitled"))}
+            />
           )}
-        >
-          <Info className="size-5" />
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept={PROFILE_ACCEPT}
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void open(file);
-            e.target.value = "";
-          }}
-        />
-      </div>
+          <ToolbarButton icon={ClipboardCopy} label={t("bundles.copyCommands")} onClick={() => void copyCommands()} />
+          <ToolbarButton icon={Link2} label={t("bundles.shareLink")} onClick={() => void shareLink()} />
+          <Divider />
+          <ToolbarButton icon={Trash2} label={t("bundles.removeSelected")} disabled={!selectedItems.length} onClick={() => remove(selected)} danger />
+          <button
+            type="button"
+            aria-label={t("bundles.info")}
+            title={t("bundles.info")}
+            aria-pressed={showInfo}
+            onClick={() => setShowInfo(!showInfo)}
+            className={cn(
+              "ml-auto flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-surface-2",
+              showInfo ? "text-accent" : "text-muted",
+            )}
+          >
+            <Info className="size-5" />
+          </button>
+        </div>
+      )}
+      <input
+        ref={fileInput}
+        type="file"
+        accept={PROFILE_ACCEPT}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) void open(file);
+          e.target.value = "";
+        }}
+      />
 
-      {showInfo && <p className="mb-4 rounded-2xl bg-accent/10 px-4 py-3 text-sm">{t("bundles.infoText")}</p>}
+      {showInfo && !empty && <p className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">{t("bundles.infoText")}</p>}
 
       {/* Offline balíček: stahování instalátorů do vybrané složky */}
       {offline.running && (
         <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
-          <HardDriveDownload className="size-5 shrink-0 text-accent" />
+          <HardDriveDownload className="size-5 shrink-0 text-muted" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">
               {offline.total ? t("offline.progress", { done: offline.done + 1, total: offline.total, name: offline.name }) : t("offline.picking")}
             </p>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
-              <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${offline.total ? (offline.done / offline.total) * 100 : 0}%` }} />
+              <div className="h-full rounded-full bg-(--accent) transition-[width]" style={{ width: `${offline.total ? (offline.done / offline.total) * 100 : 0}%` }} />
             </div>
           </div>
           {offline.total > 0 && (
@@ -223,7 +220,7 @@ export function BundlesPage() {
           <div className="mt-6 flex gap-2">
             <Link
               to="/categories"
-              className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+              className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
             >
               {t("bundles.browse")}
             </Link>
@@ -240,7 +237,7 @@ export function BundlesPage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           {/* Hlavička seznamu */}
-          <div className="flex items-center gap-4 border-b border-line px-4 py-2.5 text-xs font-semibold tracking-wider text-muted uppercase">
+          <div className="flex items-center gap-4 border-b border-line px-4 py-2.5 text-xs font-medium text-muted">
             <Checkbox checked={allSelected} onChange={() => selectAll(!allSelected)} label={t("bundles.selectAll")} />
             <span className="flex-1">{t("bundles.colApp")}</span>
             <span className="w-44">{t("bundles.colSource")}</span>
@@ -360,11 +357,11 @@ function InstallSplitButton({
         type="button"
         disabled={disabled || count === 0}
         onClick={onInstallSelected}
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-l-xl bg-accent px-4 text-sm font-semibold text-accent-fg transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-l-xl bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-default disabled:opacity-50"
       >
         <Download className="size-4" />
         {t("bundles.installSelected")}
-        {count > 0 && <span className="rounded-full bg-white/25 px-1.5 text-[11px] leading-5">{count}</span>}
+        {count > 0 && <span className="rounded-full bg-accent-fg px-1.5 text-[11px] leading-5 text-(--accent-fill)">{count}</span>}
       </button>
       <button
         type="button"
@@ -372,7 +369,7 @@ function InstallSplitButton({
         aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen(!open)}
-        className="ml-px inline-flex h-9 cursor-pointer items-center rounded-r-xl bg-accent px-2 text-accent-fg transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+        className="ml-px inline-flex h-9 cursor-pointer items-center rounded-r-xl bg-accent px-2 text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-default disabled:opacity-50"
       >
         <ChevronDown className="size-4" />
       </button>
@@ -436,7 +433,7 @@ function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: ()
       onClick={onChange}
       className={cn(
         "flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors",
-        checked ? "border-accent bg-accent text-accent-fg" : "border-muted/50 hover:border-accent/60",
+        checked ? "border-transparent bg-accent text-accent-fg" : "border-muted/50 hover:border-accent/60",
       )}
     >
       {checked && <Check className="size-3.5" strokeWidth={3} />}

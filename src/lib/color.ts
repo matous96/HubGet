@@ -1,8 +1,10 @@
 import type { CatalogEntry } from "@/types";
 import { placeholderColors } from "./utils";
 
+type Rgb = [number, number, number];
+
 /** Relativní jas barvy podle WCAG 2 (s gama korekcí sRGB), 0–1. */
-function luminance(rgb: [number, number, number]): number {
+function luminance(rgb: Rgb): number {
   const [r, g, b] = rgb.map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -29,17 +31,6 @@ const MIN_WHITE_CONTRAST = 2.5;
  * bílé podle WCAG proti barvě ztmavené jako místo s textem – bílý text se
  * použije vždy, když je dost čitelný.
  */
-/**
- * Barva textu na barvě zvýraznění (tlačítka): bílá, pokud má s barvou
- * kontrast alespoň 3 : 1 (WCAG pro velký / tučný text), jinak tmavá.
- */
-export function accentInk(hex: string): string {
-  const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
-  if (!m) return "#ffffff";
-  const rgb = m.slice(1).map((v) => parseInt(v, 16)) as [number, number, number];
-  return 1.05 / (luminance(rgb) + 0.05) >= 3 ? "#ffffff" : "#0f172a";
-}
-
 export function isLight(hex: string): boolean {
   const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (!m) return false;
@@ -72,8 +63,6 @@ export function brandPalette(entry: CatalogEntry): Palette {
   if (entry.brandColor) return paletteFor(entry.brandColor);
   return { color: placeholderColors(entry.name)[1], light: false, ink: "#ffffff" };
 }
-
-type Rgb = [number, number, number];
 
 export const rgbToHex = ([r, g, b]: Rgb) =>
   `#${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
@@ -130,8 +119,10 @@ export function isNeutralColor(hex: string): boolean {
 export const COLOR_TRANSITION = "background-color 450ms ease, color 450ms ease";
 
 export const hexToRgb = (hex: string): Rgb | null => {
-  const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
-  return m ? (m.slice(1).map((v) => parseInt(v, 16)) as Rgb) : null;
+  // Sestavení pro vydání zkracuje barvy v CSS (#ffffff → #fff)
+  const short = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(hex);
+  const full = short ? short.slice(1).map((d) => d + d) : /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)?.slice(1);
+  return full ? (full.map((v) => parseInt(v, 16)) as Rgb) : null;
 };
 
 /** Ikony se „stejnou“ barvou: odstíny nejvýš takhle daleko od sebe (°). */
@@ -167,4 +158,75 @@ export function prevailingColor(colors: (string | undefined)[], neutral: string)
   }
   if (best.length < 2 || bestWeight < total * PREVAILING_SHARE) return null;
   return best.reduce((vivid, item) => (item.saturation > vivid.saturation ? item : vivid)).color;
+}
+
+// ── Barva zvýraznění (Nastavení → Vzhled) ─────────────────────────────────
+
+const WHITE: Rgb = [255, 255, 255];
+const BLACK: Rgb = [0, 0, 0];
+/** Tmavý text na světlé výplni (žlutá, světle zelená). */
+const DARK_INK = "#0f172a";
+/** Podíl barvy zvýraznění v podkladu označené položky (bg-accent/12). */
+const SELECTED_TINT = 0.12;
+/** Nejmenší kontrast běžného textu podle WCAG AA. */
+const MIN_TEXT = 4.5;
+/** Bílý text i na středních tónech (oranžová, zelená) – výplň se kvůli němu ztmaví; světlejší barvy dostanou tmavý text. */
+const WHITE_INK_FROM = 3;
+/** O kolik se výplň tlačítka musí v tmavém motivu lišit od karty, ať nezanikne (skoro černá vlastní barva). */
+const MIN_FILL_ON_DARK = 2.5;
+/** Totéž ve světlém motivu (bílá nebo bledá vlastní barva na bílé kartě). */
+const MIN_FILL_ON_LIGHT = 1.4;
+
+function contrastOf(a: Rgb, b: Rgb): number {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Kontrast dvou barev (hex) podle WCAG, 1–21. */
+export function contrast(a: string, b: string): number {
+  return contrastOf(hexToRgb(a) ?? BLACK, hexToRgb(b) ?? BLACK);
+}
+
+/** Posune barvu k bílé nebo černé jen o tolik, o kolik je potřeba. */
+function shiftUntil(color: Rgb, toward: Rgb, enough: (c: Rgb) => boolean): Rgb {
+  for (let step = 0; step < 50; step++) {
+    const c = color.map((v, i) => Math.round(v + ((toward[i] - v) * step) / 50)) as Rgb;
+    if (enough(c)) return c;
+  }
+  return toward;
+}
+
+/**
+ * Vlastní barva zvýraznění rozdělená podle použití: `text` (odkazy, ikony, tichá tlačítka)
+ * je čitelný na kartách motivu, `fill` (plná tlačítka, odznaky) unese text barvy `ink`.
+ * Barva se upraví jen tehdy, když by jinak čitelná nebyla. `surface` = --surface-3 motivu:
+ * nejvýraznější podklad, na kterém barevný text bývá (tiché tlačítko na kartě, štítek).
+ * Text musí být čitelný i na podkladu označené položky (bg-accent/12) – ten je z barvy `fill`.
+ */
+export function accentColors(hex: string, dark: boolean, surface: string): { text: string; fill: string; ink: string } | null {
+  const color = hexToRgb(hex);
+  const card = hexToRgb(surface);
+  if (!color || !card) return null;
+  const textOn = (fill: Rgb) => {
+    const selected = card.map((v, i) => v + (fill[i] - v) * SELECTED_TINT) as Rgb;
+    return rgbToHex(shiftUntil(color, dark ? WHITE : BLACK, (c) => contrastOf(c, card) >= MIN_TEXT && contrastOf(c, selected) >= MIN_TEXT));
+  };
+  if (contrastOf(color, WHITE) < WHITE_INK_FROM) {
+    const visible = dark ? color : shiftUntil(color, BLACK, (c) => contrastOf(c, WHITE) >= MIN_FILL_ON_LIGHT);
+    return { text: textOn(visible), fill: rgbToHex(visible), ink: DARK_INK };
+  }
+  const readable = shiftUntil(color, BLACK, (c) => contrastOf(c, WHITE) >= MIN_TEXT);
+  const fill = dark ? shiftUntil(readable, WHITE, (c) => contrastOf(c, card) >= MIN_FILL_ON_DARK) : readable;
+  return { text: textOn(fill), fill: rgbToHex(fill), ink: "#ffffff" };
+}
+
+/** Proměnné motivu pro vlastní barvu – přebarví rozhraní i logo. Bez ní (null) jsou prázdné a platí výchozí limetka. */
+export function accentVariables(colors: ReturnType<typeof accentColors>): Record<string, string | undefined> {
+  return {
+    "--accent": colors?.text,
+    "--accent-fill": colors?.fill,
+    "--accent-fg": colors?.ink,
+    "--logo-fill": colors?.fill,
+    "--logo-fg": colors?.ink,
+  };
 }

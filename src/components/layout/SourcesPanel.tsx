@@ -208,10 +208,10 @@ function AddSourceButton() {
         onClick={() => setOpen(!open)}
         className={cn(
           "flex w-full cursor-pointer items-center gap-3 rounded-xl border border-dashed px-3 py-[calc(5px+var(--row-pad,0px))] text-sm font-medium transition-colors",
-          open ? "border-accent bg-accent/12 text-accent" : "border-accent/40 text-accent hover:bg-accent/10",
+          open ? "border-line bg-surface text-fg" : "border-line text-muted hover:bg-surface/60 hover:text-fg",
         )}
       >
-        <Plus className="size-3.5 shrink-0" strokeWidth={2.5} />
+        <Plus className="size-3.5 shrink-0" />
         {t("community.addSource")}
       </button>
 
@@ -224,15 +224,10 @@ function AddSourceButton() {
             transition={{ duration: 0.15 }}
             className="absolute bottom-full left-0 z-40 mb-2 w-80 origin-bottom-left rounded-2xl border border-line bg-surface p-5 shadow-card-hover"
           >
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <span className="flex size-6 items-center justify-center rounded-full bg-accent/12 text-accent">
-                <Plus className="size-3.5" strokeWidth={2.5} />
-              </span>
-              {t("community.addSource")}
-            </p>
+            <p className="text-sm font-semibold">{t("community.addSource")}</p>
             <p className="mt-2 text-sm text-muted">{t("community.addSourceText")}</p>
 
-            <p className="mt-4 mb-2 text-[11px] font-semibold tracking-wider text-muted uppercase">{t("community.ideas")}</p>
+            <p className="mt-4 mb-2 text-xs font-medium text-muted">{t("community.ideas")}</p>
             <div className="flex flex-wrap gap-1.5">
               {SOURCE_IDEAS.map((idea) => (
                 <span key={idea} className="rounded-full border border-dashed border-line px-2.5 py-0.5 text-xs text-muted">
@@ -248,7 +243,7 @@ function AddSourceButton() {
                 href={NEW_SOURCE_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
               >
                 <GitHubIcon className="size-4" />
                 {t("community.suggest")}

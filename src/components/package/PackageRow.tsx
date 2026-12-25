@@ -93,13 +93,13 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideD
         </div>
         {note ? (
           <p
-            className={cn("truncate text-[13px]", noteToneClass(noteTone))}
+            className={cn("truncate text-sm", noteToneClass(noteTone))}
             title={note}
           >
             {note}
           </p>
         ) : (
-          !hideDescription && <p className="truncate text-[13px] text-muted">{entry.description || entry.sources[0]?.packageId}</p>
+          !hideDescription && <p className="truncate text-sm text-muted">{entry.description || entry.sources[0]?.packageId}</p>
         )}
       </div>
 
@@ -116,7 +116,7 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideD
               {hostChange ? (
                 <span
                   title={t("hostChange.title", { from: hostChange.from, to: hostChange.to })}
-                  className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300"
+                  className="inline-flex items-center gap-1 font-semibold text-warning"
                 >
                   <TriangleAlert className="size-3.5" />
                   {installed.availableVersion}
@@ -127,11 +127,11 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideD
                   {installed.availableVersion}
                 </span>
               ) : (
-                <span className="font-semibold text-accent">{installed.availableVersion}</span>
+                <span className="font-medium text-fg">{installed.availableVersion}</span>
               )}
               {/* Nová hlavní verze (OBS 32 → 33) */}
               {isMajorUpdate(installed.installedVersion, installed.availableVersion) && (
-                <span className="rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-accent uppercase">{t("majorUpdate.badge")}</span>
+                <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-xs font-medium text-muted">{t("majorUpdate.badge")}</span>
               )}
             </>
           )}

@@ -55,7 +55,7 @@ export function PackageCommand({ sources, active, installed, name }: PackageComm
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="group flex cursor-pointer items-center gap-2 rounded-lg py-1 text-[15px] font-semibold text-muted transition-colors hover:text-fg"
+          className="group flex cursor-pointer items-center gap-2 rounded-lg py-1 text-sm font-semibold text-muted transition-colors hover:text-fg"
         >
           <Terminal className="size-4" />
           {t("package.cliTitle", { name })}
@@ -143,7 +143,7 @@ function CommandRow({ pkg, kind, highlighted }: { pkg: PackageSource; kind: Kind
         {meta.label}
       </span>
       {command ? (
-        <code className="min-w-0 flex-1 truncate font-mono text-[15px] select-text">
+        <code className="min-w-0 flex-1 truncate font-mono text-sm select-text">
           <span className="text-fg">{before}</span>
           {index >= 0 && <span className="font-semibold text-accent">{target}</span>}
           <span className="text-fg">{after}</span>

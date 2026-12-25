@@ -123,12 +123,9 @@ export function SharedBundlePage() {
   return (
     <>
       <header className="mb-6 flex flex-wrap items-center gap-5">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-          <Link2 className="size-7" />
-        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">{t("sharedBundle.eyebrow")}</p>
-          <h1 className="font-display text-3xl font-bold tracking-tight">{bundle.name || t("sharedBundle.untitled")}</h1>
+          <p className="text-sm text-muted">{t("sharedBundle.eyebrow")}</p>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{bundle.name || t("sharedBundle.untitled")}</h1>
           <p className="mt-0.5 text-sm text-muted">{t("sharedBundle.subtitle", { count: bundle.packages.length })}</p>
           {missing > 0 && <p className="mt-1 text-xs text-muted">{t("sharedBundle.missing", { count: missing })}</p>}
         </div>

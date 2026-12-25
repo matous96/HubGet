@@ -96,7 +96,7 @@ export function DuplicatesPanel({ items }: { items: InstalledItem[] }) {
       aria-label={t("duplicates.title", { count: duplicates.length })}
       className="mb-5 flex gap-4 rounded-2xl border border-line bg-surface px-4 py-3"
     >
-      <Copy className="mt-0.5 size-5 shrink-0 text-accent" />
+      <Copy className="mt-0.5 size-5 shrink-0 text-muted" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{t("duplicates.title", { count: duplicates.length })}</p>
         <p className="text-xs text-muted">{t("duplicates.text")}</p>

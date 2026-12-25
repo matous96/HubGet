@@ -111,7 +111,7 @@ export function VersionPicker({ entry, pkg, installed, disabled }: VersionPicker
                       >
                         <span className="flex-1 font-mono tabular-nums">{v}</span>
                         {i === 0 && (
-                          <span className="rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                          <span className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-fg/80">
                             {t("versions.latest")}
                           </span>
                         )}

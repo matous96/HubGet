@@ -87,7 +87,7 @@ export function ShareButton({ entry, pkg }: ShareButtonProps) {
         onClick={() => setOpen(!open)}
         className={cn(
           "flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors",
-          open ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg hover:bg-surface-3",
+          open ? "bg-surface-3 text-fg" : "bg-surface-2 text-fg hover:bg-surface-3",
         )}
       >
         <Share2 className="size-5" />
@@ -144,7 +144,7 @@ export function ShareButton({ entry, pkg }: ShareButtonProps) {
 
             {/* Rychlé sdílení */}
             <div className="border-t border-line px-4 pt-3 pb-4">
-              <p className="mb-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{t("share.via")}</p>
+              <p className="mb-2.5 text-xs font-medium text-muted">{t("share.via")}</p>
               <div className="grid grid-cols-4 gap-2">
                 {targets.map(({ label, href, Icon }) => (
                   <a
@@ -192,7 +192,7 @@ function MenuItem({
       <span
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-full",
-          done ? "bg-success/15 text-success" : "bg-accent/12 text-accent",
+          done ? "bg-success/12 text-success" : "bg-surface-2 text-muted",
         )}
       >
         <Icon className="size-4" />

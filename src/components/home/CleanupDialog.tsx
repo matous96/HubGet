@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, Info, Sparkles } from "lucide-react";
+import { BrushCleaning, Check, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SourceIcon } from "@/components/package/SourceIcon";
@@ -69,14 +69,14 @@ export function CleanupDialog({ open, onClose }: { open: boolean; onClose: () =>
               {t("package.cancel")}
             </Button>
             <Button onClick={() => void clean()} disabled={busy || selected.length === 0}>
-              {busy ? <Spinner className="size-4 text-accent-fg" /> : <Sparkles className="size-4" />}
+              {busy ? <Spinner className="size-4 text-accent-fg" /> : <BrushCleaning className="size-4" />}
               {t("cleanup.clean", { size: formatSizeText(total, language) })}
             </Button>
           </>
         ) : undefined
       }
     >
-      <p className="-mt-1 mb-4 flex gap-2 text-sm text-muted">
+      <p className="mb-4 flex gap-2 text-sm text-muted">
         <Info className="mt-0.5 size-4 shrink-0" />
         {t("cleanup.intro")}
       </p>

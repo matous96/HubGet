@@ -23,13 +23,13 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Newspaper,
   Palette,
   RefreshCw,
   Search,
   Settings2,
   ShieldAlert,
   SkipForward,
-  Sparkles,
   Terminal,
   Upload,
   X,
@@ -82,6 +82,7 @@ import { snoozeActive, useUpdatePins, type UpdatePin } from "@/store/updatePins"
 import { useWhatsNewRequest } from "@/store/whatsNew";
 import { CHANGELOG } from "@/data/changelog";
 import type { SourceId, ThemeSetting } from "@/types";
+import { Notice } from "@/components/ui/Notice";
 
 /**
  * Podzáložky Nastavení (po vzoru UniGetUI) – vybraná je v adrese
@@ -98,7 +99,7 @@ const SECTIONS = [
   { id: "devices", icon: MonitorSmartphone },
   { id: "backup", icon: Archive },
   { id: "commands", icon: Terminal },
-  { id: "news", icon: Sparkles },
+  { id: "news", icon: Newspaper },
   { id: "contact", icon: Mail },
 ] as const;
 
@@ -194,8 +195,9 @@ export function SettingsPage() {
     <div>
       <PageHeader title={t("settings.title")} />
       <ManagedNotice />
-      <div className="flex items-start gap-8">
-        <nav className="sticky top-2 flex w-60 shrink-0 flex-col gap-0.5" aria-label={t("settings.title")}>
+      {/* Malé okno (nebo velké písmo): místo sloupce se sekcemi výběr nad obsahem – vedle sebe by se nevešly */}
+      <div className="flex items-start gap-8 max-lg:flex-col max-lg:gap-6">
+        <nav className="sticky top-2 flex w-60 shrink-0 flex-col gap-0.5 max-lg:static max-lg:w-full" aria-label={t("settings.title")}>
           <div className="relative mb-2">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
             <input
@@ -228,6 +230,24 @@ export function SettingsPage() {
               </button>
             )}
           </div>
+          <select
+            value={searching ? "" : section}
+            onChange={(e) => open(e.target.value as SectionId)}
+            aria-label={t("settings.title")}
+            className="h-10 w-full cursor-pointer rounded-xl border border-line bg-surface px-3 text-sm font-medium outline-none focus:border-accent/60 lg:hidden"
+          >
+            {/* Při hledání není vybraná žádná sekce – jde zvolit i ta, ze které se hledalo */}
+            {searching && (
+              <option value="" hidden>
+                {t("settings.title")}
+              </option>
+            )}
+            {SECTIONS.map(({ id }) => (
+              <option key={id} value={id}>
+                {t(`settingsNav.${id}`)}
+              </option>
+            ))}
+          </select>
           {SECTIONS.map(({ id, icon: Icon }) => (
             <button
               key={id}
@@ -235,18 +255,18 @@ export function SettingsPage() {
               onClick={() => open(id)}
               aria-current={!searching && section === id ? "page" : undefined}
               className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors max-lg:hidden",
                 !searching && section === id ? "bg-accent/12 text-accent" : "text-fg/80 hover:bg-surface-2 hover:text-fg",
               )}
             >
               {/* Nebezpečná nastavení: žlutý je jen štít s vykřičníkem, text jako u ostatních položek */}
-              <Icon className={cn("size-[18px] shrink-0", id === "security" && "text-amber-500 dark:text-amber-400")} />
+              <Icon className={cn("size-[18px] shrink-0", id === "security" && "text-warning")} />
               {t(`settingsNav.${id}`)}
             </button>
           ))}
         </nav>
 
-        <div className="min-w-0 max-w-3xl flex-1 2xl:max-w-5xl">
+        <div className="min-w-0 max-w-3xl flex-1 max-lg:w-full max-lg:flex-none 2xl:max-w-5xl">
           {searching ? (
             <SettingsSearch query={query}>
               {SECTIONS.map(({ id }) => (
@@ -256,7 +276,7 @@ export function SettingsPage() {
                     type="button"
                     data-settings-section-title
                     onClick={() => open(id)}
-                    className="mb-4 cursor-pointer font-display text-2xl font-bold transition-colors hover:text-accent"
+                    className="mb-4 cursor-pointer font-display text-2xl font-semibold transition-colors hover:text-accent"
                   >
                     {t(`settingsNav.${id}`)}
                   </button>
@@ -269,7 +289,7 @@ export function SettingsPage() {
             </SettingsSearch>
           ) : (
             <>
-              <h2 className="mb-4 font-display text-2xl font-bold">{t(`settingsNav.${section}`)}</h2>
+              <h2 className="mb-4 font-display text-2xl font-semibold">{t(`settingsNav.${section}`)}</h2>
               <SectionContent id={section} />
             </>
           )}
@@ -292,7 +312,7 @@ function NewsSection() {
       <Card>
         <Row label={t("settings.newsCurrent", { version: APP_VERSION })} hint={t("settings.newsCurrentHint")}>
           <Button variant="secondary" size="sm" onClick={showWhatsNew}>
-            <Sparkles className="size-3.5" />
+            <Newspaper className="size-3.5" />
             {t("settings.newsOpen")}
           </Button>
         </Row>
@@ -315,15 +335,13 @@ function GeneralSection() {
   return (
     <>
       {isTauri() ? (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-700 dark:text-sky-300">
-          <Info className="size-4 shrink-0" />
+        <Notice icon={Info} className="mb-6">
           {t("settings.desktopNotice")}
-        </div>
+        </Notice>
       ) : (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
-          <FlaskConical className="size-4 shrink-0" />
+        <Notice icon={FlaskConical} className="mb-6">
           {t("settings.mockNotice")}
-        </div>
+        </Notice>
       )}
 
       <AccountCard />
@@ -487,7 +505,7 @@ function AppearanceSection() {
   const themeLabel = { system: t("settings.themeSystem"), dark: t("settings.themeDark"), light: t("settings.themeLight") };
 
   return (
-    <Card title={t("settings.appearance")}>
+    <Card>
       <Row label={t("settings.theme")} hint={t("settings.themeHint")}>
         <Segmented value={theme} onChange={setTheme} options={themes.map((v) => ({ value: v, label: themeLabel[v] }))} />
       </Row>
@@ -528,14 +546,14 @@ function ManagersSection() {
   const { enabledSources, preferredSource, setPreferredSource, userMode, setUserMode } = useSettings();
 
   return (
-    <Card title={t("settings.managers")}>
+    <Card>
       {/* Správci aplikací a správci pro vývojáře */}
       {(["apps", "dev"] as const).map((group) => (
         <Fragment key={group}>
-          <p className="px-4 pt-4 pb-2 text-[11px] font-semibold tracking-wider text-muted uppercase">{t(`sources.group.${group}`)}</p>
+          <p className="px-4 pt-4 pb-2 text-xs font-medium text-muted">{t(`sources.group.${group}`)}</p>
           {/* Správci pro vývojáře se v režimu Běžný uživatel nepoužívají (store/settings.ts → activeSources) */}
           {group === "dev" && userMode !== "developer" && (
-            <div className="mx-4 mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent/10 px-3 py-2.5 text-xs">
+            <div className="mx-4 mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2.5 text-xs">
               <span className="min-w-0 flex-1">{t("settings.devModeOnly")}</span>
               <Button size="sm" variant="secondary" onClick={() => setUserMode("developer")}>
                 {t("settings.switchToDeveloper")}
@@ -610,7 +628,7 @@ function AccountCard() {
         </div>
       ) : (
         <Row label={t("auth.notSignedIn")} hint={t("auth.reasonGeneral")}>
-          <Button size="sm" onClick={() => openLogin()}>
+          <Button variant="secondary" size="sm" onClick={() => openLogin()}>
             <LogIn className="size-3.5" />
             {t("auth.signIn")}
           </Button>
@@ -714,7 +732,7 @@ function BackupCard() {
       {/* Nastavení aplikací z AppData na nový počítač – šifrovaně heslem (settings_transfer.rs) */}
       {isTauri() && <SettingsTransferRow />}
       <Row label={t("settings.importApps")} hint={t("settings.importAppsHint")}>
-        <Button size="sm" onClick={() => fileInput.current?.click()}>
+        <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
           <Upload className="size-3.5" />
           {t("settings.importButton")}
         </Button>
@@ -758,9 +776,9 @@ function PinsCard() {
           <div key={key} className="flex items-center justify-between gap-6 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               {pin.kind === "lock" ? (
-                <Lock className="size-4 shrink-0 text-amber-500" />
+                <Lock className="size-4 shrink-0 text-muted" />
               ) : pin.kind === "snooze" ? (
-                <AlarmClock className="size-4 shrink-0 text-accent" />
+                <AlarmClock className="size-4 shrink-0 text-muted" />
               ) : (
                 <SkipForward className="size-4 shrink-0 text-muted" />
               )}
@@ -812,8 +830,8 @@ function ManagerRow({ source }: { source: SourceId }) {
           {status.isLoading ? (
             <Spinner className="mt-0.5 size-3.5" />
           ) : status.data?.available ? (
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-success">
-              <CheckCircle2 className="size-3.5" />
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+              <CheckCircle2 className="size-3.5 text-success" />
               {t("settings.managerInstalled", { version: status.data.version })}
             </p>
           ) : status.data?.planned ? (
@@ -823,8 +841,8 @@ function ManagerRow({ source }: { source: SourceId }) {
             </p>
           ) : (
             <>
-              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-danger">
-                <AlertTriangle className="size-3.5" />
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                <AlertTriangle className="size-3.5 text-warning" />
                 {t("settings.managerMissing")}
               </p>
               {!canSetup && <p className="mt-0.5 text-xs text-muted">{t(`managerSetup.how_${source}`)}</p>}
@@ -834,8 +852,8 @@ function ManagerRow({ source }: { source: SourceId }) {
       </div>
       <div className="flex items-center gap-3">
         {status.data && !status.data.available && !status.data.planned && canSetup && (
-          <Button size="sm" disabled={setup.isPending} onClick={() => setup.mutate()}>
-            {setup.isPending ? <Spinner className="size-3.5 text-accent-fg" /> : null}
+          <Button variant="secondary" size="sm" disabled={setup.isPending} onClick={() => setup.mutate()}>
+            {setup.isPending ? <Spinner className="size-3.5" /> : null}
             {t("settings.installManager", { name: meta.label })}
           </Button>
         )}
@@ -868,8 +886,8 @@ function ManagedNotice() {
     policy.disableSelfUpdate && t("orgPolicy.item.selfUpdate"),
   ].filter((i): i is string => !!i);
   return (
-    <section className="mb-6 flex gap-3 rounded-2xl border border-accent/30 bg-accent/8 px-4 py-3" aria-label={t("orgPolicy.title")}>
-      <Building2 className="mt-0.5 size-5 shrink-0 text-accent" />
+    <section className="mb-6 flex gap-3 rounded-2xl border border-line bg-surface px-4 py-3" aria-label={t("orgPolicy.title")}>
+      <Building2 className="mt-0.5 size-5 shrink-0 text-muted" />
       <div className="min-w-0">
         <p className="text-sm font-semibold">{t("orgPolicy.title")}</p>
         <p className="text-xs text-muted">{t("orgPolicy.text")}</p>

@@ -2,7 +2,8 @@
  * Lišta hromadných akcí dole v okně – objeví se, jakmile je zaškrtnutá
  * aspoň jedna aplikace (store/selection.ts). Instalace a aktualizace se
  * zařadí do fronty a běží na pozadí jedna po druhé (store/jobs.ts);
- * nainstalované a už zařazené aplikace se přeskočí.
+ * nainstalované a už zařazené aplikace se přeskočí. Akce, která se na výběr
+ * nehodí (není co aktualizovat…), se neukáže.
  */
 import { Columns3, Download, PackagePlus, RefreshCw, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -98,7 +99,9 @@ export function SelectionBar() {
   };
 
   const button =
-    "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold transition disabled:cursor-default disabled:opacity-40";
+    "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-40";
+  const primary = "bg-accent text-accent-fg hover:bg-accent-hover";
+  const quiet = "bg-surface-2 hover:bg-surface-3";
 
   return (
     <>
@@ -109,51 +112,57 @@ export function SelectionBar() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          role="toolbar"
-          aria-label={t("selection.toolbar")}
-          className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-surface/95 py-1.5 pr-1.5 pl-5 shadow-card-hover backdrop-blur"
+          // Přes celou šířku okna a vycentrovaná uvnitř – při left-1/2 by lišta dostala jen polovinu okna
+          className="pointer-events-none fixed inset-x-6 bottom-6 z-40 flex justify-center"
         >
-          <span className="mr-2 text-sm font-semibold tabular-nums">{t("selection.count", { count: selected.length })}</span>
-          <button type="button" disabled={!toInstall.length} onClick={installAll} className={`${button} bg-accent text-accent-fg hover:brightness-110`}>
-            <Download className="size-4" />
-            {t("selection.install", { count: toInstall.length })}
-          </button>
-          <button type="button" disabled={!toUpdate.length} onClick={updateAll} className={`${button} bg-surface-2 hover:bg-surface-3`}>
-            <RefreshCw className="size-4" />
-            {t("selection.update", { count: toUpdate.length })}
-          </button>
-          <button
-            type="button"
-            disabled={!toUninstall.length}
-            onClick={() => setConfirmUninstall(true)}
-            className={`${button} bg-surface-2 hover:bg-danger/12 hover:text-danger`}
+          <div
+            role="toolbar"
+            aria-label={t("selection.toolbar")}
+            className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-line bg-surface/95 py-1.5 pr-1.5 pl-5 shadow-card-hover backdrop-blur"
           >
-            <Trash2 className="size-4" />
-            {t("selection.uninstall", { count: toUninstall.length })}
-          </button>
-          <button type="button" onClick={toBundle} className={`${button} bg-surface-2 hover:bg-surface-3`}>
-            <PackagePlus className="size-4" />
-            {t("selection.toBundle")}
-          </button>
-          <button
-            type="button"
-            disabled={!canCompare}
-            onClick={compare}
-            title={canCompare ? undefined : t("selection.compareHint", { count: COMPARE_MAX })}
-            className={`${button} bg-surface-2 hover:bg-surface-3`}
-          >
-            <Columns3 className="size-4" />
-            {t("selection.compare")}
-          </button>
-          <button
-            type="button"
-            onClick={clear}
-            aria-label={t("selection.clear")}
-            title={t("selection.clear")}
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-          >
-            <X className="size-4" />
-          </button>
+            <span className="mr-2 text-sm font-semibold whitespace-nowrap tabular-nums">{t("selection.count", { count: selected.length })}</span>
+            {toInstall.length > 0 && (
+              <button type="button" onClick={installAll} className={`${button} ${primary}`}>
+                <Download className="size-4" />
+                {t("selection.install", { count: toInstall.length })}
+              </button>
+            )}
+            {toUpdate.length > 0 && (
+              <button type="button" onClick={updateAll} className={`${button} ${toInstall.length ? quiet : primary}`}>
+                <RefreshCw className="size-4" />
+                {t("selection.update", { count: toUpdate.length })}
+              </button>
+            )}
+            {toUninstall.length > 0 && (
+              <button type="button" onClick={() => setConfirmUninstall(true)} className={`${button} bg-surface-2 hover:bg-danger/12 hover:text-danger`}>
+                <Trash2 className="size-4" />
+                {t("selection.uninstall", { count: toUninstall.length })}
+              </button>
+            )}
+            <button type="button" onClick={toBundle} className={`${button} ${quiet}`}>
+              <PackagePlus className="size-4" />
+              {t("selection.toBundle")}
+            </button>
+            <button
+              type="button"
+              disabled={!canCompare}
+              onClick={compare}
+              title={canCompare ? undefined : t("selection.compareHint", { count: COMPARE_MAX })}
+              className={`${button} ${quiet}`}
+            >
+              <Columns3 className="size-4" />
+              {t("selection.compare")}
+            </button>
+            <button
+              type="button"
+              onClick={clear}
+              aria-label={t("selection.clear")}
+              title={t("selection.clear")}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         </motion.div>
       )}
       </AnimatePresence>

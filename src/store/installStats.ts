@@ -32,7 +32,7 @@ export const reportsInstalls = () => !!supabase && useAutoUpdates.getState().com
  * starší verze), ne balíčky mimo katalog. Chyba odeslání nevadí – hlášení je jen příspěvek.
  */
 export function reportInstall(job: Job, result: OperationResult) {
-  if (!reportsInstalls() || job.kind !== "install" || result.outcome !== "success" || job.replaceInstalled) return;
+  if (!reportsInstalls() || job.kind !== "install" || result.outcome !== "success" || job.replaceInstalled || job.restoreLatest || job.skipVersion) return;
   if (!APP_ID.test(job.appId)) return;
   const catalog = queryClient.getQueryData<LoadedCatalog>(queryKeys.catalog);
   if (!catalog?.catalog.packages.some((p) => p.id === job.appId)) return;

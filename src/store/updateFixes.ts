@@ -7,6 +7,7 @@
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { userRequestOf } from "@/lib/jobRequest";
 import type { HistoryEntry } from "./history";
 import type { EnqueueRequest } from "./jobs";
 
@@ -23,16 +24,8 @@ export const useUpdateDoctor = create<UpdateDoctorState>()((set) => ({
 }));
 
 /** Opakování z historie: stejná operace s hlídáním programů, které drží soubory aplikace. */
-export function retryRequest(entry: Pick<HistoryEntry, "appId" | "appName" | "source" | "packageId" | "kind" | "version" | "options">, extra: EnqueueRequest["options"] = {}): EnqueueRequest {
-  return {
-    appId: entry.appId,
-    appName: entry.appName,
-    source: entry.source,
-    packageId: entry.packageId,
-    kind: entry.kind,
-    version: entry.version,
-    options: { ...entry.options, closeFileUsers: true, ...extra },
-  };
+export function retryRequest(entry: Parameters<typeof userRequestOf>[0], extra: EnqueueRequest["options"] = {}): EnqueueRequest {
+  return { ...userRequestOf(entry), options: { ...entry.options, closeFileUsers: true, ...extra } };
 }
 
 interface FailedBatchState {

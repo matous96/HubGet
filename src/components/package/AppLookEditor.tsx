@@ -3,7 +3,7 @@
  * barva banneru a karet a vlastní ikona. Ukládá se jen v tomto počítači
  * (store/appLooks.ts) – nikdo jiný změnu neuvidí a nesynchronizuje se.
  */
-import { Check, ImageUp, Palette, Pipette, RotateCcw, Sparkles } from "lucide-react";
+import { Check, ImageUp, Palette, Pipette, RotateCcw, SwatchBook } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,8 +65,8 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
     }
   };
 
-  const swatch = "relative flex size-8 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110";
-  const selected = "ring-2 ring-fg/60 ring-offset-2 ring-offset-surface";
+  const swatch = "relative flex size-8 cursor-pointer items-center justify-center rounded-full transition-shadow";
+  const ring = (active: boolean) => (active ? "ring-2 ring-fg/60 ring-offset-2 ring-offset-surface" : "hover:ring-2 hover:ring-fg/30");
 
   return (
     <div ref={root} className="absolute top-4 right-4 z-20">
@@ -79,12 +79,12 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
           setOpen(!open);
           setIconError(null);
         }}
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full backdrop-blur-md transition-[background-color,transform] hover:scale-105 active:scale-95"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-full backdrop-blur-md transition-[background-color,opacity,scale] hover:opacity-80 active:scale-95"
         style={{ background: glass(ink, open ? 28 : 16), color: ink }}
       >
         <Palette className="size-5" />
         {/* Tečka: aplikace má vlastní vzhled */}
-        {look && <span className="absolute top-1 right-1 size-2 rounded-full bg-accent ring-2 ring-white/80" />}
+        {look && <span className="absolute top-1 right-1 size-2 rounded-full bg-(--accent) ring-2 ring-surface" />}
       </button>
 
       <AnimatePresence>
@@ -103,7 +103,7 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
 
             {/* Barva */}
             <div className="px-4 pt-3 pb-4">
-              <p className="mb-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{t("appLook.color")}</p>
+              <p className="mb-2.5 text-xs font-medium text-muted">{t("appLook.color")}</p>
               <div className="grid grid-cols-7 gap-2">
                 <button
                   type="button"
@@ -111,9 +111,9 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
                   aria-pressed={!color}
                   aria-label={t("appLook.colorAuto")}
                   title={t("appLook.colorAuto")}
-                  className={cn(swatch, "bg-surface-2 text-muted", !color && selected)}
+                  className={cn(swatch, "bg-surface-2 text-muted", ring(!color))}
                 >
-                  <Sparkles className="size-4" />
+                  <SwatchBook className="size-4" />
                 </button>
                 {PRESETS.map((preset) => (
                   <button
@@ -123,7 +123,7 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
                     aria-pressed={color === preset}
                     aria-label={preset}
                     title={preset.toUpperCase()}
-                    className={cn(swatch, color === preset && selected)}
+                    className={cn(swatch, ring(color === preset))}
                     style={{ background: preset }}
                   >
                     {color === preset && <Check className="size-4 text-white drop-shadow" strokeWidth={3} />}
@@ -132,7 +132,7 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
                 {/* Vlastní barva – systémový výběr barvy */}
                 <label
                   title={t("appLook.colorCustom")}
-                  className={cn(swatch, "overflow-hidden", custom && selected)}
+                  className={cn(swatch, "overflow-hidden", ring(custom))}
                   style={{ background: custom ? color : "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}
                 >
                   {custom ? <Check className="size-4 text-white drop-shadow" strokeWidth={3} /> : <Pipette className="size-4 text-white drop-shadow" />}
@@ -149,7 +149,7 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
 
             {/* Ikona */}
             <div className="border-t border-line px-4 pt-3 pb-4">
-              <p className="mb-2.5 text-[11px] font-semibold tracking-wider text-muted uppercase">{t("appLook.icon")}</p>
+              <p className="mb-2.5 text-xs font-medium text-muted">{t("appLook.icon")}</p>
               <div className="flex items-center gap-3">
                 <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={48} />
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">

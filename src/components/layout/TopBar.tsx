@@ -205,7 +205,7 @@ export function TopBar() {
               <X className="size-4" />
             </IconButton>
           ) : (
-            <kbd className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-sans text-[10px] text-muted">
+            <kbd className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-sans text-[11px] text-muted">
               Ctrl K
             </kbd>
           )}

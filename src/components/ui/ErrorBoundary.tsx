@@ -58,7 +58,7 @@ export function PageCrash({ error, reset }: { error: Error; reset: () => void })
       <span className="flex size-14 items-center justify-center rounded-2xl bg-danger/10 text-danger">
         <AlertTriangle className="size-7" />
       </span>
-      <h1 className="font-display text-2xl font-bold">{t("crash.pageTitle")}</h1>
+      <h1 className="font-display text-2xl font-semibold">{t("crash.pageTitle")}</h1>
       <p className="text-sm text-muted">{t("crash.pageText")}</p>
       <p className="max-w-full truncate rounded-lg bg-surface-2 px-3 py-1.5 font-mono text-xs text-muted" title={error.message}>
         {error.message || error.name}
@@ -95,7 +95,7 @@ export function AppCrash({ error }: { error: Error }) {
       <span className="flex size-14 items-center justify-center rounded-2xl bg-danger/10 text-danger">
         <AlertTriangle className="size-7" />
       </span>
-      <h1 className="font-display text-2xl font-bold">{t("crash.appTitle")}</h1>
+      <h1 className="font-display text-2xl font-semibold">{t("crash.appTitle")}</h1>
       <p className="max-w-md text-sm text-muted">{t("crash.appText")}</p>
       <p className="max-w-lg truncate rounded-lg bg-surface-2 px-3 py-1.5 font-mono text-xs text-muted" title={error.message}>
         {error.message || error.name}

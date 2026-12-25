@@ -41,7 +41,7 @@ export function JobProgress({ job, className }: JobProgressProps) {
     <div className={cn("@container flex w-full min-w-0 items-center gap-2", className)}>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-          <span className={cn("truncate font-medium", needsUser ? "text-amber-500" : "text-fg")}>
+          <span className={cn("truncate font-medium", needsUser ? "text-warning" : "text-fg")}>
             {t(`phase.${phase}`)}
           </span>
           {percent !== null && (
@@ -100,11 +100,11 @@ function ProgressBar({ percent, estimated, waiting, muted }: { percent: number |
     <div className="relative h-1.5 overflow-hidden rounded-full bg-surface-3">
       {percent !== null ? (
         <div
-          className={cn("h-full rounded-full transition-[width] ease-out", muted ? "bg-muted/60" : "bg-accent", estimated ? "duration-500" : "duration-200")}
+          className={cn("h-full rounded-full transition-[width] ease-out", muted ? "bg-muted/60" : "bg-(--accent)", estimated ? "duration-500" : "duration-200")}
           style={{ width: `${percent}%` }}
         />
       ) : (
-        <div className={cn("animate-indeterminate absolute inset-y-0 w-2/5 rounded-full", waiting ? "bg-muted/50" : "bg-accent")} />
+        <div className={cn("animate-indeterminate absolute inset-y-0 w-2/5 rounded-full", waiting ? "bg-muted/50" : "bg-(--accent)")} />
       )}
     </div>
   );

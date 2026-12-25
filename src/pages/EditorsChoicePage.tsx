@@ -24,12 +24,7 @@ export function EditorsChoicePage() {
   return (
     <>
       <PageHeader
-        title={
-          <span className="inline-flex items-center gap-2">
-            <Award className="size-8 text-amber-500" />
-            {t("editorsChoice.title")}
-          </span>
-        }
+        title={t("editorsChoice.title")}
         subtitle={t("editorsChoice.subtitle")}
       />
       {isLoading ? (
@@ -42,7 +37,7 @@ export function EditorsChoicePage() {
             <p className="text-sm text-muted">{t("editorsChoice.count", { count: apps.length })}</p>
             <CollectionToolbar hideSort />
           </div>
-          <PackageCollection packages={apps} notes={notes} />
+          <PackageCollection packages={apps} notes={notes} noteTone="info" />
         </>
       )}
     </>

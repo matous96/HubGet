@@ -59,6 +59,7 @@ import { appAllowed, sourceAllowed } from "./orgPolicy";
 import { usePackageIndex } from "./packageIndex";
 import { reportJobOutcome } from "./reliability";
 import { reportInstall } from "./installStats";
+import { useListFailures } from "./listFailures";
 import { useToasts } from "./toasts";
 import { useHistory } from "./history";
 import { useLeftovers } from "./leftovers";
@@ -70,6 +71,7 @@ import { needsPin, usePinPrompt } from "./parentalLock";
 import { skipBadVersion } from "./rollback";
 import { writeLog } from "./logs";
 import { diskShortage } from "@/lib/diskSpace";
+import { requestOf } from "@/lib/jobRequest";
 import { formatSizeText } from "@/lib/utils";
 import { useAppInUse } from "./appInUse";
 import { useFallbackOffer } from "./fallbackOffer";
@@ -92,6 +94,8 @@ export interface EnqueueRequest {
   version?: string;
   /** Starší verze místo nainstalované novější – nejdřív odinstalovat (Job.replaceInstalled). */
   replaceInstalled?: boolean;
+  /** Novější verze už je odinstalovaná – nejde-li starší nainstalovat, vrátit nejnovější (Job.restoreLatest). */
+  restoreLatest?: boolean;
   /** Vrácení aktualizace: po úspěchu verzi přeskočit (Job.skipVersion). */
   skipVersion?: string;
   /** Volby instalace (jako správce, interaktivně…). */
@@ -287,6 +291,17 @@ function installedPackageOf(job: Pick<Job, "source" | "packageId">): InstalledPa
   }
   return undefined;
 }
+
+/**
+ * Načtený seznam nainstalovaných aplikaci neobsahuje – je pryč (nenačtený seznam ani výpadek či vypnutí
+ * správce nic neříká). Rozhoduje i párování s kartou aplikace: jazyková varianta (Mozilla.Firefox.cs),
+ * program bez id wingetu a přenosná aplikace jsou v seznamu pod jiným id, než má katalog.
+ */
+const knownMissing = (job: Job) =>
+  !usePackageIndex.getState().installed.has(job.appId) &&
+  useSettings.getState().enabledSources.includes(job.source) &&
+  !useListFailures.getState().sources.includes(job.source) &&
+  queryClient.getQueriesData<InstalledPackage[]>({ queryKey: queryKeys.installed }).some(([, data]) => data) && !installedPackageOf(job);
 
 /**
  * Požadavek pro správce u převzatého programu: aktualizace = instalace nejnovější verze přes
@@ -489,7 +504,7 @@ async function closeRunningApp(
  * program s oknem jen aktualizace spuštěná uživatelem (na pozadí se počká na příští pokus).
  * True = zařazeno znovu.
  */
-async function retryAfterClosing(job: Job, result: OperationResult, enqueue: (request: EnqueueRequest) => void): Promise<boolean> {
+async function retryAfterClosing(job: Job, result: OperationResult, request: EnqueueRequest, enqueue: (request: EnqueueRequest) => void): Promise<boolean> {
   const retried = inUseRetried.delete(inUseKey(job));
   const otherApps = result.errorKey === "inUseByOther";
   if (retried || result.outcome !== "error" || (result.errorKey !== "inUse" && !otherApps)) return false;
@@ -507,11 +522,9 @@ async function retryAfterClosing(job: Job, result: OperationResult, enqueue: (re
   inUseRetried.add(inUseKey(job));
   // Neúspěšný pokus do historie nepatří – zapíše se až opakování
   useHistory.getState().remove(job.id);
-  const { appId, appName, source, packageId, kind, version, options, track, targetVersion, background } = job;
   // Pomocné procesy (služba kamery v Edgi / Claude) se po ukončení do pár sekund spustí znovu –
   // při opakování je backend ukončuje po celou dobu operace (running::HolderWatch)
-  const retryOptions = otherApps ? { ...options, closeFileUsers: true } : options;
-  enqueue({ appId, appName, source, packageId, kind, version, options: retryOptions, track, targetVersion, background, confirmed: true });
+  enqueue({ ...request, ...(otherApps && { options: { ...request.options, closeFileUsers: true } }), confirmed: true });
   return true;
 }
 
@@ -599,8 +612,12 @@ export const useJobs = create<JobsState>()((set, get) => {
     set({ jobs: rest });
   };
 
-  /** Jeden pokus úlohy u správce jejího zdroje; zapíše se do historie operací. */
-  const attempt = async (job: Job): Promise<OperationResult> => {
+  /**
+   * Jeden pokus úlohy u správce jejího zdroje: spustí operaci a zapíše ji do historie. `whole` = operace, jejíž je tohle jen krok
+   * (odinstalace před starší verzí): neúspěch kroku se zapíše jako neúspěch celku, aby se z historie
+   * zopakoval celek, ne samotná odinstalace.
+   */
+  const attempt = async (job: Job, whole: Job = job): Promise<OperationResult> => {
     const startedAt = new Date().toISOString();
     // Aktualizace: verze před ní a nabízená verze – v historii kvůli „Vrátit na předchozí verzi“
     const before = job.kind === "update" ? installedPackageOf(job) : undefined;
@@ -666,17 +683,24 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Pozastavené stahování do historie nepatří – úloha bude pokračovat
     if (result.paused) return result;
 
+    const recorded = result.outcome === "success" ? job : whole;
     useHistory.getState().add({
-      id: job.id,
+      id: recorded.id,
       appId: job.appId,
       appName: job.appName,
       source: job.source,
       packageId: job.packageId,
-      kind: job.kind,
-      version: job.version,
+      kind: recorded.kind,
+      version: recorded.version,
+      ...(recorded.track && { track: true }),
+      // Z historie se rozhoduje znovu podle toho, co je právě nainstalované (knownMissing)
+      ...((recorded.replaceInstalled || recorded.restoreLatest) && { replaceInstalled: true }),
+      ...(recorded.skipVersion && { skipVersion: recorded.skipVersion }),
+      ...(recorded.offload && { offload: true }),
+      ...(recorded.requireBackup && { requireBackup: true }),
       ...(before?.installedVersion && { fromVersion: before.installedVersion }),
       ...((job.targetVersion ?? before?.availableVersion) && { toVersion: job.targetVersion ?? before?.availableVersion ?? undefined }),
-      options: job.options,
+      options: recorded.options,
       outcome: result.outcome,
       error: result.error,
       ...(result.errorKey && { errorKey: result.errorKey }),
@@ -779,6 +803,14 @@ export const useJobs = create<JobsState>()((set, get) => {
     let result: OperationResult = { outcome: "cancelled" };
     // Uvolnění aplikace: verze a jestli se nastavení podařilo zálohovat (po úspěchu do store/offloaded)
     let offloadInfo: OffloadInfo | null = null;
+    // Novější verze už je odinstalovaná (místo ní starší) – opakování ji znovu neodinstalovává…
+    let removedNewer = !!job.restoreLatest;
+    // …a odinstaloval ji HubGet: nejde-li starší nainstalovat, vrátit aspoň nejnovější
+    let restorable = removedNewer;
+    const restoreLatest = async () => {
+      const restored = await attempt({ ...job, id: crypto.randomUUID(), version: undefined, replaceInstalled: undefined, restoreLatest: undefined, skipVersion: undefined });
+      removedNewer = restored.outcome !== "success";
+    };
     // Kontrola po aktualizaci: hlavní program a jeho podpis před aktualizací (checkAfterUpdate)
     let beforeSignature: AppSignature | null = null;
     // Snímek systému před instalací (sledování instalace)
@@ -814,22 +846,22 @@ export const useJobs = create<JobsState>()((set, get) => {
       if (job.replaceInstalled && job.kind === "install") {
         // Starší verze místo novější: správce downgrade odmítá – nejdřív odinstalovat (nastavení
         // a data aplikace odinstalátor obvykle nechá), pak nainstalovat zvolenou verzi
-        const removed = await attempt({ ...job, id: crypto.randomUUID(), kind: "uninstall", version: undefined, options: undefined });
-        if (removed.outcome !== "success") result = removed;
+        // (při opakování z historie už může být pryč)
+        const gone = knownMissing(job);
+        const removed: OperationResult = gone
+          ? { outcome: "success" }
+          : await attempt({ ...job, id: crypto.randomUUID(), kind: "uninstall", version: undefined, options: undefined, replaceInstalled: undefined, skipVersion: undefined }, job);
+        removedNewer = removed.outcome === "success";
+        restorable = !gone;
+        if (!removedNewer) result = removed;
         // Zrušeno po odinstalaci – ohlásit zrušení, ne úspěch odinstalace jako instalaci
         else if (!mine()) result = { outcome: "cancelled" };
         else {
           result = await attempt(job);
           // Zvolená verze nejde nainstalovat (už není ke stažení…) – aplikace by zůstala
-          // odinstalovaná: vrátit aspoň nejnovější verzi (chyba vrácení se ohlásí i tak)
-          if (result.outcome === "error" && mine()) {
-            await attempt({ ...job, id: crypto.randomUUID(), version: undefined, replaceInstalled: undefined, skipVersion: undefined });
-          }
-        }
-        if (result.outcome === "success" && job.skipVersion) {
-          skipBadVersion(job, job.skipVersion, job.appName);
-          // Vrácená aktualizace: i nastavení z doby před ní (záloha před aktualizací)
-          if (job.version) await restoreSettings(job, job.version);
+          // odinstalovaná: vrátit aspoň nejnovější verzi (chyba vrácení se ohlásí i tak);
+          // ne když ji předtím odinstaloval uživatel
+          if (result.outcome === "error" && mine() && restorable) await restoreLatest();
         }
       } else {
         if (job.kind === "update") await backupSettings(job);
@@ -844,6 +876,14 @@ export const useJobs = create<JobsState>()((set, get) => {
           writeLog(job.source, "warning", message);
           result = { outcome: "error", error: message };
         } else result = await attempt(job);
+        // Starší verze po pozastavení nebo souběhu instalací: novější už je odinstalovaná
+        if (job.restoreLatest && result.outcome === "error" && mine()) await restoreLatest();
+      }
+      // Vrácená aktualizace (i dokončená až po pozastavení): vadnou verzi přeskočit
+      // a vrátit nastavení z doby před ní (záloha před aktualizací)
+      if (result.outcome === "success" && job.kind === "install" && job.skipVersion) {
+        skipBadVersion(job, job.skipVersion, job.appName);
+        if (job.version) await restoreSettings(job, job.version);
       }
     }
     // Spolehlivost verzí od komunity (jen se zapnutým sdílením): výsledek aktualizace, vrácená verze
@@ -900,11 +940,17 @@ export const useJobs = create<JobsState>()((set, get) => {
     alongside ||= othersRunning() || lastRun > run;
     if (mine()) remove(appId);
 
+    // Stejná operace pro zopakování – starší verze místo novější už po odinstalaci jen jako instalace
+    const again = requestOf(job);
+    if (job.replaceInstalled || job.restoreLatest) {
+      again.replaceInstalled = removedNewer ? undefined : true;
+      again.restoreLatest = removedNewer && restorable ? true : undefined;
+    }
+
     // Pozastavené stahování: úloha čeká mimo frontu na Pokračovat (rozstažený instalátor zůstal).
-    // Starší verze místo novější už je po odinstalaci – pokračuje se jen instalací.
+    // Pokračuje ji uživatel – i aktualizaci, která začala na pozadí.
     if (result.paused) {
-      const { appName, source, packageId, kind, version, options, track, targetVersion } = job;
-      const request: EnqueueRequest = { appId, appName, source, packageId, kind, version, options, track, targetVersion, confirmed: true };
+      const request: EnqueueRequest = { ...again, background: undefined, confirmed: true };
       usePausedJobs.getState().add(appId, { request, percent: lastProgress?.percent ?? null, at: Date.now() });
       writeLog(job.source, "info", i18n.t("logs.msg.paused", { name: job.appName }));
       return;
@@ -912,15 +958,14 @@ export const useJobs = create<JobsState>()((set, get) => {
 
     // Aplikace naběhla během operace (nebo ji předem nešlo najít) a instalátor ji nemohl přepsat –
     // se zavíráním bez dotazu ji zavřít a operaci jednou zopakovat, bez dialogu
-    if (await retryAfterClosing(job, result, get().enqueue)) return;
+    if (await retryAfterClosing(job, result, again, get().enqueue)) return;
 
     // Instalace MSI narazila na jinou souběžnou instalaci (Windows Installer dovolí jen jednu) –
     // zopakovat samostatně, až ostatní doběhnou; jen jednou a jen když opravdu něco běželo souběžně
     if (result.outcome === "error" && result.errorKey === "busy" && alongside && !job.solo) {
       useHistory.getState().remove(job.id);
       writeLog(job.source, "info", i18n.t("logs.msg.busyRetrySolo", { name: job.appName }));
-      const { appName, source, packageId, kind, version, options, track, targetVersion, background, offload, requireBackup } = job;
-      get().enqueue({ appId, appName, source, packageId, kind, version, options, track, targetVersion, background, offload, requireBackup, solo: true, confirmed: true });
+      get().enqueue({ ...again, solo: true, confirmed: true });
       return;
     }
 
@@ -981,10 +1026,7 @@ export const useJobs = create<JobsState>()((set, get) => {
       }
     }
     if (!quietFailure) batch[outcome]++;
-    if (outcome === "error" && !job.background) {
-      const { appName, source, packageId, kind, version, options } = job;
-      batchFailed.push({ appId, appName, source, packageId, kind, version, options });
-    }
+    if (outcome === "error" && !job.background) batchFailed.push(again);
     const batchTotal = batch.success + batch.error + batch.cancelled;
     // Dávka pokračuje: něco čeká ve frontě, nebo ještě běží jiná souběžná úloha
     const more = queue.length > 0 || othersRunning();
@@ -1020,10 +1062,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Aplikace běží (OBS při aktualizaci…) – nabídnout ji zavřít a zkusit znovu; soubory aplikace
     // drží jiný program (virtuální kamera OBS v prohlížeči) – nabídnout zavřít ten
     const inUse = result.errorKey === "inUse" || result.errorKey === "inUseByOther";
-    if (outcome === "error" && inUse && !job.background) {
-      const { appId: id, appName, source, packageId, kind, version, options } = job;
-      useAppInUse.getState().open({ appId: id, appName, source, packageId, kind, version, options }, result.errorKey === "inUseByOther");
-    }
+    if (outcome === "error" && inUse && !job.background) useAppInUse.getState().open(again, result.errorKey === "inUseByOther");
 
     // Stav v UI hned podle výsledku, pak ověření u správce (na pozadí – další úloha nečeká)
     void refreshAfterOperation(job, outcome === "success");
@@ -1034,7 +1073,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     if (job.kind === "uninstall" && outcome === "success") {
       // Uvolněná aplikace si nastavení a data nechává – zbytky se nenabízejí ke smazání
       void endLeftoverProcesses(job).then(() => {
-        if (!job.offload) return useLeftovers.getState().check(job.appName, job.packageId, job.source);
+        if (!job.offload) return useLeftovers.getState().check(job);
       });
     }
   };
@@ -1043,7 +1082,7 @@ export const useJobs = create<JobsState>()((set, get) => {
     jobs: {},
 
     enqueue: (request) => {
-      const { appId, appName, source, kind, version, replaceInstalled, skipVersion, background, track, targetVersion, offload, requireBackup, solo } = request;
+      const { appId, appName, source, kind, version, replaceInstalled, restoreLatest, skipVersion, background, track, targetVersion, offload, requireBackup, solo } = request;
       if (get().jobs[appId]) return; // už ve frontě nebo běží
       // Rodičovský zámek: instalace a odinstalace jen s PINem; na pozadí (bez uživatele) se vynechá
       if (!request.confirmed && needsPin(kind, appId)) {
@@ -1069,6 +1108,7 @@ export const useJobs = create<JobsState>()((set, get) => {
             kind,
             version,
             replaceInstalled,
+            restoreLatest,
             skipVersion,
             options,
             background,

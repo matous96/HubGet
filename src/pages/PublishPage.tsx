@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Image, Mail, Palette, ShieldCheck, Sparkles, Tags, Upload, Wand2 } from "lucide-react";
+import { ExternalLink, Image, Mail, Palette, ShieldCheck, Tags, Upload, Wand2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -10,7 +10,7 @@ import { VerifiedBadge } from "@/components/package/VerifiedBadge";
 import { DeveloperStats } from "@/components/publish/DeveloperStats";
 import { CONTACT_PATH, GITHUB_URL } from "@/config";
 import { useInstallableStats } from "@/hooks/usePackages";
-import { cn, formatAppCount } from "@/lib/utils";
+import { formatAppCount } from "@/lib/utils";
 import { getSource } from "@/services/managers";
 import { useSettings } from "@/store/settings";
 import type { SourceId } from "@/types";
@@ -70,12 +70,10 @@ export function PublishPage() {
     <div>
       {/* Úvod */}
       <section className="relative mb-10 overflow-hidden rounded-3xl border border-line bg-surface p-10 shadow-card">
-        <div aria-hidden className="absolute -top-24 -right-10 size-80 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-8">
-          <HubGetLogo size={88} className="rounded-[21px] shadow-xl shadow-accent/30" />
+          <HubGetLogo size={88} className="rounded-[21px]" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">{t("publish.eyebrow")}</p>
-            <h1 className="mt-1 font-display text-4xl font-bold tracking-tight">{t("publish.title")}</h1>
+            <h1 className="font-display text-4xl font-semibold tracking-tight">{t("publish.title")}</h1>
             <p className="mt-2 max-w-xl text-lg text-muted">
               {t("publish.subtitle", { count: formatAppCount(total, language) })}
             </p>
@@ -88,7 +86,7 @@ export function PublishPage() {
         <ol className="grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-line bg-surface p-5">
-              <span className="flex size-8 items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-accent-fg">
+              <span className="flex size-8 items-center justify-center rounded-full bg-surface-2 font-display text-sm font-semibold tabular-nums">
                 {i + 1}
               </span>
               <p className="mt-3 font-semibold">{s.title}</p>
@@ -103,7 +101,7 @@ export function PublishPage() {
         {/* Zvlášť aplikace a nástroje / knihovny pro vývojáře */}
         {(["apps", "dev"] as const).map((group) => (
           <div key={group} className="mb-6 last:mb-0">
-            <p className="mb-3 text-xs font-semibold tracking-wider text-muted uppercase">{t(`sources.group.${group}`)}</p>
+            <p className="mb-3 text-xs font-medium text-muted">{t(`sources.group.${group}`)}</p>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
               {CHANNELS.filter((c) => getSource(c.source).group === group).map((channel) => (
                 <ChannelCard key={channel.source} {...channel} />
@@ -116,17 +114,12 @@ export function PublishPage() {
       {/* Vylepšete stránku + ověření */}
       <div className="mb-10 grid gap-4 lg:grid-cols-2">
         <div className="rounded-3xl border border-line bg-surface p-7">
-          <p className="flex items-center gap-2 font-display text-xl font-bold">
-            <Sparkles className="size-5 text-amber-400" />
-            {t("publish.improveTitle")}
-          </p>
+          <h2 className="font-display text-xl font-semibold">{t("publish.improveTitle")}</h2>
           <p className="mt-2 text-sm text-muted">{t("publish.improveText")}</p>
           <ul className="mt-4 flex flex-col gap-2.5">
             {improvements.map(({ Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
-                  <Icon className="size-3.5" />
-                </span>
+                <Icon className="size-4 shrink-0 text-muted" />
                 {text}
               </li>
             ))}
@@ -143,21 +136,21 @@ export function PublishPage() {
         </div>
 
         <div className="rounded-3xl border border-line bg-surface p-7">
-          <p className="flex items-center gap-2 font-display text-xl font-bold">
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
             <VerifiedBadge size={22} />
             {t("publish.verifyTitle")}
-          </p>
+          </h2>
           <p className="mt-2 text-sm text-muted">{t("publish.verifyText")}</p>
           <ol className="mt-4 flex flex-col gap-2 text-sm">
             <li className="flex gap-2">
-              <span className="font-semibold text-accent">1.</span>
+              <span className="font-semibold text-muted tabular-nums">1.</span>
               <span>
                 {t("publish.verifyStep1")}{" "}
                 <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs select-text">hubget-verify=&lt;id&gt;</code>
               </span>
             </li>
             <li className="flex gap-2">
-              <span className="font-semibold text-accent">2.</span>
+              <span className="font-semibold text-muted tabular-nums">2.</span>
               <span>{t("publish.verifyStep2")}</span>
             </li>
           </ol>
@@ -165,11 +158,10 @@ export function PublishPage() {
             href={VERIFY_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface-2 px-5 text-sm font-semibold transition-colors hover:bg-surface-3"
           >
             <Upload className="size-4" />
             {t("publish.verifyCta")}
-            <ArrowRight className="size-4" />
           </a>
         </div>
       </div>
@@ -202,12 +194,12 @@ function ChannelCard({ source, commands, docs, recommended }: (typeof CHANNELS)[
   const { t } = useTranslation();
   const meta = getSource(source);
   return (
-    <div className={cn("flex flex-col rounded-2xl border bg-surface p-5", recommended ? "border-accent/50" : "border-line")}>
+    <div className="flex flex-col rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-center gap-2">
         <SourceIcon source={source} className="text-muted" />
         <p className="font-semibold">{meta.label}</p>
         {recommended && (
-          <span className="ml-auto rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent">
+          <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
             {t("publish.recommended")}
           </span>
         )}
@@ -224,7 +216,7 @@ function ChannelCard({ source, commands, docs, recommended }: (typeof CHANNELS)[
       {source === "winget" && isTauri() && (
         <Link
           to="/publish/winget"
-          className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition hover:brightness-110"
+          className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
         >
           <Wand2 className="size-4" />
           {t("publish.wingetWizard")}
@@ -246,7 +238,7 @@ function ChannelCard({ source, commands, docs, recommended }: (typeof CHANNELS)[
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <section className="mb-10">
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      <h2 className="font-display text-2xl font-semibold">{title}</h2>
       {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </section>

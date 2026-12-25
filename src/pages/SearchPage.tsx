@@ -157,7 +157,7 @@ export function SearchPage() {
   // Správci, u kterých hledání selhalo (neodpovídá, nečekaný výstup) – výsledky ostatních platí dál
   const failedNames = searched.filter((_, i) => failed[i]).map((id) => getSource(id).label);
   const failedNote = failedNames.length > 0 && !searchingRepo && (
-    <p role="status" className="mb-4 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300">
+    <p role="status" className="mb-4 flex items-center gap-2 text-sm text-warning">
       <AlertTriangle className="size-4 shrink-0" />
       {t("managerError.searchFailed", { names: failedNames.join(", ") })}
     </p>
@@ -226,7 +226,7 @@ export function SearchPage() {
           {shownCatalog.length > 0 && (
             <section className="mb-10">
               <div className="mb-4 flex items-center justify-between gap-4">
-                <h2 className="font-display text-lg font-bold">{t("search.fromCatalog")}</h2>
+                <h2 className="font-display text-lg font-semibold">{t("search.fromCatalog")}</h2>
                 <CollectionToolbar />
               </div>
               <PackageCollection packages={shownCatalog} />
@@ -237,7 +237,7 @@ export function SearchPage() {
             <p className="text-sm text-muted">{t("searchFilters.repoHidden")}</p>
           ) : (
             <section>
-              <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold">
+              <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-semibold">
                 {t("search.fromRepo")}
                 {searchingRepo && <Spinner className="size-4" />}
               </h2>
@@ -279,9 +279,9 @@ function OpenWithHint({ query }: { query: string }) {
   return (
     <Link
       to={`/open-with?ext=${encodeURIComponent(ext)}`}
-      className="mb-5 flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent/8 px-4 py-3 text-sm transition-colors hover:bg-accent/12"
+      className="mb-5 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm transition-colors hover:bg-surface-2"
     >
-      <FileQuestion className="size-5 shrink-0 text-accent" />
+      <FileQuestion className="size-5 shrink-0 text-muted" />
       <span className="min-w-0 flex-1">{t("openWith.searchHint", { ext, count })}</span>
     </Link>
   );

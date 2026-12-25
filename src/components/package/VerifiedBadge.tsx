@@ -14,7 +14,7 @@ export function VerifiedBadge({ size = 16, className }: { size?: number; classNa
         role="img"
         aria-label={t("verified.label")}
         className="fill-sky-500 text-white"
-        strokeWidth={2.2}
+        strokeWidth={2}
         style={{ width: size, height: size }}
       />
     </span>

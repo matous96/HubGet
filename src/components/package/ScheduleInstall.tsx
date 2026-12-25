@@ -167,7 +167,7 @@ export function ScheduledInstallsBanner() {
   return (
     <section aria-label={t("schedule.banner")} className="mb-5 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
       <h2 className="mb-1.5 flex items-center gap-2 font-semibold">
-        <AlarmClock className="size-4 text-accent" />
+        <AlarmClock className="size-4 text-muted" />
         {t("schedule.banner")}
       </h2>
       <ul className="flex flex-wrap gap-2">

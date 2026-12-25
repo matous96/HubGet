@@ -135,15 +135,15 @@ export function InstallerHostWarning({ installed }: { installed: InstalledPackag
   const change = useInstallerHostChange(installed);
   if (!change) return null;
   return (
-    <div className="flex max-w-xl gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-200">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+    <div className="flex max-w-xl gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2.5 text-xs">
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
       <div className="min-w-0">
         <p className="font-semibold">{t("hostChange.title", { from: change.from, to: change.to })}</p>
         <p className="mt-0.5">{t("hostChange.text", { version: installed?.availableVersion })}</p>
-        <p className="mt-1.5 truncate font-mono text-[11px] opacity-80" title={change.fromUrl}>
+        <p className="mt-1.5 truncate font-mono text-[11px] text-muted" title={change.fromUrl}>
           {installed?.installedVersion}: {change.fromUrl}
         </p>
-        <p className="truncate font-mono text-[11px] opacity-80" title={change.toUrl}>
+        <p className="truncate font-mono text-[11px] text-muted" title={change.toUrl}>
           {installed?.availableVersion}: {change.toUrl}
         </p>
       </div>
@@ -220,7 +220,7 @@ export function UpdatePinBar({ installed, appName }: { installed: InstalledPacka
       pin.pin === "snooze" ? AlarmClock : pin.pin === "age" ? Hourglass : pin.pin === "stuck" ? CircleSlash : pin.pin === "self" ? RefreshCwOff : Lock;
     return (
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 font-medium">
           <Icon className="size-3" />
           {state}
         </span>

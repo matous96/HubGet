@@ -21,7 +21,7 @@ export function SourceLockBar() {
   const meta = getSource(lock);
 
   return (
-    <div role="status" className="flex items-center gap-3 border-b border-line bg-accent/8 px-6 py-2 text-sm lg:px-8 2xl:px-10">
+    <div role="status" className="flex items-center gap-3 border-b border-line bg-surface px-6 py-2 text-sm lg:px-8 2xl:px-10">
       <span className={cn("size-2.5 shrink-0 rounded-full", meta.dot)} />
       <p className="min-w-0 flex-1 truncate">
         <span className="font-semibold">{t("sourceLock.title", { source: meta.label })}</span>
@@ -38,7 +38,7 @@ export function SourceLockBar() {
       <button
         type="button"
         onClick={clear}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-semibold transition-colors hover:border-accent/50 hover:text-accent"
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 text-sm font-semibold transition-colors hover:bg-surface-3"
       >
         <X className="size-3.5" />
         {t("sourceLock.showAll")}
