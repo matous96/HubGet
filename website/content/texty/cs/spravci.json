@@ -27,7 +27,7 @@
     "t51": "Přes 4 800 balíčků",
     "t52": "Obejde se bez práv správce. Chybějící Scoop i jeho katalogy doplní HubGet sám.",
     "t53": "Režim Vývojář",
-    "t89": "Přepněte režim a v HubGetu spravujete i knihovny a nástroje. Ke každému balíčku i aplikaci dostanete hotový příkaz ke zkopírování.",
+    "t89": "V tomhle režimu spravujete i knihovny a nástroje. Ke každému balíčku i aplikaci dostanete hotový příkaz ke zkopírování.",
     "t90": "{ikona}npm",
     "t91": "{ikona}Bun",
     "t92": "{py}pip",

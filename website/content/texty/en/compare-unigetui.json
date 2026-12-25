@@ -92,7 +92,7 @@
     "t76": "{yes}Everything that starts when you sign in to Windows, in one place – turn items on or off with one click and see their impact on startup",
     "t77": "{no}Not available",
     "t78": "Backup and transfer",
-    "t79": "{yes}Package bundles with import and export (.ubundle, PowerShell script, WinGet export)",
+    "t79": "{yes}App bundles with import and export (.ubundle, PowerShell script, WinGet export)",
     "t80": "{yes}Export and import of package lists, plus backups to a GitHub Gist",
     "t81": "Price and license",
     "t82": "{yes}Free, open source (MIT), no ads",

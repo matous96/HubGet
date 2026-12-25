@@ -1,9 +1,9 @@
 {
   "seo": {
     "title": "Roadmap – HubGet",
-    "description": "Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too.",
+    "description": "What’s in the works for HubGet and what’s already here. Right now we’re mainly waiting for the installer’s digital signature.",
     "ogTitle": "Roadmap – HubGet",
-    "ogDescription": "Ratings, reviews, sync and publishing work as of version 0.1.14. What’s left is a digitally signed installer – free and open source too."
+    "ogDescription": "What’s in the works for HubGet and what’s already here. Right now we’re mainly waiting for the installer’s digital signature."
   },
   "texty": {
     "t2": "Where HubGet is heading next.",

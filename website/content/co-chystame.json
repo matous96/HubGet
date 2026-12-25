@@ -1,7 +1,7 @@
 {
   "lead": {
-    "cs": "Zbývá poslední velký krok z původního plánu: digitálně podepsaný instalátor. Všechno ostatní už funguje.",
-    "en": "One big step from the original plan is left: a digitally signed installer. Everything else already works."
+    "cs": "Teď čekáme hlavně na digitální podpis instalátoru.",
+    "en": "Right now we’re mainly waiting for the installer’s digital signature."
   },
   "items": [
     {
@@ -45,12 +45,12 @@
       "icon": "star",
       "cs": {
         "title": "Hodnocení, recenze a snímky",
-        "text": "Hvězdičky, textové recenze a aktuální snímky obrazovky od uživatelů – recenzi jde upravit, smazat i nahlásit.",
+        "text": "Hvězdičky, textové recenze a aktuální snímky obrazovky od uživatelů. Recenzi jde upravit, smazat i nahlásit.",
         "label": "Funguje od verze 0.1.14"
       },
       "en": {
         "title": "Ratings, reviews and screenshots",
-        "text": "Star ratings, written reviews and current screenshots from users – reviews can be edited, deleted and reported.",
+        "text": "Star ratings, written reviews and current screenshots from users. Reviews can be edited, deleted and reported.",
         "label": "Live since version 0.1.14"
       }
     },
@@ -73,12 +73,12 @@
       "icon": "cloud",
       "cs": {
         "title": "Přihlášení a synchronizace",
-        "text": "Přihlášení přes GitHub. Oblíbené, sada balíčků a předvolby napříč počítači – každou oblast jde vypnout a data z účtu kdykoli smazat.",
+        "text": "Přihlášení přes GitHub. Oblíbené, sada aplikací a nastavení na všech vašich počítačích. Každou oblast jde vypnout a data z účtu kdykoli smazat.",
         "label": "Funguje od verze 0.1.14"
       },
       "en": {
         "title": "Sign-in and sync",
-        "text": "Sign in with GitHub. Favorites, your package bundle and preferences across your PCs – each area can be turned off and account data deleted at any time.",
+        "text": "Sign in with GitHub. Favorites, your app bundle and settings on all your PCs. Each area can be turned off and account data deleted at any time.",
         "label": "Live since version 0.1.14"
       }
     }

@@ -60,7 +60,7 @@
       <div class="wrap">
         <div class="page-head__inner">
           <h1 data-t="t2">What HubGet does with data</h1>
-          <p class="lead" data-t="t3">No telemetry, analytics or ads. What you have installed stays on your computer.</p>
+          <p class="lead" data-t="t3">No telemetry, analytics or ads. Without signing in, the list of your apps stays on your computer only.</p>
         </div>
       </div>
     </section>
@@ -70,10 +70,10 @@
         <div class="plan panel--teal">
           <div class="plan__copy">
             <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
-            <p class="data__short" data-t="t4"><strong>In short:</strong> HubGet doesn't send any information about you or your computer without your permission. It uses the network only for the features described below – each server sees the usual request details (IP address, time, program version). Sign-in is optional; without it everything works except ratings and sync.</p>
+            <p class="data__short" data-t="t4"><strong>In short:</strong> HubGet doesn’t send any information about you or your computer without your permission. It uses the network only for the features described below, and each server sees the usual request details (IP address, time, program version). Sign-in is optional; without it everything works except ratings and sync. When you sign in, sync also saves the list of your apps to your account until you turn it off.</p>
           </div>
           <div class="stay">
-            <b class="stay__title" data-t="t29">Stays on your computer</b>
+            <b class="stay__title" data-t="t29">Stays on your computer without sign-in</b>
             <ul>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span data-t="t30">The list of installed apps</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span data-t="t31">Settings</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></li>
@@ -123,6 +123,14 @@
               <p data-t="t28"><strong>Version reliability from the community</strong> (optional, off by default): after an update, the source and id of the package, the version, the result (worked, failed, rolled back) and a random id of this HubGet installation are stored anonymously in the Supabase database – no account, name or IP address. Only a summary for the versions you’re offered comes back, and only from 5 reports.</p>
             </details>
             <details>
+              <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span><b data-t="t67">The install chart</b><em data-t="t68">Off by default</em></summary>
+              <p data-t="t69"><strong>The install chart</strong> (optional, off by default): after an install, the app, the day and a random id of this HubGet installation are stored anonymously in the Supabase database. Your account, name and other apps are not stored.</p>
+            </details>
+            <details>
+              <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><b data-t="t70">Phone notifications</b><em data-t="t71">Off by default</em></summary>
+              <p data-t="t72"><strong>Phone notifications</strong> (optional, off by default) go through <a href="https://ntfy.sh" rel="noopener">ntfy</a> or your own server. Messages include app names, and anyone who knows your topic name can read them. That’s why HubGet creates a random one.</p>
+            </details>
+            <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span><b data-t="t47">The contact form</b><em data-t="t48">Only when you write</em></summary>
               <p data-t="t11"><strong>The contact form</strong> in the app and on the website sends the topic, name, email and message through the <a href="https://web3forms.com" rel="noopener">Web3Forms</a> service, which delivers them by email to the author of HubGet. In the app, technical details (HubGet and Windows version, language) are attached too unless you turn them off in the form. We only use your email to reply.</p>
             </details>
@@ -160,12 +168,20 @@
               <p data-t="t17"><strong>Screenshots</strong> you add to an app are downscaled by HubGet before upload and saved as WebP without metadata (EXIF, location). Others see them under your account name once a moderator approves them; until then only you see them. You can delete a screenshot at any time.</p>
             </details>
             <details>
+              <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.700 1.500-2.500A6 6 0 1 0 6 8c0 1 .2 2.200 1.500 3.500.7.7 1.300 1.500 1.500 2.500M9 18h6M10 22h4"/></svg></span><b data-t="t73">App suggestions</b><em data-t="t74">Public once approved</em></summary>
+              <p data-t="t75"><strong>An app suggestion</strong> (name, link and note) is saved to your account. Others can see it and vote for it once a moderator approves it.</p>
+            </details>
+            <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span><b data-t="t60">Screenshots in the form</b><em data-t="t61">Private</em></summary>
               <p data-t="t18"><strong>Screenshots in the contact form</strong> are stored in private storage and the email contains a link to them that is valid for 90 days.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><b data-t="t62">Sync</b><em data-t="t63">Can be turned off</em></summary>
-              <p data-t="t19"><strong>Sync</strong> stores your favorites, package bundle, appearance and language preferences and notification preferences in your account. Turn off individual areas or sync entirely in Settings → General → Sync, where you can also delete the data from your account. Custom install commands, permissions and the automatic update schedule never go to the account.</p>
+              <p data-t="t19"><strong>Sync</strong> stores your favorites, app bundle, appearance, language and notification settings, and custom app looks (colors and icons) in your account. It’s on once you sign in. Turn off individual areas or sync entirely in Settings → General → Sync, where you can also delete the data from your account. Custom install commands, permissions and the automatic update schedule never go to the account.</p>
+            </details>
+            <details>
+              <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><b data-t="t76">My PCs</b><em data-t="t77">Can be turned off</em></summary>
+              <p data-t="t78"><strong>My PCs</strong> is part of sync. Your account stores the computer’s name, its Windows and HubGet versions, when HubGet last ran, and the list of apps with their versions. That lets you update or install apps on your other computers. Turn it off in Settings → General → Sync.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span><b data-t="t64">Storing and deleting data</b></summary>
@@ -182,7 +198,7 @@
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
             <div>
               <h2 data-t="t23">What stays on your computer</h2>
-              <p data-t="t24">Settings, the catalog and icon cache, operation history and logs live only on your computer (the app folder in %LOCALAPPDATA% and the window storage). HubGet doesn't send them anywhere – you send a log for a bug report yourself.</p>
+              <p data-t="t24">The catalog and icon cache, operation history and logs live only on your computer (the app folder in %LOCALAPPDATA% and the window storage). HubGet doesn’t send them anywhere. You send a log for a bug report yourself. Your settings stay on your computer too, unless sync is on.</p>
             </div>
           </article>
           <article class="extra">

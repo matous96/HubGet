@@ -1,13 +1,13 @@
 {
   "seo": {
     "title": "Funkce – HubGet",
-    "description": "Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a vy si vyberete, odkud instalovat.",
+    "description": "Každá aplikace má jednu kartu. Když ji nabízí víc správců balíčků, vyberete si na ní, odkud ji nainstalovat.",
     "ogTitle": "Funkce – HubGet",
-    "ogDescription": "Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a vy si vyberete, odkud instalovat."
+    "ogDescription": "Každá aplikace má jednu kartu. Když ji nabízí víc správců balíčků, vyberete si na ní, odkud ji nainstalovat."
   },
   "texty": {
-    "t2": "Obchod, jaký znáte z telefonu. Akorát pro Windows.",
-    "t3": "Jedna aplikace = jedna karta. Když je aplikace ve více správcích balíčků, karta ukáže všechny zdroje a vy si vyberete, odkud instalovat.",
+    "t2": "Obchod, jaký znáte z telefonu. Teď i pro Windows.",
+    "t3": "Každá aplikace má jednu kartu. Když ji nabízí víc správců balíčků, vyberete si na ní, odkud ji nainstalovat.",
     "t114": "Obchod",
     "t115": "Detail aplikace",
     "t116": "Nainstalované",
@@ -15,8 +15,8 @@
     "t118": "Po spuštění",
     "t119": "Recenze",
     "t120": "Na pozadí",
-    "t121": "Obchod, ve kterém je co objevovat",
-    "t122": "Každý den nové tipy, výběry z kategorií a jiná Aplikace dne. K tomu kolekce podle zájmu a žebříčky.",
+    "t121": "Každý den něco nového",
+    "t122": "Nové tipy, výběry z kategorií a Aplikace dne. K tomu kolekce podle zájmu a žebříčky.",
     "t123": "Přes 25 000 aplikací z WinGetu, Chocolatey a Scoopu",
     "t124": "Hledání v celém katalogu přes <kbd>Ctrl</kbd> + <kbd>K</kbd>",
     "t125": "Režim Běžný uživatel ukáže jen desktopové aplikace",
@@ -26,7 +26,7 @@
     "t129": "Kontrolní součet SHA-256, typ instalátoru a závislosti",
     "t130": "Požadavky na systém a ochrana soukromí",
     "t131": "Aktualizujte všechno najednou",
-    "t132": "HubGet najde všechny aplikace v počítači: z Microsoft Storu, hry ze Steamu i programy, které jste instalovali jinak.",
+    "t132": "HubGet najde všechny aplikace v počítači: z Microsoft Storu, hry ze Steamu, Epicu, GOG a dalších obchodů i programy, které jste instalovali jinak.",
     "t133": "Fronta operací s průběhem stahování",
     "t134": "Aktualizaci můžete ignorovat nebo odložit",
     "t135": "Když chybí oprávnění, HubGet to zkusí znovu s právy správce",
@@ -80,7 +80,7 @@
     "t153": "Vlastní recenzi kdykoli upravíte nebo smažete",
     "t154": "Nevhodnou recenzi nahlásíte",
     "t155": "Bez účtu funguje všechno ostatní",
-    "t79": "Hodnocení a recenze",
+    "t79": "Ukázka hodnocení a recenzí",
     "t80": "4,7",
     "t81": "1 284 hodnocení",
     "t82": "★★★★★",
@@ -90,8 +90,8 @@
     "t86": "★",
     "t87": "Nejužitečnější recenze",
     "t88": "Konečně bez hledání instalátorů",
-    "t89": "<span class=\"rating__stars\">★★★★★</span>před 2 dny · Jana",
-    "t90": "Nainstaluje i aktualizuje vše na jednom místě. Přesně tohle jsem hledala.",
+    "t89": "<span class=\"rating__stars\">★★★★★</span>před 2 dny",
+    "t90": "Nainstaluje i aktualizuje vše na jednom místě. Přesně tohle mi chybělo.",
     "t91": "Vaše hodnocení: <span class=\"rating__stars\">★★★★<s>★</s></span>",
     "t92": "Napsat recenzi",
     "t156": "Zavřete okno. Instalace doběhnou.",
@@ -116,7 +116,7 @@
     "t167": "Snímky od komunity",
     "t168": "Přihlášení uživatelé přidávají aktuální snímky aplikací. Před zveřejněním se schvalují.",
     "t169": "Stejně na všech počítačích",
-    "t170": "Oblíbené, sady a předvolby se synchronizují, když se přihlásíte.",
+    "t170": "Oblíbené, sady a nastavení se synchronizují, když se přihlásíte.",
     "t171": "Vyzkoušejte ho sami",
     "t172": "Zdarma, bez účtu a bez reklam.",
     "t173": "Stáhnout HubGet",
@@ -125,11 +125,11 @@
   "obrazky": {
     "i1": {
       "src": "img/screens/kolekce-svetly.webp",
-      "alt": "Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři) a žebříček Trendy"
+      "alt": "Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři)"
     },
     "i2": {
       "src": "img/screens/kolekce.webp",
-      "alt": "Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři) a žebříček Trendy"
+      "alt": "Kolekce aplikací podle zaměření (hráči, kreativci, studenti, vývojáři)"
     },
     "i3": {
       "src": "img/screens/detail-svetly.webp",

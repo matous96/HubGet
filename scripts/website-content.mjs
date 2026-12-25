@@ -76,8 +76,8 @@ const PAGES = {
 /** Druhy změn v pořadí na stránce. */
 const KINDS = ["new", "improved", "fixed"];
 
-/** Barva panelu podle druhého čísla verze (0.1 fialová, 0.2 růžová, 0.3 modrá, 0.4 zelená, …) – řadě zůstává. */
-const PANEL_COLORS = ["teal", "violet", "pink", "blue"];
+/** Barva panelu podle druhého čísla verze (0.1 fialová, 0.2 růžová, 0.3 neutrální, 0.4 zelená, …) – řadě zůstává. */
+const PANEL_COLORS = ["teal", "violet", "pink", "brand"];
 
 /** Číslo verze a počet aktualizací stránka mít nemusí, počet slovy jen v jednom jazyce – česky malým písmenem uprostřed věty, anglicky velkým na začátku. */
 const OPTIONAL_KEYS = new Set(["version", "updates", "updates-words", "updates-words-capital"]);
@@ -375,7 +375,7 @@ function roadmapValues(roadmap, lang, warn) {
   const lead = roadmap.lead?.[lang]?.trim() ? [roadmap.lead[lang], lang] : [roadmap.lead?.cs ?? "", "cs"];
   const words = PAGES[lang].steps;
   const iconOf = (item) => (Object.hasOwn(ICONS, item.icon ?? "") ? item.icon : "sparkles");
-  const colors = ["blue", "pink", "violet", "teal"];
+  const colors = ["brand", "pink", "violet", "teal"];
   return {
     lead: inline(...lead),
     plans: items
@@ -414,7 +414,7 @@ function roadmapValues(roadmap, lang, warn) {
         const name = iconOf(item);
         const id = `hotovo-${i + 1}`;
         return [
-          `<article class="done panel--${["violet", "pink", "teal", "blue"][i % 4]}">`,
+          `<article class="done panel--${["violet", "pink", "teal", "brand"][i % 4]}">`,
           `  ${symbols(id, [...new Set([name, "sparkles", "package", "users", "star", "download"])])}`,
           `  <div class="done__visual" aria-hidden="true">${doneVisual(name)}</div>`,
           `  <h3>${inline(text.title, textLang)}</h3>`,

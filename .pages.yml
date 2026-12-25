@@ -571,13 +571,13 @@ content:
                 type: string
               - name: t53
                 label: "Úvodní text · Stáhněte si HubGet"
-                type: text
+                type: string
               - name: t54
                 label: "Text · Stáhněte si HubGet"
                 type: string
               - name: t55
                 label: "Text · Stáhněte si HubGet"
-                type: string
+                type: text
               - name: t56
                 label: "Text · Stáhněte si HubGet"
                 type: string
@@ -2693,6 +2693,24 @@ content:
               - name: t28
                 label: "Odstavec · Bez přihlášení"
                 type: text
+              - name: t67
+                label: "Text · Bez přihlášení"
+                type: string
+              - name: t68
+                label: "Text · Bez přihlášení"
+                type: string
+              - name: t69
+                label: "Odstavec · Bez přihlášení"
+                type: text
+              - name: t70
+                label: "Text · Bez přihlášení"
+                type: string
+              - name: t71
+                label: "Text · Bez přihlášení"
+                type: string
+              - name: t72
+                label: "Odstavec · Bez přihlášení"
+                type: text
               - name: t47
                 label: "Text · Bez přihlášení"
                 type: string
@@ -2753,6 +2771,15 @@ content:
               - name: t17
                 label: "Odstavec · S přihlášením (dobrovolné)"
                 type: text
+              - name: t73
+                label: "Text · S přihlášením (dobrovolné)"
+                type: string
+              - name: t74
+                label: "Text · S přihlášením (dobrovolné)"
+                type: string
+              - name: t75
+                label: "Odstavec · S přihlášením (dobrovolné)"
+                type: text
               - name: t60
                 label: "Text · S přihlášením (dobrovolné)"
                 type: string
@@ -2769,6 +2796,15 @@ content:
                 label: "Text · S přihlášením (dobrovolné)"
                 type: string
               - name: t19
+                label: "Odstavec · S přihlášením (dobrovolné)"
+                type: text
+              - name: t76
+                label: "Text · S přihlášením (dobrovolné)"
+                type: string
+              - name: t77
+                label: "Text · S přihlášením (dobrovolné)"
+                type: string
+              - name: t78
                 label: "Odstavec · S přihlášením (dobrovolné)"
                 type: text
               - name: t64
@@ -4913,13 +4949,13 @@ content:
                 type: string
               - name: t53
                 label: "Úvodní text · Download HubGet"
-                type: text
+                type: string
               - name: t54
                 label: "Text · Download HubGet"
                 type: string
               - name: t55
                 label: "Text · Download HubGet"
-                type: string
+                type: text
               - name: t56
                 label: "Text · Download HubGet"
                 type: string
@@ -6156,7 +6192,7 @@ content:
                 type: string
               - name: t52
                 label: "Buňka (HubGet) · Feature comparison"
-                type: string
+                type: text
               - name: t53
                 label: "Buňka (Ninite) · Feature comparison"
                 type: string
@@ -8766,6 +8802,24 @@ content:
               - name: t28
                 label: "Odstavec · Without signing in"
                 type: text
+              - name: t67
+                label: "Text · Without signing in"
+                type: string
+              - name: t68
+                label: "Text · Without signing in"
+                type: string
+              - name: t69
+                label: "Odstavec · Without signing in"
+                type: text
+              - name: t70
+                label: "Text · Without signing in"
+                type: string
+              - name: t71
+                label: "Text · Without signing in"
+                type: string
+              - name: t72
+                label: "Odstavec · Without signing in"
+                type: text
               - name: t47
                 label: "Text · Without signing in"
                 type: string
@@ -8826,6 +8880,15 @@ content:
               - name: t17
                 label: "Odstavec · When signed in (optional)"
                 type: text
+              - name: t73
+                label: "Text · When signed in (optional)"
+                type: string
+              - name: t74
+                label: "Text · When signed in (optional)"
+                type: string
+              - name: t75
+                label: "Odstavec · When signed in (optional)"
+                type: text
               - name: t60
                 label: "Text · When signed in (optional)"
                 type: string
@@ -8842,6 +8905,15 @@ content:
                 label: "Text · When signed in (optional)"
                 type: string
               - name: t19
+                label: "Odstavec · When signed in (optional)"
+                type: text
+              - name: t76
+                label: "Text · When signed in (optional)"
+                type: string
+              - name: t77
+                label: "Text · When signed in (optional)"
+                type: string
+              - name: t78
                 label: "Odstavec · When signed in (optional)"
                 type: text
               - name: t64

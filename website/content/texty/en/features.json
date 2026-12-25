@@ -1,13 +1,13 @@
 {
   "seo": {
     "title": "Features – HubGet",
-    "description": "One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.",
+    "description": "Every app has one card. When several package managers offer it, you choose on the card where to install it from.",
     "ogTitle": "Features – HubGet",
-    "ogDescription": "One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from."
+    "ogDescription": "Every app has one card. When several package managers offer it, you choose on the card where to install it from."
   },
   "texty": {
-    "t2": "The store you know from your phone. Built for Windows.",
-    "t3": "One app = one card. When an app is available from several package managers, its card shows every source and you choose where to install from.",
+    "t2": "The store you know from your phone. Now for Windows too.",
+    "t3": "Every app has one card. When several package managers offer it, you choose on the card where to install it from.",
     "t114": "Store",
     "t115": "App page",
     "t116": "Installed",
@@ -15,8 +15,8 @@
     "t118": "Startup",
     "t119": "Reviews",
     "t120": "In the background",
-    "t121": "A store worth browsing",
-    "t122": "New tips every day, category picks and a different App of the Day. Plus collections by interest and charts.",
+    "t121": "Something new every day",
+    "t122": "New tips, category picks and an App of the Day. Plus collections by interest and charts.",
     "t123": "More than 25,000 apps from WinGet, Chocolatey and Scoop",
     "t124": "Search the whole catalog with <kbd>Ctrl</kbd> + <kbd>K</kbd>",
     "t125": "Regular user mode shows desktop apps only",
@@ -26,7 +26,7 @@
     "t129": "SHA-256 checksum, installer type and dependencies",
     "t130": "System requirements and privacy",
     "t131": "Update everything at once",
-    "t132": "HubGet finds every app on your PC: from the Microsoft Store, Steam games and programs you installed some other way.",
+    "t132": "HubGet finds every app on your PC: from the Microsoft Store, games from Steam, Epic, GOG and other stores, and programs you installed some other way.",
     "t133": "An operation queue with download progress",
     "t134": "Ignore an update or put it off",
     "t135": "If permissions are missing, HubGet retries as administrator",
@@ -80,7 +80,7 @@
     "t153": "Edit or delete your review whenever you like",
     "t154": "Report a review that doesn’t belong",
     "t155": "Everything else works without an account",
-    "t79": "Ratings and reviews",
+    "t79": "Sample ratings and reviews",
     "t80": "4.7",
     "t81": "1,284 ratings",
     "t82": "★★★★★",
@@ -90,7 +90,7 @@
     "t86": "★",
     "t87": "Most helpful reviews",
     "t88": "No more hunting for installers",
-    "t89": "<span class=\"rating__stars\">★★★★★</span>2 days ago · Jane",
+    "t89": "<span class=\"rating__stars\">★★★★★</span>2 days ago",
     "t90": "Installs and updates everything in one place. Exactly what I was looking for.",
     "t91": "Your rating: <span class=\"rating__stars\">★★★★<s>★</s></span>",
     "t92": "Write a review",
@@ -116,7 +116,7 @@
     "t167": "Community screenshots",
     "t168": "Signed-in users add up-to-date screenshots. Each one is approved before it’s published.",
     "t169": "The same on every PC",
-    "t170": "Favorites, bundles and preferences sync when you sign in.",
+    "t170": "Favorites, bundles and settings sync when you sign in.",
     "t171": "Try it yourself",
     "t172": "Free, no account and no ads.",
     "t173": "Download HubGet",
@@ -125,11 +125,11 @@
   "obrazky": {
     "i1": {
       "src": "img/screens/en/kolekce-svetly.webp",
-      "alt": "App collections by focus (gamers, creatives, students, developers) and the Trending chart"
+      "alt": "App collections by focus (gamers, creatives, students, developers)"
     },
     "i2": {
       "src": "img/screens/en/kolekce.webp",
-      "alt": "App collections by focus (gamers, creatives, students, developers) and the Trending chart"
+      "alt": "App collections by focus (gamers, creatives, students, developers)"
     },
     "i3": {
       "src": "img/screens/en/detail-svetly.webp",

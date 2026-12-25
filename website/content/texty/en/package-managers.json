@@ -27,7 +27,7 @@
     "t51": "More than 4,800 packages",
     "t52": "It works without admin rights. HubGet adds Scoop and its catalogs for you if they’re missing.",
     "t53": "Developer mode",
-    "t89": "Switch modes to manage libraries and tools in HubGet too. Every package and app comes with a command ready to copy.",
+    "t89": "In this mode you manage libraries and tools too. Every package and app comes with a command ready to copy.",
     "t90": "{ikona}npm",
     "t91": "{ikona}Bun",
     "t92": "{py}pip",
