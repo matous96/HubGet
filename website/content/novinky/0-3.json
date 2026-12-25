@@ -1,10 +1,10 @@
 {
   "version": "0.3",
-  "date": "2026-12-15",
-  "releases": 8,
+  "date": "2026-12-25",
+  "releases": 9,
   "cs": {
     "title": "Přehled počítače, hry ze všech obchodů a bezpečnostní aktualizace napřed",
-    "lead": "Verze 0.3.0 až 0.3.7 (19. 11. – 15. 12. 2026).",
+    "lead": "Verze 0.3.0 až 0.3.8 (19. 11. – 25. 12. 2026).",
     "highlights": [
       {
         "icon": "gauge",
@@ -23,6 +23,8 @@
       }
     ],
     "new": [
+      "**Nové logo, vaše barva** (0.3.8) – písmeno H se šipkou stahování; tlačítka a aktivní prvky mají barvu loga a vyberete si ji v Nastavení nebo hned v úvodu.",
+      "**Víc účtů v jednom počítači** (0.3.8) – oblíbené, sada balíčků, seznam počítačů a vzhled aplikací se mezi účty nemíchají; po návratu k účtu se zase objeví.",
       "**Aktualizace s právy správce bez ptaní** (0.3.7) – po jednom potvrzení je HubGet nainstaluje sám i na pozadí; jen aktualizace z oficiálního zdroje wingetu, výchozí vypnuto.",
       "**Hledání jako v obchodech** (0.3.7) – návrhy aplikací při psaní, oprava překlepů a filtry podle kategorie, licence, hodnocení a ověřeného vydavatele.",
       "**Výběr redakce a stránka vývojáře** (0.3.7) – doporučené aplikace s krátkým zdůvodněním a všechny aplikace stejného vydavatele na jednom místě; řazení recenzí a Moje recenze.",
@@ -71,6 +73,8 @@
       "**Win+Shift+H** otevře HubGet odkudkoli s kurzorem ve vyhledávání a jednou týdně přijde **souhrn** aktualizací."
     ],
     "improved": [
+      "Bezpečnější úklid po odinstalaci: nabídne jen data odinstalované aplikace – složky podobně pojmenovaných programů, jiných aplikací stejného vydavatele a druhé kopie téže aplikace zůstanou (0.3.8).",
+      "Klidnější vzhled v celé aplikaci: výrazné je jen hlavní tlačítko, ostatní jsou tichá, bez záře a nápisů velkými písmeny (0.3.8).",
       "Čistší rozhraní: míň pruhů a štítků, méně časté akce v nabídkách, boční panel podle výšky okna a větší rozhraní v maximalizovaném okně (0.3.7).",
       "Lepší ochrana: přísnější kontrola toho, co se spouští s právy správce, ochrana proti podstrčeným knihovnám a varování před Aktualizovat vše, když se instalátor stahuje z jiného serveru (0.3.7).",
       "Rychlé akce na ikoně v hlavním panelu ukazují počet aktualizací a přibyly Nainstalované a Hledat; příkaz hubget search bez textu otevře hledání (0.3.4).",
@@ -90,6 +94,8 @@
       "U instalátoru v technických údajích je odkaz na kontrolu ve VirusTotalu."
     ],
     "fixed": [
+      "Opakování po chybě mohlo spustit jinou operaci – uvolnění aplikace teď zůstane uvolněním a vrácená vadná verze se znovu nenainstaluje (0.3.8).",
+      "Hodnocení hvězdičkami přepsalo text dřívější recenze (0.3.8).",
       "HubGet spuštěný z PowerShellu 7 nepřečetl digitální podpis instalátoru (0.3.7).",
       "Kontrola instalátoru Defenderem zdržela instalaci velkých aplikací (třeba ChatGPT) i o několik minut – teď je výchozí vypnutá a zapnutou jde zrušit (0.3.5).",
       "Aktualizace OBS selhávala, když její soubory držel nástroj výrobce počítače nebo služba virtuální kamery – teď je HubGet zavře a aktualizaci dokončí (0.3.4).",
@@ -103,7 +109,7 @@
   },
   "en": {
     "title": "PC overview, games from every store and security updates first",
-    "lead": "Versions 0.3.0 to 0.3.7 (Nov 19 – Dec 15, 2026).",
+    "lead": "Versions 0.3.0 to 0.3.8 (Nov 19 – Dec 25, 2026).",
     "highlights": [
       {
         "icon": "gauge",
@@ -122,6 +128,8 @@
       }
     ],
     "new": [
+      "**A new logo in your color** (0.3.8) – the letter H with a download arrow; buttons and active elements share the logo’s color, and you pick it in Settings or right at the start.",
+      "**Several accounts on one PC** (0.3.8) – favorites, the bundle, the list of PCs and app looks no longer mix between accounts; they come back when you return to an account.",
       "**Administrator updates without asking** (0.3.7) – after one confirmation HubGet installs them on its own, even in the background; only updates from the official winget source, off by default.",
       "**Search like in app stores** (0.3.7) – app suggestions as you type, typo correction and filters by category, license, rating and verified publisher.",
       "**Editors’ choice and developer page** (0.3.7) – recommended apps with a short reason and all apps from the same publisher in one place; review sorting and My reviews.",
@@ -170,6 +178,8 @@
       "**Win+Shift+H** opens HubGet from anywhere with the cursor in search, and a weekly **summary** of updates."
     ],
     "improved": [
+      "Safer cleanup after uninstalling: it only offers data of the app you removed – folders of similarly named programs, other apps by the same publisher and a second copy of the same app stay (0.3.8).",
+      "A calmer look across the whole app: only the main button stands out, the others stay quiet, with no glow and no all-caps labels (0.3.8).",
       "A cleaner interface: fewer banners and badges, less common actions in menus, a sidebar that adapts to the window height and a larger interface in a maximized window (0.3.7).",
       "Better protection: stricter checks of what runs as administrator, protection against planted libraries and a warning before Update all when an installer comes from a different host (0.3.7).",
       "Taskbar quick actions show the number of updates and gained Installed and Search; hubget search without text opens search (0.3.4).",
@@ -189,6 +199,8 @@
       "The installer’s technical details include a link to check it on VirusTotal."
     ],
     "fixed": [
+      "Retrying after an error could run a different operation – offloading an app now stays an offload, and a faulty version you rolled back isn’t installed again (0.3.8).",
+      "Rating with stars overwrote the text of an earlier review (0.3.8).",
       "HubGet started from PowerShell 7 couldn’t read an installer’s digital signature (0.3.7).",
       "The Defender installer scan delayed installs of large apps (like ChatGPT) by several minutes – it’s now off by default and can be cancelled when on (0.3.5).",
       "OBS updates failed when a PC maker tool or the virtual camera service held its files – HubGet now closes them and finishes the update (0.3.4).",
