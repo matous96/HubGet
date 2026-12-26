@@ -491,6 +491,7 @@ a.is-placeholder { cursor: not-allowed; }
 .merge__run code { display: block; margin-top: 4px; color: var(--ink); font: 0.92rem/1.5 var(--code); overflow-wrap: anywhere; }
 
 /* Karty zdrojů: rozložení jako sady na domovské stránce, ale na neutrální ploše */
+.origins__lead { max-width: 44em; margin-top: 14px; text-wrap: balance; }
 .origins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
 .origins .set { grid-template: auto 1fr / minmax(0, 1fr); background: var(--ground); color: var(--ink); }
 .origins .set :focus-visible { outline-color: var(--link); }

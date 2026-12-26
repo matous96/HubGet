@@ -3425,6 +3425,9 @@ content:
               - name: t43
                 label: "Nadpis sekce"
                 type: string
+              - name: t142
+                label: "Úvodní text · Odkud aplikace pocházejí"
+                type: text
               - name: t44
                 label: "Nadpis · Odkud aplikace pocházejí"
                 type: string
@@ -3537,13 +3540,13 @@ content:
                 label: "Nadpis sekce"
                 type: string
               - name: t80
-                label: "Úvodní text · Vyzkoušejte ho sami"
+                label: "Úvodní text · Vyzkoušejte HubGet"
                 type: string
               - name: t81
-                label: "Tlačítko · Vyzkoušejte ho sami"
+                label: "Tlačítko · Vyzkoušejte HubGet"
                 type: string
               - name: t82
-                label: "Tlačítko · Vyzkoušejte ho sami"
+                label: "Tlačítko · Vyzkoušejte HubGet"
                 type: string
           - name: obrazky
             label: "Snímky obrazovky"
@@ -9399,6 +9402,9 @@ content:
               - name: t43
                 label: "Nadpis sekce"
                 type: string
+              - name: t142
+                label: "Úvodní text · Where the apps come from"
+                type: text
               - name: t44
                 label: "Nadpis · Where the apps come from"
                 type: string
@@ -9511,13 +9517,13 @@ content:
                 label: "Nadpis sekce"
                 type: string
               - name: t80
-                label: "Úvodní text · Try it yourself"
+                label: "Úvodní text · Try HubGet"
                 type: string
               - name: t81
-                label: "Tlačítko · Try it yourself"
+                label: "Tlačítko · Try HubGet"
                 type: string
               - name: t82
-                label: "Tlačítko · Try it yourself"
+                label: "Tlačítko · Try HubGet"
                 type: string
           - name: obrazky
             label: "Snímky obrazovky"
