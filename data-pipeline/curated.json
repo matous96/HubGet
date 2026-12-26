@@ -158,7 +158,11 @@
     "categories": [
       "development",
       "system"
-    ]
+    ],
+    "notSameAs": {
+      "chocolatey:docker": "Docker CLI bez okna a enginu – Docker Desktop je „docker-desktop“ (moniker „docker“ mate)",
+      "scoop:main/docker": "Docker CLI bez okna a enginu, Docker Desktop ve Scoopu není"
+    }
   },
   "microsoft-teams": {
     "iconUrl": "https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/brand-icons/product/svg/teams_48x1.svg",
@@ -576,5 +580,60 @@
   },
   "scribus-scribus": {
     "iconUrl": "https://cdn.jsdelivr.net/gh/scribusproject/scribus@ea7dd01684f3d6c62712e4c35d9e483141961b0c/resources/iconsets/1_7_0/scribus-icon.svg"
+  },
+  "flux-flux": {
+    "notSameAs": {
+      "chocolatey:flux": "Flux CD, nástroj pro servery Kubernetes – f.lux je v Chocolatey „f.lux“",
+      "scoop:main/flux": "Flux CD, nástroj pro servery Kubernetes – f.lux je ve Scoopu „extras/f.lux“"
+    }
+  },
+  "fluxcd-flux": {
+    "notSameAs": {
+      "chocolatey:f.lux": "f.lux, úprava barev obrazovky – Flux CD je v Chocolatey „flux“",
+      "scoop:extras/f.lux": "f.lux, úprava barev obrazovky – Flux CD je ve Scoopu „main/flux“"
+    }
+  },
+  "swift-toolchain": {
+    "notSameAs": {
+      "chocolatey:swift-im": "Swift.im, klient pro chat XMPP – ne programovací jazyk od Applu"
+    }
+  },
+  "vortexdownloader-vortexdownloader": {
+    "notSameAs": {
+      "chocolatey:vortex": "Vortex od Nexus Mods, správce modů do her",
+      "scoop:games/vortex": "Vortex od Nexus Mods, správce modů do her"
+    }
+  },
+  "microsoft-visualstudio-extensions-typescript": {
+    "notSameAs": {
+      "chocolatey:typescript": "Překladač TypeScriptu – tohle je rozšíření pro Visual Studio",
+      "scoop:main/typescript": "Překladač TypeScriptu – tohle je rozšíření pro Visual Studio"
+    }
+  },
+  "mitmedialab-scratch-1": {
+    "notSameAs": {
+      "chocolatey:scratch": "Současný Scratch 3 – tohle je Scratch 1.4 z roku 2009",
+      "scoop:extras/scratch": "Současný Scratch 3 – tohle je Scratch 1.4 z roku 2009"
+    }
+  },
+  "nirsoft-openedfilesview": {
+    "notSameAs": {
+      "chocolatey:networkusageview": "NetworkUsageView, jiný nástroj NirSoftu – moniker ve wingetu má OpenedFilesView omylem"
+    }
+  },
+  "doublonestudios-glucose": {
+    "notSameAs": {
+      "chocolatey:glucose": "The Glucose SAT Solver, řešič logických úloh – tohle je přehrávač videa se stejnou verzí 4.1"
+    }
+  },
+  "iamxiaojianzheng-jd-gui": {
+    "notSameAs": {
+      "scoop:extras/jd-gui": "Původní JD-GUI – tohle je odnož jiného autora se stejnou verzí 1.6"
+    }
+  },
+  "choco-ape": {
+    "notSameAs": {
+      "scoop:extras/ape": "A plasmid Editor pro biology – Helicon Ape je doplněk serveru IIS se stejnou verzí 3.1"
+    }
   }
 }

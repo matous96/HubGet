@@ -18,16 +18,16 @@ import type {
   ScreenshotSource,
   SourceId,
 } from "../../../src/types/index.ts";
-import { CACHE_DIR, MAX_AGE, MAX_SCREENSHOTS, PIPELINE_DIR } from "../config.ts";
-import { cachedFetch, Limiter, mapLimit } from "../lib/http.ts";
+import { CACHE_DIR, MAX_AGE, MAX_SCREENSHOTS, PIPELINE_DIR, PUBLISHED_CATALOG_URL } from "../config.ts";
+import { cachedFetch, fetchJson, Limiter, mapLimit } from "../lib/http.ts";
 import { fixDeadCdn, fixWikimediaThumb, normalizeImageUrl } from "../lib/images.ts";
 import { unigetKeys, unigetOwnership, type UnigetApp, type UnigetData } from "../sources/unigetui.ts";
 import { log, progress } from "../lib/log.ts";
-import { isOfficialPublisher } from "../../../src/lib/verified.ts";
+import { officialProof } from "../lib/official.ts";
 import { wingetVariant } from "../../../src/lib/wingetVariant.ts";
 import { cleanName, plainText, publisherFromId, siteKey, slugId, truncate } from "../lib/text.ts";
 import type { WingetInstaller, WingetManifest } from "../sources/winget.ts";
-import { loadWingetManifest } from "../sources/winget.ts";
+import { loadWingetManifest, originOf } from "../sources/winget.ts";
 import { loadWebOnly } from "../sources/webOnly.ts";
 import { categorize, categorizeLegacy, legacyCategories } from "./categories.ts";
 import { chooseSharpIcons, type IconChoice } from "./icons.ts";
@@ -59,6 +59,8 @@ interface Curated {
   installerFeatures?: InstallerFeature[];
   /** Klíče databáze UniGetUI, které patří této aplikaci, i když je vytvoří i jiné (unigetOwnership). */
   unigetKeys?: string[];
+  /** Stejně pojmenované balíčky jiných programů, které na kartu nepatří: „chocolatey:flux“ → proč (česky). */
+  notSameAs?: Record<string, string>;
 }
 
 /** Id aplikace v katalogu – podle wingetu, jinak podle Chocolatey / Scoopu. */
@@ -66,6 +68,24 @@ export function recordId(r: AppRecord): string {
   if (r.winget) return slugId(r.winget.id);
   if (r.choco) return `choco-${slugId(r.choco.id)}`;
   return `scoop-${r.scoop!.bucket}-${slugId(r.scoop!.name)}`;
+}
+
+/**
+ * Jedinečná id: dva balíčky mohou mít po převodu na slug stejné („ncrunch.vs2013“ a „ncrunch-vs2013“).
+ * Nechá si ho ten, který katalog zná déle (`since`, mají ho uložené oblíbené) – „Google.Chrome_“ ho Chromu
+ * nevezme, ani kdyby byl populárnější. Při shodě první v pořadí. Další dostanou volnou příponu „-2“.
+ */
+export function uniqueIds(ids: string[], since: string[] = []): string[] {
+  const all = new Set(ids);
+  const used = new Set<string>();
+  const unique = [...ids];
+  const seen = (i: number) => since[i] ?? "";
+  const order = ids.map((_, i) => i).sort((a, b) => (seen(a) < seen(b) ? -1 : Number(seen(a) > seen(b))));
+  for (const i of order) {
+    for (let n = 2; used.has(unique[i]) || (unique[i] !== ids[i] && all.has(unique[i])); n++) unique[i] = `${ids[i]}-${n}`;
+    used.add(unique[i]);
+  }
+  return unique;
 }
 
 /** Odhad popularity 0–100: stažení z Chocolatey (log), počet zdrojů, moniker wingetu. */
@@ -191,17 +211,22 @@ export async function buildCatalog(
 ): Promise<Catalog> {
   const curated = await loadCurated();
   const maxDownloads = Math.max(1, ...records.map((r) => r.choco?.downloadCount ?? 0));
+  const firstSeen = await loadFirstSeen();
+  const now = new Date().toISOString();
+  /** Kdy se karta nebo balíček v katalogu objevily poprvé; nové od teď. */
+  const seen = (key: string, since = firstSeen.initialized ? now : "") => (firstSeen.ids[key] ??= since);
+  for (const r of records) for (const key of packageKeys(r)) seen(key);
 
   // 1) Pořadí podle popularity
   const ranked = records
     .map((r) => ({ r, id: recordId(r) }))
     .map((x) => ({ ...x, popularity: popularity(x.r, maxDownloads, curated[x.id]) }))
     .sort((a, b) => b.popularity - a.popularity);
-  // Dva balíčky se stejným id po převodu na slug (Chocolatey „ncrunch.vs2013“ a „ncrunch-vs2013“)
-  // – jen ten populárnější; stejné id by v aplikaci rozbilo karty, odkazy i oblíbené
-  const usedIds = new Set<string>();
-  const unique = ranked.filter((x) => !usedIds.has(x.id) && !!usedIds.add(x.id));
-  if (unique.length < ranked.length) log.info(`zdvojená id vynechána: ${ranked.length - unique.length}`);
+  const ids = uniqueIds(
+    ranked.map((x) => x.id),
+    ranked.map((x) => seen(packageKeys(x.r)[0])),
+  );
+  const unique = ranked.map((x, i) => ({ ...x, id: ids[i] }));
   const chosen = options.limit ? unique.slice(0, options.limit) : unique;
 
   // 2) Manifesty wingetu pro nejpopulárnější aplikace
@@ -223,7 +248,7 @@ export async function buildCatalog(
   const briefs = new Map<string, Brief>();
   await mapLimit(briefTargets, 16, async (x) => {
     const m = await loadWingetManifest(x.r.winget!);
-    if (m) briefs.set(x.id, { ShortDescription: m.ShortDescription, Tags: m.Tags, Publisher: m.Publisher, Icons: m.Icons, fileExtensions: fileExtensionsOf(m) });
+    if (m) briefs.set(x.id, { ShortDescription: m.ShortDescription, Tags: m.Tags, Publisher: m.Publisher, Icons: m.Icons, fileExtensions: fileExtensionsOf(m), downloads: originOf(m).downloads });
     tickBrief();
   });
 
@@ -268,8 +293,6 @@ export async function buildCatalog(
   const unigetAllowed = unigetOwnership([...unigetApps.values()]);
 
   // 4) Záznamy katalogu
-  const firstSeen = await loadFirstSeen();
-  const now = new Date().toISOString();
   const iconChoices = new Map<string, IconChoice>();
   // Dnešní počty stažení z Chocolatey (historie pro „Skokany týdne“)
   const downloadsToday: Record<string, number> = {};
@@ -306,7 +329,6 @@ export async function buildCatalog(
     const bugTrackerKey = repositoryKey(bugTracker);
     const chocoIssues = bugTrackerKey && repo && bugTrackerKey !== repositoryKey(repo) ? null : bugTracker;
 
-    if (!(id in firstSeen.ids)) firstSeen.ids[id] = firstSeen.initialized ? now : "";
     // Obrázky z databáze UniGetUI pod prvním klíčem, který aplikaci patří
     const fromUniget = <T,>(db: Map<string, T>, urls: (value: T) => string[]) => {
       for (const key of uni.keys) {
@@ -326,12 +348,13 @@ export async function buildCatalog(
     const signals = { tags, name, description, ids: [r.winget?.id, r.choco?.id, r.scoop && `${r.scoop.bucket}/${r.scoop.name}`].filter((x): x is string => !!x) };
     const categories = c?.categories ?? categorize(signals);
     const legacy = c?.categories ? legacyCategories(c.categories) : categorizeLegacy(signals);
+    // Známý balíček na nové kartě (rozdělené nebo doplněné spojení) není nová aplikace
+    const addedAt = seen(id, packageKeys(r).map((key) => seen(key)).sort()[0]);
     const entry: CatalogEntry = {
       id,
       name,
       publisher,
-      // Oficiální vydavatel ze seznamu (modrá fajfka) – stejné pravidlo jako v aplikaci
-      verified: isOfficialPublisher(publisher) || undefined,
+      verified: officialProof(publisher, { wingetId: r.winget?.id, downloads: m ? originOf(m).downloads : brief?.downloads, sites: [homepage, repo], downloadCount: r.choco?.downloadCount }),
       description,
       categories: legacy,
       categoriesV2: categories.join() === legacy.join() ? undefined : categories,
@@ -341,8 +364,8 @@ export async function buildCatalog(
       license: m?.License ?? r.scoop?.license ?? null,
       latestVersion: r.winget?.version ?? r.choco?.version ?? r.scoop?.version ?? "",
       popularity,
-      addedAt: firstSeen.ids[id],
-      sources: sourcesOf(r, m, sizes.get(id)),
+      addedAt,
+      sources: sourcesOf(r, m, sizes.get(id), (source, id) => (seen(packageKey(source, id)) > addedAt ? seen(packageKey(source, id)) : undefined)),
       releaseNotes: m?.ReleaseNotes ? truncate(plainText(m.ReleaseNotes), 600) : undefined,
       releaseNotesUrl: m?.ReleaseNotesUrl,
       fileExtensions: fileExtensionsOf(m) ?? brief?.fileExtensions,
@@ -365,8 +388,7 @@ export async function buildCatalog(
 
   // 4b) Aplikace jen z webu výrobce (web-only.json) – starší verze HubGetu je nevidí
   const webOnly = (await loadWebOnly(now)).map((e) => {
-    if (!(e.id in firstSeen.ids)) firstSeen.ids[e.id] = firstSeen.initialized ? now : "";
-    const entry: CatalogEntry = { ...e, addedAt: firstSeen.ids[e.id], alternatives: e.alternatives?.filter((a) => catalogIds.has(a)) };
+    const entry: CatalogEntry = { ...e, addedAt: seen(e.id), alternatives: e.alternatives?.filter((a) => catalogIds.has(a)) };
     return stripEmpty(entry, REQUIRED_ENTRY_KEYS);
   });
   if (webOnly.length) log.info(`jen z webu výrobce: ${webOnly.map((e) => `${e.name} ${e.latestVersion}`).join(", ")}`);
@@ -394,7 +416,7 @@ export async function buildCatalog(
 }
 
 /** Zdroje aplikace s údaji z manifestu (architektury, SHA-256, typ instalátoru, rozsah…). */
-function sourcesOf(r: AppRecord, m: WingetManifest | null, size: number | undefined): PackageSource[] {
+function sourcesOf(r: AppRecord, m: WingetManifest | null, size: number | undefined, addedLater: (source: SourceId, id: string) => string | undefined): PackageSource[] {
   const sources: PackageSource[] = [];
   if (r.winget) {
     const installers = m?.Installers ?? [];
@@ -415,12 +437,12 @@ function sourcesOf(r: AppRecord, m: WingetManifest | null, size: number | undefi
       minOsVersion: minOs && minOs !== "10.0.0.0" ? minOs : undefined,
       // Jazykové verze a jiné typy instalátoru – výběr ve volbách instalace
       variants: r.wingetVariants
-        ?.map((v) => ({ packageId: v.id, code: wingetVariant(v.id)?.code ?? v.id }))
+        ?.map((v) => ({ packageId: v.id, code: wingetVariant(v.id)?.code ?? v.id, addedAt: addedLater("winget", v.id) }))
         .sort((a, b) => a.code.localeCompare(b.code)),
     });
   }
   if (r.choco) {
-    sources.push({ source: "chocolatey", packageId: r.choco.id, version: r.choco.version, scopes: ["machine"] });
+    sources.push({ source: "chocolatey", packageId: r.choco.id, version: r.choco.version, scopes: ["machine"], unconfirmed: r.unconfirmed?.includes("chocolatey") || undefined });
   }
   if (r.scoop) {
     sources.push({
@@ -431,9 +453,10 @@ function sourcesOf(r: AppRecord, m: WingetManifest | null, size: number | undefi
       sha256: r.scoop.sha256 ?? undefined,
       installerType: "zip",
       scopes: ["user", "machine"],
+      unconfirmed: r.unconfirmed?.includes("scoop") || undefined,
     });
   }
-  return sources.map((s) => stripEmpty(s, ["source", "packageId", "version"]));
+  return sources.map((s) => stripEmpty({ ...s, addedAt: addedLater(s.source, s.packageId) }, ["source", "packageId", "version"]));
 }
 
 /** Závislosti z manifestu: balíčky wingetu (s odkazem do katalogu) a funkce Windows. */
@@ -491,6 +514,8 @@ function displayName(r: AppRecord, m: WingetManifest | null): string {
 type Brief = Pick<WingetManifest, "ShortDescription" | "Tags" | "Publisher" | "Icons"> & {
   /** Přípony souborů (Čím otevřu tento soubor) – i u aplikací bez plných údajů z manifestu. */
   fileExtensions?: string[];
+  /** Adresy instalátorů (doklad oficiálního vydavatele). */
+  downloads?: string[];
 };
 
 /** Web aplikace – jen http(s); manifesty občas mají file://, ftp:// nebo překlep. */
@@ -500,7 +525,7 @@ const homepageOf = (r: AppRecord, m: WingetManifest | null) =>
 const publisherOf = (r: AppRecord, m: WingetManifest | null, brief: Brief | undefined) =>
   m?.Publisher ?? brief?.Publisher ?? (r.winget ? publisherFromId(r.winget.id) : (r.choco?.authors ?? ""));
 
-async function loadCurated(): Promise<Record<string, Curated>> {
+export async function loadCurated(): Promise<Record<string, Curated>> {
   try {
     return JSON.parse(await readFile(join(PIPELINE_DIR, "curated.json"), "utf8")) as Record<string, Curated>;
   } catch {
@@ -508,24 +533,91 @@ async function loadCurated(): Promise<Record<string, Curated>> {
   }
 }
 
+/** Zakázaná spojení z curated.json pro párování: id karty → „chocolatey:flux“, „scoop:main/flux“. Vadný zápis se vynechá s upozorněním. */
+export function blockedPairs(curated: Record<string, Curated>): Map<string, Set<string>> {
+  const blocked = new Map<string, Set<string>>();
+  for (const [id, { notSameAs }] of Object.entries(curated)) {
+    for (const [ref, reason] of Object.entries(notSameAs ?? {})) {
+      if (/^(chocolatey:[^\s:/]+|scoop:[^\s:/]+\/[^\s:/]+)$/.test(ref) && reason.trim()) blocked.set(id, (blocked.get(id) ?? new Set()).add(ref.toLowerCase()));
+      else log.warn(`curated.json: ${id} → notSameAs „${ref}“ nemá tvar „chocolatey:id“ / „scoop:bucket/název“ nebo vysvětlení`);
+    }
+  }
+  return blocked;
+}
+
 /**
  * Kdy se aplikace v katalogu objevila poprvé (pro záložku „Nové“). Při úplně
  * prvním běhu datum neznáme – zůstane prázdné; nové aplikace v dalších
- * bězích dostanou datum běhu.
+ * bězích dostanou datum běhu. Klíčem je id karty a u balíčků wingetu navíc packageKey.
  */
 interface FirstSeen {
   initialized: boolean;
+  /** Id karty i balíčku (packageKey) → datum, „“ = od začátku katalogu. */
   ids: Record<string, string>;
 }
 
 const FIRST_SEEN = join(CACHE_DIR, "first-seen.json");
 
+/** Klíč balíčku v historii. Id karty nestačí: „Google.Chrome_“ ho má po převodu stejné jako „Google.Chrome“. */
+const packageKey = (source: SourceId, id: string) => `${source}:${id.toLowerCase()}`;
+
+/** Balíčky na kartě, první je hlavní (podle něj má karta id). */
+const packageKeys = (r: AppRecord) => [
+  ...[r.winget, ...(r.wingetVariants ?? [])].flatMap((w) => (w ? [packageKey("winget", w.id)] : [])),
+  ...(r.choco ? [packageKey("chocolatey", r.choco.id)] : []),
+  ...(r.scoop ? [packageKey("scoop", `${r.scoop.bucket}/${r.scoop.name}`)] : []),
+];
+
+/**
+ * Historie z mezipaměti. Když chybí, nebo je starší a nezná balíčky, doplní se ze zveřejněného katalogu. Bez ní by
+ * žádný balíček wingetu nebyl nový a napodobeniny by napořád platily za zavedené – když nejde načíst ani katalog,
+ * radši dnes nevydat nic. Úplně první katalog (žádný ještě nevyšel) potřebuje HUBGET_FIRST_CATALOG=1.
+ */
 async function loadFirstSeen(): Promise<FirstSeen> {
+  let ids: Record<string, string> = {};
   try {
-    return { initialized: true, ids: JSON.parse(await readFile(FIRST_SEEN, "utf8")) as Record<string, string> };
+    ids = JSON.parse(await readFile(FIRST_SEEN, "utf8")) as Record<string, string>;
   } catch {
-    return { initialized: false, ids: {} };
+    // Chybí (smazaná mezipaměť) nebo je poškozená
   }
+  if (!Object.keys(ids).some((key) => key.startsWith("winget:")) && process.env.HUBGET_FIRST_CATALOG !== "1") {
+    const published = await publishedPackages();
+    if (!published.length) throw new Error(`Zveřejněný katalog nejde načíst (${PUBLISHED_CATALOG_URL}) a .cache/first-seen.json chybí nebo nezná balíčky – nové balíčky wingetu by nešlo poznat`);
+    ids = firstSeenFrom(published, ids);
+  }
+  return { initialized: Object.keys(ids).length > 0, ids };
+}
+
+async function publishedPackages(): Promise<CatalogEntry[]> {
+  try {
+    // Obě čtení za jeden běh (párování, sestavení) ze stejné kopie
+    const { packages, webOnly = [] } = await fetchJson<Partial<Catalog>>(PUBLISHED_CATALOG_URL, { maxAge: 6 * 3600 * 1000 });
+    return packages?.length ? [...packages, ...webOnly] : [];
+  } catch (error) {
+    log.warn((error as Error).message);
+    return [];
+  }
+}
+
+/** Doplní historii ze zveřejněného katalogu: balíčky i varianty mají datum karty, pokud na ní nejsou až později. */
+export function firstSeenFrom(packages: Pick<CatalogEntry, "id" | "addedAt" | "sources">[], ids: Record<string, string> = {}): Record<string, string> {
+  const seeded = { ...ids };
+  for (const { id, addedAt, sources } of packages) {
+    seeded[id] ??= addedAt ?? "";
+    for (const s of sources) for (const p of [s, ...(s.variants ?? [])]) seeded[packageKey(s.source, p.packageId)] = p.addedAt ?? addedAt ?? "";
+  }
+  return seeded;
+}
+
+/** Jak dlouho je balíček wingetu nový – napodobenina známé aplikace do té doby zpravidla zmizí. */
+const NEWCOMER_MS = 90 * 24 * 3600 * 1000;
+
+/** Balíčky wingetu, které katalog zná krátce nebo vůbec (id malými písmeny). U prvního katalogu žádné. */
+export async function loadNewcomers(winget: { id: string }[]): Promise<Set<string>> {
+  const { initialized, ids } = await loadFirstSeen();
+  if (!initialized) return new Set();
+  const isNew = (seen: string | undefined) => seen === undefined || (!!seen && Date.now() - Date.parse(seen) < NEWCOMER_MS);
+  return new Set(winget.filter((w) => isNew(ids[packageKey("winget", w.id)])).map((w) => w.id.toLowerCase()));
 }
 
 async function saveFirstSeen(data: FirstSeen) {

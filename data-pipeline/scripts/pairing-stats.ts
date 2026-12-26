@@ -6,16 +6,24 @@
  *
  * Spuštění: node data-pipeline/scripts/pairing-stats.ts
  */
+import { blockedPairs, loadCurated, loadNewcomers } from "../src/build/catalog.ts";
 import { dedupeWinget, pairSources } from "../src/build/match.ts";
 import { cleanName, nameKey, siteKey, trimmedNameKey } from "../src/lib/text.ts";
 import { loadChocolatey } from "../src/sources/chocolatey.ts";
 import { loadScoopBuckets } from "../src/sources/scoop.ts";
-import { loadWingetIndex } from "../src/sources/winget.ts";
+import { loadWingetIndex, loadWingetOrigins } from "../src/sources/winget.ts";
 
-const { entries: winget, variants } = dedupeWinget(await loadWingetIndex());
+const wingetAll = await loadWingetIndex();
+const origins = await loadWingetOrigins(wingetAll);
+const newcomers = await loadNewcomers(wingetAll);
+const { entries: winget, variants } = dedupeWinget(wingetAll, { origins, newcomers });
 const choco = await loadChocolatey();
 const scoop = await loadScoopBuckets();
-const records = pairSources(winget, choco.packages, scoop.packages, variants);
+const records = pairSources(winget, choco.packages, scoop.packages, variants, {
+  origins,
+  blocked: blockedPairs(await loadCurated()),
+  newcomers,
+});
 
 const tail = (id: string) => nameKey(id.split(".").pop() ?? id);
 const oldSignals = (w: (typeof winget)[number], keys: string[]) =>
@@ -50,5 +58,6 @@ console.log(`karet: ${records.length}`);
 console.log(`winget + Chocolatey: ${records.filter((r) => r.winget && r.choco).length} (z toho jen díky názvu bez přívěsků: ${trimmedChoco})`);
 console.log(`winget + Scoop: ${records.filter((r) => r.winget && r.scoop).length} (z toho jen díky názvu bez přívěsků: ${trimmedScoop})`);
 console.log(`Chocolatey + Scoop bez wingetu: ${records.filter((r) => !r.winget && r.choco && r.scoop).length} (z toho jen podle webu: ${siteOnly})`);
+console.log(`připojeno jen podle verze (unconfirmed): ${records.reduce((n, r) => n + (r.unconfirmed?.length ?? 0), 0)}`);
 console.log(`variant wingetu u karet: ${[...variants.values()].reduce((n, v) => n + v.length, 0)}`);
 if (process.argv.includes("--examples")) for (const line of examples) console.log(`  ${line}`);

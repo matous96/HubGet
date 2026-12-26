@@ -75,28 +75,55 @@ s různou váhou (`src/build/match.ts`):
 | stejný název bez přívěsků | 70 | „Signal Desktop“ = „Signal“, „Zoom Client“ = „Zoom“ |
 | shoda s poslední částí id | 60 | `git` = `Git.Git` |
 
-Název (ani moniker) nestačí – „mc“ je MinIO Client i Midnight Commander, „Pastel“ od
-Japplis i od sharkdp. Proto se porovná **vlastník**: z webu balíčku Chocolatey / Scoopu
-(účet a repozitář na GitHubu, doména, autoři) a z balíčku wingetu (vydavatel v id
-a v indexu, název produktu, weby z manifestu). Jasně jiný vlastník spojení zamítne,
-stejný mu dá přednost i před monikerem (`zap` z Chocolatey = OWASP `ZAP.ZAP`, ne
-`Zaptronics.Zap`). Weby, které o vlastníkovi nic neřeknou (Discord, PyPI, Softpedia…),
-se nepočítají a bez webu na straně wingetu se nezamítá. „+“ se v názvech počítá
-(„Notepad++“ ≠ „Notepad--“).
+Název ani moniker nestačí – „mc“ je MinIO Client i Midnight Commander a kdokoli může nahrát
+balíček, který se jmenuje jako známá aplikace. Spojení proto potřebuje stejného **vlastníka**
+(`sameOwner`): společný účet na GitHubu, projekt na SourceForge nebo doménu (weby a instalátory
+z manifestu wingetu, web a repozitář z Chocolatey, web a stahované soubory ze Scoopu), jinak
+stejného vydavatele nebo autora. Jméno shodné s názvem aplikace vlastníka nedokládá, weby, které
+o něm nic neřeknou (Discord, PyPI, Softpedia…), se nepočítají. „+“ se v názvech počítá
+(„Notepad++“ ≠ „Notepad--“). Bez doloženého vlastníka:
+
+- projde jen stejné vydání (hlavní a vedlejší číslo verze, u běžných verzí jako 1.0 i třetí)
+  a zdroj dostane v katalogu `unconfirmed: true` – aplikace na něj nesmí přejít sama,
+- u oficiálních vydavatelů (`src/lib/official.ts`) neprojde nic; tam nestačí ani stejné jméno,
+  protože „Microsoft“ si do autorů napíše kdokoli,
+- neprojde balíček wingetu, který katalog zná méně než 90 dní, ani balíček Chocolatey s méně než
+  tisícem stažení.
+
+Nový balíček wingetu (do 90 dní) se spojí, jen když se od vlastníka protějšku stahují **všechny**
+jeho instalátory; stejný web ani předpona id nestačí. Vedle zavedeného balíčku s doloženým
+vlastníkem nesoutěží vůbec, leda že zavedený je pro jinou řadu verzí („python3“ 3.15 přejde na
+nový `Python.Python.3.15`, ne na 3.14). Potvrzený Scoop se musí stahovat odtud co winget (nebo
+z webu oficiálního vydavatele), na kartě z Chocolatey odtud, kam vede ona; jinak má
+`unconfirmed: true` – domovskou stránku si opíše kdokoli.
+
+Za vlastníkův se počítá jen soubor, který nemohl nahrát někdo jiný (`isOwnersFile`): na GitHubu
+a podobných službách vydání, větev nebo značka, ne příloha hlášení, pull request ani samotný
+commit (ten může být z forku). Účty se porovnávají celé i s pomlčkou a jen na téže službě
+(`shark-dp` není `sharkdp`).
+
+Weby a autory si balíček píše sám, napodobenina je tedy může opsat. Mezi balíčky wingetu má proto
+přednost ten, který vlastníka dokládá i odkud se stahuje nebo předponou id; mezi balíčky
+Chocolatey nesmí zavedený balíček předběhnout žádný se zlomkem jeho stažení a balíček s méně než
+tisícem stažení má `unconfirmed: true` i s doloženým vlastníkem, také na kartě ze Scoopu.
+Co pravidlo nerozliší (f.lux × Flux CD), rozdělí `notSameAs` v `curated.json`. Radši dvě karty
+než cizí program na jedné.
 
 Přiřazuje se od nejsilnějších shod; každý balíček wingetu má nejvýš jeden protějšek
 z každého správce. Chocolatey a Scoop bez wingetu se párují podle id, názvu (i bez
-přívěsků) a webu aplikace – u GitHubu včetně repozitáře (`github.com/sharkdp/bat`).
-Dvojice Chocolatey `app.install` / `app.portable` se sloučí. Co se nespáruje, je samostatná karta.
+přívěsků) a webu aplikace – u GitHubu včetně repozitáře (`github.com/sharkdp/bat`); vlastník
+nebo vydání musí sedět i tam. Dvojice Chocolatey `app.install` / `app.portable` se sloučí.
+Co se nespáruje, je samostatná karta.
 
 **Opuštěné balíčky Chocolatey** – název ani moniker neřeknou, jestli balíček někdo udržuje:
 `obs` skončil v roce 2020, `libreoffice` v roce 2018. Když k aplikaci existuje balíček vydaný
 aspoň o půl roku později s vyšší verzí, nahradí ho (`obs-studio`, `libreoffice-fresh`,
-`replaceOutdated` v `match.ts`). Náhrada musí být spárovaná s týmž balíčkem wingetu, nebo mít stejného
-vlastníka a prodloužený název (`clink-maintained`), a verzí být blízko wingetu (Chocolatey smí být
-o vydání pozadu, `catchesUp`); edice (`-oss`, `-community`, `-beta`…) náhradou nejsou. Stejně ustoupí
-opuštěný základní balíček své variantě `.install` / `.portable`. Stará kopie téže aplikace kartu
-nedostane, jiný program se stejným jménem ano. Kde udržovaný balíček neexistuje, zůstává ten starý.
+`replaceOutdated` v `match.ts`). Náhrada musí patřit vlastníkovi balíčku wingetu, být s ním
+spárovaná nebo mít prodloužený název (`clink-maintained`) a verzí být blízko wingetu (Chocolatey
+smí být o vydání pozadu, `catchesUp`); edice (`-oss`, `-community`, `-beta`…) náhradou nejsou.
+Stejně ustoupí opuštěný základní balíček své variantě `.install` / `.portable`. Stará kopie téže
+aplikace kartu nedostane, jiný program se stejným jménem ano. Kde udržovaný balíček neexistuje,
+zůstává ten starý.
 
 **Varianty wingetu** – jazykové (`Mozilla.Firefox.cs`, `Mozilla.Firefox.en-GB`) a s jiným
 typem instalátoru (`Google.Chrome.EXE`, `Mozilla.Firefox.MSIX`, `KDE.Kate.appx`) – nemají
@@ -105,9 +132,21 @@ vlastní kartu, ale v katalogu zůstávají: zdroj winget karty základního bal
 balíčku“). Katalog tak obsahuje všechny balíčky wingetu (statistika `bySource.winget`
 je jejich celkový počet). Krátké přípony, které jazykem nejsou (`.dev`, `.cli`, `.pro`…),
 jsou samostatné balíčky – pravidlo je společné s aplikací (`src/lib/wingetVariant.ts`).
+Id `Google.Chrome.cs` si ale zaregistruje kdokoli: varianta se připojí, jen když se stahuje odtud
+co základní balíček, nebo má stejného vydavatele a není nová. Jinak má vlastní kartu, i když se
+její manifest nenačetl. Když nejsou manifesty vůbec (výpadek CDN), rozhodne u zavedených jen id a nové zůstanou zvlášť.
 
 **Ověření (modrá fajfka)** – pole `verified` u aplikací od vydavatelů ze seznamu oficiálních
-firem, nadací a projektů (`src/lib/verified.ts`, sdílené s aplikací).
+firem, nadací a projektů (`src/lib/official.ts`, u každého i jeho weby). Jméno nestačí: s balíčkem
+wingetu musí přesně sedět předpona id, nebo být z webu vydavatele všechny instalátory. Bez wingetu
+musí být na webu vydavatele domovská stránka nebo repozitář a balíček mít aspoň 10 000 stažení
+z Chocolatey (údaje píše ten, kdo ho nahrál). Soubory uživatelů na doménách vydavatelů (NuGet,
+OneDrive, Azure DevOps, přílohy Discordu a Bugzilly) se nepočítají. `verified: false` = známé jméno bez
+dokladu (CodeBuddy „od Microsoftu“). Aplikace fajfku ukáže jen podle tohoto pole.
+
+**Id karet** jsou jedinečná: když dva balíčky vyjdou po převodu stejně (`ncrunch.vs2013`
+a `ncrunch-vs2013`), id si nechá ten, který katalog zná déle, jinak populárnější, a druhý dostane
+příponu `-2` (`uniqueIds`). Nový balíček tak nevezme id ani oblíbené zavedené aplikaci.
 
 ## Ikony
 
@@ -238,6 +277,9 @@ barvu banneru, kategorie, alternativy a volitelné části instalátoru (PATH, z
 `iconUrl` nahradí ikonu ze zdrojů – když mají zastaralé logo nebo malé rozlišení
 (např. Audacity 4: oficiální ikona z `audacity/audacity`, `share/icons/AppIcon`; Windows Terminal
 z `microsoft/terminal`; WinRAR – současná ikona v 256 px z balíčku Chocolatey).
+`notSameAs` vyjmenuje stejně pojmenované balíčky jiných programů, které na kartu nesmí
+(`"chocolatey:flux"`, `"scoop:main/flux"`), a u každého česky proč; zápis v jiném tvaru nebo bez
+vysvětlení pipeline vynechá s upozorněním.
 
 `web-only.json` – aplikace, které výrobce dává ke stažení jen na svém webu a žádný správce
 balíčků je nemá (DaVinci Resolve). Katalog je nese mimo `packages` v poli `webOnly` (HubGet
@@ -255,6 +297,12 @@ v registru jmenuje jinak než aplikace, spáruje `installedNames` – regulárn�
 Popularita 0–100 = počet stažení z Chocolatey (logaritmicky) + počet zdrojů + moniker
 wingetu (mají ho známé aplikace). Kdy se aplikace v katalogu objevila poprvé, si
 pipeline pamatuje v `.cache/first-seen.json` – při úplně prvním běhu je datum neznámé.
+Záznam mají i jednotlivé balíčky (`winget:google.chrome`): id karty nestačí, `Google.Chrome_` má
+stejné, a známý balíček na nové kartě (rozdělené spojení) není nová aplikace. Když soubor chybí
+nebo je starší a balíčky nezná, doplní se ze zveřejněného katalogu (`PAGES_CATALOG_URL`) – balíčky, které na
+kartě přibyly později, v něm mají vlastní `addedAt`. Nejde-li
+načíst ani ten, běh skončí chybou a zůstane dosavadní katalog: napodobeniny by jinak napořád
+platily za zavedené. Jen úplně první katalog se spouští s `HUBGET_FIRST_CATALOG=1`.
 
 ## Nasazení
 

@@ -115,12 +115,22 @@ export interface PackageSource {
    * („Google.Chrome.EXE“, kód „EXE“). Vybrat jde ve volbách instalace.
    */
   variants?: PackageVariant[];
+  /**
+   * Zdroj je na kartě jen podle názvu a stejné verze, nebo vlastníka dokládají jen údaje málo stahovaného
+   * balíčku Chocolatey (napíše je kdokoli) – nic nezaručuje, že je od stejného vydavatele jako ostatní.
+   * Aplikace na něj nesmí přejít sama.
+   */
+  unconfirmed?: boolean;
+  /** Kdy zdroj přibyl, když je to později než celá karta – pro obnovu historie data pipeline, aplikace ho nečte. */
+  addedAt?: string;
 }
 
 /** Varianta balíčku: id ve správci a přípona za základním id („cs“, „en-GB“, „EXE“, „MSIX“). */
 export interface PackageVariant {
   packageId: string;
   code: string;
+  /** Jako PackageSource.addedAt. */
+  addedAt?: string;
 }
 
 /** Typ instalátoru (názvy podle winget manifestu). */
@@ -190,8 +200,8 @@ export interface CatalogEntry {
   /** Kurátorsky vybraný balíček pro sekci „Doporučené“. */
   featured?: boolean;
   /**
-   * Ověřený vydavatel: potvrdil vlastnictví domény z manifestu (záznam DNS TXT)
-   * nebo organizace na GitHubu. U aplikace se zobrazí modrá fajfka.
+   * Oficiální aplikace známého vydavatele (modrá fajfka), doložená id wingetu, webem nebo
+   * instalátorem. `false` = jméno vydavatele je známé, ale nic ho nedokládá.
    */
   verified?: boolean;
   /**

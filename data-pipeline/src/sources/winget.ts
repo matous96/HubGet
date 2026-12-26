@@ -158,19 +158,36 @@ export async function loadWingetManifest(entry: WingetIndexEntry): Promise<Winge
   }
 }
 
+/** Údaje z manifestu, které prozradí, komu balíček patří. */
+export interface WingetOrigin {
+  publisher?: string;
+  /** Weby z manifestu (balíček, vydavatel, podpora, poznámky k vydání). */
+  sites: string[];
+  /** Adresy instalátorů – na rozdíl od webu a jmen je nejde jen opsat od jiné aplikace. */
+  downloads: string[];
+}
+
 /**
- * Weby balíčků z manifestů (PackageUrl, PublisherUrl) podle id malými písmeny – při
- * párování s Chocolatey a Scoopem rozhodnou mezi stejně pojmenovanými aplikacemi
+ * Vydavatelé, weby a instalátory z manifestů podle id malými písmeny – při párování
+ * s Chocolatey a Scoopem doloží, že stejně pojmenovaný balíček patří stejnému vlastníkovi
  * (build/match.ts). Manifesty se stejně čtou kvůli popisům, jsou v mezipaměti.
  */
-export async function loadWingetSites(entries: WingetIndexEntry[]): Promise<Map<string, string[]>> {
-  const sites = new Map<string, string[]>();
-  const tick = progress("weby z manifestů", entries.length);
+export async function loadWingetOrigins(entries: WingetIndexEntry[]): Promise<Map<string, WingetOrigin>> {
+  const origins = new Map<string, WingetOrigin>();
+  const tick = progress("vlastníci z manifestů", entries.length);
   await mapLimit(entries, 16, async (entry) => {
     const m = await loadWingetManifest(entry);
-    const urls = [m?.PackageUrl, m?.PublisherUrl].filter((url): url is string => !!url);
-    if (urls.length) sites.set(entry.id.toLowerCase(), urls);
+    if (m) origins.set(entry.id.toLowerCase(), originOf(m));
     tick();
   });
-  return sites;
+  return origins;
+}
+
+export function originOf(m: WingetManifest): WingetOrigin {
+  const urls = (list: (string | undefined)[]) => [...new Set(list.filter((url): url is string => !!url))];
+  return {
+    publisher: m.Publisher,
+    sites: urls([m.PackageUrl, m.PublisherUrl, m.PublisherSupportUrl, m.ReleaseNotesUrl]),
+    downloads: urls((m.Installers ?? []).map((i) => i.InstallerUrl)),
+  };
 }

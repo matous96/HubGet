@@ -46,6 +46,9 @@ export const UNIGETUI_SCREENSHOTS_URL =
 /** Zvětšené malé ikony (build/upscale.ts) – zveřejňují se s katalogem na webu HubGetu. */
 export const UPSCALED_ICONS_URL = process.env.HUBGET_ICONS_URL ?? "https://hubget.eu/icons";
 
+/** Zveřejněný katalog – obnoví se z něj, kdy se který balíček poprvé objevil (build/catalog.ts). */
+export const PUBLISHED_CATALOG_URL = process.env.PAGES_CATALOG_URL ?? "https://hubget.eu/catalog.json";
+
 /** Nejvýš tolik screenshotů u jedné aplikace. */
 export const MAX_SCREENSHOTS = 8;
 

@@ -18,6 +18,8 @@ export interface ScoopPackage {
   license: string | null;
   architectures: ("x64" | "x86" | "arm64")[];
   sha256: string | null;
+  /** Adresy ke stažení – při párování prozradí, čí program to doopravdy je (build/match.ts). */
+  downloads?: string[];
 }
 
 interface ScoopManifest {
@@ -25,8 +27,9 @@ interface ScoopManifest {
   description?: string;
   homepage?: string;
   license?: string | { identifier?: string };
+  url?: string | string[];
   hash?: string | string[];
-  architecture?: Record<string, { hash?: string | string[] }>;
+  architecture?: Record<string, { url?: string | string[]; hash?: string | string[] }>;
 }
 
 const ARCH: Record<string, "x64" | "x86" | "arm64"> = { "64bit": "x64", "32bit": "x86", arm64: "arm64" };
@@ -67,6 +70,7 @@ export async function loadScoopBuckets(): Promise<{ packages: ScoopPackage[]; to
           // Bez sekce architecture jde o balíček pro všechny architektury (typicky 64bit)
           architectures: archKeys.length ? archKeys.map((k) => ARCH[k]) : ["x64"],
           sha256: sha256Of(m.architecture?.["64bit"]?.hash ?? m.hash ?? Object.values(m.architecture ?? {})[0]?.hash),
+          downloads: [m.url, ...Object.values(m.architecture ?? {}).map((a) => a.url)].flat().filter((u): u is string => !!u),
         });
         count++;
       } catch {

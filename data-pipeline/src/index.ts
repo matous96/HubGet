@@ -8,7 +8,7 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OUT_DIR, ROOT_DIR } from "./config.ts";
-import { buildCatalog } from "./build/catalog.ts";
+import { blockedPairs, buildCatalog, loadCurated, loadNewcomers } from "./build/catalog.ts";
 import { dedupeWinget, pairSources } from "./build/match.ts";
 import { upscaleSmallIcons } from "./build/upscale.ts";
 import { stats } from "./lib/http.ts";
@@ -20,7 +20,7 @@ import { loadGithubRepos } from "./sources/github.ts";
 import { loadRegistryCounts } from "./sources/registries.ts";
 import { loadScoopBuckets } from "./sources/scoop.ts";
 import { loadUnigetData } from "./sources/unigetui.ts";
-import { loadWingetIndex, loadWingetSites } from "./sources/winget.ts";
+import { loadWingetIndex, loadWingetOrigins } from "./sources/winget.ts";
 
 /** Parametry příkazové řádky („--details 500“, „--local“). */
 function arg(name: string): string | undefined {
@@ -46,10 +46,14 @@ const options = {
 
 log.step("winget – index balíčků");
 const wingetAll = await loadWingetIndex();
-const { entries: winget, variants: wingetVariants } = dedupeWinget(wingetAll);
+// Vydavatel, weby a instalátory z manifestů odliší napodobeniny a stejně pojmenované aplikace různých vlastníků
+const origins = await loadWingetOrigins(wingetAll);
+const newcomers = await loadNewcomers(wingetAll);
+const { entries: winget, variants: wingetVariants, doubtful } = dedupeWinget(wingetAll, { origins, newcomers });
 log.info(
   `winget: ${wingetAll.length} balíčků – ${winget.length} karet, ${wingetAll.length - winget.length} variant (jazyk, typ instalátoru) u karty základního balíčku`,
 );
+if (doubtful.length) log.warn(`varianty připojené jen podle vydavatele (stahují se odjinud než základní balíček, nebo chybí manifest): ${doubtful.join(", ")}`);
 
 log.step("Scoop – buckety");
 const scoop = arg("skip-scoop") ? { packages: [], total: 0 } : await loadScoopBuckets();
@@ -64,9 +68,11 @@ log.step("Ikony a screenshoty – databáze UniGetUI");
 const uniget = await loadUnigetData();
 
 log.step("Párování balíčků do karet aplikací");
-// Weby z manifestů wingetu rozhodnou mezi stejně pojmenovanými aplikacemi různých vlastníků
-const wingetSites = await loadWingetSites(winget);
-const records = pairSources(winget, choco.packages, scoop.packages, wingetVariants, wingetSites);
+const records = pairSources(winget, choco.packages, scoop.packages, wingetVariants, {
+  origins,
+  blocked: blockedPairs(await loadCurated()),
+  newcomers,
+});
 const paired = {
   all3: records.filter((r) => r.winget && r.choco && r.scoop).length,
   wingetChoco: records.filter((r) => r.winget && r.choco).length,
