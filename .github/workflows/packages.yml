@@ -1,0 +1,151 @@
+# HubGet u správců balíčků – po zveřejnění vydání:
+#   1. připraví balíčky (scripts/packages.mjs) a na čistých Windows vyzkouší instalaci,
+#      spuštění a odinstalaci přes Chocolatey, WinGet (EXE i MSI) a Scoop,
+#   2. odešle balíček do Chocolatey – jen s klíčem CHOCOLATEY_API_KEY (Settings → Environments →
+#      release → Secrets). Balíček sestaví znovu na čistém stroji: ve zkoušce běží i cizí
+#      instalační skript (Scoop), který by jinak mohl odesílaný soubor vyměnit.
+# Do WinGetu ho odešle `pnpm packages:winget` (vyžaduje úspěšnou zkoušku), bucket Scoopu
+# matous96/scoop-hubget si novou verzi vezme sám. Ručně (Run workflow) jen vyzkouší poslední vydání.
+
+name: Správci balíčků
+run-name: "Balíčky ${{ github.event.release.tag_name || '– zkouška posledního vydání' }}"
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Zkouška na čistých Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Balíčky z vydání
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node scripts/packages.mjs ("$env:TAG" -replace "^v")
+          if ($LASTEXITCODE -ne 0) { throw "Balíčky se nepodařilo připravit" }
+          Get-ChildItem packaging -Recurse -File | ForEach-Object { "── $($_.FullName)"; Get-Content $_ }
+
+      # HubGet se po instalaci musí spustit (rozbalený ze Scoopu nemá instalátor, který by něco doplnil)
+      # a po odinstalaci zmizet
+      - name: Pomocné funkce
+        run: |
+          @'
+          function Test-HubGet($path) {
+            $version = (Get-Content packaging/scoop/hubget.json -Raw | ConvertFrom-Json).version
+            $found = (Get-Item $path -ErrorAction Stop).VersionInfo.ProductVersion
+            if ($found -ne $version) { throw "$path má verzi $found, ne $version" }
+            $process = Start-Process $path -PassThru
+            Start-Sleep 15
+            if ($process.HasExited) { throw "$path skončil hned po spuštění (kód $($process.ExitCode))" }
+            Stop-Process $process -Force
+            Start-Sleep 2
+            "OK: $path $found"
+          }
+          function Assert-Gone($path) {
+            for ($i = 0; $i -lt 15 -and (Test-Path $path); $i++) { Start-Sleep 1 }
+            if (Test-Path $path) { throw "$path po odinstalaci zůstal" }
+            "Odinstalováno: $path"
+          }
+          function Invoke-Checked([scriptblock]$command) {
+            & $command
+            if ($LASTEXITCODE -ne 0) { throw "$command skončil kódem $LASTEXITCODE" }
+          }
+          '@ | Set-Content "$env:RUNNER_TEMP/hubget-test.ps1"
+
+      - name: Chocolatey
+        run: |
+          . "$env:RUNNER_TEMP/hubget-test.ps1"
+          Invoke-Checked { choco pack packaging/chocolatey/hubget.nuspec --output-directory $env:RUNNER_TEMP }
+          Invoke-Checked { choco install hubget --source $env:RUNNER_TEMP --yes --no-progress }
+          Test-HubGet "$env:ProgramFiles\HubGet\unibox.exe"
+          Invoke-Checked { choco uninstall hubget --yes }
+          Assert-Gone "$env:ProgramFiles\HubGet\unibox.exe"
+
+      # EXE před MSI: MSI se nesmí nainstalovat do složky, kterou si EXE zapamatovalo v profilu
+      - name: WinGet
+        run: |
+          . "$env:RUNNER_TEMP/hubget-test.ps1"
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Force
+            Repair-WinGetPackageManager -Latest
+          }
+          Invoke-Checked { winget settings --enable LocalManifestFiles }
+          Invoke-Checked { winget validate --manifest packaging/winget }
+          foreach ($target in @("user", "$env:LOCALAPPDATA\HubGet\unibox.exe"), @("machine", "$env:ProgramFiles\HubGet\unibox.exe")) {
+            $scope, $path = $target
+            Invoke-Checked { winget install --manifest packaging/winget --scope $scope --silent --accept-package-agreements --accept-source-agreements --disable-interactivity }
+            Test-HubGet $path
+            Invoke-Checked { winget uninstall --manifest packaging/winget --silent --accept-source-agreements --disable-interactivity }
+            Assert-Gone $path
+          }
+
+      - name: Scoop
+        run: |
+          . "$env:RUNNER_TEMP/hubget-test.ps1"
+          Invoke-RestMethod https://get.scoop.sh -OutFile "$env:RUNNER_TEMP/install-scoop.ps1"
+          & "$env:RUNNER_TEMP/install-scoop.ps1" -RunAsAdmin
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop install "$PWD/packaging/scoop/hubget.json"
+          Test-HubGet "$env:USERPROFILE\scoop\apps\hubget\current\unibox.exe"
+          # Odkazy hubget:// si zapsal HubGet při spuštění
+          $command = (Get-ItemProperty "HKCU:\Software\Classes\hubget\shell\open\command").'(default)'
+          if ($command -notlike "*\scoop\apps\hubget\*") { throw "Odkazy hubget:// vedou jinam: $command" }
+          scoop uninstall hubget
+          Assert-Gone "$env:USERPROFILE\scoop\apps\hubget\current\unibox.exe"
+          Assert-Gone "HKCU:\Software\Classes\hubget"
+          Assert-Gone "HKCU:\Software\Classes\unibox"
+
+  chocolatey:
+    name: Odeslání do Chocolatey
+    needs: test
+    if: github.event_name == 'release'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Balíček
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node scripts/packages.mjs ("$env:TAG" -replace "^v")
+          if ($LASTEXITCODE -ne 0) { throw "Balíček se nepodařilo připravit" }
+          choco pack packaging/chocolatey/hubget.nuspec --output-directory $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw "Balíček se nepodařilo sestavit" }
+
+      - name: choco push
+        shell: pwsh
+        env:
+          API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          if (-not $env:API_KEY) { "::notice::Klíč CHOCOLATEY_API_KEY není nastavený – do Chocolatey se nic neodeslalo"; exit 0 }
+          choco push (Get-Item "$env:RUNNER_TEMP/hubget.*.nupkg").FullName --source https://push.chocolatey.org/ --api-key $env:API_KEY
+          if ($LASTEXITCODE -ne 0) { throw "Chocolatey balíček nepřijalo" }

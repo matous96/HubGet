@@ -52,7 +52,11 @@
     "resources": { "first-run-icons/": "first-run-icons/" },
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper" },
-      "wix": { "upgradeCode": "83d1d49d-f9b7-5631-9b6f-d3de240a2612" },
+      "wix": {
+        "upgradeCode": "83d1d49d-f9b7-5631-9b6f-d3de240a2612",
+        "fragmentPaths": ["wix/install-dir.wxs"],
+        "componentGroupRefs": ["HubGetInstallDir"]
+      },
       "nsis": {
         "template": "nsis/installer.nsi",
         "installerHooks": "nsis/unibox-ui.nsh",

@@ -92,7 +92,7 @@ console.log(`\nHubGet ${current} je připravený k vydání (${bundle}):`);
 console.log(`  ${installer}   – instalátor`);
 console.log(`  latest.json${" ".repeat(Math.max(1, installer.length - 11))}   – informace o verzi pro automatické aktualizace`);
 console.log(identity ? `  Podpis kódu: ${describeIdentity(identity)}` : "  Bez podpisu kódu – Windows SmartScreen bude varovat.");
-console.log(`\nNahrajte oba soubory do GitHub Release se značkou v${current}.`);
+console.log(`\nNahrajte oba soubory a MSI (bundle/msi/HubGet_${current}_x64_en-US.msi) do GitHub Release se značkou v${current}.`);
 if (endpoint.includes("YOUR-ORG")) {
   console.warn("! V src-tauri/tauri.conf.json (plugins.updater.endpoints) je zatím zástupná adresa YOUR-ORG/unibox.");
 }

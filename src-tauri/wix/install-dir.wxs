@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI (pro celý počítač) nesmí do složky HubGetu nainstalovaného z EXE (pro jednoho uživatele).
+  Šablona Tauri si ji z registru bere jako předchozí složku: program spouštěný všemi by pak ležel
+  v profilu, kde ho jde přepsat bez práv správce, a složku by si dělily dva odinstalátory.
+  Bez hodnoty se použije Program Files\HubGet. Vlastní složku předchozího MSI to nemění.
+  Fragment se do MSI dostane odkazem na skupinu (tauri.conf.json → wix.componentGroupRefs).
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <ComponentGroup Id="HubGetInstallDir" />
+    <Property Id="HUBGETEXEDIR">
+      <RegistrySearch Id="HubGetExeDir" Root="HKCU" Key="Software\HubGet\HubGet" Type="raw" />
+    </Property>
+    <SetProperty Id="INSTALLDIR" Value="{}" After="AppSearch" Sequence="both"><![CDATA[HUBGETEXEDIR AND INSTALLDIR ~<< HUBGETEXEDIR]]></SetProperty>
+  </Fragment>
+</Wix>

@@ -251,12 +251,15 @@ jobs:
         run: |
           if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw "Chybí tajný údaj TAURI_SIGNING_PRIVATE_KEY – aktualizaci by nainstalovaný HubGet odmítl" }
           $version = $env:VERSION
-          $installer = "src-tauri/target/release/bundle/nsis/HubGet_${version}_x64-setup.exe"
-          # Verze v podpisu – aplikace s requireSignedVersion podpis bez ní odmítne (tauri build ji doplní sám, ruční podpis ne)
-          node scripts/tauri.mjs signer sign --app-version $version $installer
-          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizací se nepovedl" }
-          node scripts/check-updater-signature.mjs $installer $version
-          if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizace by nainstalovaný HubGet odmítl" }
+          $bundle = "src-tauri/target/release/bundle"
+          # EXE i MSI – HubGet se aktualizuje stejným druhem instalátoru, jakým byl nainstalovaný
+          foreach ($installer in "$bundle/nsis/HubGet_${version}_x64-setup.exe", "$bundle/msi/HubGet_${version}_x64_en-US.msi") {
+            # Verze v podpisu – aplikace s requireSignedVersion podpis bez ní odmítne (tauri build ji doplní sám, ruční podpis ne)
+            node scripts/tauri.mjs signer sign --app-version $version $installer
+            if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizací se nepovedl: $installer" }
+            node scripts/check-updater-signature.mjs $installer $version
+            if ($LASTEXITCODE -ne 0) { throw "Podpis aktualizace by nainstalovaný HubGet odmítl: $installer" }
+          }
           node scripts/updater-manifest.mjs
 
       - name: Koncept GitHub Release

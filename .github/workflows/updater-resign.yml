@@ -70,6 +70,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Vydání v$version nebo jeho instalátor nenalezen" }
           gh release download "v$version" --pattern "*_${version}_x64-setup.exe.sig" --dir $dir
           if ($LASTEXITCODE -ne 0) { throw "Vydání v$version nemá podpis aktualizace" }
+          # Podpis MSI zůstává (verzi v sobě má od začátku) – jen aby v novém latest.json nechyběl; vydání do 0.3.8 ho nemají
+          $assets = gh release view "v$version" --json assets --jq ".assets[].name"
+          if ($LASTEXITCODE -ne 0) { throw "Přílohy vydání v$version nejde zjistit" }
+          if ($assets -contains "HubGet_${version}_x64_en-US.msi.sig") {
+            gh release download "v$version" --pattern "*.msi.sig" --dir src-tauri/target/release/bundle/msi
+            if ($LASTEXITCODE -ne 0) { throw "Podpis MSI vydání v$version se nepodařilo stáhnout" }
+          }
           $installer = Get-ChildItem $dir -Filter "*_${version}_x64-setup.exe" | Select-Object -First 1
           if (-not $installer) { throw "Instalátor vydání v$version nenalezen" }
           # Je to opravdu náš instalátor? (dosavadní podpis; verze v něm chybět může)

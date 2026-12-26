@@ -1,0 +1,38 @@
+{
+    "version": "0.3.8",
+    "description": "One store for every app on Windows – WinGet, Chocolatey and Scoop in one place.",
+    "homepage": "https://hubget.eu/en/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/matous96/HubGet/releases/download/v0.3.8/HubGet_0.3.8_x64_en-US.msi",
+            "hash": "7a2598fa391652c3c87f8afe4e10a7f075eee7dfff2a0d592b4fa8da89bc4356"
+        }
+    },
+    "extract_dir": "PFiles\\HubGet",
+    "shortcuts": [
+        [
+            "unibox.exe",
+            "HubGet"
+        ]
+    ],
+    "post_uninstall": [
+        "if ($cmd -ne 'uninstall') { return }",
+        "$run = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'",
+        "if ((Get-ItemProperty $run -ErrorAction SilentlyContinue).HubGet -like \"*\\apps\\$app\\*\") { Remove-ItemProperty $run HubGet }",
+        "foreach ($scheme in 'hubget', 'unibox') {",
+        "    $key = \"HKCU:\\Software\\Classes\\$scheme\"",
+        "    if ((Get-ItemProperty \"$key\\shell\\open\\command\" -ErrorAction SilentlyContinue).'(default)' -like \"*\\apps\\$app\\*\") { Remove-Item $key -Recurse }",
+        "}"
+    ],
+    "checkver": {
+        "github": "https://github.com/matous96/HubGet"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/matous96/HubGet/releases/download/v$version/HubGet_$version_x64_en-US.msi"
+            }
+        }
+    }
+}

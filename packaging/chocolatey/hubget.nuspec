@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>hubget</id>
+    <version>0.3.8</version>
+    <packageSourceUrl>https://github.com/matous96/HubGet/tree/main/packaging/chocolatey</packageSourceUrl>
+    <owners>matous96</owners>
+    <title>HubGet</title>
+    <authors>HubGet</authors>
+    <projectUrl>https://hubget.eu/en/</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/matous96/HubGet@v0.3.8/src-tauri/icons/128x128%402x.png</iconUrl>
+    <copyright>© 2026 HubGet</copyright>
+    <licenseUrl>https://github.com/matous96/HubGet/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/matous96/HubGet</projectSourceUrl>
+    <docsUrl>https://github.com/matous96/HubGet#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/matous96/HubGet/issues</bugTrackerUrl>
+    <tags>hubget app-store package-manager updater winget scoop foss</tags>
+    <summary>One store for every app on Windows – WinGet, Chocolatey and Scoop in one place</summary>
+    <description>HubGet is a free and open-source app store for Windows 10 and 11. It installs, updates and removes apps from the official WinGet, Chocolatey and Scoop repositories in one window.
+
+Features include one-click installation, updating all apps at once, automatic updates, app collections, screenshots and reviews, and a check of leftovers after uninstalling. A developer mode adds npm, Bun, pip, Cargo, vcpkg, .NET Tool and PowerShell packages.
+
+HubGet has no ads and is available in English, Czech, German, Spanish, French, Portuguese and Chinese.
+
+The package installs HubGet for all users of the computer. HubGet then keeps itself up to date.</description>
+    <releaseNotes>https://github.com/matous96/HubGet/releases/tag/v0.3.8</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

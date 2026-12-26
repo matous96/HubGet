@@ -1,6 +1,8 @@
 // latest.json – soubor, podle kterého nainstalované HubGet poznají novou verzi
 // (plugin updater). Podpis (.sig) se počítá z hotového – i digitálně podepsaného –
-// instalátoru NSIS. Používá ho místní vydání (scripts/release.mjs) i sestavení
+// instalátoru. HubGet z EXE dostane EXE, z MSI (firmy, Chocolatey) MSI: plugin hledá nejdřív
+// položku „…-msi“ podle druhu instalace, pak společnou. Bez ní by MSI pro celý počítač nahradil
+// EXE jen pro jednoho uživatele. Používá ho místní vydání (scripts/release.mjs) i sestavení
 // v GitHub Actions (.github/workflows/release.yml):
 //   node scripts/updater-manifest.mjs [--notes "Co je nového"]
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,12 +25,16 @@ export function writeUpdaterManifest(notes) {
   // Adresa ke stažení podle endpointu: …/releases/latest/download/latest.json → …/releases/download/v<verze>/<instalátor>
   const endpoint = config.plugins?.updater?.endpoints?.[0] ?? "";
   const releases = endpoint.replace(/\/releases\/latest\/download\/latest\.json$/, "/releases/download");
+  const url = (file) => `${releases}/v${version}/${file}`;
+  const msi = `${config.productName}_${version}_x64_en-US.msi`;
+  const msiSignature = join(bundle, "..", "msi", `${msi}.sig`);
   const manifest = {
     version,
     notes: notes ?? `HubGet ${version}`,
     pub_date: new Date().toISOString(),
     platforms: {
-      "windows-x86_64": { signature, url: `${releases}/v${version}/${installer}` },
+      "windows-x86_64": { signature, url: url(installer) },
+      ...(existsSync(msiSignature) && { "windows-x86_64-msi": { signature: readFileSync(msiSignature, "utf8").trim(), url: url(msi) } }),
     },
   };
   const file = join(bundle, "latest.json");
