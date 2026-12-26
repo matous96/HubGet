@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Features – HubGet</title>
@@ -31,9 +31,7 @@
     } catch {}
   </script>
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -211,29 +209,20 @@
                 <li data-t="t155">Everything else works without an account</li>
               </ul>
             </div>
-            <div class="cleanup rating" role="img" aria-label="Preview of ratings and reviews on an app page: a 4.7 average from 1,284 ratings, the star breakdown, a review and your own rating">
-            <p class="cleanup__title" data-t="t79">Sample ratings and reviews</p>
-            <div class="rating__summary">
-              <div class="rating__score"><b data-t="t80">4.7</b><span data-t="t81">1,284 ratings</span></div>
-              <div class="rating__bars">
-                <span class="rating__row"><span class="rating__stars" data-t="t82">★★★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t83">★★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t84">★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t85">★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t86">★</span><span class="rating__bar"><i></i></span></span>
+            <div class="cleanup rating" role="img" aria-label="Preview of the form for writing a review: the VLC app, stars, a title and the review text">
+              <p class="cleanup__title" data-t="t177">Your review</p>
+              <div class="rating__app">
+                <img src="../img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy" data-t="i13">
+                <span class="rating__name"><b data-t="t178">VLC media player</b><small data-t="t179">Click a star to rate</small></span>
+              </div>
+              <div class="rating__pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg></div>
+              <p class="rating__field" data-t="t180">Title</p>
+              <p class="rating__field rating__field--text" data-t="t181">What did you like and what not?</p>
+              <div class="cleanup__foot rating__foot">
+                <span class="rating__note" data-t="t182">Everyone will see it under your account name.</span>
+                <span class="cleanup__btn" data-t="t183">Submit review</span>
               </div>
             </div>
-            <p class="cleanup__group" data-t="t87">Most helpful reviews</p>
-            <div class="rating__review">
-              <b data-t="t88">No more hunting for installers</b>
-              <span class="rating__meta" data-t="t89"><span class="rating__stars">★★★★★</span>2 days ago</span>
-              <p data-t="t90">Installs and updates everything in one place. Exactly what I was looking for.</p>
-            </div>
-            <div class="cleanup__foot rating__foot">
-              <span class="rating__mine" data-t="t91">Your rating: <span class="rating__stars">★★★★<s>★</s></span></span>
-              <span class="cleanup__btn" data-t="t92">Write a review</span>
-            </div>
-          </div>
           </article>
           <article class="demo" id="na-pozadi">
             <div class="demo__copy">
@@ -355,13 +344,14 @@
         </ul>
         <ul>
           <li><a href="privacy.html" data-t="s15">Privacy</a></li>
+          <li><a href="terms.html" data-t="s20">Terms of use</a></li>
           <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
           <li><a href="../funkce.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
         </ul>
       </nav>
     </div>
     <div class="wrap footer__note">
-      <p data-t="s18">HubGet is not affiliated with Microsoft or with the WinGet, Chocolatey and Scoop projects. Windows is a trademark of Microsoft Corporation.</p>
+      <p data-t="s18">HubGet is not affiliated with Microsoft or with the WinGet, Chocolatey and Scoop projects. Windows is a trademark of Microsoft Corporation. App names and logos belong to their owners.</p>
     </div>
   </footer>
 

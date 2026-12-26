@@ -296,6 +296,9 @@ content:
               - name: s15
                 label: "Odkaz · Zápatí"
                 type: string
+              - name: s19
+                label: "Odkaz · Zápatí"
+                type: string
               - name: s16
                 label: "Odkaz · Zápatí"
                 type: string
@@ -510,61 +513,61 @@ content:
                 label: "Nadpis sekce"
                 type: string
               - name: t142
-                label: "Tlačítko · Uvnitř je to jako v obchodě v telefonu"
+                label: "Tlačítko · Podívejte se dovnitř"
                 type: string
               - name: t143
-                label: "Tlačítko · Uvnitř je to jako v obchodě v telefonu"
+                label: "Tlačítko · Podívejte se dovnitř"
                 type: string
               - name: t144
-                label: "Tlačítko · Uvnitř je to jako v obchodě v telefonu"
+                label: "Tlačítko · Podívejte se dovnitř"
                 type: string
               - name: t83
-                label: "Odstavec · Uvnitř je to jako v obchodě v telefonu"
+                label: "Odstavec · Podívejte se dovnitř"
                 type: string
               - name: t84
-                label: "Odstavec · Uvnitř je to jako v obchodě v telefonu"
+                label: "Odstavec · Podívejte se dovnitř"
                 type: text
               - name: t85
-                label: "Odstavec · Uvnitř je to jako v obchodě v telefonu"
+                label: "Odstavec · Podívejte se dovnitř"
                 type: text
               - name: t86
-                label: "Tlačítko · Uvnitř je to jako v obchodě v telefonu"
+                label: "Tlačítko · Podívejte se dovnitř"
                 type: string
               - name: t20
                 label: "Nadpis sekce"
                 type: string
               - name: t21
-                label: "Nadpis · Instalovat aplikace má být bezpečné a j…"
+                label: "Nadpis · Proč instalovat přes HubGet"
                 type: string
               - name: t22
-                label: "Odstavec · Instalovat aplikace má být bezpečné a j…"
+                label: "Odstavec · Proč instalovat přes HubGet"
                 type: text
               - name: t159
-                label: "Text · Instalovat aplikace má být bezpečné a j…"
+                label: "Text · Proč instalovat přes HubGet"
                 type: string
               - name: t160
-                label: "Text · Instalovat aplikace má být bezpečné a j…"
+                label: "Text · Proč instalovat přes HubGet"
                 type: string
               - name: t161
-                label: "Text · Instalovat aplikace má být bezpečné a j…"
+                label: "Text · Proč instalovat přes HubGet"
                 type: string
               - name: t23
-                label: "Nadpis · Instalovat aplikace má být bezpečné a j…"
+                label: "Nadpis · Proč instalovat přes HubGet"
                 type: string
               - name: t24
-                label: "Odstavec · Instalovat aplikace má být bezpečné a j…"
+                label: "Odstavec · Proč instalovat přes HubGet"
                 type: text
               - name: t162
-                label: "Text · Instalovat aplikace má být bezpečné a j…"
+                label: "Text · Proč instalovat přes HubGet"
                 type: string
               - name: t163
-                label: "Text · Instalovat aplikace má být bezpečné a j…"
+                label: "Text · Proč instalovat přes HubGet"
                 type: string
               - name: t25
-                label: "Nadpis · Instalovat aplikace má být bezpečné a j…"
+                label: "Nadpis · Proč instalovat přes HubGet"
                 type: string
               - name: t26
-                label: "Odstavec · Instalovat aplikace má být bezpečné a j…"
+                label: "Odstavec · Proč instalovat přes HubGet"
                 type: text
               - name: t52
                 label: "Nadpis sekce"
@@ -1332,7 +1335,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i17
-                label: "Snímek obrazovky – světlý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – světlý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1342,7 +1345,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i18
-                label: "Snímek obrazovky – tmavý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – tmavý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1352,7 +1355,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i19
-                label: "Snímek obrazovky – světlý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – světlý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1362,7 +1365,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i20
-                label: "Snímek obrazovky – tmavý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – tmavý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1372,7 +1375,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i21
-                label: "Snímek obrazovky – světlý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – světlý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1382,7 +1385,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i22
-                label: "Snímek obrazovky – tmavý motiv · Uvnitř je to jako v obchodě v telefonu"
+                label: "Snímek obrazovky – tmavý motiv · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -1392,7 +1395,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i156
-                label: "Snímek obrazovky · Instalovat aplikace má být bezpečné a j…"
+                label: "Snímek obrazovky · Proč instalovat přes HubGet"
                 type: object
                 fields:
                   - name: src
@@ -1402,7 +1405,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i157
-                label: "Snímek obrazovky · Instalovat aplikace má být bezpečné a j…"
+                label: "Snímek obrazovky · Proč instalovat přes HubGet"
                 type: object
                 fields:
                   - name: src
@@ -1412,7 +1415,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i158
-                label: "Snímek obrazovky · Instalovat aplikace má být bezpečné a j…"
+                label: "Snímek obrazovky · Proč instalovat přes HubGet"
                 type: object
                 fields:
                   - name: src
@@ -1422,7 +1425,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i159
-                label: "Snímek obrazovky · Instalovat aplikace má být bezpečné a j…"
+                label: "Snímek obrazovky · Proč instalovat přes HubGet"
                 type: object
                 fields:
                   - name: src
@@ -1606,43 +1609,43 @@ content:
                 label: "Hlavní nadpis"
                 type: string
               - name: t3
-                label: "Úvodní text · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Úvodní text · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: text
               - name: t114
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t115
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t116
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t117
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t118
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t119
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t120
-                label: "Odkaz · Obchod, jaký znáte z telefonu. Akorát p…"
+                label: "Odkaz · Obchod, jaký znáte z telefonu. Teď i pr…"
                 type: string
               - name: t121
                 label: "Nadpis sekce"
                 type: string
               - name: t122
-                label: "Odstavec · Obchod, ve kterém je co objevovat"
+                label: "Odstavec · Každý den něco nového"
                 type: text
               - name: t123
-                label: "Bod seznamu · Obchod, ve kterém je co objevovat"
+                label: "Bod seznamu · Každý den něco nového"
                 type: string
               - name: t124
-                label: "Bod seznamu · Obchod, ve kterém je co objevovat"
+                label: "Bod seznamu · Každý den něco nového"
                 type: string
               - name: t125
-                label: "Bod seznamu · Obchod, ve kterém je co objevovat"
+                label: "Bod seznamu · Každý den něco nového"
                 type: string
               - name: t126
                 label: "Nadpis sekce"
@@ -1824,46 +1827,25 @@ content:
               - name: t155
                 label: "Bod seznamu · Hodnocení a recenze"
                 type: string
-              - name: t79
+              - name: t177
                 label: "Odstavec · Hodnocení a recenze"
                 type: string
-              - name: t80
+              - name: t178
                 label: "Text · Hodnocení a recenze"
                 type: string
-              - name: t81
+              - name: t179
                 label: "Text · Hodnocení a recenze"
                 type: string
-              - name: t82
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t83
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t84
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t85
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t86
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t87
+              - name: t180
                 label: "Odstavec · Hodnocení a recenze"
                 type: string
-              - name: t88
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t89
-                label: "Text · Hodnocení a recenze"
-                type: string
-              - name: t90
+              - name: t181
                 label: "Odstavec · Hodnocení a recenze"
-                type: text
-              - name: t91
+                type: string
+              - name: t182
                 label: "Text · Hodnocení a recenze"
                 type: string
-              - name: t92
+              - name: t183
                 label: "Text · Hodnocení a recenze"
                 type: string
               - name: t156
@@ -1952,7 +1934,7 @@ content:
             type: object
             fields:
               - name: i1
-                label: "Snímek obrazovky – světlý motiv · Obchod, ve kterém je co objevovat"
+                label: "Snímek obrazovky – světlý motiv · Každý den něco nového"
                 type: object
                 fields:
                   - name: src
@@ -1962,7 +1944,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i2
-                label: "Snímek obrazovky – tmavý motiv · Obchod, ve kterém je co objevovat"
+                label: "Snímek obrazovky – tmavý motiv · Každý den něco nového"
                 type: object
                 fields:
                   - name: src
@@ -2053,6 +2035,16 @@ content:
                     type: text
               - name: i11
                 label: "Snímek obrazovky · Co se spouští s Windows"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i13
+                label: "Snímek obrazovky · Hodnocení a recenze"
                 type: object
                 fields:
                   - name: src
@@ -2165,7 +2157,7 @@ content:
                 type: string
               - name: t15
                 label: "Text · Napište nám"
-                type: string
+                type: text
               - name: t16
                 label: "Text · Napište nám"
                 type: string
@@ -2484,6 +2476,80 @@ content:
                 type: string
               - name: t82
                 label: "Tlačítko · Nenašli jste odpověď?"
+                type: string
+      - name: texty-cs-podminky
+        label: "Podmínky použití"
+        type: file
+        path: website/content/texty/cs/podminky.json
+        format: json
+        fields:
+          - name: seo
+            label: "Vyhledávače a sdílení"
+            type: object
+            fields:
+              - name: title
+                label: "Titulek stránky (záložka prohlížeče, výsledky hledání)"
+                type: string
+              - name: description
+                label: "Popis pro vyhledávače"
+                type: text
+          - name: texty
+            label: "Texty stránky (v pořadí na stránce)"
+            type: object
+            fields:
+              - name: t1
+                label: "Hlavní nadpis"
+                type: string
+              - name: t2
+                label: "Úvodní text · Podmínky použití"
+                type: text
+              - name: t3
+                label: "Nadpis sekce"
+                type: string
+              - name: t4
+                label: "Odstavec · Nic se tu neprodává"
+                type: text
+              - name: t5
+                label: "Nadpis sekce"
+                type: string
+              - name: t6
+                label: "Odstavec · Co s HubGetem smíte"
+                type: text
+              - name: t7
+                label: "Odstavec · Co s HubGetem smíte"
+                type: text
+              - name: t8
+                label: "Nadpis sekce"
+                type: string
+              - name: t9
+                label: "Odstavec · Aplikace jiných autorů"
+                type: text
+              - name: t10
+                label: "Nadpis sekce"
+                type: string
+              - name: t11
+                label: "Odstavec · Recenze a snímky"
+                type: text
+              - name: t12
+                label: "Odstavec · Recenze a snímky"
+                type: text
+              - name: t13
+                label: "Nadpis sekce"
+                type: string
+              - name: t14
+                label: "Odstavec · Loga, obrázky a písmo"
+                type: text
+              - name: t15
+                label: "Odstavec · Loga, obrázky a písmo"
+                type: string
+              - name: t16
+                label: "Nadpis sekce"
+                type: string
+              - name: t17
+                label: "Odstavec · Kdo HubGet provozuje"
+                type: text
+              - name: t18
+                label: "Odstavec · Kdo HubGet provozuje"
                 type: string
       - name: texty-cs-podpis-kodu
         label: "Zásady podepisování kódu"
@@ -2824,6 +2890,42 @@ content:
                 type: string
               - name: t22
                 label: "Odstavec · Pro vývojáře: publikování aplikace"
+                type: text
+              - name: t79
+                label: "Nadpis sekce"
+                type: string
+              - name: t80
+                label: "Odstavec · Kdo údaje spravuje"
+                type: text
+              - name: t81
+                label: "Nadpis sekce"
+                type: string
+              - name: t82
+                label: "Odstavec · Cookies a tento web"
+                type: text
+              - name: t83
+                label: "Odstavec · Cookies a tento web"
+                type: text
+              - name: t84
+                label: "Nadpis sekce"
+                type: string
+              - name: t85
+                label: "Odstavec · Proč údaje máme a jak dlouho"
+                type: text
+              - name: t86
+                label: "Odstavec · Proč údaje máme a jak dlouho"
+                type: text
+              - name: t87
+                label: "Odstavec · Proč údaje máme a jak dlouho"
+                type: text
+              - name: t88
+                label: "Nadpis sekce"
+                type: string
+              - name: t89
+                label: "Odstavec · Vaše práva"
+                type: text
+              - name: t90
+                label: "Odstavec · Vaše práva"
                 type: text
               - name: t25
                 label: "Nadpis sekce"
@@ -4325,31 +4427,31 @@ content:
                 label: "Hlavní nadpis"
                 type: string
               - name: t3
-                label: "Úvodní text · Jak si HubGet stojí vedle alternativ."
+                label: "Úvodní text · HubGet a podobné nástroje"
                 type: text
               - name: t89
-                label: "Text · Jak si HubGet stojí vedle alternativ."
+                label: "Text · HubGet a podobné nástroje"
                 type: string
               - name: t142
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t143
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t144
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t145
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t146
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t147
-                label: "Bod seznamu · Jak si HubGet stojí vedle alternativ."
+                label: "Bod seznamu · HubGet a podobné nástroje"
                 type: string
               - name: t148
-                label: "Text · Jak si HubGet stojí vedle alternativ."
+                label: "Text · HubGet a podobné nástroje"
                 type: string
               - name: t21
                 label: "Nadpis sekce"
@@ -4671,6 +4773,9 @@ content:
               - name: s15
                 label: "Odkaz · Zápatí"
                 type: string
+              - name: s20
+                label: "Odkaz · Zápatí"
+                type: string
               - name: s16
                 label: "Odkaz · Zápatí"
                 type: string
@@ -4888,61 +4993,61 @@ content:
                 label: "Nadpis sekce"
                 type: string
               - name: t142
-                label: "Tlačítko · Inside, it feels like the store on your…"
+                label: "Tlačítko · Take a look inside"
                 type: string
               - name: t143
-                label: "Tlačítko · Inside, it feels like the store on your…"
+                label: "Tlačítko · Take a look inside"
                 type: string
               - name: t144
-                label: "Tlačítko · Inside, it feels like the store on your…"
+                label: "Tlačítko · Take a look inside"
                 type: string
               - name: t83
-                label: "Odstavec · Inside, it feels like the store on your…"
+                label: "Odstavec · Take a look inside"
                 type: text
               - name: t84
-                label: "Odstavec · Inside, it feels like the store on your…"
+                label: "Odstavec · Take a look inside"
                 type: text
               - name: t85
-                label: "Odstavec · Inside, it feels like the store on your…"
+                label: "Odstavec · Take a look inside"
                 type: text
               - name: t86
-                label: "Tlačítko · Inside, it feels like the store on your…"
+                label: "Tlačítko · Take a look inside"
                 type: string
               - name: t20
                 label: "Nadpis sekce"
                 type: string
               - name: t21
-                label: "Nadpis · Installing apps should be safe and simp…"
+                label: "Nadpis · Why install with HubGet"
                 type: string
               - name: t22
-                label: "Odstavec · Installing apps should be safe and simp…"
+                label: "Odstavec · Why install with HubGet"
                 type: text
               - name: t159
-                label: "Text · Installing apps should be safe and simp…"
+                label: "Text · Why install with HubGet"
                 type: string
               - name: t160
-                label: "Text · Installing apps should be safe and simp…"
+                label: "Text · Why install with HubGet"
                 type: string
               - name: t161
-                label: "Text · Installing apps should be safe and simp…"
+                label: "Text · Why install with HubGet"
                 type: string
               - name: t23
-                label: "Nadpis · Installing apps should be safe and simp…"
+                label: "Nadpis · Why install with HubGet"
                 type: string
               - name: t24
-                label: "Odstavec · Installing apps should be safe and simp…"
+                label: "Odstavec · Why install with HubGet"
                 type: string
               - name: t162
-                label: "Text · Installing apps should be safe and simp…"
+                label: "Text · Why install with HubGet"
                 type: string
               - name: t163
-                label: "Text · Installing apps should be safe and simp…"
+                label: "Text · Why install with HubGet"
                 type: string
               - name: t25
-                label: "Nadpis · Installing apps should be safe and simp…"
+                label: "Nadpis · Why install with HubGet"
                 type: string
               - name: t26
-                label: "Odstavec · Installing apps should be safe and simp…"
+                label: "Odstavec · Why install with HubGet"
                 type: text
               - name: t52
                 label: "Nadpis sekce"
@@ -5710,7 +5815,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i17
-                label: "Snímek obrazovky – světlý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – světlý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5720,7 +5825,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i18
-                label: "Snímek obrazovky – tmavý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – tmavý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5730,7 +5835,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i19
-                label: "Snímek obrazovky – světlý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – světlý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5740,7 +5845,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i20
-                label: "Snímek obrazovky – tmavý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – tmavý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5750,7 +5855,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i21
-                label: "Snímek obrazovky – světlý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – světlý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5760,7 +5865,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i22
-                label: "Snímek obrazovky – tmavý motiv · Inside, it feels like the store on your…"
+                label: "Snímek obrazovky – tmavý motiv · Take a look inside"
                 type: object
                 fields:
                   - name: src
@@ -5770,7 +5875,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i156
-                label: "Snímek obrazovky · Installing apps should be safe and simp…"
+                label: "Snímek obrazovky · Why install with HubGet"
                 type: object
                 fields:
                   - name: src
@@ -5780,7 +5885,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i157
-                label: "Snímek obrazovky · Installing apps should be safe and simp…"
+                label: "Snímek obrazovky · Why install with HubGet"
                 type: object
                 fields:
                   - name: src
@@ -5790,7 +5895,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i158
-                label: "Snímek obrazovky · Installing apps should be safe and simp…"
+                label: "Snímek obrazovky · Why install with HubGet"
                 type: object
                 fields:
                   - name: src
@@ -5800,7 +5905,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i159
-                label: "Snímek obrazovky · Installing apps should be safe and simp…"
+                label: "Snímek obrazovky · Why install with HubGet"
                 type: object
                 fields:
                   - name: src
@@ -7166,31 +7271,31 @@ content:
                 label: "Hlavní nadpis"
                 type: string
               - name: t3
-                label: "Úvodní text · How HubGet stacks up against the altern…"
+                label: "Úvodní text · HubGet and similar tools"
                 type: text
               - name: t89
-                label: "Text · How HubGet stacks up against the altern…"
+                label: "Text · HubGet and similar tools"
                 type: string
               - name: t142
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t143
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t144
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t145
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t146
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t147
-                label: "Bod seznamu · How HubGet stacks up against the altern…"
+                label: "Bod seznamu · HubGet and similar tools"
                 type: string
               - name: t148
-                label: "Text · How HubGet stacks up against the altern…"
+                label: "Text · HubGet and similar tools"
                 type: string
               - name: t21
                 label: "Nadpis sekce"
@@ -7850,43 +7955,43 @@ content:
                 label: "Hlavní nadpis"
                 type: string
               - name: t3
-                label: "Úvodní text · The store you know from your phone. Bui…"
+                label: "Úvodní text · The store you know from your phone. Now…"
                 type: text
               - name: t114
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t115
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t116
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t117
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t118
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t119
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t120
-                label: "Odkaz · The store you know from your phone. Bui…"
+                label: "Odkaz · The store you know from your phone. Now…"
                 type: string
               - name: t121
                 label: "Nadpis sekce"
                 type: string
               - name: t122
-                label: "Odstavec · A store worth browsing"
+                label: "Odstavec · Something new every day"
                 type: text
               - name: t123
-                label: "Bod seznamu · A store worth browsing"
+                label: "Bod seznamu · Something new every day"
                 type: string
               - name: t124
-                label: "Bod seznamu · A store worth browsing"
+                label: "Bod seznamu · Something new every day"
                 type: string
               - name: t125
-                label: "Bod seznamu · A store worth browsing"
+                label: "Bod seznamu · Something new every day"
                 type: string
               - name: t126
                 label: "Nadpis sekce"
@@ -8068,46 +8173,25 @@ content:
               - name: t155
                 label: "Bod seznamu · Ratings and reviews"
                 type: string
-              - name: t79
+              - name: t177
                 label: "Odstavec · Ratings and reviews"
                 type: string
-              - name: t80
+              - name: t178
                 label: "Text · Ratings and reviews"
                 type: string
-              - name: t81
+              - name: t179
                 label: "Text · Ratings and reviews"
                 type: string
-              - name: t82
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t83
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t84
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t85
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t86
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t87
+              - name: t180
                 label: "Odstavec · Ratings and reviews"
                 type: string
-              - name: t88
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t89
-                label: "Text · Ratings and reviews"
-                type: string
-              - name: t90
+              - name: t181
                 label: "Odstavec · Ratings and reviews"
-                type: text
-              - name: t91
+                type: string
+              - name: t182
                 label: "Text · Ratings and reviews"
                 type: string
-              - name: t92
+              - name: t183
                 label: "Text · Ratings and reviews"
                 type: string
               - name: t156
@@ -8196,7 +8280,7 @@ content:
             type: object
             fields:
               - name: i1
-                label: "Snímek obrazovky – světlý motiv · A store worth browsing"
+                label: "Snímek obrazovky – světlý motiv · Something new every day"
                 type: object
                 fields:
                   - name: src
@@ -8206,7 +8290,7 @@ content:
                     label: "Popis obrázku (pro nevidomé a vyhledávače)"
                     type: text
               - name: i2
-                label: "Snímek obrazovky – tmavý motiv · A store worth browsing"
+                label: "Snímek obrazovky – tmavý motiv · Something new every day"
                 type: object
                 fields:
                   - name: src
@@ -8297,6 +8381,16 @@ content:
                     type: text
               - name: i11
                 label: "Snímek obrazovky · What starts with Windows"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i13
+                label: "Snímek obrazovky · Ratings and reviews"
                 type: object
                 fields:
                   - name: src
@@ -8934,6 +9028,42 @@ content:
               - name: t22
                 label: "Odstavec · For developers: publishing an app"
                 type: text
+              - name: t79
+                label: "Nadpis sekce"
+                type: string
+              - name: t80
+                label: "Odstavec · Who’s responsible for the data"
+                type: text
+              - name: t81
+                label: "Nadpis sekce"
+                type: string
+              - name: t82
+                label: "Odstavec · Cookies and this website"
+                type: text
+              - name: t83
+                label: "Odstavec · Cookies and this website"
+                type: text
+              - name: t84
+                label: "Nadpis sekce"
+                type: string
+              - name: t85
+                label: "Odstavec · Why we have data and for how long"
+                type: text
+              - name: t86
+                label: "Odstavec · Why we have data and for how long"
+                type: text
+              - name: t87
+                label: "Odstavec · Why we have data and for how long"
+                type: text
+              - name: t88
+                label: "Nadpis sekce"
+                type: string
+              - name: t89
+                label: "Odstavec · Your rights"
+                type: text
+              - name: t90
+                label: "Odstavec · Your rights"
+                type: text
               - name: t25
                 label: "Nadpis sekce"
                 type: string
@@ -8989,4 +9119,78 @@ content:
                 type: string
               - name: t7
                 label: "Tlačítko · Missing something?"
+                type: string
+      - name: texty-en-terms
+        label: "Terms of use"
+        type: file
+        path: website/content/texty/en/terms.json
+        format: json
+        fields:
+          - name: seo
+            label: "Vyhledávače a sdílení"
+            type: object
+            fields:
+              - name: title
+                label: "Titulek stránky (záložka prohlížeče, výsledky hledání)"
+                type: string
+              - name: description
+                label: "Popis pro vyhledávače"
+                type: text
+          - name: texty
+            label: "Texty stránky (v pořadí na stránce)"
+            type: object
+            fields:
+              - name: t1
+                label: "Hlavní nadpis"
+                type: string
+              - name: t2
+                label: "Úvodní text · Terms of use"
+                type: text
+              - name: t3
+                label: "Nadpis sekce"
+                type: string
+              - name: t4
+                label: "Odstavec · Nothing is sold here"
+                type: text
+              - name: t5
+                label: "Nadpis sekce"
+                type: string
+              - name: t6
+                label: "Odstavec · What you may do with HubGet"
+                type: text
+              - name: t7
+                label: "Odstavec · What you may do with HubGet"
+                type: text
+              - name: t8
+                label: "Nadpis sekce"
+                type: string
+              - name: t9
+                label: "Odstavec · Apps by other authors"
+                type: text
+              - name: t10
+                label: "Nadpis sekce"
+                type: string
+              - name: t11
+                label: "Odstavec · Reviews and screenshots"
+                type: text
+              - name: t12
+                label: "Odstavec · Reviews and screenshots"
+                type: text
+              - name: t13
+                label: "Nadpis sekce"
+                type: string
+              - name: t14
+                label: "Odstavec · Logos, images and font"
+                type: text
+              - name: t15
+                label: "Odstavec · Logos, images and font"
+                type: string
+              - name: t16
+                label: "Nadpis sekce"
+                type: string
+              - name: t17
+                label: "Odstavec · Who runs HubGet"
+                type: text
+              - name: t18
+                label: "Odstavec · Who runs HubGet"
                 type: string

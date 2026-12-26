@@ -17,7 +17,8 @@
     "s15": "Ochrana soukromí",
     "s16": "Podepisování kódu",
     "s17": "English",
-    "s18": "HubGet není spojen se společností Microsoft ani s projekty WinGet, Chocolatey a Scoop. Windows je ochranná známka společnosti Microsoft."
+    "s18": "HubGet není spojen se společností Microsoft ani s projekty WinGet, Chocolatey a Scoop. Windows je ochranná známka společnosti Microsoft. Názvy a loga aplikací patří jejich vlastníkům.",
+    "s19": "Podmínky použití"
   },
   "hlasky": {
     "placeholder": "Odkaz brzy doplníme",

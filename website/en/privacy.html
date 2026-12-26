@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy – HubGet</title>
@@ -13,9 +13,7 @@
   <link vite-ignore rel="alternate" hreflang="cs" href="../soukromi.html">
   <link vite-ignore rel="alternate" hreflang="en" href="privacy.html">
   <link rel="icon" href="../assets/unibox-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <script>
     try { const t = localStorage.getItem("unibox-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -70,7 +68,7 @@
         <div class="plan panel--teal">
           <div class="plan__copy">
             <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
-            <p class="data__short" data-t="t4"><strong>In short:</strong> HubGet doesn’t send any information about you or your computer without your permission. It uses the network only for the features described below, and each server sees the usual request details (IP address, time, program version). Sign-in is optional; without it everything works except ratings and sync. When you sign in, sync also saves the list of your apps to your account until you turn it off.</p>
+            <p class="data__short" data-t="t4"><strong>In short:</strong> HubGet doesn’t send any information about you or your computer without your permission. It uses the network only for the features described below, and each server sees the usual request details (IP address, time, program version). Sign-in is optional; you only need it to write ratings and reviews, add screenshots and suggestions, and use sync. When you sign in, sync also saves the list of your apps to your account until you turn it off.</p>
           </div>
           <div class="stay">
             <b class="stay__title" data-t="t29">Stays on your computer without sign-in</b>
@@ -96,7 +94,7 @@
         <div class="data__list">
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span><b data-t="t37">The app catalog</b></summary>
-              <p data-t="t6"><strong>The app catalog</strong> (catalog.json) is downloaded from the project website. It contains nothing about you – it's the same for everyone.</p>
+              <p data-t="t6"><strong>The app catalog</strong> (catalog.json) is downloaded from the project website. It contains nothing about you – it's the same for everyone. Ratings, reviews, user screenshots, suggestions and the chart load from the Supabase database even without signing in. At most, HubGet sends it the id of the app you’re viewing.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><b data-t="t38">App icons and screenshots</b></summary>
@@ -104,15 +102,15 @@
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><b data-t="t39">Package managers</b></summary>
-              <p data-t="t8"><strong>Package managers</strong> (WinGet, Chocolatey, Scoop, npm, pip, Cargo, vcpkg, .NET, PowerShell Gallery) search, install and update through their own servers under their own policies. HubGet only passes on what you search for or install.</p>
+              <p data-t="t8"><strong>Package managers</strong> (WinGet, Chocolatey, Scoop, npm, pip, Cargo, vcpkg, .NET, PowerShell Gallery) search, install and update through their own servers under their own policies. HubGet only passes on what you search for or install. HubGet may also download an installer itself, directly from the publisher’s address. It downloads the setup scripts for Chocolatey and Scoop from their websites.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></span><b data-t="t40">GitHub stars and end of support</b></summary>
-              <p data-t="t9"><strong>GitHub stars and release notes</strong> in app details: a request to api.github.com with the app's repository name (release notes only for an installed app with an update spanning several versions). <strong>End of support</strong> for runtimes and your Windows version: a request to endoflife.date with the product name.</p>
+              <p data-t="t9"><strong>GitHub stars and release notes</strong> in app details: a request to api.github.com with the app's repository name (release notes only for an installed app with an update spanning several versions). HubGet looks for links to support the authors in the app’s repository on raw.githubusercontent.com. <strong>End of support</strong> for runtimes and your Windows version: a request to endoflife.date with the product name.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><b data-t="t41">HubGet updates</b><em data-t="t42">Can be turned off</em></summary>
-              <p data-t="t10"><strong>HubGet updates</strong>: a check of latest.json on GitHub Releases. Turn off automatic checks in Settings → General.</p>
+              <p data-t="t10"><strong>HubGet updates</strong>: a check of latest.json on GitHub Releases, or on hubget.eu if that’s unavailable. Turn off automatic checks in Settings → General.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span><b data-t="t43">Known vulnerabilities</b><em data-t="t44">Off by default</em></summary>
@@ -120,11 +118,11 @@
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span><b data-t="t45">Version reliability</b><em data-t="t46">Off by default</em></summary>
-              <p data-t="t28"><strong>Version reliability from the community</strong> (optional, off by default): after an update, the source and id of the package, the version, the result (worked, failed, rolled back) and a random id of this HubGet installation are stored anonymously in the Supabase database – no account, name or IP address. Only a summary for the versions you’re offered comes back, and only from 5 reports.</p>
+              <p data-t="t28"><strong>Version reliability from the community</strong> (optional, off by default): after an update, the source and id of the package, the version, the result (worked, failed, rolled back) and a random id of this HubGet installation are stored anonymously in the Supabase database – no account or name. To prevent abuse, a fingerprint of the IP address is stored temporarily, not the address itself. It’s deleted with the first report of a later day. HubGet also asks about the versions you’re offered as updates: it sends their source, id and number and gets back a summary, and only from 5 reports.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span><b data-t="t67">The install chart</b><em data-t="t68">Off by default</em></summary>
-              <p data-t="t69"><strong>The install chart</strong> (optional, off by default): after an install, the app, the day and a random id of this HubGet installation are stored anonymously in the Supabase database. Your account, name and other apps are not stored.</p>
+              <p data-t="t69"><strong>The install chart</strong> (optional, off by default): after an install, the app, the day and a random id of this HubGet installation are stored anonymously in the Supabase database. Your account, name and other apps are not stored. As with version reliability, a fingerprint of the IP address is stored temporarily.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><b data-t="t70">Phone notifications</b><em data-t="t71">Off by default</em></summary>
@@ -161,7 +159,7 @@
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg></span><b data-t="t56">Reviews</b><em data-t="t57">Public</em></summary>
-              <p data-t="t16"><strong>Reviews</strong> are public under your account name – HubGet shows this while you write. You can edit or delete your review at any time.</p>
+              <p data-t="t16"><strong>Reviews</strong> are public under your account name – HubGet shows this while you write. You can edit or delete your review at any time. Your account also stores which reviews you mark as helpful and what content you report. For developers who want to reply to reviews, we store their GitHub username and the app’s repository. Their replies are public.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></svg></span><b data-t="t58">App screenshots</b><em data-t="t59">Public once approved</em></summary>
@@ -169,7 +167,7 @@
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.700 1.500-2.500A6 6 0 1 0 6 8c0 1 .2 2.200 1.500 3.500.7.7 1.300 1.500 1.500 2.500M9 18h6M10 22h4"/></svg></span><b data-t="t73">App suggestions</b><em data-t="t74">Public once approved</em></summary>
-              <p data-t="t75"><strong>An app suggestion</strong> (name, link and note) is saved to your account. Others can see it and vote for it once a moderator approves it.</p>
+              <p data-t="t75"><strong>An app suggestion</strong> (name, link and note) is saved to your account. Others can see it and vote for it once a moderator approves it. Your votes are saved to your account too.</p>
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></span><b data-t="t60">Screenshots in the form</b><em data-t="t61">Private</em></summary>
@@ -185,7 +183,7 @@
             </details>
             <details>
               <summary><span class="data__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span><b data-t="t64">Storing and deleting data</b></summary>
-              <p data-t="t20">Account data is stored in a <a href="https://supabase.com/privacy" rel="noopener">Supabase</a> database and only its owner can see it. Deleting your account deletes your ratings, reviews, screenshots and synced data too. Encrypted database backups are kept for at most 90 days, so deleted data disappears from them within 90 days at the latest.</p>
+              <p data-t="t20">Account data is stored in a <a href="https://supabase.com/privacy" rel="noopener">Supabase</a> database and others only see what’s marked as public above. We’ll delete your account if you <a href="contact.html">write to us</a>. Your ratings, reviews, screenshots (including those from the form) and synced data go with it. Encrypted database backups are kept for at most 90 days, so deleted data disappears from them within 90 days at the latest.</p>
             </details>
         </div>
       </div>
@@ -206,6 +204,45 @@
             <div>
               <h2 data-t="t21">For developers: publishing an app</h2>
               <p data-t="t22">The WinGet publishing wizard downloads the installer from the address you enter (only to read its details – it never runs it). Submitting to the microsoft/winget-pkgs repository happens from your GitHub account; the access token stays in memory only while the wizard is open.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="extras extras--two">
+          <article class="extra" id="controller">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+            <div>
+              <h2 data-t="t79">Who’s responsible for the data</h2>
+              <p data-t="t80">The data controller is the author of HubGet, <a href="https://github.com/matous96" rel="noopener">matous96</a>, a private individual. Reach them through the <a href="contact.html">contact form</a>.</p>
+            </div>
+          </article>
+          <article class="extra" id="cookies">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <div>
+              <h2 data-t="t81">Cookies and this website</h2>
+              <p data-t="t82">This website uses no cookies, analytics or ads, so there’s no consent banner. Your browser only remembers the language and theme (localStorage). That isn’t sent anywhere and disappears when you clear the site’s data.</p>
+              <p data-t="t83">The website runs on GitHub Pages. GitHub stores visitors’ IP addresses for security.</p>
+            </div>
+          </article>
+          <article class="extra" id="retention">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+            <div>
+              <h2 data-t="t84">Why we have data and for how long</h2>
+              <p data-t="t85"><strong>Account:</strong> to provide what you ask for by signing in (performance of a contract). We keep the data until you delete it, or we do at your request.</p>
+              <p data-t="t86"><strong>Messages from the form:</strong> so we can reply (legitimate interest). We don’t keep them longer than needed to deal with them. Web3Forms may keep a message for up to three years.</p>
+              <p data-t="t87"><strong>Optional features:</strong> based on your consent; withdraw it by turning the feature off. <strong>Protection against abuse:</strong> the IP address fingerprint and content reports (legitimate interest).</p>
+            </div>
+          </article>
+          <article class="extra" id="rights">
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.500 7.500-7.660 8.950a1 1 0 0 1-.67-.01C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.240-2.720a1.170 1.170 0 0 1 1.520 0C14.510 3.810 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <div>
+              <h2 data-t="t88">Your rights</h2>
+              <p data-t="t89">You can ask to see, correct, transfer or delete your data, including your whole account, restrict its processing or object to it. Just <a href="contact.html">write to us</a>. You can file a complaint with the <a href="https://uoou.gov.cz" rel="noopener">Czech Office for Personal Data Protection</a>.</p>
+              <p data-t="t90">GitHub, <a href="https://supabase.com/privacy" rel="noopener">Supabase</a> and <a href="https://web3forms.com/privacy" rel="noopener">Web3Forms</a> help run HubGet. Your data may therefore be processed outside the EU, mainly in the USA.</p>
             </div>
           </article>
         </div>
@@ -248,13 +285,14 @@
         </ul>
         <ul>
           <li><a href="privacy.html" aria-current="page" data-t="s15">Privacy</a></li>
+          <li><a href="terms.html" data-t="s20">Terms of use</a></li>
           <li><a href="code-signing.html" data-t="s16">Code signing</a></li>
           <li><a href="../soukromi.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
         </ul>
       </nav>
     </div>
     <div class="wrap footer__note">
-      <p data-t="s18">HubGet is not affiliated with Microsoft or with the WinGet, Chocolatey and Scoop projects. Windows is a trademark of Microsoft Corporation.</p>
+      <p data-t="s18">HubGet is not affiliated with Microsoft or with the WinGet, Chocolatey and Scoop projects. Windows is a trademark of Microsoft Corporation. App names and logos belong to their owners.</p>
     </div>
   </footer>
 

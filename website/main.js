@@ -375,13 +375,26 @@ if (merge) {
 }
 
 // ---------- Příkazy nástrojů pro vývojáře (stránka Správci balíčků) ----------
-const tabs = document.querySelectorAll("[role=tab][data-cmd]");
+const tabs = [...document.querySelectorAll("[role=tab][data-cmd]")];
 const cmd = document.getElementById("term-cmd");
 const copyBtn = document.getElementById("term-copy");
 if (cmd && copyBtn) {
+  // Tabulátor dojde na vybraný nástroj, mezi nástroji se přechází šipkami
   for (const tab of tabs) {
+    tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
+    tab.addEventListener("keydown", (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+      next.click();
+      next.focus();
+    });
     tab.addEventListener("click", () => {
-      for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
+      for (const t of tabs) {
+        t.setAttribute("aria-selected", String(t === tab));
+        t.tabIndex = t === tab ? 0 : -1;
+      }
       cmd.textContent = tab.dataset.cmd;
       copyBtn.textContent = T.copy;
     });

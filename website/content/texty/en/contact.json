@@ -28,7 +28,7 @@
     "t11": "Email",
     "t12": "Message",
     "t13": "How can we help?",
-    "t15": "The message is delivered by the Web3Forms service. We’ll only use your email to reply.",
+    "t15": "Web3Forms delivers your message. We only use your email to reply. [What happens to your data](privacy.html#retention)",
     "t16": "Send",
     "t17": "Message sent",
     "t18": "Thank you! The reply will go to {prvek}.",

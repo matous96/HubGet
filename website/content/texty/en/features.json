@@ -80,20 +80,13 @@
     "t153": "Edit or delete your review whenever you like",
     "t154": "Report a review that doesn’t belong",
     "t155": "Everything else works without an account",
-    "t79": "Sample ratings and reviews",
-    "t80": "4.7",
-    "t81": "1,284 ratings",
-    "t82": "★★★★★",
-    "t83": "★★★★",
-    "t84": "★★★",
-    "t85": "★★",
-    "t86": "★",
-    "t87": "Most helpful reviews",
-    "t88": "No more hunting for installers",
-    "t89": "<span class=\"rating__stars\">★★★★★</span>2 days ago",
-    "t90": "Installs and updates everything in one place. Exactly what I was looking for.",
-    "t91": "Your rating: <span class=\"rating__stars\">★★★★<s>★</s></span>",
-    "t92": "Write a review",
+    "t177": "Your review",
+    "t178": "VLC media player",
+    "t179": "Click a star to rate",
+    "t180": "Title",
+    "t181": "What did you like and what not?",
+    "t182": "Everyone will see it under your account name.",
+    "t183": "Submit review",
     "t156": "Close the window. Installs carry on.",
     "t157": "HubGet tucks itself next to the clock and finishes the job. The icon’s tooltip shows how many updates are available.",
     "t175": "Blender",
@@ -165,6 +158,10 @@
     },
     "i11": {
       "src": "img/apps/slacktechnologies-slack.webp",
+      "alt": ""
+    },
+    "i13": {
+      "src": "img/apps/videolan-vlc.webp",
       "alt": ""
     },
     "i12": {

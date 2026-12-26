@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Funkce – HubGet</title>
@@ -31,9 +31,7 @@
     } catch {}
   </script>
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -211,29 +209,20 @@
                 <li data-t="t155">Bez účtu funguje všechno ostatní</li>
               </ul>
             </div>
-            <div class="cleanup rating" role="img" aria-label="Ukázka hodnocení a recenzí v detailu aplikace: průměr 4,7 z 1 284 hodnocení, rozložení hvězdiček, recenze a vlastní hodnocení">
-            <p class="cleanup__title" data-t="t79">Ukázka hodnocení a&nbsp;recenzí</p>
-            <div class="rating__summary">
-              <div class="rating__score"><b data-t="t80">4,7</b><span data-t="t81">1&nbsp;284 hodnocení</span></div>
-              <div class="rating__bars">
-                <span class="rating__row"><span class="rating__stars" data-t="t82">★★★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t83">★★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t84">★★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t85">★★</span><span class="rating__bar"><i></i></span></span>
-                <span class="rating__row"><span class="rating__stars" data-t="t86">★</span><span class="rating__bar"><i></i></span></span>
+            <div class="cleanup rating" role="img" aria-label="Ukázka formuláře pro vlastní recenzi: aplikace VLC, hvězdičky, nadpis a text recenze">
+              <p class="cleanup__title" data-t="t177">Vaše recenze</p>
+              <div class="rating__app">
+                <img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy" data-t="i13">
+                <span class="rating__name"><b data-t="t178">VLC media player</b><small data-t="t179">Kliknutím na hvězdičku ohodnotíte</small></span>
+              </div>
+              <div class="rating__pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.950 5.980 6.600.96-4.780 4.650 1.130 6.570L12 17.560l-5.900 3.100 1.130-6.570L2.450 9.440l6.600-.96z"/></svg></div>
+              <p class="rating__field" data-t="t180">Nadpis</p>
+              <p class="rating__field rating__field--text" data-t="t181">Co se vám líbilo a&nbsp;co ne?</p>
+              <div class="cleanup__foot rating__foot">
+                <span class="rating__note" data-t="t182">Uvidí ji všichni pod jménem z&nbsp;vašeho účtu.</span>
+                <span class="cleanup__btn" data-t="t183">Odeslat recenzi</span>
               </div>
             </div>
-            <p class="cleanup__group" data-t="t87">Nejužitečnější recenze</p>
-            <div class="rating__review">
-              <b data-t="t88">Konečně bez hledání instalátorů</b>
-              <span class="rating__meta" data-t="t89"><span class="rating__stars">★★★★★</span>před 2 dny</span>
-              <p data-t="t90">Nainstaluje i&nbsp;aktualizuje vše na jednom místě. Přesně tohle mi chybělo.</p>
-            </div>
-            <div class="cleanup__foot rating__foot">
-              <span class="rating__mine" data-t="t91">Vaše hodnocení: <span class="rating__stars">★★★★<s>★</s></span></span>
-              <span class="cleanup__btn" data-t="t92">Napsat recenzi</span>
-            </div>
-          </div>
           </article>
           <article class="demo" id="na-pozadi">
             <div class="demo__copy">
@@ -355,13 +344,14 @@
         </ul>
         <ul>
           <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podminky.html" data-t="s19">Podmínky použití</a></li>
           <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
           <li><a href="en/features.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
         </ul>
       </nav>
     </div>
     <div class="wrap footer__note">
-      <p data-t="s18">HubGet není spojen se společností Microsoft ani s&nbsp;projekty WinGet, Chocolatey a&nbsp;Scoop. Windows je ochranná známka společnosti Microsoft.</p>
+      <p data-t="s18">HubGet není spojen se společností Microsoft ani s&nbsp;projekty WinGet, Chocolatey a&nbsp;Scoop. Windows je ochranná známka společnosti Microsoft. Názvy a&nbsp;loga aplikací patří jejich vlastníkům.</p>
     </div>
   </footer>
 

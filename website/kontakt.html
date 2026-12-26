@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kontakt – HubGet</title>
@@ -31,9 +31,7 @@
     } catch {}
   </script>
   <link rel="icon" href="assets/unibox-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- Motiv nastavit ještě před vykreslením, ať stránka nebliká -->
   <script>
@@ -141,7 +139,7 @@
           <!-- Past na roboty (Web3Forms): skryté pole, které člověk nevyplní -->
           <input class="contact-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="contact-form__foot">
-            <p class="contact-form__privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="t15">Zprávu doručí služba Web3Forms. Váš e-mail použijeme jen k&nbsp;odpovědi.</span></p>
+            <p class="contact-form__privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="t15">Zprávu doručí služba Web3Forms. Váš e-mail použijeme jen k&nbsp;odpovědi. <a href="soukromi.html#doba">Co se s&nbsp;údaji děje</a></span></p>
             <button class="btn btn--primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.2 1.2zM21.9 2.1 10.9 13.1"/></svg><span data-t="t16">Odeslat</span></button>
           </div>
           <p class="contact-form__status" role="status"></p>
@@ -213,13 +211,14 @@
         </ul>
         <ul>
           <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
+          <li><a href="podminky.html" data-t="s19">Podmínky použití</a></li>
           <li><a href="podpis-kodu.html" data-t="s16">Podepisování kódu</a></li>
           <li><a href="en/contact.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
         </ul>
       </nav>
     </div>
     <div class="wrap footer__note">
-      <p data-t="s18">HubGet není spojen se společností Microsoft ani s&nbsp;projekty WinGet, Chocolatey a&nbsp;Scoop. Windows je ochranná známka společnosti Microsoft.</p>
+      <p data-t="s18">HubGet není spojen se společností Microsoft ani s&nbsp;projekty WinGet, Chocolatey a&nbsp;Scoop. Windows je ochranná známka společnosti Microsoft. Názvy a&nbsp;loga aplikací patří jejich vlastníkům.</p>
     </div>
   </footer>
 

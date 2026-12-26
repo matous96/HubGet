@@ -49,8 +49,8 @@ export function policy(page) {
   return [
     "default-src 'none'",
     `script-src 'self' ${APPROVED_SCRIPTS.map(hash).join(" ")}`,
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self'",
+    "font-src 'self'",
     "img-src 'self' data:",
     `connect-src 'self'${CONTACT_PAGES.has(page) ? " https://api.web3forms.com" : ""}`,
     "base-uri 'none'",
@@ -123,6 +123,9 @@ export function checkFile(file, read) {
   if (["styles.css", "main.js", "vite.config.mjs"].includes(file) || /^(en\/)?[^/]+\.html$/.test(file)) return [];
   const ext = extname(file).toLowerCase();
   if (IMAGES.has(ext)) return [];
+  // Písmo webu (Inter) a jeho licence
+  if (/^assets\/fonts\/[\w-]+\.woff2$/.test(file)) return read().startsWith("wOF2") ? [] : ["soubor není písmo WOFF2"];
+  if (file === "assets/fonts/OFL.txt") return [];
   if (ext !== ".svg") return ["soubor tohoto typu se na webu nezveřejňuje"];
   return /<\/?(?:[\w-]+:)?(?:script|foreignObject|iframe|animate|set|handler)\b|[\s/"']on\w+\s*=|javascript:|<!ENTITY|<!DOCTYPE|<\?xml-stylesheet|&#/i.test(read()) ? ["SVG s aktivním obsahem"] : [];
 }

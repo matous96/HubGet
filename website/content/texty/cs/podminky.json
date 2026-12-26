@@ -1,0 +1,26 @@
+{
+  "seo": {
+    "title": "Podmínky použití – HubGet",
+    "description": "HubGet je zdarma a nic se tu neprodává. Co smíte s HubGetem dělat, jaká pravidla platí pro recenze a komu patří loga aplikací."
+  },
+  "texty": {
+    "t1": "Podmínky použití",
+    "t2": "HubGet je zdarma. Tady je krátce, co od něj můžete čekat a co čekáme my od vás.",
+    "t3": "Nic se tu neprodává",
+    "t4": "Za HubGet neplatíte a na webu ani v aplikaci nic nekoupíte. Není proto co vracet ani reklamovat peníze.",
+    "t5": "Co s HubGetem smíte",
+    "t6": "HubGet je open source pod [licencí MIT](https://github.com/matous96/HubGet/blob/main/LICENSE). Můžete ho používat, upravovat i šířit, doma i ve firmě.",
+    "t7": "Dostáváte ho tak, jak je, bez záruky. Práva, která vám dává zákon, tím nejsou dotčená.",
+    "t8": "Aplikace jiných autorů",
+    "t9": "Aplikace v katalogu patří jejich vydavatelům a platí pro ně jejich licence i ceny. HubGet je jen stáhne a nainstaluje. Pokud si nějakou koupíte, platby a vrácení peněz řeší její vydavatel.",
+    "t10": "Recenze a snímky",
+    "t11": "Pište pravdivě a o aplikaci, kterou jste opravdu zkusili. Nepřidávejte urážky, reklamu ani nic, k čemu nemáte práva.",
+    "t12": "Autora známe jen z přihlášení přes GitHub. Neověřujeme, jestli aplikaci používá. Závadný nebo nezákonný obsah nahlásíte přímo v HubGetu (účet musí být starší než den) nebo [přes formulář](kontakt.html), i bez účtu. Po třech nahlášeních se skryje sám, jinak rozhoduje člověk. Na dotaz vám řekneme důvod, a když nesouhlasíte, posoudíme to znovu.",
+    "t13": "Loga, obrázky a písmo",
+    "t14": "Názvy a loga aplikací patří jejich vlastníkům. Slouží jen k tomu, abyste aplikaci poznali. Snímky HubGetu jsou naše, ikony jsou hlavně ze sady [Lucide](https://lucide.dev/license) a písmo je [Inter](https://rsms.me/inter/).",
+    "t15": "Patří vám logo a nechcete ho tu mít? [Napište nám](kontakt.html).",
+    "t16": "Kdo HubGet provozuje",
+    "t17": "HubGet je nekomerční projekt soukromé osoby, [matous96](https://github.com/matous96). Ozvat se můžete přes [kontaktní formulář](kontakt.html), česky nebo anglicky. Platí to i pro úřady. Tyto podmínky se řídí českým právem.",
+    "t18": "Jak zacházíme s údaji, popisuje [Ochrana soukromí](soukromi.html)."
+  }
+}

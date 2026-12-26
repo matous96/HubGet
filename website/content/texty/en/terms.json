@@ -1,0 +1,26 @@
+{
+  "seo": {
+    "title": "Terms of use – HubGet",
+    "description": "HubGet is free and nothing is sold here. What you may do with HubGet, the rules for reviews and who owns the app logos."
+  },
+  "texty": {
+    "t1": "Terms of use",
+    "t2": "HubGet is free. Here’s briefly what you can expect from it and what we expect from you.",
+    "t3": "Nothing is sold here",
+    "t4": "You don’t pay for HubGet, and there’s nothing to buy on the website or in the app. So there’s nothing to refund either.",
+    "t5": "What you may do with HubGet",
+    "t6": "HubGet is open source under the [MIT license](https://github.com/matous96/HubGet/blob/main/LICENSE). You can use, change and share it, at home and at work.",
+    "t7": "It comes as is, without warranty. This doesn’t affect the rights the law gives you.",
+    "t8": "Apps by other authors",
+    "t9": "Apps in the catalog belong to their publishers, whose licenses and prices apply. HubGet only downloads and installs them. If you buy one, its publisher handles payments and refunds.",
+    "t10": "Reviews and screenshots",
+    "t11": "Be truthful and write about an app you’ve really tried. Don’t add insults, ads or anything you don’t have the rights to.",
+    "t12": "We only know the author from their GitHub sign-in. We don’t verify that they use the app. Report harmful or illegal content in HubGet (your account must be more than a day old) or [through the form](contact.html), even without an account. Content is hidden automatically after three reports; otherwise a person decides. Ask and we’ll tell you the reason, and if you disagree, we’ll look at it again.",
+    "t13": "Logos, images and font",
+    "t14": "App names and logos belong to their owners. They’re here only so you can recognize the app. Screenshots of HubGet are ours, icons are mostly from [Lucide](https://lucide.dev/license) and the font is [Inter](https://rsms.me/inter/).",
+    "t15": "Do you own a logo and don’t want it here? [Write to us](contact.html).",
+    "t16": "Who runs HubGet",
+    "t17": "HubGet is a non-commercial project by a private individual, [matous96](https://github.com/matous96). Get in touch through the [contact form](contact.html), in Czech or English. That goes for authorities too. These terms are governed by Czech law.",
+    "t18": "How we handle data is described in [Privacy](privacy.html)."
+  }
+}

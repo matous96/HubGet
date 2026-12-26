@@ -71,6 +71,13 @@ describe("ostatní soubory webu", () => {
   it.each(["<script>alert(1)</script>", "<svg:script>1</svg:script>", "<path onload='alert(1)'/>", "<a href='javascript:alert(1)'/>", "<foreignObject/>"])("odmítne SVG s %s", (code) => {
     expect(svg(code)).not.toEqual([]);
   });
+  it("písmo jen z vlastní složky a jen skutečné WOFF2", () => {
+    expect(checkFile("assets/fonts/inter-latin.woff2", () => "wOF2…")).toEqual([]);
+    expect(checkFile("assets/fonts/x.woff2", () => "<script>alert(1)</script>")).not.toEqual([]);
+    expect(checkFile("img/x.woff2", () => "wOF2")).not.toEqual([]);
+    expect(checkFile("assets/fonts/x.txt", () => "")).not.toEqual([]);
+    expect(policy("index.html")).not.toMatch(/google|gstatic/);
+  });
   it("pustí obrázky", () => {
     expect(svg('<path d="M0 0h1"/>')).toEqual([]);
     expect(checkFile("img/screens/domov.webp", () => "")).toEqual([]);
