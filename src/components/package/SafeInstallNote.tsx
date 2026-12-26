@@ -23,6 +23,8 @@ export function SafeInstallNote({ pkg, skipHash }: { pkg: PackageSource; skipHas
       </p>
     );
   }
+  // Vydavatele zdroje nic nedokládá – zelené ujištění by popřelo upozornění pod ním
+  if (pkg.unconfirmed) return null;
   return (
     <Link to="/help?faq=safe" title={t("safe.how")} className="flex min-w-0 items-center gap-1.5 text-xs text-muted hover:text-fg">
       <ShieldCheck className="size-4 shrink-0 text-success" />

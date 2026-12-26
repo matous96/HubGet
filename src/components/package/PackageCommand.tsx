@@ -1,9 +1,9 @@
-import { Check, ChevronDown, ChevronRight, Copy, Terminal } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { Check, ChevronRight, Copy, Terminal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Segmented } from "@/components/ui/CollectionToolbar";
+import { Fold } from "@/components/ui/Fold";
 import { cn } from "@/lib/utils";
 import { getSource, sourceCommand } from "@/services/managers";
 import { appCommand, type AppCommandKind } from "@/services/managers/commandGuide";
@@ -35,7 +35,6 @@ const APP_KINDS: readonly string[] = ["info", "versions", "pin"];
 
 export function PackageCommand({ sources, active, installed, name }: PackageCommandProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("install");
 
   const kinds: { value: Kind; label: string }[] = [
@@ -48,53 +47,29 @@ export function PackageCommand({ sources, active, installed, name }: PackageComm
   ];
 
   return (
-    <section className="border-b border-line py-4">
-      {/* Záhlaví – kliknutím se příkazy rozbalí / sbalí */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="group flex cursor-pointer items-center gap-2 rounded-lg py-1 text-sm font-semibold text-muted transition-colors hover:text-fg"
-        >
-          <Terminal className="size-4" />
-          {t("package.cliTitle", { name })}
-          <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
-        </button>
-        {open && <Segmented value={kind} onChange={setKind} options={kinds} />}
+    <Fold icon={Terminal} title={t("package.cliTitle", { name })}>
+      <div className="mb-3">
+        <Segmented value={kind} onChange={setKind} options={kinds} />
       </div>
-
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden"
-          >
-            {/* Pevné pořadí správců; zvolený zdroj je jen zvýrazněný */}
-            <div className="flex flex-col gap-2 pt-3 pb-2">
-              {sources.map((pkg) => (
-                <CommandRow
-                  key={pkg.source}
-                  pkg={kind !== "install" && installed?.source === pkg.source ? { ...pkg, packageId: installed.packageId } : pkg}
-                  kind={kind}
-                  highlighted={pkg.source === active}
-                />
-              ))}
-              <Link
-                to={`/commands?source=${active ?? sources[0]?.source ?? "winget"}`}
-                className="mt-1 inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline"
-              >
-                {t("package.cliMore")}
-                <ChevronRight className="size-4" />
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+      {/* Pevné pořadí správců; zvolený zdroj je jen zvýrazněný */}
+      <div className="flex flex-col gap-2">
+        {sources.map((pkg) => (
+          <CommandRow
+            key={pkg.source}
+            pkg={kind !== "install" && installed?.source === pkg.source ? { ...pkg, packageId: installed.packageId } : pkg}
+            kind={kind}
+            highlighted={pkg.source === active}
+          />
+        ))}
+        <Link
+          to={`/commands?source=${active ?? sources[0]?.source ?? "winget"}`}
+          className="mt-1 inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline"
+        >
+          {t("package.cliMore")}
+          <ChevronRight className="size-4" />
+        </Link>
+      </div>
+    </Fold>
   );
 }
 

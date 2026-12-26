@@ -20,7 +20,13 @@ export function PublisherPage() {
   const { name = "" } = useParams();
   const { data, isLoading } = useCatalog();
   const modeFilter = useModeFilter();
-  const apps = useMemo(() => modeFilter(appsByPublisher(data?.catalog.packages ?? [], name)), [data, name, modeFilter]);
+  const withRetired = useModeFilter(true);
+  // Vydavatel jen se zastaralými balíčky (odkaz z jejich detailu) je ukáže, ať stránka není prázdná
+  const apps = useMemo(() => {
+    const all = appsByPublisher(data?.catalog.packages ?? [], name);
+    const current = modeFilter(all);
+    return current.length ? current : withRetired(all);
+  }, [data, name, modeFilter, withRetired]);
   // Název jako u nejoblíbenější aplikace („Microsoft Corp.“ z odkazu → „Microsoft Corporation“)
   const title = apps[0]?.publisher || name;
   // Ověření podle hlavní aplikace – volnější klíč spojí i neověřené zápisy („Microsoft®“ z Chocolatey)

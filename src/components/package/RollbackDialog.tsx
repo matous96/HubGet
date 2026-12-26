@@ -8,6 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { queryKeys } from "@/app/queryClient";
+import { useOnline } from "@/components/layout/OfflineBar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/States";
@@ -44,7 +45,9 @@ export function RollbackDialog() {
   const { t } = useTranslation();
   const { request, close } = useRollbackUi();
   const enqueue = useJobs((s) => s.enqueue);
-  // Je předchozí verze u správce ještě ke stažení? Jinak by se aplikace odinstalovala zbytečně
+  const online = useOnline();
+  // Je předchozí verze u správce ještě ke stažení? Jinak by se aplikace odinstalovala zbytečně –
+  // proto se vrátit nedá ani bez připojení, nebo když se seznam verzí nenačetl
   const { data: versions, isLoading } = useQuery({
     queryKey: queryKeys.versions(request?.source ?? "winget", request?.packageId ?? ""),
     queryFn: () => managers[request!.source].getVersions(request!.packageId),
@@ -52,6 +55,7 @@ export function RollbackDialog() {
     staleTime: 10 * 60_000,
   });
   const unavailable = !!request && !!versions && !versions.some((v) => compareVersions(v, request.toVersion) === 0);
+  const unverified = !!request && !isLoading && (!online || !versions);
   // Záloha nastavení z doby před aktualizací – obnoví se spolu s verzí (settings_backup.rs)
   const { data: backupVersion } = useQuery({
     queryKey: ["settings-backup", request?.entry.id],
@@ -62,7 +66,7 @@ export function RollbackDialog() {
   const restoresSettings = !!request && backupVersion === request.toVersion;
 
   const confirm = () => {
-    if (!request || unavailable) return;
+    if (!request || unavailable || unverified) return;
     const { entry, source, packageId, toVersion, currentVersion } = request;
     // Vadnou verzi přeskočí automatické aktualizace až po úspěšném vrácení (store/jobs.ts)
     enqueue({
@@ -88,7 +92,7 @@ export function RollbackDialog() {
           <Button variant="secondary" onClick={close}>
             {t("package.cancel")}
           </Button>
-          <Button onClick={confirm} disabled={isLoading || unavailable}>
+          <Button onClick={confirm} disabled={isLoading || unavailable || unverified}>
             {isLoading ? <Spinner className="size-4 text-accent-fg" /> : <Undo2 className="size-4" />}
             {t("rollback.confirm", { version: request?.toVersion ?? "" })}
           </Button>
@@ -98,7 +102,9 @@ export function RollbackDialog() {
       <p className="text-sm">{t("rollback.text", { name: request?.entry.name ?? "", current: request?.currentVersion ?? "", version: request?.toVersion ?? "" })}</p>
       <p className="mt-3 text-xs text-muted">{t("rollback.skipNote", { current: request?.currentVersion ?? "" })}</p>
       {restoresSettings && <p className="mt-2 text-xs text-muted">{t("rollback.settingsNote")}</p>}
-      {unavailable && <p className="mt-3 text-sm text-danger">{t("rollback.unavailable", { version: request?.toVersion ?? "" })}</p>}
+      {(unavailable || unverified) && (
+        <p className="mt-3 text-sm text-danger">{t(unverified ? "rollback.unverified" : "rollback.unavailable", { version: request?.toVersion ?? "" })}</p>
+      )}
     </Modal>
   );
 }

@@ -29,9 +29,10 @@ export function Shelf({ title, large, action, children }: ShelfProps) {
   }, []);
 
   useEffect(() => {
-    updateEdges();
     const el = scroller.current;
     if (!el) return;
+    // Pozorovatel se ozve i hned po připojení, a to až po přepočtu rozvržení – měřit už tady by
+    // u každé police vynutilo přepočet celé stránky zvlášť
     const observer = new ResizeObserver(updateEdges);
     observer.observe(el);
     return () => observer.disconnect();

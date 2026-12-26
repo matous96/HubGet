@@ -648,7 +648,9 @@
       "settingsBackupFailed": "Impossible de sauvegarder les paramètres de {{name}} avant la mise à jour : {{error}}",
       "repairDone": "Réparation réussie ({{seconds}} s).",
       "paused": "{{name}} : téléchargement suspendu – le programme d’installation partiel est conservé et reprendra.",
-      "busyRetrySolo": "{{name}} : une autre installation tournait en même temps (Windows Installer n’en autorise qu’une) – elle sera relancée seule une fois les autres terminées."
+      "busyRetrySolo": "{{name}} : une autre installation tournait en même temps (Windows Installer n’en autorise qu’une) – elle sera relancée seule une fois les autres terminées.",
+      "settingsBackupPartial": "La sauvegarde des paramètres de {{name}} est incomplète – un autre programme utilisait certains fichiers",
+      "uninstalledAnyway": "{{name}} : le programme de désinstallation a signalé une erreur mais a supprimé l’application ({{error}})"
     },
     "notice": {
       "prefetchFailed": "Impossible de télécharger le programme d’installation à l’avance ({{detail}}) – WinGet le téléchargera.",
@@ -875,7 +877,7 @@
     "searchingRepo": "Recherche dans les dépôts des gestionnaires de paquets activés…",
     "empty": "Aucun résultat. Essayez un autre terme.",
     "typeToSearch": "Commencez à taper, les résultats s’affichent au fur et à mesure",
-    "didYouMean": "Vouliez-vous dire <link>{{suggestion}}</link> ?"
+    "didYouMean": "Vouliez-vous dire <fix>{{suggestion}}</fix> ?"
   },
   "home": {
     "greeting": "Découvrir des applications",
@@ -1014,6 +1016,8 @@
     "statSize": "Taille",
     "statReleased": "Publiée {{when}}",
     "lastUpdate": "Dernière mise à jour",
+    "choices": "Plus d’options d’installation",
+    "otherVersions": "Autres versions",
     "cliTitle": "{{name}} en ligne de commande",
     "cliInstall": "Installer",
     "cliUpgrade": "Mettre à jour",
@@ -1041,7 +1045,8 @@
     "managedByStore": "Le jeu est géré par {{store}} – les mises à jour et la vérification des fichiers se font dans {{store}}",
     "pause": "Suspendre le téléchargement",
     "resume": "Reprendre le téléchargement",
-    "paused": "En pause"
+    "paused": "En pause",
+    "unconfirmed": "Rien ne confirme que le paquet de {{source}} provient du même éditeur. Avant de l’installer, vérifiez qu’il s’agit de la bonne application."
   },
   "report": {
     "button": "Signaler un problème",
@@ -1382,7 +1387,8 @@
     "from": "Versions disponibles – {{source}}",
     "latest": "Dernière",
     "installed": "Installée",
-    "none": "Aucune autre version n’est disponible"
+    "none": "Aucune autre version n’est disponible",
+    "confirm": "Installer {{name}} {{version}} ? HubGet désinstallera d’abord la version {{current}}."
   },
   "reviews": {
     "title": "Notes et avis",
@@ -1634,7 +1640,6 @@
     "desktopShortcut": "Raccourci sur le Bureau",
     "contextMenu": "Ajouter au menu contextuel",
     "noRestart": "Sans redémarrage",
-    "toggle": "Options d’installation",
     "wizard": "Avec assistant",
     "silent": "Installation silencieuse",
     "silentHint": "Installe en arrière-plan sans les fenêtres de l’assistant. Désactivez-la pour voir l’assistant du programme d’installation.",
@@ -1692,7 +1697,6 @@
     "uninstallDev": "Se désinstalle avec la commande {{source}} :",
     "frees": "Libère environ {{size}}",
     "dependencies": "Dépendances",
-    "noDependencies": "L’application n’a besoin de rien d’autre – tout est inclus dans le programme d’installation",
     "depInstalled": "Installée",
     "depFeature": "Activée pendant l’installation",
     "depAuto": "Installée automatiquement",
@@ -1728,7 +1732,9 @@
     "repair": "Réparer",
     "repairHint": "Restaure les fichiers endommagés de l’application depuis son programme d’installation – quand elle ne démarre pas ou affiche des erreurs. Les paramètres sont conservés.",
     "offload": "Décharger l’application",
-    "offloadHint": "La désinstalle mais conserve ses réglages et ses données – ils reviendront à la réinstallation"
+    "offloadHint": "La désinstalle mais conserve ses réglages et ses données – ils reviendront à la réinstallation",
+    "restoreSettings": "Rétablir les réglages",
+    "restoreSettingsHint": "Les réglages d’avant le déchargement de l’application – les réglages actuels vont dans la Corbeille"
   },
   "installOptions": {
     "title": "Options d’installation – {{name}}",
@@ -1894,6 +1900,9 @@
   "appUpdate": {
     "title": "Une nouvelle version de HubGet est disponible",
     "question": "HubGet {{version}} est prêt (vous avez la {{current}}). Voulez-vous mettre à jour ?",
+    "scoop": "HubGet {{version}} est sorti (vous avez la {{current}}). Vous l’avez installé avec Scoop, c’est donc Scoop qui le met à jour. Copiez la commande, quittez HubGet, puis exécutez la commande dans un terminal :",
+    "quit": "Quitter HubGet",
+    "own": "Vous avez déjà HubGet. Il vous proposera la nouvelle version dès sa sortie.",
     "released": "Publiée le {{date}}",
     "install": "Mettre à jour",
     "later": "Plus tard",
@@ -2431,7 +2440,8 @@
     "installFrom": "Installer via {{source}}",
     "version": "version {{version}}",
     "needsSetup": "{{source}} sera d’abord installé",
-    "close": "Fermer"
+    "close": "Fermer",
+    "unconfirmed": "éditeur non vérifié"
   },
   "managerSetup": {
     "title": "{{name}} n’est pas installé",
@@ -2493,7 +2503,13 @@
     "hint": "L’application fonctionne mal depuis la mise à jour vers la {{current}} ? Revenez à la version d’avant la mise à jour.",
     "unavailable": "La version {{version}} n’est plus disponible chez le gestionnaire de paquets – impossible de la restaurer",
     "settingsNote": "Les paramètres de l’application d’avant la mise à jour reviennent aussi (depuis la sauvegarde). Les paramètres actuels vont dans la Corbeille.",
-    "settingsRestored": "Les paramètres de {{name}} ont été restaurés depuis la sauvegarde de la version {{version}}"
+    "settingsRestored": "Les paramètres de {{name}} ont été restaurés depuis la sauvegarde de la version {{version}}",
+    "unverified": "Impossible de vérifier que la version {{version}} est disponible. Vérifiez la connexion Internet et réessayez.",
+    "offline": "Sans connexion Internet, la version {{version}} ne peut pas être téléchargée – la version installée est conservée",
+    "settingsFailed": "Impossible de restaurer les paramètres de {{name}} d’avant la mise à jour – les paramètres actuels sont conservés",
+    "bringBack": "La version plus récente de {{name}} était déjà désinstallée – HubGet la réinstalle",
+    "leftOut": "{{name}} est toujours désinstallée. Vous pouvez la réinstaller depuis Déjà installées.",
+    "leftOutPlain": "{{name}} est toujours désinstallée."
   },
   "watch": {
     "start": "M’avertir des nouvelles versions",
@@ -2658,7 +2674,8 @@
     "summary_other": "Paramètres de {{count}} applications d’avant leur dernière mise à jour – {{size}}",
     "off": "La sauvegarde des paramètres avant les mises à jour est désactivée (Paramètres → Mises à jour des paquets)",
     "clear": "Supprimer les sauvegardes",
-    "cleared": "Sauvegardes des paramètres supprimées"
+    "cleared": "Sauvegardes des paramètres supprimées",
+    "confirm": "Supprimer les sauvegardes des paramètres ? Si vous annulez ensuite une mise à jour, les paramètres ne seront pas restaurés."
   },
   "vulnerable": {
     "title_one": "{{count}} paquet a une vulnérabilité connue",
@@ -2734,7 +2751,8 @@
     "restored_one": "Paramètres de {{count}} application restaurés : {{names}}",
     "restored_many": "Paramètres de {{count}} applications restaurés : {{names}}",
     "restored_other": "Paramètres de {{count}} applications restaurés : {{names}}",
-    "restoredNothing": "Le fichier ne contenait aucun paramètre restaurable"
+    "restoredNothing": "Le fichier ne contenait aucun paramètre restaurable",
+    "restoreFailed": "Paramètres non restaurés : {{names}}. L’application est sans doute ouverte – fermez-la et réessayez."
   },
   "openWith": {
     "title": "Avec quoi ouvrir les fichiers .{{ext}} ?",
@@ -3088,11 +3106,18 @@
       "here": "Applications qui étaient installées ici et ne le sont plus",
       "devices": "Applications de vos autres PC (Mes PC) absentes de celui-ci",
       "hidden": "Applications masquées – le bouton en forme d’œil les remet dans la liste"
-    }
+    },
+    "offloadedOnRequest": "Déchargée {{when}} – après la réinstallation, rétablissez les réglages enregistrés dans le menu de l’application"
   },
   "offload": {
     "done": "{{name}} a été déchargée – ses réglages sont sauvegardés. Réinstallez-la depuis Déjà installées.",
-    "restored": "Les réglages de {{name}} sont de retour – comme avant le déchargement"
+    "restored": "Les réglages de {{name}} sont de retour – comme avant le déchargement",
+    "noBackup": "impossible de sauvegarder tous les réglages – l’application est sans doute ouverte ou les réglages sont trop volumineux. Elle reste installée.",
+    "restoreFailed": "Les réglages de {{name}} ne sont pas encore revenus – l’application est sans doute ouverte. Fermez-la et choisissez Rétablir les réglages dans son menu.",
+    "restoreMissing": "La sauvegarde des réglages de {{name}} d’avant le déchargement n’est plus disponible",
+    "waiting": "Les réglages de {{name}} d’avant le déchargement sont toujours enregistrés – choisissez Rétablir les réglages dans son menu pour les récupérer.",
+    "doneReplaced": "{{name}} est déchargée et ses réglages actuels sont enregistrés. Les anciens réglages enregistrés sont dans la Corbeille.",
+    "unfinished": "{{name}} est désinstallée, mais la sauvegarde de ses réglages n’a pas pu être terminée. Détails : Journaux des gestionnaires de paquets."
   },
   "majorUpdate": {
     "title": "Mises à jour majeures",
@@ -3428,7 +3453,6 @@
     "started_one": "HubGet décharge une application inutilisée : {{names}}. Ses réglages restent sauvegardés ; réinstallez-la depuis Déjà installées.",
     "started_many": "HubGet décharge {{count}} applications inutilisées : {{names}}. Leurs réglages restent sauvegardés ; réinstallez-les depuis Déjà installées.",
     "started_other": "HubGet décharge {{count}} applications inutilisées : {{names}}. Leurs réglages restent sauvegardés ; réinstallez-les depuis Déjà installées.",
-    "noBackup": "{{name}} : impossible de sauvegarder les réglages (erreur ou trop volumineux) – l’application ne sera pas déchargée automatiquement",
     "preview_one": "La prochaine vérification déchargerait : {{names}}.",
     "preview_many": "La prochaine vérification déchargerait {{count}} applications : {{names}}.",
     "preview_other": "La prochaine vérification déchargerait {{count}} applications : {{names}}.",

@@ -12,6 +12,7 @@
     "opener:allow-default-urls",
     "updater:default",
     "process:allow-restart",
+    "process:allow-exit",
     "notification:default",
     "deep-link:default",
     "autostart:allow-enable",

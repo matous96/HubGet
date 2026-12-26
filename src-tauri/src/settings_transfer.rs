@@ -101,6 +101,8 @@ pub struct ExportResult {
 pub struct ImportResult {
     /// Názvy aplikací, jejichž nastavení se obnovilo.
     restored: Vec<String>,
+    /// Názvy aplikací, u kterých to nešlo – jejich současné nastavení zůstalo (třeba běží).
+    failed: Vec<String>,
 }
 
 fn base_dir(base: &str) -> Option<PathBuf> {
@@ -344,10 +346,10 @@ pub async fn settings_transfer_import<R: Runtime>(app: AppHandle<R>, password: S
         let file = std::fs::read(&path).map_err(|e| e.to_string())?;
         let (manifest, entries) = unpack(&decrypt(&password, &file)?)?;
         let plan = plan(&manifest, &entries);
-        if !plan.is_empty() && !crate::security::confirm(&app, question(&Texts::new(), &plan)) {
+        if !questions(&Texts::new(), &plan).into_iter().all(|text| crate::security::confirm(&app, text)) {
             return Ok(None);
         }
-        restore(&plan).map(|restored| Some(ImportResult { restored }))
+        Ok(Some(restore(&plan)))
     })
     .await
 }
@@ -416,15 +418,29 @@ fn selected(app: &ManifestApp, relative: &Path) -> bool {
 }
 
 /// Skutečná cesta `relative` ve složce `base` (tvar „\\?\C:\…“, který Windows už nijak neupravují).
-/// None = vede jinam, než říká: nejhlubší existující složka po cestě je odkaz nebo krátký název, nebo
-/// skutečná cesta míří do chráněné složky.
-fn real_target(base: &Path, relative: &Path) -> Option<PathBuf> {
-    let root = std::fs::canonicalize(base).ok()?;
-    let target = root.join(relative);
+/// None = vede jinam, než říká: nejhlubší existující složka po cestě je odkaz nebo krátký název.
+fn real_path(base: &Path, relative: &Path) -> Option<PathBuf> {
+    let target = std::fs::canonicalize(base).ok()?.join(relative);
     let existing = target.ancestors().find(|part| std::fs::symlink_metadata(part).is_ok())?;
     let real = std::fs::canonicalize(existing).ok()?;
-    let same = real.to_string_lossy().to_lowercase() == existing.to_string_lossy().to_lowercase();
-    (same && !protected(relative) && !protected(real.strip_prefix(&root).ok()?)).then_some(target)
+    (real.to_string_lossy().to_lowercase() == existing.to_string_lossy().to_lowercase()).then_some(target)
+}
+
+/// Jako `real_path`, ale jen mimo chráněné složky.
+fn real_target(base: &Path, relative: &Path) -> Option<PathBuf> {
+    real_path(base, relative).filter(|_| !protected(relative))
+}
+
+/// Je to složka v %APPDATA% / %LOCALAPPDATA%, a opravdu tam, kde říká (ne odkaz jinam)? Údaje zálohy si
+/// může přepsat každý program uživatele a HubGet může běžet jako správce.
+pub(crate) fn in_app_data(folder: &Path) -> bool {
+    ["APPDATA", "LOCALAPPDATA"].iter().filter_map(|v| std::env::var_os(v).map(PathBuf::from)).any(|base| {
+        let mut parts = folder.components();
+        base.components().all(|part| parts.next().is_some_and(|other| part.as_os_str().eq_ignore_ascii_case(other.as_os_str())))
+            && parts.clone().next().is_some()
+            && parts.clone().all(|part| matches!(part, std::path::Component::Normal(_)))
+            && real_path(&base, parts.as_path()).is_some()
+    })
 }
 
 /// Složka aplikace, kterou import nahradí, a soubory, které do ní zapíše.
@@ -491,7 +507,7 @@ fn plan<'a>(manifest: &Manifest, entries: &'a Entries) -> Vec<PlannedApp<'a>> {
     plan
 }
 
-/// Nejvýš tolik složek vypíše potvrzovací dialog (delší by se nevešel na obrazovku).
+/// Nejvýš tolik složek vypíše jeden potvrzovací dialog (delší by se nevešel na obrazovku).
 const QUESTION_LIMIT: usize = 12;
 
 /// Text ze souboru do dialogu: na jednom řádku, bez řídicích znaků a znaků, které obracejí směr textu.
@@ -504,55 +520,68 @@ fn shown(text: &str, limit: usize) -> String {
     clean.to_string()
 }
 
-/// Text potvrzovacího dialogu: které aplikace a složky se nahradí.
-fn question(texts: &Texts, plan: &[PlannedApp]) -> String {
+/// Texty potvrzovacích dialogů: všechny aplikace a složky, které se nahradí – co uživatel neviděl,
+/// to HubGet nepřepíše (soubor od cizího člověka by nečekanou složku schoval na konec seznamu).
+fn questions(texts: &Texts, plan: &[PlannedApp]) -> Vec<String> {
     let lines: Vec<String> =
         plan.iter().flat_map(|app| app.folders.iter().map(|folder| format!("•  {} – {}", shown(&app.name, 60), shown(&folder.path().to_string_lossy(), 160)))).collect();
-    let mut text = texts
-        .pick(
-            "HubGet nahradí nastavení těchto aplikací obsahem souboru. Jejich současné složky přesune do Koše:",
-            "HubGet will replace the settings of these apps with the contents of the file. Their current folders will be moved to the Recycle Bin:",
-        )
-        .to_string();
-    text.push_str(&format!("\n\n{}", lines[..lines.len().min(QUESTION_LIMIT)].join("\n")));
-    if lines.len() > QUESTION_LIMIT {
-        text.push_str(&format!("\n…  {} {}", texts.pick("a další složky, počet:", "and more folders:"), lines.len() - QUESTION_LIMIT));
-    }
-    text.push_str("\n\n");
-    text.push_str(texts.pick(
+    let intro = texts.pick(
+        "HubGet nahradí nastavení těchto aplikací obsahem souboru. Jejich současné složky přesune do Koše",
+        "HubGet will replace the settings of these apps with the contents of the file. Their current folders will be moved to the Recycle Bin",
+    );
+    let outro = texts.pick(
         "Pokračujte, jen když soubor vznikl na vašem počítači nebo od někoho, komu věříte. Jinak zvolte Storno.",
         "Continue only if the file was created on your own PC or by someone you trust. Otherwise choose Cancel.",
-    ));
-    text
+    );
+    let parts = lines.len().div_ceil(QUESTION_LIMIT);
+    let part = |i: usize| if parts > 1 { format!(" ({} {}/{parts})", texts.pick("část", "part"), i + 1) } else { String::new() };
+    lines.chunks(QUESTION_LIMIT).enumerate().map(|(i, lines)| format!("{intro}{}:\n\n{}\n\n{outro}", part(i), lines.join("\n"))).collect()
 }
 
-fn restore(plan: &[PlannedApp]) -> Result<Vec<String>, String> {
-    let mut restored = Vec::new();
-    for app in plan {
-        let mut written = false;
-        for folder in &app.folders {
-            // Současné nastavení do Koše (jde vrátit), pak soubory z přenosu
-            let path = folder.path();
-            if path.exists() {
-                leftovers::to_recycle_bin(&path)?;
-            }
-            for (file, data) in &folder.files {
-                let relative = folder.relative.join(file);
-                let Some(target) = real_target(&folder.base, &relative) else { continue };
-                if let Some(parent) = target.parent() {
-                    let _ = std::fs::create_dir_all(parent);
-                }
-                // Znovu až po vytvoření složek – mezitím by v cestě mohl vzniknout odkaz
-                if real_target(&folder.base, &relative).is_some() && std::fs::write(&target, data).is_ok() {
-                    written = true;
-                }
-            }
+/// Zapíše soubory z přenosu do nové složky vedle současné; None = některý zapsat nešel.
+fn prepare(folder: &PlannedFolder) -> Option<PathBuf> {
+    let fresh = settings_backup::staging(&folder.relative);
+    let root = real_target(&folder.base, &fresh)?;
+    if root.exists() {
+        std::fs::remove_dir_all(&root).ok()?;
+    }
+    let written = folder.files.iter().all(|(file, data)| {
+        let relative = fresh.join(file);
+        let Some(target) = real_target(&folder.base, &relative) else { return false };
+        if let Some(parent) = target.parent() {
+            let _ = std::fs::create_dir_all(parent);
         }
-        if written {
-            restored.push(app.name.clone());
+        // Znovu až po vytvoření složek – mezitím by v cestě mohl vzniknout odkaz
+        real_target(&folder.base, &relative).is_some() && std::fs::write(&target, data).is_ok()
+    });
+    if !written {
+        let _ = std::fs::remove_dir_all(&root);
+    }
+    written.then_some(root)
+}
+
+/// Nahradí složky aplikací obsahem přenosu. Aplikace, u které se nové složky nepodařilo celé
+/// připravit nebo její současné drží jiný program, zůstane, jak je.
+fn restore(plan: &[PlannedApp]) -> ImportResult {
+    let _one = settings_backup::exclusive();
+    let mut result = ImportResult { restored: Vec::new(), failed: Vec::new() };
+    for app in plan {
+        let ready: Vec<(PathBuf, PathBuf)> = app.folders.iter().filter_map(|folder| Some((prepare(folder)?, folder.path()))).collect();
+        let complete = ready.len() == app.folders.len();
+        if !complete {
+            ready.iter().for_each(|(fresh, _)| settings_backup::discard(fresh));
+        }
+        match complete.then(|| settings_backup::swap_in(&ready, leftovers::to_recycle_bin)) {
+            Some(Ok(())) => result.restored.push(app.name.clone()),
+            // Původní nastavení nejde vrátit na místo (aplikace si založila nové) – říct, kde je
+            Some(Err(error)) if !error.left.is_empty() => {
+                let left: Vec<String> = error.left.iter().map(|path| path.display().to_string()).collect();
+                result.failed.push(format!("{} ({})", app.name, left.join(", ")));
+            }
+            _ => result.failed.push(app.name.clone()),
         }
     }
-    Ok(restored)
+    result
 }
 
 #[cfg(test)]
@@ -608,7 +637,9 @@ mod tests {
             ("0/0/../uniknout.txt".to_string(), b"x".to_vec()),
             ("1/0/zlo.cmd".to_string(), b"echo".to_vec()),
         ];
-        let restored = restore(&plan(&manifest, &entries)).unwrap();
+        let result = restore(&plan(&manifest, &entries));
+        assert!(result.failed.is_empty(), "{:?}", result.failed);
+        let restored = result.restored;
         let app = root.join("Vydavatel").join("Aplikace");
         assert_eq!(restored, vec!["Aplikace".to_string()]);
         assert_eq!(std::fs::read(app.join("config.json")).unwrap(), b"{}");
@@ -711,21 +742,29 @@ mod tests {
         assert_eq!(planned[0].folders.len(), 1);
         assert_eq!(planned[0].folders[0].files.iter().map(|(file, _)| file.clone()).collect::<Vec<_>>(), [PathBuf::from("config.json")]);
 
-        let czech = question(&Texts { czech: true }, &planned);
+        let one = |czech: bool| match &questions(&Texts { czech }, &planned)[..] {
+            [text] => text.clone(),
+            texts => panic!("{texts:?}"),
+        };
+        let czech = one(true);
         let path = base_dir("APPDATA").unwrap().join("HubGetTestVendor").join("Alfa");
         assert!(czech.contains(&format!("\n•  HubGetTest Alfa – {}\n", path.display())) && czech.contains("Koše") && czech.ends_with("zvolte Storno."), "{czech}");
-        assert!(question(&Texts { czech: false }, &planned).ends_with("choose Cancel."));
+        assert!(one(false).ends_with("choose Cancel."));
+        assert!(questions(&Texts { czech: true }, &[]).is_empty());
 
-        // Dlouhý seznam se zkrátí a název ze souboru dialog nerozbije
+        // Dlouhý seznam se rozdělí do víc dialogů – žádná složka nezůstane nevypsaná – a název ze
+        // souboru dialog nerozbije
         let many: Vec<PlannedApp> = (0..20)
             .map(|i| PlannedApp {
                 name: format!("App {i}\r\n\n\u{202E}Pokračujte{}", "x".repeat(200)),
                 folders: vec![PlannedFolder { base: PathBuf::from(r"C:\x"), relative: PathBuf::from(format!("a{i}")), files: vec![] }],
             })
             .collect();
-        let text = question(&Texts { czech: true }, &many);
-        assert_eq!(text.matches("•  ").count(), QUESTION_LIMIT);
-        assert!(text.contains("\n…  a další složky, počet: 8\n") && !text.contains('\u{202E}') && text.lines().count() == QUESTION_LIMIT + 5, "{text}");
+        let texts = questions(&Texts { czech: true }, &many);
+        assert_eq!(texts.iter().map(|text| text.matches("•  ").count()).collect::<Vec<_>>(), [QUESTION_LIMIT, 8]);
+        assert!(texts[0].contains("Koše (část 1/2):") && texts[1].contains("Koše (část 2/2):"), "{texts:?}");
+        assert!((0..20).all(|i| texts.concat().contains(&format!(r"C:\x\a{i}"))));
+        assert!(!texts.concat().contains('\u{202E}') && texts[0].lines().count() == QUESTION_LIMIT + 4, "{texts:?}");
     }
 
     /// Skutečná cesta musí být tatáž: odkaz nebo krátký název po cestě vede jinam, než říká.
@@ -759,6 +798,19 @@ mod tests {
             let _ = std::fs::remove_dir(root.join(name));
         }
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Obnova zálohy: jen složky v AppData, i ty chráněné před importem (PowerToys = Microsoft\PowerToys).
+    #[cfg(windows)]
+    #[test]
+    fn slozka_zalohy_jen_v_appdata() {
+        let base = PathBuf::from(std::env::var_os("APPDATA").unwrap());
+        for good in [base.join("Aplikace"), base.join(r"Microsoft\PowerToys"), PathBuf::from(base.to_string_lossy().to_uppercase()).join("x")] {
+            assert!(in_app_data(&good), "{}", good.display());
+        }
+        for bad in [base.clone(), base.join(r"..\x"), base.parent().unwrap().join("x"), PathBuf::from(r"C:\Windows\x"), PathBuf::from("x"), PathBuf::new()] {
+            assert!(!in_app_data(&bad), "{}", bad.display());
+        }
     }
 
     /// Krátký název 8.3 poslední části cesty.

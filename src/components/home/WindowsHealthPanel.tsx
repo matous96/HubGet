@@ -43,7 +43,7 @@ export function WindowsHealthPanel({ action }: { action?: ReactNode }) {
   const cycle = system && cycles.data ? windowsCycle(cycles.data, system.osName, system.osBuild) : null;
   if (system && cycle) {
     const { state, until } = supportState(cycle);
-    const version = cycle.releaseLabel ?? `${system.osName} ${system.osDisplayVersion ?? ""}`.trim();
+    const version = [system.osName, system.osDisplayVersion].filter(Boolean).join(" ");
     if (state === "ended") rows.push({ tone: "danger", text: t("windowsHealth.ended", { version, date: formatDate(until!, language) }), hint: t(system.osBuild < 22000 ? "windowsHealth.endedHint10" : "windowsHealth.endedHint") });
     else if (state === "ending") rows.push({ tone: "warn", text: t("windowsHealth.ending", { version, date: formatDate(until!, language) }), hint: t("windowsHealth.endingHint") });
     else rows.push({ tone: "ok", text: until ? t("windowsHealth.supported", { version, date: formatDate(until, language) }) : t("windowsHealth.supportedOpen", { version }) });

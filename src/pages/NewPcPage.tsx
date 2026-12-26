@@ -4,7 +4,7 @@
  * uloží jako sadu balíčků na později. Nainstalované aplikace jsou označené a nejdou vybrat.
  */
 import { Check, Download, MonitorDown, PackagePlus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PackageIcon } from "@/components/package/PackageIcon";
@@ -12,9 +12,11 @@ import { Button } from "@/components/ui/Button";
 import { CardSkeletons, PageHeader } from "@/components/ui/States";
 import { NEW_PC_GROUPS } from "@/data/newPc";
 import { pickSource, useCatalogIndex, useInstalledIndex } from "@/hooks/usePackages";
+import { appDescription } from "@/lib/appDescription";
 import { cn } from "@/lib/utils";
 import { useBundle } from "@/store/bundle";
 import { useBusyAppIds, useJobs } from "@/store/jobs";
+import { useNewPcChoice } from "@/store/newPc";
 import { useSourceScope } from "@/store/sourceLock";
 import { useToasts } from "@/store/toasts";
 import type { CatalogEntry } from "@/types";
@@ -30,7 +32,7 @@ export function NewPcPage() {
   const enqueue = useJobs((s) => s.enqueue);
   const addToBundle = useBundle((s) => s.add);
   const { enabled, preferred } = useSourceScope();
-  const [selected, setSelected] = useState<string[]>([]);
+  const { selected, toggle, clear } = useNewPcChoice();
 
   // Skupiny jen s aplikacemi, které katalog zná a jde je nainstalovat zapnutým správcem
   const groups = useMemo(
@@ -42,7 +44,6 @@ export function NewPcPage() {
     [catalogIndex, enabled, preferred],
   );
   const chosen = groups.flatMap((g) => g.entries).filter((e) => selected.includes(e.id) && !installedIndex.has(e.id));
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const install = () => {
     let queued = 0;
@@ -53,7 +54,7 @@ export function NewPcPage() {
       queued++;
     }
     toast("success", t("bundles.queued", { count: queued }));
-    setSelected([]);
+    clear();
   };
 
   const saveBundle = () => {
@@ -118,7 +119,7 @@ export function NewPcPage() {
                             {t("newPc.installed")}
                           </span>
                         ) : (
-                          entry.description
+                          appDescription(entry)
                         )}
                       </span>
                     </span>

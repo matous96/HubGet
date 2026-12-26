@@ -48,6 +48,8 @@ export function NotificationActions() {
       else if (appId) navigate(detailUrl(appId));
     };
     const listener = onAction((event) => void handle(event));
+    // Bez oznámení ve Windows HubGet funguje dál, jen bez tlačítek v nich
+    void listener.catch(() => undefined);
     return () => void listener.then((l) => l.unregister()).catch(() => undefined);
   }, [navigate]);
 

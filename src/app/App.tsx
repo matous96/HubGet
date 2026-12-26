@@ -1,36 +1,40 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useParams } from "react-router";
-import { AboutPage } from "@/pages/AboutPage";
-import { BundlesPage } from "@/pages/BundlesPage";
-import { CategoriesPage } from "@/pages/CategoriesPage";
-import { CategoryPage } from "@/pages/CategoryPage";
-import { FavoritesPage } from "@/pages/FavoritesPage";
-import { CommandsPage } from "@/pages/CommandsPage";
-import { NewPage } from "@/pages/NewPage";
-import { PreviousPage } from "@/pages/PreviousPage";
-import { PublisherPage } from "@/pages/PublisherPage";
-import { EditorsChoicePage } from "@/pages/EditorsChoicePage";
-import { MyReviewsPage } from "@/pages/MyReviewsPage";
-import { NewPcPage } from "@/pages/NewPcPage";
-import { YearPage } from "@/pages/YearPage";
-import { RequestsPage } from "@/pages/RequestsPage";
-import { ComparePage } from "@/pages/ComparePage";
-import { HelpPage } from "@/pages/HelpPage";
-import { HomePage } from "@/pages/HomePage";
-import { InstalledPage } from "@/pages/InstalledPage";
-import { OverviewPage } from "@/pages/OverviewPage";
-import { OpenWithPage } from "@/pages/OpenWithPage";
-import { LogsPage } from "@/pages/LogsPage";
-import { PackageDetailPage } from "@/pages/PackageDetailPage";
-import { PublishPage } from "@/pages/PublishPage";
-import { PublishWingetPage } from "@/pages/PublishWingetPage";
-import { RecentPage } from "@/pages/RecentPage";
-import { TopChartsPage } from "@/pages/TopChartsPage";
-import { SearchPage } from "@/pages/SearchPage";
-import { SettingsPage } from "@/pages/SettingsPage";
-import { SharedBundlePage } from "@/pages/SharedBundlePage";
-import { StartupPage } from "@/pages/StartupPage";
 import { Layout } from "./Layout";
+import {
+  AboutPage,
+  BundlesPage,
+  CategoriesPage,
+  CategoryPage,
+  CommandsPage,
+  ComparePage,
+  EditorsChoicePage,
+  FavoritesPage,
+  HelpPage,
+  HomePage,
+  InstalledPage,
+  LogsPage,
+  MyReviewsPage,
+  NewPage,
+  NewPcPage,
+  OpenWithPage,
+  OverviewPage,
+  PackageDetailPage,
+  PreviousPage,
+  PublishPage,
+  PublishWingetPage,
+  PublisherPage,
+  RecentPage,
+  RequestsPage,
+  SearchPage,
+  SettingsPage,
+  SharedBundlePage,
+  StartupPage,
+  TopChartsPage,
+  YearPage,
+  preloadPages,
+} from "./pages";
 import { queryClient } from "./queryClient";
 
 /** Přesměrování sdíleného odkazu na detail aplikace. */
@@ -44,6 +48,7 @@ function SharedAppRedirect() {
  * index.html#/installed fungují bez jakékoli konfigurace serveru.
  */
 export function App() {
+  useEffect(() => void preloadPages(), []);
   return (
     <QueryClientProvider client={queryClient}>
       <HashRouter>

@@ -117,8 +117,8 @@ export function AppScreenshots({ entry }: { entry: CatalogEntry }) {
             </Button>
           )
         }
-        empty={<p className="rounded-2xl border border-dashed border-line px-5 py-8 text-center text-sm text-muted">{t("appScreenshots.empty")}</p>}
-        unavailable={<p className="rounded-2xl border border-dashed border-line px-5 py-8 text-center text-sm text-muted">{t("appScreenshots.loadFailed")}</p>}
+        empty={t("appScreenshots.empty")}
+        unavailable={t("appScreenshots.loadFailed")}
       />
       {enabled && (
         <AddScreenshotsDialog

@@ -5,12 +5,14 @@
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { findUpdate, installUpdate, type Update } from "@/services/updates";
+import { findOwnScoopApp, findUpdate, installUpdate, scoopUpdateCommand, type Update } from "@/services/updates";
 
 type CheckResult = "available" | "current" | "error";
 
 interface AppUpdateState {
   update: Update | null;
+  /** HubGet ze Scoopu: příkaz, kterým se aktualizuje (místo vlastního instalátoru). */
+  scoopCommand: string | null;
   dialogOpen: boolean;
   checking: boolean;
   installing: boolean;
@@ -34,6 +36,7 @@ export const useAppUpdate = create<AppUpdateState>()(
   persist(
     (set, get) => ({
       update: null,
+      scoopCommand: null,
       dialogOpen: false,
       checking: false,
       installing: false,
@@ -51,7 +54,8 @@ export const useAppUpdate = create<AppUpdateState>()(
             set({ checking: false });
             return "current";
           }
-          set({ update, dialogOpen: true, checking: false, error: null, progress: null });
+          const scoop = await findOwnScoopApp();
+          set({ update, scoopCommand: scoop && scoopUpdateCommand(scoop), dialogOpen: true, checking: false, error: null, progress: null });
           return "available";
         } catch (error) {
           console.warn("Kontrola aktualizací HubGetu selhala:", error);

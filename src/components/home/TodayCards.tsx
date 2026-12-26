@@ -15,6 +15,7 @@ import { Doodles } from "@/components/package/Doodles";
 import { PackageAction } from "@/components/package/PackageAction";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { NameWithBadge, VerifiedBadge } from "@/components/package/VerifiedBadge";
+import { appDescription } from "@/lib/appDescription";
 import { isVerified } from "@/lib/verified";
 import { localize, type AppStory, type CollectionStory } from "@/data/editorial";
 import { useBrandPalette } from "@/hooks/useBrandPalette";
@@ -149,7 +150,7 @@ export function AppStoryCard({ story, entry, className, paging }: { story: AppSt
             <span className="truncate">{entry.name}</span>
             {isVerified(entry) && <VerifiedBadge size={15} />}
           </p>
-          <p className="truncate text-xs opacity-75">{entry.description || entry.publisher}</p>
+          <p className="truncate text-xs opacity-75">{appDescription(entry) || entry.publisher}</p>
         </div>
         <Link
           to={detailUrl(entry.id)}
@@ -212,7 +213,7 @@ export function AppOfTheDayCard({ entry, className }: { entry: CatalogEntry; cla
               <NameWithBadge name={entry.name} verified={isVerified(entry)} size={32} />
             </Link>
           </h2>
-          <p className="mt-3 text-lg opacity-80">{entry.description}</p>
+          <p className="mt-3 text-lg opacity-80">{appDescription(entry)}</p>
           <div className="relative z-10 mt-8 flex items-center gap-3 [&_button]:bg-(--ink) [&_button]:text-white [&_button:hover]:bg-(--ink)/90 [&_button:hover]:text-white [&>span]:text-(--ink) dark:[&_button]:bg-white dark:[&_button:hover]:bg-white/90 dark:[&_button]:text-slate-900 dark:[&_button:hover]:text-slate-900 dark:[&>span]:text-white">
             <PackageAction entry={entry} size="lg" />
             <Link

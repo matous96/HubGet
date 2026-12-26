@@ -1,18 +1,14 @@
 import {
   AppWindow,
   Check,
-  ChevronDown,
   EyeOff,
   Monitor,
   MousePointerClick,
   PowerOff,
   ShieldUser,
-  SlidersHorizontal,
   Terminal,
   type LucideIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Segmented } from "@/components/ui/CollectionToolbar";
 import { enabledFeatures, installerFeatures, supportsNoRestart } from "@/lib/installArgs";
@@ -110,104 +106,87 @@ function Chip({
   );
 }
 
+/** Rozsahy, které instalátor podle katalogu podporuje (neznámé = oba); správce bez této volby žádné. */
+function scopesOf(pkg: PackageSource): InstallScope[] {
+  if (!getSource(pkg.source).options.scope) return [];
+  return pkg.scopes?.length ? pkg.scopes : ["user", "machine"];
+}
+
+const scopeKey = (scope: InstallScope) => (scope === "user" ? "installOptions.scopeUser" : "installOptions.scopeMachine");
+
+/** Čím se uložené volby aplikace liší od výchozí instalace – souhrn u sbalených voleb. */
+export function useChangedParameters(entry: CatalogEntry, pkg: PackageSource | undefined): string[] {
+  const { t } = useTranslation();
+  const saved = useInstallOptions((s) => s.byApp[entry.id]);
+  if (!pkg) return [];
+  return [
+    getSource(pkg.source).options.interactive && saved?.interactive && t("installParams.wizard"),
+    saved?.asAdmin && t("installParams.asAdmin"),
+    saved?.scope && scopesOf(pkg).includes(saved.scope) && t(scopeKey(saved.scope)),
+  ].filter((s): s is string => !!s);
+}
+
 /**
- * Volby instalace pod tlačítkem Instalovat – schované pod odkazem „Volby
- * instalace“, rozbalí se kliknutím. Ukládají se k aplikaci (stejně jako
+ * Volby instalace pod tlačítkem Instalovat (InstallChoices). Ukládají se k aplikaci (stejně jako
  * v dialogu Možnosti instalace) a použije je i tlačítko Instalovat:
  *  - tichá instalace (bez průvodce) a spuštění jako správce,
  *  - části instalátoru (PATH, zástupci…) a bez restartu,
  *  - rozsah: jen pro tohoto uživatele / pro všechny uživatele (jen rozsahy,
  *    které instalátor podle katalogu podporuje).
- * Nabízí jen volby, které zvolený správce umí. Změněné volby jsou vidět
- * i ve sbaleném stavu (souhrn vedle odkazu).
+ * Nabízí jen volby, které zvolený správce umí.
  */
 export function InlineInstallParameters({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource | undefined }) {
   const { t } = useTranslation();
   const saved = useInstallOptions((s) => s.byApp[entry.id]);
   const save = useInstallOptions((s) => s.save);
-  const [open, setOpen] = useState(false);
   if (!pkg) return null;
 
   const support = getSource(pkg.source).options;
   // Z aktuálního stavu úložiště, ne z posledního vykreslení – rychlé klikání po sobě se nepřepíše
   const update = (patch: Partial<SavedInstallOptions>) =>
     save(entry.id, { ...useInstallOptions.getState().byApp[entry.id], ...patch });
-  // Rozsahy z manifestu (winget: Scope); neznámé = oba
-  const scopes: InstallScope[] = support.scope ? (pkg.scopes?.length ? pkg.scopes : ["user", "machine"]) : [];
-  const scopeLabel = (s: InstallScope) => t(s === "user" ? "installOptions.scopeUser" : "installOptions.scopeMachine");
-  // Co se liší od výchozí instalace – ve sbaleném stavu jako souhrn
-  const changed = [
-    support.interactive && saved?.interactive && t("installParams.wizard"),
-    saved?.asAdmin && t("installParams.asAdmin"),
-    saved?.scope && scopes.includes(saved.scope) && scopeLabel(saved.scope),
-  ].filter((s): s is string => !!s);
+  const scopes = scopesOf(pkg);
 
   return (
-    <div className="mt-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-fg"
-      >
-        <SlidersHorizontal className="size-3.5 shrink-0" />
-        {t("installParams.toggle")}
-        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform duration-200", open && "rotate-180")} />
-        {!open && changed.length > 0 && <span className="truncate text-accent">· {changed.join(" · ")}</span>}
-      </button>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted">{t("installParams.before")}</span>
+        <div className="flex flex-wrap gap-1.5">
+          {/* Tichá instalace je výchozí – vypnutím se ukáže průvodce instalátoru */}
+          {support.interactive && (
+            <Chip
+              icon={EyeOff}
+              label={t("installParams.silent")}
+              title={t("installParams.silentHint")}
+              active={!saved?.interactive}
+              onClick={() => update({ interactive: !saved?.interactive })}
+            />
+          )}
+          <Chip
+            icon={ShieldUser}
+            label={t("installParams.asAdmin")}
+            title={t("installOptions.asAdminHint")}
+            active={!!saved?.asAdmin}
+            onClick={() => update({ asAdmin: !saved?.asAdmin })}
+          />
+          {hasInstallParameters(entry, pkg) && <InstallParameters entry={entry} pkg={pkg} options={saved} onChange={update} />}
+        </div>
+      </div>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden"
-          >
-            <div className="flex flex-col gap-2 pt-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted">{t("installParams.before")}</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {/* Tichá instalace je výchozí – vypnutím se ukáže průvodce instalátoru */}
-                  {support.interactive && (
-                    <Chip
-                      icon={EyeOff}
-                      label={t("installParams.silent")}
-                      title={t("installParams.silentHint")}
-                      active={!saved?.interactive}
-                      onClick={() => update({ interactive: !saved?.interactive })}
-                    />
-                  )}
-                  <Chip
-                    icon={ShieldUser}
-                    label={t("installParams.asAdmin")}
-                    title={t("installOptions.asAdminHint")}
-                    active={!!saved?.asAdmin}
-                    onClick={() => update({ asAdmin: !saved?.asAdmin })}
-                  />
-                  {hasInstallParameters(entry, pkg) && <InstallParameters entry={entry} pkg={pkg} options={saved} onChange={update} />}
-                </div>
-              </div>
-
-              {scopes.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-muted">{t("installOptions.scope")}:</span>
-                  <Segmented<InstallScope | "">
-                    value={saved?.scope ?? ""}
-                    onChange={(scope) => update({ scope: scope || undefined })}
-                    options={[{ value: "", label: t("installOptions.default") }, ...scopes.map((s) => ({ value: s, label: scopeLabel(s) }))]}
-                  />
-                  {/* Instalace pro všechny uživatele zapisuje do Program Files – bez práv správce si vyžádá UAC */}
-                  {saved?.scope === "machine" && !saved.asAdmin && (
-                    <span className="text-xs text-muted">{t("installParams.machineNeedsAdmin")}</span>
-                  )}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {scopes.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted">{t("installOptions.scope")}:</span>
+          <Segmented<InstallScope | "">
+            value={saved?.scope ?? ""}
+            onChange={(scope) => update({ scope: scope || undefined })}
+            options={[{ value: "", label: t("installOptions.default") }, ...scopes.map((s) => ({ value: s, label: t(scopeKey(s)) }))]}
+          />
+          {/* Instalace pro všechny uživatele zapisuje do Program Files – bez práv správce si vyžádá UAC */}
+          {saved?.scope === "machine" && !saved.asAdmin && (
+            <span className="text-xs text-muted">{t("installParams.machineNeedsAdmin")}</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -648,7 +648,9 @@
       "settingsBackupFailed": "Não foi possível fazer backup das configurações de {{name}} antes da atualização: {{error}}",
       "repairDone": "Reparado com sucesso ({{seconds}} s).",
       "paused": "{{name}}: download pausado – o instalador parcial foi mantido e será retomado ao continuar.",
-      "busyRetrySolo": "{{name}}: outra instalação estava em andamento ao mesmo tempo (o Windows Installer permite só uma) – será repetida sozinha quando as outras terminarem."
+      "busyRetrySolo": "{{name}}: outra instalação estava em andamento ao mesmo tempo (o Windows Installer permite só uma) – será repetida sozinha quando as outras terminarem.",
+      "settingsBackupPartial": "O backup das configurações de {{name}} está incompleto – outro programa estava usando alguns arquivos",
+      "uninstalledAnyway": "{{name}}: o desinstalador relatou um erro, mas removeu o aplicativo ({{error}})"
     },
     "notice": {
       "prefetchFailed": "Não foi possível baixar o instalador com antecedência ({{detail}}) – o WinGet vai baixá-lo.",
@@ -875,7 +877,7 @@
     "searchingRepo": "Buscando nos repositórios dos gerenciadores de pacotes ativados…",
     "empty": "Nada encontrado. Tente outro termo.",
     "typeToSearch": "Comece a digitar e os resultados aparecem na hora",
-    "didYouMean": "Você quis dizer <link>{{suggestion}}</link>?"
+    "didYouMean": "Você quis dizer <fix>{{suggestion}}</fix>?"
   },
   "home": {
     "greeting": "Descubra aplicativos",
@@ -1014,6 +1016,8 @@
     "statSize": "Tamanho",
     "statReleased": "Lançado {{when}}",
     "lastUpdate": "Última atualização",
+    "choices": "Mais opções de instalação",
+    "otherVersions": "Outras versões",
     "cliTitle": "{{name}} pela linha de comando",
     "cliInstall": "Instalar",
     "cliUpgrade": "Atualizar",
@@ -1041,7 +1045,8 @@
     "managedByStore": "O jogo é gerenciado pelo {{store}} – atualizações e verificação de arquivos acontecem no {{store}}",
     "pause": "Pausar download",
     "resume": "Retomar download",
-    "paused": "Pausado"
+    "paused": "Pausado",
+    "unconfirmed": "Não foi verificado se o pacote do {{source}} é do mesmo editor. Antes de instalar, confira se é o aplicativo certo."
   },
   "report": {
     "button": "Relatar um problema",
@@ -1382,7 +1387,8 @@
     "from": "Versões disponíveis – {{source}}",
     "latest": "Mais recente",
     "installed": "Instalada",
-    "none": "Não há outras versões disponíveis"
+    "none": "Não há outras versões disponíveis",
+    "confirm": "Instalar {{name}} {{version}}? O HubGet vai desinstalar primeiro a versão {{current}}."
   },
   "reviews": {
     "title": "Notas e avaliações",
@@ -1634,7 +1640,6 @@
     "desktopShortcut": "Atalho na área de trabalho",
     "contextMenu": "Adicionar ao menu de contexto",
     "noRestart": "Sem reiniciar",
-    "toggle": "Opções de instalação",
     "wizard": "Com assistente",
     "silent": "Instalação silenciosa",
     "silentHint": "Instala em segundo plano sem as janelas do assistente. Desative para ver o assistente do instalador.",
@@ -1692,7 +1697,6 @@
     "uninstallDev": "Desinstala com o comando do {{source}}:",
     "frees": "Libera cerca de {{size}}",
     "dependencies": "Dependências",
-    "noDependencies": "O aplicativo não precisa de mais nada – tudo vem no instalador",
     "depInstalled": "Instalada",
     "depFeature": "Ativada durante a instalação",
     "depAuto": "Instalada automaticamente",
@@ -1728,7 +1732,9 @@
     "repair": "Reparar",
     "repairHint": "Restaura os arquivos danificados do aplicativo a partir do instalador – quando ele não abre ou mostra erros. As configurações são mantidas.",
     "offload": "Descarregar aplicativo",
-    "offloadHint": "Desinstala, mas mantém as configurações e os dados – eles voltam ao reinstalar"
+    "offloadHint": "Desinstala, mas mantém as configurações e os dados – eles voltam ao reinstalar",
+    "restoreSettings": "Restaurar configurações",
+    "restoreSettingsHint": "As configurações de antes de descarregar o aplicativo – as atuais vão para a Lixeira"
   },
   "installOptions": {
     "title": "Opções de instalação – {{name}}",
@@ -1894,6 +1900,9 @@
   "appUpdate": {
     "title": "Uma nova versão do HubGet está disponível",
     "question": "O HubGet {{version}} está pronto (você tem a {{current}}). Quer atualizar?",
+    "scoop": "O HubGet {{version}} foi lançado (você tem a {{current}}). Você o instalou pelo Scoop, então é o Scoop que o atualiza. Copie o comando, encerre o HubGet e depois execute o comando em um terminal:",
+    "quit": "Encerrar o HubGet",
+    "own": "Você já tem o HubGet. Ele oferecerá a nova versão assim que for lançada.",
     "released": "Lançada em {{date}}",
     "install": "Atualizar",
     "later": "Mais tarde",
@@ -2431,7 +2440,8 @@
     "installFrom": "Instalar via {{source}}",
     "version": "versão {{version}}",
     "needsSetup": "O {{source}} será instalado antes",
-    "close": "Fechar"
+    "close": "Fechar",
+    "unconfirmed": "editor não verificado"
   },
   "managerSetup": {
     "title": "O {{name}} não está instalado",
@@ -2493,7 +2503,13 @@
     "hint": "O aplicativo está com problemas desde a atualização para a {{current}}? Volte para a versão anterior à atualização.",
     "unavailable": "A versão {{version}} não está mais disponível no gerenciador de pacotes – não é possível restaurá-la",
     "settingsNote": "As configurações do aplicativo de antes da atualização também voltam (do backup). As atuais vão para a Lixeira.",
-    "settingsRestored": "As configurações de {{name}} foram restauradas do backup da versão {{version}}"
+    "settingsRestored": "As configurações de {{name}} foram restauradas do backup da versão {{version}}",
+    "unverified": "Não foi possível verificar se a versão {{version}} está disponível. Verifique a conexão com a internet e tente novamente.",
+    "offline": "Sem conexão com a internet não é possível baixar a versão {{version}} – a instalada foi mantida",
+    "settingsFailed": "Não foi possível restaurar as configurações de {{name}} de antes da atualização – as atuais foram mantidas",
+    "bringBack": "A versão mais recente do {{name}} já tinha sido desinstalada – o HubGet está instalando-a de novo",
+    "leftOut": "{{name}} continua desinstalado. Você pode trazê-lo de volta em Instalados antes.",
+    "leftOutPlain": "{{name}} continua desinstalado."
   },
   "watch": {
     "start": "Avisar sobre novas versões",
@@ -2658,7 +2674,8 @@
     "summary_other": "Configurações de {{count}} aplicativos de antes da última atualização – {{size}}",
     "off": "O backup das configurações antes das atualizações está desativado (Configurações → Atualizações de pacotes)",
     "clear": "Excluir backups",
-    "cleared": "Backups das configurações excluídos"
+    "cleared": "Backups das configurações excluídos",
+    "confirm": "Excluir os backups das configurações? Se você reverter uma atualização depois, as configurações não serão restauradas."
   },
   "vulnerable": {
     "title_one": "{{count}} pacote tem uma vulnerabilidade conhecida",
@@ -2734,7 +2751,8 @@
     "restored_one": "Configurações de {{count}} aplicativo restauradas: {{names}}",
     "restored_many": "Configurações de {{count}} aplicativos restauradas: {{names}}",
     "restored_other": "Configurações de {{count}} aplicativos restauradas: {{names}}",
-    "restoredNothing": "O arquivo não continha configurações que pudessem ser restauradas"
+    "restoredNothing": "O arquivo não continha configurações que pudessem ser restauradas",
+    "restoreFailed": "Configurações não restauradas: {{names}}. O aplicativo provavelmente está aberto – feche-o e tente novamente."
   },
   "openWith": {
     "title": "Com o que abro arquivos .{{ext}}?",
@@ -3088,11 +3106,18 @@
       "here": "Aplicativos que estavam instalados aqui e não estão mais",
       "devices": "Aplicativos dos seus outros PCs (Meus PCs) que não estão neste",
       "hidden": "Aplicativos ocultos – o botão do olho os devolve à lista"
-    }
+    },
+    "offloadedOnRequest": "Descarregado {{when}} – depois de reinstalar, restaure as configurações salvas no menu do aplicativo"
   },
   "offload": {
     "done": "{{name}} foi descarregado – as configurações estão salvas. Reinstale em Instalados antes.",
-    "restored": "As configurações do {{name}} voltaram – como antes de descarregar"
+    "restored": "As configurações do {{name}} voltaram – como antes de descarregar",
+    "noBackup": "não foi possível salvar todas as configurações – o aplicativo provavelmente está aberto ou as configurações são grandes demais. Ele continua instalado.",
+    "restoreFailed": "As configurações do {{name}} ainda não voltaram – o aplicativo provavelmente está aberto. Feche-o e escolha Restaurar configurações no menu dele.",
+    "restoreMissing": "O backup das configurações do {{name}} de antes do descarregamento não está mais disponível",
+    "waiting": "As configurações do {{name}} de antes do descarregamento continuam salvas – escolha Restaurar configurações no menu dele para recuperá-las.",
+    "doneReplaced": "{{name}} foi descarregado e as configurações atuais estão salvas. As configurações salvas antes estão na Lixeira.",
+    "unfinished": "{{name}} foi desinstalado, mas não foi possível concluir o backup das configurações. Detalhes: Logs dos gerenciadores de pacotes."
   },
   "majorUpdate": {
     "title": "Atualizações importantes",
@@ -3428,7 +3453,6 @@
     "started_one": "O HubGet está descarregando um aplicativo não usado: {{names}}. As configurações ficam salvas; reinstale em Instalados antes.",
     "started_many": "O HubGet está descarregando {{count}} aplicativos não usados: {{names}}. As configurações ficam salvas; reinstale em Instalados antes.",
     "started_other": "O HubGet está descarregando {{count}} aplicativos não usados: {{names}}. As configurações ficam salvas; reinstale em Instalados antes.",
-    "noBackup": "{{name}}: não foi possível salvar as configurações (erro ou tamanho excessivo) – o aplicativo não será descarregado automaticamente",
     "preview_one": "A próxima verificação descarregaria: {{names}}.",
     "preview_many": "A próxima verificação descarregaria {{count}} aplicativos: {{names}}.",
     "preview_other": "A próxima verificação descarregaria {{count}} aplicativos: {{names}}.",

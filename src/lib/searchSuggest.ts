@@ -5,6 +5,7 @@
  * neopravují (příliš mnoho shod), u stejné vzdálenosti vyhraje slovo z oblíbenější aplikace.
  * Návrh se nabídne jen tehdy, když opravený dotaz v názvech opravdu něco najde.
  */
+import { toWords } from "@/lib/searchRank";
 import { normalize } from "@/lib/utils";
 
 interface Named {
@@ -86,5 +87,8 @@ export function suggestQuery(query: string, records: readonly Named[]): string |
   });
   if (!changed) return null;
   const suggestion = fixed.join(" ");
-  return records.some((r) => r.name.includes(suggestion)) ? suggestion : null;
+  // Jako hledání: na mezerách nezáleží („libre office“ → LibreOffice) a mezi slovy může být jiné („vlc player“ → VLC media player)
+  const compact = fixed.join("");
+  const found = (name: string) => name.replaceAll(" ", "").includes(compact) || fixed.every((word) => name.includes(` ${word}`));
+  return records.some((r) => found(toWords(r.name))) ? suggestion : null;
 }

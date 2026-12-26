@@ -6,6 +6,7 @@ import { XIcon } from "@/components/ui/BrandIcons";
 import { appBadge, appDeepLink, appWebLink } from "@/config";
 import { useSettings } from "@/store/settings";
 import { useDismiss } from "@/hooks/useDismiss";
+import { appDescription } from "@/lib/appDescription";
 import { cn } from "@/lib/utils";
 import { sourceCommand } from "@/services/managers";
 import { useToasts } from "@/store/toasts";
@@ -42,7 +43,7 @@ export function ShareButton({ entry, pkg }: ShareButtonProps) {
   // Na sociální sítě je potřeba webová adresa – bez webu projektu přiložíme web aplikace
   const publicUrl = appWebLink(entry.id) ?? entry.homepage ?? link;
   const command = pkg ? sourceCommand(pkg.source, "install", pkg.packageId) : null;
-  const description = entry.description || entry.publisher;
+  const description = appDescription(entry) || entry.publisher;
   const message = command
     ? t("share.message", { name: entry.name, description, link, command })
     : t("share.messageNoCommand", { name: entry.name, description, link });

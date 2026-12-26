@@ -74,12 +74,15 @@ export function YearPage() {
             <Card title={t("year.months")}>
               <div className="flex h-32 items-end gap-1.5" role="img" aria-label={busiest >= 0 ? t("year.busiest", { month: month(busiest) }) : undefined}>
                 {stats.months.map((count, m) => (
-                  <div key={m} className="flex flex-1 flex-col items-center gap-1">
-                    <div
-                      className={m === busiest ? "w-full rounded-t-md bg-(--accent)" : "w-full rounded-t-md bg-surface-3"}
-                      style={{ height: `${Math.max(4, (count / Math.max(1, ...stats.months)) * 100)}%` }}
-                      title={`${month(m)}: ${count}`}
-                    />
+                  <div key={m} className="flex h-full flex-1 flex-col items-center gap-1">
+                    {/* Výška v procentech potřebuje rodiče s danou výškou – místo nad popiskem měsíce */}
+                    <div className="flex w-full flex-1 items-end">
+                      <div
+                        className={m === busiest ? "w-full rounded-t-md bg-(--accent)" : "w-full rounded-t-md bg-surface-3"}
+                        style={{ height: `${Math.max(4, (count / Math.max(1, ...stats.months)) * 100)}%` }}
+                        title={`${month(m)}: ${count}`}
+                      />
+                    </div>
                     <span className="text-[11px] text-muted">{new Date(2000, m, 1).toLocaleDateString(language, { month: "narrow" })}</span>
                   </div>
                 ))}

@@ -61,6 +61,7 @@ export function FallbackOfferDialog() {
                     <span className="block truncate text-xs text-muted">
                       {[
                         candidate.source.version && t("fallbackOffer.version", { version: candidate.source.version }),
+                        candidate.source.unconfirmed && t("fallbackOffer.unconfirmed"),
                         !candidate.ready && t("fallbackOffer.needsSetup", { source: label }),
                       ]
                         .filter(Boolean)

@@ -54,5 +54,12 @@ export default defineConfig({
   build: {
     // WebView2 ve Windows 10/11 je vždy aktuální Chromium
     target: "chrome120",
+    rolldownOptions: {
+      output: {
+        // Co je potřeba při startu, v jednom souboru – jinak by se sdílené moduly rozpadly na přes sto
+        // malých souborů a jejich načítání by start zdrželo. Stránky a jazyky zůstávají zvlášť.
+        codeSplitting: { groups: [{ name: "start", tags: ["$initial"] }] },
+      },
+    },
   },
 });

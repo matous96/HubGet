@@ -24,7 +24,7 @@ import {
   CircleQuestionMark,
   Upload,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { queryClient, queryKeys } from "@/app/queryClient";
@@ -54,6 +54,16 @@ export function CommandResults({ query }: { query: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pending, updateAll } = useUpdates();
+  // Anglické názvy akcí – texty jiných jazyků než zvoleného se načítají až na vyžádání
+  const [english, setEnglish] = useState(() => i18n.hasResourceBundle("en", "translation"));
+  useEffect(() => {
+    if (english) return;
+    // Podle úložiště textů: opakované loadLanguages skončí hned, i když se jazyk ještě načítá
+    const check = () => i18n.hasResourceBundle("en", "translation") && setEnglish(true);
+    i18n.store.on("added", check);
+    void i18n.loadLanguages("en").then(check);
+    return () => i18n.store.off("added", check);
+  }, [english]);
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
   const dark = theme === "dark" || (theme === "system" && !window.matchMedia("(prefers-color-scheme: light)").matches);
@@ -109,7 +119,7 @@ export function CommandResults({ query }: { query: string }) {
     const words = q.split(/\s+/);
     return commands
       .map((c) => {
-        const texts = [normalize(c.label), normalize(i18n.t(c.key, { ...c.params, lng: "en" }))];
+        const texts = [normalize(c.label), ...(english ? [normalize(i18n.t(c.key, { ...c.params, lng: "en" }))] : [])];
         // Shoda: všechna slova dotazu jsou na začátku některého slova názvu (česky nebo anglicky)
         const hit = texts.some((text) => words.every((w) => text.split(/[\s:()/,–-]+/).some((part) => part.startsWith(w))));
         const starts = texts.some((text) => text.startsWith(q));
@@ -119,7 +129,7 @@ export function CommandResults({ query }: { query: string }) {
       .sort((a, b) => b.rank - a.rank)
       .slice(0, MAX)
       .map((m) => m.c);
-  }, [commands, query]);
+  }, [commands, query, english]);
 
   if (!matches.length) return null;
   return (

@@ -633,7 +633,9 @@
       "settingsBackupFailed": "Die Einstellungen von {{name}} konnten vor dem Update nicht gesichert werden: {{error}}",
       "repairDone": "Erfolgreich repariert ({{seconds}} s).",
       "paused": "{{name}}: Download angehalten – das teilweise geladene Installationsprogramm bleibt erhalten und wird beim Fortsetzen weitergeladen.",
-      "busyRetrySolo": "{{name}}: Gleichzeitig lief eine andere Installation (Windows Installer erlaubt nur eine) – sie wird allein wiederholt, sobald die anderen fertig sind."
+      "busyRetrySolo": "{{name}}: Gleichzeitig lief eine andere Installation (Windows Installer erlaubt nur eine) – sie wird allein wiederholt, sobald die anderen fertig sind.",
+      "settingsBackupPartial": "Die Sicherung der Einstellungen von {{name}} ist unvollständig – einige Dateien wurden von einem anderen Programm verwendet",
+      "uninstalledAnyway": "{{name}}: Das Deinstallationsprogramm meldete einen Fehler, hat die App aber entfernt ({{error}})"
     },
     "notice": {
       "prefetchFailed": "Das Installationsprogramm konnte nicht vorab heruntergeladen werden ({{detail}}) – WinGet lädt es herunter.",
@@ -859,7 +861,7 @@
     "searchingRepo": "Repositorys der aktivierten Paketmanager werden durchsucht…",
     "empty": "Nichts gefunden. Versuchen Sie einen anderen Begriff.",
     "typeToSearch": "Beginnen Sie zu tippen – die Ergebnisse erscheinen sofort",
-    "didYouMean": "Meinten Sie <link>{{suggestion}}</link>?"
+    "didYouMean": "Meinten Sie <fix>{{suggestion}}</fix>?"
   },
   "home": {
     "greeting": "Apps entdecken",
@@ -996,6 +998,8 @@
     "statSize": "Größe",
     "statReleased": "Veröffentlicht {{when}}",
     "lastUpdate": "Letztes Update",
+    "choices": "Weitere Installationsoptionen",
+    "otherVersions": "Andere Versionen",
     "cliTitle": "{{name}} über die Kommandozeile",
     "cliInstall": "Installieren",
     "cliUpgrade": "Aktualisieren",
@@ -1023,7 +1027,8 @@
     "managedByStore": "Das Spiel wird von {{store}} verwaltet – Updates und Dateiprüfung laufen in {{store}}",
     "pause": "Download anhalten",
     "resume": "Download fortsetzen",
-    "paused": "Angehalten"
+    "paused": "Angehalten",
+    "unconfirmed": "Es ist nicht bestätigt, dass das Paket in {{source}} vom selben Herausgeber stammt. Prüfen Sie vor der Installation, ob es die richtige App ist."
   },
   "report": {
     "button": "Problem melden",
@@ -1358,7 +1363,8 @@
     "from": "Verfügbare Versionen – {{source}}",
     "latest": "Neueste",
     "installed": "Installiert",
-    "none": "Es sind keine weiteren Versionen verfügbar"
+    "none": "Es sind keine weiteren Versionen verfügbar",
+    "confirm": "{{name}} {{version}} installieren? HubGet deinstalliert zuerst Version {{current}}."
   },
   "reviews": {
     "title": "Bewertungen und Rezensionen",
@@ -1589,7 +1595,6 @@
     "desktopShortcut": "Verknüpfung auf dem Desktop",
     "contextMenu": "Zum Kontextmenü hinzufügen",
     "noRestart": "Ohne Neustart",
-    "toggle": "Installationsoptionen",
     "wizard": "Mit Assistent",
     "silent": "Stille Installation",
     "silentHint": "Installiert im Hintergrund ohne Fenster des Installationsassistenten. Schalten Sie es aus, um den Assistenten zu sehen.",
@@ -1647,7 +1652,6 @@
     "uninstallDev": "Deinstallation mit dem Befehl von {{source}}:",
     "frees": "Gibt etwa {{size}} frei",
     "dependencies": "Abhängigkeiten",
-    "noDependencies": "Die App braucht nichts weiter – alles steckt im Installationsprogramm",
     "depInstalled": "Installiert",
     "depFeature": "Wird bei der Installation aktiviert",
     "depAuto": "Wird automatisch installiert",
@@ -1681,7 +1685,9 @@
     "repair": "Reparieren",
     "repairHint": "Stellt beschädigte Dateien der App aus ihrem Installationsprogramm wieder her – wenn sie nicht startet oder Fehler meldet. Einstellungen bleiben erhalten.",
     "offload": "App auslagern",
-    "offloadHint": "Deinstalliert sie, behält aber Einstellungen und Daten – sie kehren bei erneuter Installation zurück"
+    "offloadHint": "Deinstalliert sie, behält aber Einstellungen und Daten – sie kehren bei erneuter Installation zurück",
+    "restoreSettings": "Einstellungen zurückholen",
+    "restoreSettingsHint": "Einstellungen von vor dem Auslagern der App – die aktuellen landen im Papierkorb"
   },
   "installOptions": {
     "title": "Installationsoptionen – {{name}}",
@@ -1846,6 +1852,9 @@
   "appUpdate": {
     "title": "Eine neue Version von HubGet ist verfügbar",
     "question": "HubGet {{version}} ist bereit (Sie haben {{current}}). Möchten Sie aktualisieren?",
+    "scoop": "HubGet {{version}} ist erschienen (Sie haben {{current}}). Sie haben es mit Scoop installiert, daher aktualisiert es Scoop. Kopieren Sie den Befehl, beenden Sie HubGet und führen Sie den Befehl dann im Terminal aus:",
+    "quit": "HubGet beenden",
+    "own": "Sie haben HubGet bereits. Eine neue Version bietet es Ihnen von selbst an, sobald sie erscheint.",
     "released": "Veröffentlicht am {{date}}",
     "install": "Aktualisieren",
     "later": "Später",
@@ -2347,7 +2356,8 @@
     "installFrom": "Über {{source}} installieren",
     "version": "Version {{version}}",
     "needsSetup": "{{source}} wird zuerst installiert",
-    "close": "Schließen"
+    "close": "Schließen",
+    "unconfirmed": "Herausgeber nicht bestätigt"
   },
   "managerSetup": {
     "title": "{{name}} ist nicht installiert",
@@ -2409,7 +2419,13 @@
     "hint": "Verhält sich die App seit dem Update auf {{current}} falsch? Setzen Sie sie auf die Version vor dem Update zurück.",
     "unavailable": "Version {{version}} ist beim Paketmanager nicht mehr verfügbar – sie lässt sich nicht wiederherstellen",
     "settingsNote": "Auch die Einstellungen der App von vor dem Update werden wiederhergestellt (aus der Sicherung). Die aktuellen Einstellungen landen im Papierkorb.",
-    "settingsRestored": "Die Einstellungen von {{name}} wurden aus der Sicherung von {{version}} wiederhergestellt"
+    "settingsRestored": "Die Einstellungen von {{name}} wurden aus der Sicherung von {{version}} wiederhergestellt",
+    "unverified": "Es ließ sich nicht prüfen, ob Version {{version}} verfügbar ist. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+    "offline": "Ohne Internetverbindung lässt sich Version {{version}} nicht herunterladen – die installierte bleibt erhalten",
+    "settingsFailed": "Die Einstellungen von {{name}} von vor dem Update konnten nicht wiederhergestellt werden – die aktuellen bleiben",
+    "bringBack": "Die neuere Version von {{name}} war schon deinstalliert – HubGet installiert sie wieder",
+    "leftOut": "{{name}} ist weiterhin deinstalliert. Unter „Früher installiert“ holen Sie die App zurück.",
+    "leftOutPlain": "{{name}} ist weiterhin deinstalliert."
   },
   "watch": {
     "start": "Über neue Versionen benachrichtigen",
@@ -2558,7 +2574,8 @@
     "summary_other": "Einstellungen von {{count}} Apps vor dem letzten Update – {{size}}",
     "off": "Das Sichern der Einstellungen vor Updates ist ausgeschaltet (Einstellungen → Paket-Updates)",
     "clear": "Sicherungen löschen",
-    "cleared": "Sicherungen der Einstellungen gelöscht"
+    "cleared": "Sicherungen der Einstellungen gelöscht",
+    "confirm": "Sicherungen der Einstellungen löschen? Wenn Sie später ein Update zurücknehmen, werden die Einstellungen nicht wiederhergestellt."
   },
   "vulnerable": {
     "title_one": "{{count}} Paket hat eine bekannte Schwachstelle",
@@ -2626,7 +2643,8 @@
     "chooseFile": "Datei wählen und wiederherstellen",
     "restored_one": "Einstellungen von {{count}} App wiederhergestellt: {{names}}",
     "restored_other": "Einstellungen von {{count}} Apps wiederhergestellt: {{names}}",
-    "restoredNothing": "Die Datei enthielt keine wiederherstellbaren Einstellungen"
+    "restoredNothing": "Die Datei enthielt keine wiederherstellbaren Einstellungen",
+    "restoreFailed": "Einstellungen nicht wiederhergestellt: {{names}}. Wahrscheinlich läuft die App – schließen Sie sie und versuchen Sie es erneut."
   },
   "openWith": {
     "title": "Womit öffne ich .{{ext}}-Dateien?",
@@ -2948,11 +2966,18 @@
       "here": "Apps, die hier installiert waren und es nicht mehr sind",
       "devices": "Apps von Ihren anderen PCs (Meine PCs), die hier fehlen",
       "hidden": "Ausgeblendete Apps – mit dem Augensymbol holen Sie sie zurück"
-    }
+    },
+    "offloadedOnRequest": "Ausgelagert {{when}} – die gespeicherten Einstellungen holen Sie nach der Installation im Menü der App zurück"
   },
   "offload": {
     "done": "{{name}} wurde ausgelagert – die Einstellungen sind gesichert. Erneut installieren unter Früher installiert.",
-    "restored": "Die Einstellungen von {{name}} sind zurück – wie vor dem Auslagern"
+    "restored": "Die Einstellungen von {{name}} sind zurück – wie vor dem Auslagern",
+    "noBackup": "die Einstellungen konnten nicht vollständig gesichert werden – wahrscheinlich läuft die App oder die Einstellungen sind zu groß. Sie bleibt installiert.",
+    "restoreFailed": "Die Einstellungen von {{name}} sind noch nicht zurück – wahrscheinlich läuft die App. Schließen Sie sie und wählen Sie in ihrem Menü „Einstellungen zurückholen“.",
+    "restoreMissing": "Die Einstellungssicherung von {{name}} aus der Zeit vor dem Auslagern ist nicht mehr verfügbar",
+    "waiting": "Die Einstellungen von {{name}} aus der Zeit vor dem Auslagern sind noch gespeichert – wählen Sie im Menü der App „Einstellungen zurückholen“.",
+    "doneReplaced": "{{name}} ist ausgelagert und die aktuellen Einstellungen sind gesichert. Die älteren gesicherten Einstellungen liegen im Papierkorb.",
+    "unfinished": "{{name}} ist deinstalliert, aber die Sicherung der Einstellungen konnte nicht abgeschlossen werden. Details: Protokolle der Paketmanager."
   },
   "majorUpdate": {
     "title": "Große Updates",
@@ -3269,7 +3294,6 @@
     "months_other": "{{count}} Monaten",
     "started_one": "HubGet lagert eine nicht verwendete App aus: {{names}}. Die Einstellungen bleiben gesichert; unter Früher installiert holen Sie sie zurück.",
     "started_other": "HubGet lagert {{count}} nicht verwendete Apps aus: {{names}}. Die Einstellungen bleiben gesichert; unter Früher installiert holen Sie sie zurück.",
-    "noBackup": "{{name}}: Die Einstellungen konnten nicht gesichert werden (Fehler oder zu groß) – die App wird nicht automatisch ausgelagert",
     "preview_one": "Bei der nächsten Prüfung würde ausgelagert: {{names}}.",
     "preview_other": "Bei der nächsten Prüfung würden {{count}} Apps ausgelagert: {{names}}.",
     "previewNone": "Derzeit erfüllt keine App die Bedingungen.",

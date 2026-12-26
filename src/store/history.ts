@@ -8,7 +8,7 @@ import { isSourceId } from "@/services/managers/sources";
 import { useEverInstalled } from "./everInstalled";
 import { usePackageIndex } from "./packageIndex";
 import { useYearStats } from "./yearStats";
-import type { InstallOptions, OperationKind, OperationOutcome, SourceId } from "@/types";
+import type { InstallOptions, OperationKind, OperationOutcome, PackageChoice, SourceId } from "@/types";
 
 export interface HistoryEntry {
   id: string;
@@ -27,9 +27,9 @@ export interface HistoryEntry {
   /** Sledovaná instalace, starší verze místo nainstalované, vrácená verze, uvolnění aplikace (Job) – taky kvůli zopakování. */
   track?: boolean;
   replaceInstalled?: boolean;
+  returnTo?: PackageChoice;
   skipVersion?: string;
   offload?: boolean;
-  requireBackup?: boolean;
   outcome: OperationOutcome;
   error?: string;
   /** Klíč chyby od backendu (inUseByOther, linkBroken…) – průvodce „Proč aktualizace selhala?“. */

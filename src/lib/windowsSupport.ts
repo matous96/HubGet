@@ -6,9 +6,7 @@
  */
 import type { EolCycle } from "./endOfLife";
 
-export interface WindowsCycle extends EolCycle {
-  releaseLabel?: string;
-}
+export type WindowsCycle = EolCycle;
 
 /** Řada pro tento počítač podle sestavení („10.0.26100“) a názvu edice, nebo null. */
 export function windowsCycle(cycles: WindowsCycle[], osName: string, osBuild: number): WindowsCycle | null {

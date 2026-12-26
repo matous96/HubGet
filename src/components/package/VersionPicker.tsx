@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queryKeys } from "@/app/queryClient";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/States";
 import { useDismiss } from "@/hooks/useDismiss";
 import { cn } from "@/lib/utils";
@@ -24,12 +25,14 @@ interface VersionPickerProps {
 /**
  * Tlačítko „Starší verze“ s rozbalovací nabídkou dostupných verzí ve zvoleném
  * zdroji. Výběrem verze se zařadí instalace právě této verze (u nainstalované
- * aplikace přeinstalace na jinou verzi, tj. i návrat ke starší).
+ * aplikace přeinstalace na jinou verzi, tj. i návrat ke starší – po potvrzení, protože
+ * se nejdřív odinstaluje ta současná).
  */
 export function VersionPicker({ entry, pkg, installed, disabled }: VersionPickerProps) {
   const { t } = useTranslation();
   const enqueue = useJobs((s) => s.enqueue);
   const [open, setOpen] = useState(false);
+  const [older, setOlder] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   // Verze se načtou až při prvním otevření nabídky
@@ -43,36 +46,30 @@ export function VersionPicker({ entry, pkg, installed, disabled }: VersionPicker
   // Zavřít kliknutím mimo nabídku nebo klávesou Esc
   useDismiss(root, open, () => setOpen(false));
 
-  const install = (version: string) => {
+  const install = (version: string, replaceInstalled: boolean) =>
+    enqueue({ appId: entry.id, appName: entry.name, source: pkg.source, packageId: pkg.packageId, kind: "install", version, replaceInstalled });
+
+  const pick = (version: string) => {
     setOpen(false);
     // Starší verze než nainstalovaná: správce downgrade odmítá („Už je nainstalovaná novější
     // verze“) – nejdřív odinstalovat, pak nainstalovat zvolenou verzi
-    const older =
-      installed?.source === pkg.source && !!installed.installedVersion && compareVersions(version, installed.installedVersion) < 0;
-    enqueue({
-      appId: entry.id,
-      appName: entry.name,
-      source: pkg.source,
-      packageId: pkg.packageId,
-      kind: "install",
-      version,
-      replaceInstalled: older,
-    });
+    if (installed?.source === pkg.source && !!installed.installedVersion && compareVersions(version, installed.installedVersion) < 0) setOlder(version);
+    else install(version, false);
   };
 
   return (
     <div ref={root} className="relative">
       <Button
         variant="secondary"
-        size="lg"
+        size="sm"
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen(!open)}
       >
-        <History className="size-4" />
+        <History className="size-3.5" />
         {t("versions.button")}
-        <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
       </Button>
 
       <AnimatePresence>
@@ -106,7 +103,7 @@ export function VersionPicker({ entry, pkg, installed, disabled }: VersionPicker
                         type="button"
                         role="menuitem"
                         disabled={isInstalled}
-                        onClick={() => install(v)}
+                        onClick={() => pick(v)}
                         className="group flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left text-sm transition-colors hover:bg-surface-2 disabled:cursor-default disabled:hover:bg-transparent"
                       >
                         <span className="flex-1 font-mono tabular-nums">{v}</span>
@@ -132,6 +129,13 @@ export function VersionPicker({ entry, pkg, installed, disabled }: VersionPicker
           </motion.div>
         )}
       </AnimatePresence>
+      <ConfirmDialog
+        open={older !== null}
+        title={t("versions.confirm", { name: entry.name, version: older ?? "", current: installed?.installedVersion ?? "" })}
+        confirmLabel={t("installMenu.install")}
+        onConfirm={() => older && install(older, true)}
+        onClose={() => setOlder(null)}
+      />
     </div>
   );
 }

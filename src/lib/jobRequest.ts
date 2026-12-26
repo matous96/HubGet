@@ -19,13 +19,14 @@ const FIELDS: Record<RepeatedField, true> = {
   version: true,
   replaceInstalled: true,
   restoreLatest: true,
+  returnTo: true,
+  returning: true,
   skipVersion: true,
   options: true,
   background: true,
   track: true,
   targetVersion: true,
   offload: true,
-  requireBackup: true,
 };
 
 /** Požadavek na stejnou operaci z úlohy nebo ze záznamu historie. */

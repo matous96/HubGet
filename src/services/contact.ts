@@ -71,6 +71,7 @@ export async function sendContactMessage(msg: {
   images: Blob[];
 }): Promise<void> {
   // E-mail čte autor – téma a popisky polí vždy česky, bez ohledu na jazyk aplikace
+  await i18n.loadLanguages("cs");
   const topic = i18n.getFixedT("cs")(`contact.topics.${msg.topic}`);
   const name = msg.name.trim();
   const body: Record<string, string> = {

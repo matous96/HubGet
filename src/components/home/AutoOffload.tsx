@@ -3,7 +3,7 @@
  * nepoužívané aplikace). Výchozí vypnuto; první kontrola den po zapnutí, pak jednou denně.
  * HubGet najde aplikace, které uživatel nespustil `autoOffloadMonths` kalendářních měsíců
  * (záznam Windows UserAssist – hooks/useAppUsage), a uvolní je: odinstaluje je se zálohou
- * nastavení (store/jobs → offload, requireBackup). V Dříve nainstalovaných mají mráček
+ * nastavení (store/jobs → offload). V Dříve nainstalovaných mají mráček
  * a „Nainstalovat znovu“ vrátí i nastavení.
  *
  * Opatrně – raději nechat, než smazat používanou aplikaci. Neuvolní se:
@@ -17,6 +17,7 @@
  *   (nástroj z příkazové řádky); obojí usage.rs → offload_signals,
  * - aplikace s nastavením větším, než se vejde do zálohy,
  * - nic, když Windows spouštění aplikací nezaznamenává (Start_TrackProgs, NoInstrumentation),
+ * - aplikace, jejíž nastavení z dřívějšího uvolnění ještě čeká na vrácení (nová záloha by ho nahradila),
  * - nic bez uložené zálohy nastavení (chyba, příliš velké) a nic s rodičovským zámkem.
  */
 import { invoke } from "@tauri-apps/api/core";
@@ -34,6 +35,7 @@ import { useAutoUpdates } from "@/store/autoUpdates";
 import { useHistory } from "@/store/history";
 import { useJobs } from "@/store/jobs";
 import { writeLog } from "@/store/logs";
+import { useOffloaded } from "@/store/offloaded";
 import { needsPin } from "@/store/parentalLock";
 import type { CategoryId } from "@/types";
 
@@ -100,10 +102,11 @@ export function confirmedBySignals(apps: UnusedApp[], signals: OffloadSignals): 
   return signals.tracking ? apps.filter((_, i) => signals.active[i] === false && signals.backupOk[i] === true) : [];
 }
 
-/** Bez aplikací, které už mají úlohu nebo by potřebovaly PIN rodičovského zámku. */
+/** Bez aplikací, které už mají úlohu, čekají na vrácení nastavení nebo by potřebovaly PIN rodičovského zámku. */
 const notBlocked = (apps: UnusedApp[]) => {
   const { jobs } = useJobs.getState();
-  return apps.filter((u) => !jobs[u.item.entry.id] && !needsPin("uninstall", u.item.entry.id));
+  const offloaded = useOffloaded.getState().items;
+  return apps.filter((u) => !jobs[u.item.entry.id] && !offloaded[u.item.entry.id]?.backup && !needsPin("uninstall", u.item.entry.id));
 };
 
 /** Náhled v Nastavení: co by se při příští kontrole uvolnilo. */
@@ -161,7 +164,7 @@ export function AutoOffloadWatcher() {
         if (!chosen.length) return;
         const { enqueue } = useJobs.getState();
         for (const { item } of chosen) {
-          enqueue({ appId: item.entry.id, appName: item.entry.name, source: item.pkg.source, packageId: item.pkg.packageId, kind: "uninstall", offload: true, requireBackup: true, background: true });
+          enqueue({ appId: item.entry.id, appName: item.entry.name, source: item.pkg.source, packageId: item.pkg.packageId, kind: "uninstall", offload: true, background: true });
         }
         const message = i18n.t("autoOffload.started", { count: chosen.length, names: chosen.map((u) => u.item.entry.name).join(", ") });
         notifyEvent({ type: "info", tone: "info", title: null, message, toast: message, record: true });

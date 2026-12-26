@@ -60,6 +60,9 @@ describe("Měli jste na mysli…", () => {
     expect(suggestQuery("fierfox", records)).toBe("firefox");
     expect(suggestQuery("Obsidain", records)).toBe("obsidian");
     // Správné slovo, krátké slovo a nesmysl se neopravují
+    // „libre office“ hledání najde i bez mezery v názvu
+    expect(suggestQuery("libre ofice", [...records, { name: "libreoffice", entry: { popularity: 83 } }, { name: "libre office help", entry: { popularity: 1 } }])).toBe("libre office");
+    expect(suggestQuery("vlc plaeyr", records)).toBe("vlc player");
     expect(suggestQuery("firefox", records)).toBeNull();
     expect(suggestQuery("vlx", records)).toBeNull();
     expect(suggestQuery("qqqqqqq", records)).toBeNull();

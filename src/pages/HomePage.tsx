@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { CollectionModal } from "@/components/home/CollectionModal";
@@ -19,6 +19,7 @@ import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, ErrorState } from "@/components/ui/States";
 import { useEditorsChoice } from "@/hooks/useEditorsChoice";
 import { isDevOnly, useCatalog, useCatalogIndex, useModeFilter } from "@/hooks/usePackages";
+import { scrollRestore } from "@/hooks/useScrollContainer";
 import { SETTLE } from "@/lib/motion";
 import { NO_SHIFT, todayPicks, type TodayShift } from "@/lib/today";
 import { trendingScore } from "@/lib/trending";
@@ -41,8 +42,8 @@ const HOLD_MAX = 3000;
  * → stav počítače → kolekce podle zaměření → Trendy / Populární / Nové / Aktualizované.
  */
 export function HomePage() {
-  const { t } = useTranslation();
-  const language = useSettings((s) => s.language);
+  // Jazyk z i18n, ne z nastavení – nastavení se změní dřív, než se texty nového jazyka načtou
+  const { t, i18n } = useTranslation();
   const { data, isLoading, isError, refetch } = useCatalog();
   const catalogIndex = useCatalogIndex();
   const [tab, setTab] = useState<Tab>("trending");
@@ -84,7 +85,7 @@ export function HomePage() {
       // změří (a stáhnou) předem
       neighbours: [picks(at(1)), picks(at(-1)), ...(firstRun ? [picks(NO_SHIFT, new Date(Date.now() + 86_400_000))] : [])],
     };
-  }, [all, catalogIndex, developer, language, iconSizes, shift, firstRun]);
+  }, [all, catalogIndex, developer, i18n.language, iconSizes, shift, firstRun]);
   const paging = (slot: TodaySlot) => ({ onPrev: () => move(slot, -1), onNext: () => move(slot, 1) });
 
   // Místo karet kostry, dokud nejsou změřené ikony zobrazovaných aplikací (na novém počítači se
@@ -103,6 +104,10 @@ export function HomePage() {
   useEffect(() => {
     if (catalogReady && !frozenSizes && (settled || waited)) setFrozenSizes(knownIconSizes());
   }, [catalogReady, frozenSizes, settled, waited]);
+
+  // Karty Dnes se ukážou hned, police pod nimi (desítky karet) se dokreslí po částech, aby po startu
+  // nezablokovaly okno. Návrat Zpět na posunutou stránku potřebuje celou výšku najednou.
+  const showRest = useDeferredValue(catalogReady && !holdToday, scrollRestore.target !== null);
 
   // Měření ikon: ikony se stahují nejvýš po několika (icons.rs), proto nejdřív jen zobrazované
   // aplikace – kandidáti navíc a výběry pro šipky (desítky ikon) by první zobrazení zdržely
@@ -147,7 +152,7 @@ export function HomePage() {
   if (isLoading) return <CardSkeletons />;
   if (isError || !data) return <ErrorState onRetry={() => void refetch()} />;
 
-  const dateLabel = new Date().toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" });
+  const dateLabel = new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" });
   const [firstCollection, secondCollection] = today.collections;
 
   return (
@@ -188,7 +193,7 @@ export function HomePage() {
 
       {/* Zbytek stránky až po kartách Dnes – jeho ikony a barvy (desítky stažení) by jinak
           na prvním spuštění zdržely ikony karet, na které se čeká */}
-      {!holdToday && (
+      {showRest && !holdToday && (
         <>
           {/* Stav počítače: aktualizace, co spravuje HubGet, export / import, vyčištění */}
           <SystemStatus />

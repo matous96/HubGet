@@ -23,6 +23,7 @@
 import { APP_STORIES, COLLECTIONS, PROFILE_COLLECTIONS, dayIndex, type AppStory, type CollectionStory } from "@/data/editorial";
 import { CATEGORIES, categoryColor } from "@/data/categories";
 import i18n from "@/i18n";
+import { appDescription } from "@/lib/appDescription";
 import { isVerified } from "@/lib/verified";
 import { getSource } from "@/services/managers";
 import type { CatalogEntry, CategoryId } from "@/types";
@@ -133,7 +134,7 @@ function spotlight(entry: CatalogEntry, day: number): AppStory {
     appId: entry.id,
     eyebrow: { cs: category ? i18n.t(`categories.${category}`) : i18n.t("home.spotlight.eyebrow") },
     title: { cs: i18n.t(`home.spotlight.title${day % 3}`, { name: entry.name }) },
-    subtitle: { cs: shortText(entry.description) },
+    subtitle: { cs: shortText(appDescription(entry)) },
   };
 }
 

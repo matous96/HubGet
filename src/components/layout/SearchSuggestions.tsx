@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { VerifiedBadge } from "@/components/package/VerifiedBadge";
 import { catalogSearchIndex, nameKey, useCatalog, useModeFilter } from "@/hooks/usePackages";
-import { byRelevance, score, type Match } from "@/lib/searchRank";
+import { byRelevance, matchesName, prepareQuery, score, toMatch, type Match } from "@/lib/searchRank";
 import { trendingScore } from "@/lib/trending";
 import { cn, normalize } from "@/lib/utils";
 import { isVerified } from "@/lib/verified";
@@ -28,10 +28,11 @@ const RECENT_WHILE_TYPING = 3;
 
 /** Nejlepší shody v názvu aplikace (stejné pořadí jako stránka hledání). */
 export function appSuggestions(records: ReturnType<typeof catalogSearchIndex>, q: string): CatalogEntry[] {
+  const query = prepareQuery(q);
   const matches: Match[] = [];
   for (const record of records) {
-    const s = score(record, q);
-    if (s >= 3) matches.push({ p: record.entry, s, verified: isVerified(record.entry) });
+    const s = score(record, query);
+    if (matchesName(s)) matches.push(toMatch(record.entry, s));
   }
   return matches.sort(byRelevance).map((m) => m.p);
 }
@@ -58,6 +59,7 @@ export function matchingRecent(recent: readonly string[], q: string): string[] {
 
 /** Návrhy pro aktuální text pole (výpočet jen při otevřeném seznamu). */
 export function useSearchSuggestions(value: string, open: boolean) {
+  const { i18n } = useTranslation();
   const recent = useSearchHistory((s) => s.recent);
   const { data: catalog } = useCatalog();
   const modeFilter = useModeFilter();
@@ -76,7 +78,8 @@ export function useSearchSuggestions(value: string, open: boolean) {
       return uniqueByName(ranked).slice(0, APPS_LIMIT);
     }
     return uniqueByName(modeFilter(appSuggestions(catalogSearchIndex(catalog), q))).slice(0, APPS_LIMIT);
-  }, [open, catalog, q, modeFilter]);
+    // Jazyk: hledá se i v popisech v jazyce aplikace (catalogSearchIndex)
+  }, [open, catalog, q, modeFilter, i18n.language]);
 
   const options = useMemo<Suggestion[]>(
     () => [...matchingRecent(recent, q).map((query) => ({ kind: "recent" as const, query })), ...apps.map((entry) => ({ kind: "app" as const, entry }))],

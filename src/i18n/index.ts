@@ -1,17 +1,17 @@
 /**
  * Internacionalizace (react-i18next).
  * Nový jazyk přidáte tak, že vytvoříte locales/<kód>.json se stejnými klíči
- * a zaregistrujete ho v poli LANGUAGES a v `resources` níže.
+ * a zaregistrujete ho v poli LANGUAGES a v `TEXTS` níže.
+ *
+ * Při startu se načte jen jazyk uživatele (každý má kolem 200 kB), jiný až při přepnutí
+ * nebo když si o něj kód řekne přes i18n.loadLanguages. Že mají všechny jazyky stejné klíče,
+ * hlídá locales.test.ts – záložní jazyk za běhu proto není potřeba.
+ *
+ * Vedle textů rozhraní se stejně načítají krátké popisy nejpoužívanějších aplikací
+ * (descriptions/<kód>.json, `DESCRIPTIONS`). Angličtina je nemá – popisy v katalogu jsou anglicky.
  */
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
-import cs from "./locales/cs.json";
-import de from "./locales/de.json";
-import en from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import pt from "./locales/pt.json";
-import zh from "./locales/zh.json";
 
 export const LANGUAGES = [
   { code: "cs", label: "Čeština" },
@@ -23,14 +23,39 @@ export const LANGUAGES = [
   { code: "zh", label: "简体中文" },
 ] as const;
 
-/**
- * Jazyk pro nového uživatele podle jazyka Windows (navigator.language: „de-DE“ → „de“,
- * „zh-Hans-CN“ → „zh“); jazyk, který HubGet nemá, → angličtina.
- */
-export function detectLanguage(): string {
-  const system = (typeof navigator !== "undefined" ? navigator.language : "").toLowerCase();
-  return LANGUAGES.find((l) => system === l.code || system.startsWith(`${l.code}-`))?.code ?? "en";
+type LanguageCode = (typeof LANGUAGES)[number]["code"];
+
+/** Texty jazyků – každý ve vlastním souboru sestavení, stáhne se až při použití. */
+const TEXTS: Record<LanguageCode, () => Promise<{ default: object }>> = {
+  cs: () => import("./locales/cs.json"),
+  en: () => import("./locales/en.json"),
+  de: () => import("./locales/de.json"),
+  es: () => import("./locales/es.json"),
+  fr: () => import("./locales/fr.json"),
+  pt: () => import("./locales/pt.json"),
+  zh: () => import("./locales/zh.json"),
+};
+
+/** Popisy aplikací: id z katalogu → popis v daném jazyce (lib/appDescription). */
+const DESCRIPTIONS: Partial<typeof TEXTS> = {
+  cs: () => import("./descriptions/cs.json"),
+  de: () => import("./descriptions/de.json"),
+  es: () => import("./descriptions/es.json"),
+  fr: () => import("./descriptions/fr.json"),
+  pt: () => import("./descriptions/pt.json"),
+  zh: () => import("./descriptions/zh.json"),
+};
+/** Jmenný prostor i18next s popisy aplikací. */
+export const DESCRIPTIONS_NS = "descriptions";
+
+/** Jazyk HubGetu pro kód jazyka („de-DE“ → „de“, „zh-Hans-CN“ → „zh“); který HubGet nemá, → angličtina. */
+function knownLanguage(code: string): LanguageCode {
+  const wanted = code.toLowerCase();
+  return LANGUAGES.find((l) => wanted === l.code || wanted.startsWith(`${l.code}-`))?.code ?? "en";
 }
+
+/** Jazyk pro nového uživatele podle jazyka Windows (navigator.language). */
+export const detectLanguage = (): string => knownLanguage(typeof navigator !== "undefined" ? navigator.language : "");
 
 /** Jazyk uložený v nastavení (čteno přímo, aby nevznikla cyklická závislost). */
 function storedLanguage(): string {
@@ -42,21 +67,42 @@ function storedLanguage(): string {
   }
 }
 
-void i18n.use(initReactI18next).init({
-  resources: {
-    cs: { translation: cs },
-    en: { translation: en },
-    de: { translation: de },
-    es: { translation: es },
-    fr: { translation: fr },
-    pt: { translation: pt },
-    zh: { translation: zh },
+/** Načte popisy aplikací; bez nich (angličtina, chyba načtení) zůstanou anglické z katalogu. */
+const loadDescriptions = async (code: LanguageCode) => {
+  try {
+    return (await DESCRIPTIONS[code]?.()) ?? { default: {} };
+  } catch {
+    return { default: {} };
+  }
+};
+
+/** Načítání textů pro i18next; když se jazyk načíst nepodaří, ukáže se anglicky, ne názvy klíčů. */
+const texts: BackendModule = {
+  type: "backend",
+  init: () => undefined,
+  read: (language, namespace, done) => {
+    const code = knownLanguage(language);
+    (namespace === DESCRIPTIONS_NS ? loadDescriptions(code) : TEXTS[code]().catch(() => TEXTS.en()))
+      .then(
+        ({ default: data }) => done(null, data as Parameters<typeof done>[1]),
+        (error: unknown) => done(error instanceof Error ? error : String(error), null),
+      );
   },
-  lng: storedLanguage(),
-  // Chybějící text se ukáže anglicky (srozumitelnější pro většinu jazyků než čeština)
-  fallbackLng: "en",
-  interpolation: { escapeValue: false }, // React escapuje sám
-});
+};
+
+/** Splní se, až jsou texty jazyka uživatele načtené – okno se vykreslí potom (main.tsx). */
+export const i18nReady = i18n
+  .use(texts)
+  .use(initReactI18next)
+  .init({
+    lng: knownLanguage(storedLanguage()),
+    load: "currentOnly",
+    ns: ["translation", DESCRIPTIONS_NS],
+    defaultNS: "translation",
+    fallbackLng: false,
+    interpolation: { escapeValue: false }, // React escapuje sám
+    react: { useSuspense: false },
+  });
 
 // Jazyk dokumentu (čtečky obrazovky, dělení slov) a titulek okna drží krok s jazykem aplikace
 const syncDocument = () => {
@@ -65,7 +111,6 @@ const syncDocument = () => {
   document.documentElement.lang = i18n.language;
   document.title = i18n.t("app.title");
 };
-syncDocument();
 i18n.on("languageChanged", syncDocument);
 
 export default i18n;

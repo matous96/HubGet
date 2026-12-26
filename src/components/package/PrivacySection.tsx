@@ -1,7 +1,6 @@
 import {
   BarChart3,
   BookUser,
-  ChevronRight,
   CircleUserRound,
   CreditCard,
   FlaskConical,
@@ -21,6 +20,7 @@ import {
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { Fold } from "@/components/ui/Fold";
 import { useCatalog } from "@/hooks/usePackages";
 import type { CatalogEntry, PrivacyCategory } from "@/types";
 
@@ -61,28 +61,16 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
     );
 
   return (
-    <section className="border-t border-line py-6">
-      <div className="flex items-center gap-3">
-        <h2 className="font-display text-2xl font-semibold">
-          {entry.privacyUrl ? (
-            <a href={entry.privacyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent">
-              {t("privacy.title")}
-              <ChevronRight className="size-6 text-muted" />
-            </a>
-          ) : (
-            t("privacy.title")
-          )}
-        </h2>
-        {isSample && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
-            <FlaskConical className="size-3" />
-            {t("reviews.sample")}
-          </span>
-        )}
-      </div>
+    <Fold icon={ShieldCheck} title={t("privacy.title")}>
+      {isSample && (
+        <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
+          <FlaskConical className="size-3" />
+          {t("reviews.sample")}
+        </span>
+      )}
 
       {privacy ? (
-        <p className="mt-2 max-w-4xl text-sm leading-relaxed">
+        <p className="max-w-4xl text-sm leading-relaxed">
           <Trans
             i18nKey={entry.privacyUrl ? "privacy.intro" : "privacy.introNoLink"}
             values={{ publisher: entry.publisher }}
@@ -90,7 +78,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
           />
         </p>
       ) : (
-        <p className="mt-2 text-sm text-muted">
+        <p className="text-sm text-muted">
           {t("privacy.notProvided")}{" "}
           {entry.privacyUrl && policyLink(t("privacy.policyLink"))}
         </p>
@@ -119,7 +107,7 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
           {t("privacy.forDevelopers")}
         </Link>
       </p>
-    </section>
+    </Fold>
   );
 }
 

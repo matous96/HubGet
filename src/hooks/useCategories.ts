@@ -5,6 +5,7 @@
  */
 import { useMemo } from "react";
 import { useSortedCategories, type CategoryDef } from "@/data/categories";
+import { isRetired } from "@/lib/retired";
 import type { LoadedCatalog } from "@/services/catalog";
 import { inLockedSource, useSourceScope } from "@/store/sourceLock";
 import { useCatalog } from "./usePackages";
@@ -23,7 +24,7 @@ export function useCategoryCounts(): Map<string, number> | undefined {
   if (!counts) {
     counts = new Map();
     for (const p of data.catalog.packages) {
-      if (!inLockedSource(p, lock)) continue;
+      if (!inLockedSource(p, lock) || isRetired(p)) continue;
       for (const c of p.categories.length ? p.categories : ["other"]) counts.set(c, (counts.get(c) ?? 0) + 1);
     }
     byLock.set(lock ?? "", counts);

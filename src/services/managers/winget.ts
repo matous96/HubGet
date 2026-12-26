@@ -7,6 +7,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import i18n from "@/i18n";
+import { useListFailures } from "@/store/listFailures";
 import type { InstalledPackage, ManagerStatus, RepoSearchResult } from "@/types";
 import { hex, startBackendOperation, type BackendResult } from "./backend";
 import { detectWingetOrigin, isGameStore, rememberGame } from "./sources";
@@ -57,8 +58,9 @@ export const wingetManager: PackageManager = {
   setup: () => invoke<void>("winget_setup"),
 
   async getInstalled(): Promise<InstalledPackage[]> {
-    const items = await invoke<BackendInstalled[]>("winget_installed");
-    return items.map(({ wingetSource, gameStore, ...p }) => {
+    const { packages, registryOnly } = await invoke<{ packages: BackendInstalled[]; registryOnly: boolean }>("winget_installed");
+    useListFailures.setState({ registryOnly });
+    return packages.map(({ wingetSource, gameStore, ...p }) => {
       if (isGameStore(gameStore)) rememberGame(p.packageId, gameStore);
       return { ...p, source: "winget", origin: detectWingetOrigin(p.packageId, wingetSource) };
     });

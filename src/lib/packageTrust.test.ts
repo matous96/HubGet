@@ -14,7 +14,7 @@ import { buildBundleScript } from "./bundleScript";
 import { decodeBundle } from "./bundleShare";
 import { fallbackEntry } from "@/hooks/usePackages";
 import { redact } from "./diagnostics";
-import { cleanName, trustedRef, trustedRefs, trustedSource, validPackage, validPackageId, validVersion } from "./packageTrust";
+import { anotherSource, cleanName, trustedRef, trustedRefs, trustedSource, validPackage, validPackageId, validVersion } from "./packageTrust";
 import { parseProfileFile } from "./profile";
 import { isVerified } from "./verified";
 
@@ -54,6 +54,21 @@ describe("totožnost balíčku", () => {
     expect(trustedSource(firefox, "npm", "evil-pkg", ["npm", "winget"])).toMatchObject({ source: "winget", packageId: "Mozilla.Firefox" });
     expect(trustedSource(firefox, "npm", "evil-pkg", ["npm"])).toBeNull();
     expect(trustedSource(firefox, "chocolatey", "firefox", ["chocolatey"])).toEqual({ source: "chocolatey", packageId: "firefox" });
+  });
+
+  it("na zdroj bez doloženého vydavatele (a z něj) se samo nepřejde", () => {
+    const [winget, choco] = firefox.sources;
+    const entry = { ...firefox, sources: [winget, { ...choco, unconfirmed: true }, { source: "scoop", packageId: "extras/firefox", version: "1" }] } as CatalogEntry;
+    expect(trustedSource(entry, "winget", "Mozilla.Firefox", ["chocolatey", "scoop"])).toMatchObject({ source: "scoop" });
+    expect(trustedSource(entry, "winget", "Mozilla.Firefox", ["chocolatey"])).toBeNull();
+    expect(trustedSource(entry, "chocolatey", "firefox", ["winget", "scoop"])).toBeNull();
+    // Kdo ho má zapnutý, dostane přesně ten, který je na druhém počítači
+    expect(trustedSource(entry, "chocolatey", "firefox", ["chocolatey"])).toEqual({ source: "chocolatey", packageId: "firefox" });
+  });
+
+  it("jiný zdroj podle pořadí správců, ne podle katalogu", () => {
+    const entry = { ...firefox, sources: [...firefox.sources, { source: "scoop", packageId: "extras/firefox", version: "1" }] } as CatalogEntry;
+    expect(anotherSource(entry, "winget", ["scoop", "winget", "chocolatey"])).toMatchObject({ source: "scoop" });
   });
 });
 

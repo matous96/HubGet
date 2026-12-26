@@ -798,6 +798,61 @@ pub(crate) mod acl {
         }
     }
 
+    /// Má složka úroveň integrity High (běžný program do ní ani do jejího obsahu nezapíše, i kdyby mu to
+    /// oprávnění dovolila)?
+    pub fn high_integrity(path: &Path) -> bool {
+        integrity_label(path).is_some_and(|label| label.contains("(ML;") && label.contains(";HI)"))
+    }
+
+    /// Vrátí souboru či složce běžnou úroveň integrity (Medium). Cesta může vést složkou uživatele, proto
+    /// přes otevřený objekt a jen, když leží opravdu na té cestě – ne odkaz ani soubor s víc jmény.
+    /// Do obsahu složky se nic nedědí.
+    pub fn reset_integrity(path: &Path) -> bool {
+        use std::os::windows::{fs::{MetadataExt, OpenOptionsExt}, io::AsRawHandle};
+        use windows_sys::Win32::Security::{SetKernelObjectSecurity, LABEL_SECURITY_INFORMATION};
+        use windows_sys::Win32::Storage::FileSystem::{
+            GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION, FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE,
+            FILE_SHARE_READ, FILE_SHARE_WRITE, READ_CONTROL, WRITE_OWNER,
+        };
+        let object = std::fs::OpenOptions::new()
+            .access_mode(READ_CONTROL | WRITE_OWNER | FILE_READ_ATTRIBUTES)
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+            .open(path);
+        let (Ok(object), Some(descriptor)) = (object, Descriptor::new("S:(ML;;NW;;;ME)")) else { return false };
+        let Ok(meta) = object.metadata() else { return false };
+        let there = crate::leftovers::final_path(&object).is_some_and(|real| super::same_path(Path::new(&real), path));
+        // SAFETY: platný handle; výsledek do vynulované struktury, popisovač žije po dobu volání
+        unsafe {
+            let mut info: BY_HANDLE_FILE_INFORMATION = std::mem::zeroed();
+            let single = GetFileInformationByHandle(object.as_raw_handle() as _, &mut info) != 0 && (meta.is_dir() || info.nNumberOfLinks == 1);
+            there && single && meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0
+                && SetKernelObjectSecurity(object.as_raw_handle() as _, LABEL_SECURITY_INFORMATION, descriptor.0) != 0
+        }
+    }
+
+    /// Štítek úrovně integrity souboru či složky jako SDDL.
+    pub fn integrity_label(path: &Path) -> Option<String> {
+        use windows_sys::Win32::Foundation::LocalFree;
+        use windows_sys::Win32::Security::Authorization::{ConvertSecurityDescriptorToStringSecurityDescriptorW, GetNamedSecurityInfoW, SDDL_REVISION_1, SE_FILE_OBJECT};
+        use windows_sys::Win32::Security::LABEL_SECURITY_INFORMATION;
+        let path = wide(path);
+        let mut descriptor = std::ptr::null_mut();
+        let mut text: *mut u16 = std::ptr::null_mut();
+        // SAFETY: cesta žije po dobu volání; popisovač i text alokuje Windows a uvolní se právě jednou
+        unsafe {
+            if GetNamedSecurityInfoW(path.as_ptr(), SE_FILE_OBJECT, LABEL_SECURITY_INFORMATION, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), &mut descriptor) != 0 {
+                return None;
+            }
+            let mut len = 0u32;
+            let ok = ConvertSecurityDescriptorToStringSecurityDescriptorW(descriptor, SDDL_REVISION_1, LABEL_SECURITY_INFORMATION, &mut text, &mut len) != 0;
+            let label = ok.then(|| String::from_utf16_lossy(std::slice::from_raw_parts(text, len as usize)).trim_end_matches('\0').to_string());
+            LocalFree(text.cast());
+            LocalFree(descriptor);
+            label
+        }
+    }
+
     /// Vytvoří složku rovnou s oprávněními `sddl` (žádná chvíle, kdy by patřila někomu jinému –
     /// třeba uživateli s nastavením „vlastník = tvůrce objektu“); existující (ne odkaz) jen
     /// znovu ochrání.
@@ -1635,6 +1690,10 @@ fn serve(pipe: std::fs::File, helper: &Helper) {
     stream(&writer, upgrade, false);
 }
 
+/// Návratový kód, když se program vůbec nespustil (zrušeno předtím; stejný jako odmítnuté UAC).
+#[cfg(windows)]
+pub(crate) const NOT_STARTED: i32 = 1223;
+
 /// Spustí program a klientovi posílá jeho průběh a výsledek (aspoň jednou za sekundu zprávu).
 /// Klient po žádosti už nic neposílá – cokoli dalšího je zrušení a program se ukončí. Odpojeného
 /// klienta pozná kontrola roury; s `detached` program doběhne i bez něj (HubGet skončil uprostřed
@@ -1652,7 +1711,8 @@ pub(crate) fn stream(writer: &std::sync::Arc<std::sync::Mutex<std::fs::File>>, p
     // Zrušeno ještě před spuštěním, nebo HubGet mezitím odešel – nic nespouštět
     if pending(writer) != Some(0) {
         finish(&Message::Exit { code: 0, cancelled: true });
-        return 0;
+        // Kód pomocníka, když si zprávu nikdo nepřečte – nic neproběhlo, tak to nesmí vypadat jako úspěch
+        return NOT_STARTED;
     }
     let token = CancelToken::default();
     let done = Arc::new(AtomicBool::new(false));
@@ -2152,7 +2212,7 @@ pub(crate) fn running_image() -> Option<std::fs::File> {
 /// proti souboru, ze kterého tento proces běží (jiný program mohl po dialogu UAC běžící soubor
 /// přejmenovat a na jeho místo podstrčit jiný).
 #[cfg(windows)]
-fn own_image() -> Result<std::fs::File, String> {
+pub(crate) fn own_image() -> Result<std::fs::File, String> {
     use std::os::windows::fs::OpenOptionsExt;
     use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
     let path = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -2160,7 +2220,7 @@ fn own_image() -> Result<std::fs::File, String> {
     let image = running_image().ok_or("Soubor HubGetu se nepodařilo ověřit")?;
     match (file_id(&file), file_id(&image)) {
         (Some(a), Some(b)) if a == b => Ok(file),
-        _ => Err("Soubor HubGetu se mezitím změnil".into()),
+        _ => Err("Soubor HubGetu se mezitím změnil – spusťte HubGet znovu".into()),
     }
 }
 
@@ -2237,8 +2297,11 @@ fn remove_for(sid: &str, from_helper: bool) -> Result<(), String> {
     if let Some(dir) = trusted::helper_dir(sid) {
         remove_dir(&dir);
     }
-    // Společná složka, když už v ní nic není
+    // Společná složka, když už v ní nic není; po odinstalaci HubGetu i s dočasnou složkou (elevation.rs)
     if let Some(root) = trusted::helper_root() {
+        if from_helper {
+            crate::elevation::clear_temp(&root.join("temp"));
+        }
         let _ = std::fs::remove_dir(root);
     }
     Ok(())

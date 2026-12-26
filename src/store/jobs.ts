@@ -53,7 +53,8 @@ import { languageVariant } from "@/lib/installerLanguage";
 import { jobsToStart } from "@/lib/jobConcurrency";
 import { recordPhaseDuration } from "@/lib/phaseEstimate";
 import { isTauri } from "@/lib/tauri";
-import type { InstalledPackage, InstallOptions, Job, OperationKind, OperationOutcome, OperationPhase, PackageSource, SourceId } from "@/types";
+import { isOwnPackage } from "@/lib/ownPackage";
+import type { InstalledPackage, InstallOptions, Job, OperationKind, OperationOutcome, OperationPhase, PackageChoice, PackageSource, SourceId } from "@/types";
 import { refreshAfterOperation } from "./afterOperation";
 import { appAllowed, sourceAllowed } from "./orgPolicy";
 import { usePackageIndex } from "./packageIndex";
@@ -63,7 +64,7 @@ import { useListFailures } from "./listFailures";
 import { useToasts } from "./toasts";
 import { useHistory } from "./history";
 import { useLeftovers } from "./leftovers";
-import { useOffloaded } from "./offloaded";
+import { useOffloaded, type PendingOffload } from "./offloaded";
 import { usePausedJobs } from "./pausedJobs";
 import { useAfterBatch, useFailedBatch } from "./updateFixes";
 import { useAutoUpdates } from "./autoUpdates";
@@ -79,7 +80,7 @@ import { useInstalledVia } from "./installedVia";
 import { useManagerSetup } from "./managerSetup";
 import { useNotificationPrefs } from "./notificationPrefs";
 import { applySecurityPolicy } from "./security";
-import { sourcePriority, useSettings } from "./settings";
+import { activeSources, sourcePriority, useSettings } from "./settings";
 import { sourceScope } from "./sourceLock";
 import type { ToastTone } from "./toasts";
 import { AUTO_FAILURE_LIMIT, useUpdateHolds, versionKey } from "./updateHolds";
@@ -96,6 +97,10 @@ export interface EnqueueRequest {
   replaceInstalled?: boolean;
   /** Novější verze už je odinstalovaná – nejde-li starší nainstalovat, vrátit nejnovější (Job.restoreLatest). */
   restoreLatest?: boolean;
+  /** Balíček, který se má vrátit místo zvolené verze z jiného zdroje (Job.returnTo). */
+  returnTo?: PackageChoice;
+  /** Vrácení aplikace, kterou HubGet odinstaloval kvůli starší verzi (Job.returning). */
+  returning?: boolean;
   /** Vrácení aktualizace: po úspěchu verzi přeskočit (Job.skipVersion). */
   skipVersion?: string;
   /** Volby instalace (jako správce, interaktivně…). */
@@ -108,8 +113,6 @@ export interface EnqueueRequest {
   targetVersion?: string;
   /** Uvolnit aplikaci – odinstalovat a nechat nastavení (Job.offload). */
   offload?: boolean;
-  /** Jen s uloženou zálohou nastavení (Job.requireBackup). */
-  requireBackup?: boolean;
   /** Běžet samostatně (Job.solo). */
   solo?: boolean;
   /** Opakování už schválené operace (po zavření aplikace, souběhu MSI, pozastavení) – rodičovský zámek se znovu neptá. */
@@ -137,7 +140,7 @@ const handles = new Map<string, OperationHandle>();
  * Podle čísla běhu, ne aplikace: opakování (po zavření aplikace, po souběhu MSI) zařadí úlohu
  * stejné aplikace ještě předtím, než ta původní doběhne.
  */
-const active = new Map<number, { appId: string; jobId: string }>();
+const active = new Map<number, { appId: string; jobId: string; offload?: boolean }>();
 let lastRun = 0;
 /** Plánovač fronty (nastaví ho store) – po změně počtu souběžných operací spustit další úlohy. */
 let pumpQueue: () => void = () => undefined;
@@ -176,11 +179,11 @@ function prefetchQueued() {
 /**
  * Aplikace v jazyce HubGetu (lib/installerLanguage.ts): u instalace a stažení z wingetu jazyková
  * varianta balíčku z katalogu („Mozilla.Firefox.cs“) – jen povolená firemními zásadami. Konkrétní
- * verze a výslovně zvolená varianta (jiné id než základní balíček) zůstanou, jak jsou.
+ * verze, výslovně zvolená varianta (jiné id než základní balíček) a vracená aplikace zůstanou, jak jsou.
  */
 function localizeInstall(request: EnqueueRequest): Pick<EnqueueRequest, "packageId" | "options"> {
-  const { appId, source, packageId, kind, options, version } = request;
-  if (source !== "winget" || (kind !== "install" && kind !== "download") || useAutoUpdates.getState().installerLanguage !== "app") return { packageId, options };
+  const { appId, source, packageId, kind, options, version, returning } = request;
+  if (returning || source !== "winget" || (kind !== "install" && kind !== "download") || useAutoUpdates.getState().installerLanguage !== "app") return { packageId, options };
   const language = useSettings.getState().language;
   const pkg = usePackageIndex.getState().catalog.get(appId)?.sources.find((s) => s.source === "winget" && s.packageId === packageId);
   const found = version ? null : languageVariant(pkg?.variants, language);
@@ -246,10 +249,15 @@ async function managerAvailable(source: SourceId): Promise<boolean> {
   return !!status?.available;
 }
 
-/** Záložní zdroje pro automatický pokus (úlohy na pozadí): jen nainstalovaní správci. */
+/**
+ * Záložní zdroje pro automatický pokus (úlohy na pozadí): jen nainstalovaní správci a balíčky, u kterých
+ * katalog dokládá stejného vydavatele – jinak by se bez ptaní nainstaloval cizí program stejného názvu.
+ */
 async function fallbackSources(job: Job): Promise<PackageSource[]> {
+  const entry = queryClient.getQueryData<LoadedCatalog>(queryKeys.catalog)?.catalog.packages.find((p) => p.id === job.appId);
+  if (entry?.sources.find((s) => s.source === job.source)?.unconfirmed) return [];
   const usable: PackageSource[] = [];
-  for (const candidate of otherSources(job)) if (await managerAvailable(candidate.source)) usable.push(candidate);
+  for (const candidate of otherSources(job)) if (!candidate.unconfirmed && (await managerAvailable(candidate.source))) usable.push(candidate);
   return usable;
 }
 
@@ -292,16 +300,59 @@ function installedPackageOf(job: Pick<Job, "source" | "packageId">): InstalledPa
   return undefined;
 }
 
+type AppRef = Pick<Job, "appId" | "source" | "packageId">;
+type Presence = "there" | "gone" | "unknown";
+
 /**
- * Načtený seznam nainstalovaných aplikaci neobsahuje – je pryč (nenačtený seznam ani výpadek či vypnutí
- * správce nic neříká). Rozhoduje i párování s kartou aplikace: jazyková varianta (Mozilla.Firefox.cs),
- * program bez id wingetu a přenosná aplikace jsou v seznamu pod jiným id, než má katalog.
+ * Je aplikace v načteném seznamu nainstalovaných? Nenačtený seznam ani výpadek či vypnutí správce nic
+ * neříká. Rozhoduje i párování s kartou aplikace: jazyková varianta (Mozilla.Firefox.cs), program bez
+ * id wingetu a přenosná aplikace jsou v seznamu pod jiným id, než má katalog.
  */
-const knownMissing = (job: Job) =>
-  !usePackageIndex.getState().installed.has(job.appId) &&
-  useSettings.getState().enabledSources.includes(job.source) &&
-  !useListFailures.getState().sources.includes(job.source) &&
-  queryClient.getQueriesData<InstalledPackage[]>({ queryKey: queryKeys.installed }).some(([, data]) => data) && !installedPackageOf(job);
+function presence(app: AppRef): Presence {
+  if (usePackageIndex.getState().installed.has(app.appId) || installedPackageOf(app)) return "there";
+  const { sources, registryOnly } = useListFailures.getState();
+  const { enabledSources, userMode } = useSettings.getState();
+  const listed =
+    activeSources(enabledSources, userMode).includes(app.source) &&
+    !sources.includes(app.source) &&
+    !(app.source === "winget" && registryOnly) &&
+    queryClient.getQueriesData<InstalledPackage[]>({ queryKey: queryKeys.installed }).some(([, data]) => data);
+  return listed ? "gone" : "unknown";
+}
+
+const knownMissing = (app: AppRef) => presence(app) === "gone";
+
+/** Pořadí událostí: kdy začalo načítání seznamu a od kdy pocházejí data, která teď platí. */
+let listClock = 0;
+const listStarted = new WeakMap<object, number>();
+const listLoaded = new WeakMap<object, number>();
+queryClient.getQueryCache().subscribe((event) => {
+  if (event.type !== "updated" || event.query.queryKey[0] !== queryKeys.installed[0]) return;
+  if (event.action.type === "fetch") listStarted.set(event.query, ++listClock);
+  else if (event.action.type === "success" && !event.action.manual) listLoaded.set(event.query, listStarted.get(event.query) ?? 0);
+});
+
+/**
+ * Zjistí znovu, co je nainstalované, a řekne, jestli je tam aplikace. Platí jen seznam, který se začal
+ * načítat až teď: konec jiné úlohy načítání zruší a vrátí starý (refreshAfterOperation).
+ */
+async function freshPresence(app: AppRef): Promise<Presence> {
+  const since = ++listClock;
+  for (let i = 0; i < FRESH_LIST_TRIES; i++) {
+    await queryClient.refetchQueries({ queryKey: queryKeys.installed }, { cancelRefetch: false });
+    const lists = queryClient.getQueryCache().findAll({ queryKey: queryKeys.installed });
+    if (!lists.length || !lists.every((list) => (listLoaded.get(list) ?? 0) > since)) {
+      await sleep(300);
+      continue;
+    }
+    // Párování s kartou z tohohle seznamu dopočítá React až teď – do té doby platí ze starého
+    const index = usePackageIndex.getState().installed;
+    for (let j = 0; j < 20 && !installedPackageOf(app) && usePackageIndex.getState().installed === index; j++) await sleep(50);
+    return presence(app);
+  }
+  return "unknown";
+}
+const FRESH_LIST_TRIES = 6;
 
 /**
  * Požadavek pro správce u převzatého programu: aktualizace = instalace nejnovější verze přes
@@ -323,33 +374,51 @@ function adoptedRequest(job: Job, request: OperationRequest): OperationRequest {
 async function backupSettings(job: Job) {
   const version = installedPackageOf(job)?.installedVersion;
   if (!isTauri() || !version || !useSettings.getState().backupSettings) return;
-  await invoke("settings_backup", { appId: job.appId, name: job.appName, packageId: job.packageId, version }).catch((error) =>
-    writeLog(job.source, "warning", i18n.t("logs.msg.settingsBackupFailed", { name: job.appName, error: String(error) })),
-  );
+  const result = await saveSettings(job, version, false);
+  if (result?.outcome === "partial") writeLog(job.source, "warning", i18n.t("logs.msg.settingsBackupPartial", { name: job.appName }));
+}
+
+/** Záloha nastavení; `offload` = před uvolněním aplikace (zvlášť, platí až po odinstalaci). Null = nepovedla se. */
+function saveSettings(job: Job, version: string, offload: boolean) {
+  const waiting = useOffloaded.getState().items[job.appId];
+  return invoke<{ outcome: string }>("settings_backup", {
+    appId: job.appId,
+    name: job.appName,
+    packageId: job.packageId,
+    version,
+    offload,
+    waiting: waiting?.backup ? waiting.version : null,
+  }).catch((error) => {
+    writeLog(job.source, "warning", i18n.t("logs.msg.settingsBackupFailed", { name: job.appName, error: String(error) }));
+    return null;
+  });
 }
 
 /**
  * Uvolnit aplikaci: nastavení zálohovat vždy (i s vypnutou zálohou před aktualizací) –
  * odinstalátor ho mohl smazat; po Nainstalovat znovu se vrátí (restoreOffloaded).
  */
-async function offloadBackup(job: Job): Promise<OffloadInfo | null> {
+async function offloadBackup(job: Job): Promise<boolean> {
   const version = installedPackageOf(job)?.installedVersion;
-  if (!version) return null;
-  if (!isTauri()) return { version, backup: false, safe: false };
-  const result = await invoke<{ outcome: string }>("settings_backup", { appId: job.appId, name: job.appName, packageId: job.packageId, version }).catch((error) => {
-    writeLog(job.source, "warning", i18n.t("logs.msg.settingsBackupFailed", { name: job.appName, error: String(error) }));
-    return null;
-  });
-  // „nothing“ = aplikace žádné nastavení v AppData nemá – není co ztratit
-  return { version, backup: result?.outcome === "saved", safe: result?.outcome === "saved" || result?.outcome === "nothing" };
+  if (!version) return false;
+  const { pending, begin } = useOffloaded.getState();
+  const request = requestOf(job);
+  const earlier = pending[job.appId]?.backup ? pending[job.appId] : undefined;
+  // Skončilo před chvílí: odinstalátor mezitím mohl část nastavení smazat – platí záloha z té doby
+  if (earlier?.version === version && Date.now() - earlier.at < REUSE_BACKUP_MS) {
+    begin(job.appId, { ...earlier, request });
+    return true;
+  }
+  const outcome = isTauri() ? (await saveSettings(job, version, true))?.outcome : "nothing";
+  if (outcome === "saved") begin(job.appId, { request, version, backup: true, at: Date.now() });
+  // Aplikace žádné nastavení v AppData nemá – není co ztratit (ani dřívější záloha)
+  else if (outcome === "nothing") begin(job.appId, earlier ? { ...earlier, request } : { request, version, backup: false, at: Date.now() });
+  // Nepovedená záloha připravenou zahodila; příliš velké nastavení se ani nezačalo kopírovat
+  else if (outcome !== "tooLarge") useOffloaded.getState().settle(job.appId);
+  return outcome === "saved" || outcome === "nothing";
 }
-
-/** Uvolnění: verze, uložená záloha nastavení a jestli je odinstalace bez ztráty nastavení. */
-interface OffloadInfo {
-  version: string;
-  backup: boolean;
-  safe: boolean;
-}
+/** Jak dlouho po nepovedeném uvolnění platí jeho záloha i pro další pokus (než je jisté, že odinstalátor neběží). */
+const REUSE_BACKUP_MS = 60_000;
 
 /** Hlavní program aplikace a stav jeho podpisu (signatures.rs → check_signatures). */
 interface AppSignature {
@@ -386,36 +455,172 @@ async function checkAfterUpdate(job: Job, before: AppSignature) {
   notifyEvent({ type: "info", tone: "error", title: job.appName, message, toast: message, record: { kind: job.kind, source: job.source, appId: job.appId } });
 }
 
-/** Uvolněná aplikace: zapamatovat a oznámit, že nastavení zůstalo (na pozadí stačí běžné oznámení o odinstalaci). */
-function reportOffloaded(job: Job, info: OffloadInfo) {
-  useOffloaded.getState().add(job.appId, { version: info.version, backup: info.backup, at: Date.now() });
-  const message = i18n.t("offload.done", { name: job.appName });
-  writeLog(job.source, "info", message);
-  if (!job.background) useToasts.getState().push("success", message);
+/**
+ * Konec rozdělaného uvolnění aplikace. Odinstalovala se: zapamatovat, že její záloha platí, a oznámit, že
+ * nastavení zůstalo (na pozadí stačí běžné oznámení o odinstalaci). Jinak připravenou zálohu zahodit.
+ * Když zálohu nejde dokončit, říct to vždy – slib uloženého nastavení by neplatil.
+ */
+async function finishOffload(appId: string, done: boolean, onRequest = false) {
+  const info = useOffloaded.getState().pending[appId];
+  if (!info) return;
+  // Dvakrát by se zahodila záloha, která už platí
+  const running = finishing.get(info) ?? endOffload(appId, info, done, onRequest);
+  finishing.set(info, running);
+  await running;
+}
+/** Uvolnění, která se právě dokončují. */
+const finishing = new WeakMap<PendingOffload, Promise<void>>();
+
+async function endOffload(appId: string, info: PendingOffload, done: boolean, onRequest: boolean) {
+  const { appName: name, source, background } = info.request;
+  const saved =
+    info.backup &&
+    (await invoke("settings_offload_finish", { appId, version: info.version, done }).then(
+      () => true,
+      (error) => {
+        writeLog(source, "warning", i18n.t("logs.msg.settingsBackupFailed", { name, error: String(error) }));
+        return false;
+      },
+    ));
+  const { items, settle } = useOffloaded.getState();
+  if (!done) return settle(appId);
+  const waiting = items[appId]?.backup ? items[appId] : undefined;
+  // Bez nové zálohy (aplikace teď žádné nastavení nemá) zůstává ta z dřívějšího uvolnění
+  settle(appId, waiting && !saved ? { ...waiting, at: Date.now() } : { version: info.version, backup: saved, at: Date.now(), ...(onRequest && { onRequest }) });
+  if (info.backup && !saved) return useToasts.getState().push("error", i18n.t("offload.unfinished", { name }));
+  const message = i18n.t(waiting && saved ? "offload.doneReplaced" : "offload.done", { name });
+  writeLog(source, "info", message);
+  if (!background) useToasts.getState().push("success", message);
 }
 
-/** Opětovná instalace uvolněné aplikace: nastavení ze zálohy zpět na místo. */
-async function restoreOffloaded(job: Job) {
-  const offloaded = useOffloaded.getState().items[job.appId];
-  if (!offloaded) return;
-  useOffloaded.getState().remove(job.appId);
-  if (!offloaded.backup || !isTauri()) return;
-  const restored = await invoke<boolean>("settings_restore", { appId: job.appId, version: offloaded.version }).catch(() => false);
-  if (!restored) return;
-  const message = i18n.t("offload.restored", { name: job.appName });
-  writeLog(job.source, "info", message);
-  notifyEvent({ type: "info", tone: "success", title: job.appName, message, toast: message, record: { kind: job.kind, source: job.source, appId: job.appId } });
+/**
+ * Před další operací s aplikací rozhodne o jejím rozdělaném uvolnění (zrušeném, nebo když HubGet
+ * mezitím skončil) – operace by ji jinak změnila. True = odinstalátor doběhl, aplikace je pryč.
+ */
+async function settleOffload(job: Job): Promise<boolean> {
+  const current = () => useOffloaded.getState().pending[job.appId];
+  if (job.kind === "download" || !current()) return false;
+  // Právě se zahazuje nebo dokončuje – další uvolnění by převzalo zálohu, která zmizí
+  await finishing.get(current());
+  const pending = current();
+  if (!pending) return presence(job) === "gone";
+  const state = await freshPresence(pending.request);
+  // Seznam nejde načíst: kdo ji instaluje, tomu nejspíš chybí. Jisté to není – nastavení jen na požádání
+  const guess = state === "unknown" && job.kind === "install" && presence(pending.request) === "unknown";
+  if (state === "gone" || guess) await finishOffload(job.appId, true, guess);
+  // Obyčejná odinstalace a vrácení verze aplikaci odeberou samy – záloha už k ničemu není. Jinak
+  // odinstalátor možná teprve dobíhá: další uvolnění zálohu převezme (offloadBackup), po jiné
+  // operaci rozhodne watchOffload
+  else if (state === "there" && !job.offload && (job.kind === "uninstall" || job.replaceInstalled)) await finishOffload(job.appId, false);
+  return state === "gone";
+}
+
+/**
+ * Uvolnění skončilo jinak než úspěchem, nebo ho nedokončila operace po něm: chvíli počkat, jestli
+ * odinstalátor nedoběhne, a pak rozhodnout o záloze. `ended` = uvolnění skončilo právě teď.
+ */
+function watchOffload(appId: string, ended = false) {
+  const pending = useOffloaded.getState().pending[appId];
+  if (!pending || interruptedWatch.has(appId) || useJobs.getState().jobs[appId] || [...active.values()].some((run) => run.appId === appId)) return;
+  if (ended) useOffloaded.getState().begin(appId, { ...pending, at: Date.now() });
+  void watchInterrupted(pending.request, () => void finishOffload(appId, true), () => void finishOffload(appId, false));
+}
+
+/** Rozdělaná uvolnění z minula (HubGet skončil dřív, než bylo jasné, jak dopadla). */
+export function resumeOffloads() {
+  for (const appId of Object.keys(useOffloaded.getState().pending)) watchOffload(appId);
+}
+// Až je načtený seznam i katalog – bez karet by aplikace pod jiným id vypadala jako odinstalovaná
+const stopWaiting = usePackageIndex.subscribe(({ catalog, installed }) => {
+  if (!catalog.size || !installed.size) return;
+  stopWaiting();
+  resumeOffloads();
+});
+
+/** Aplikace, kterým se nastavení právě vrací – po instalaci samo a zároveň z nabídky by si složky braly navzájem. */
+const restoring = new Set<string>();
+
+/**
+ * Uvolněná aplikace je zase nainstalovaná: nastavení ze zálohy zpět na místo – hned po instalaci,
+ * nebo na požádání z nabídky aplikace. Když to nejde (aplikace běží), záznam zůstane.
+ */
+export async function restoreOffloaded(app: Pick<Job, "appId" | "appName" | "source">) {
+  const { items, remove, setOnRequest } = useOffloaded.getState();
+  const offloaded = items[app.appId];
+  if (!offloaded || restoring.has(app.appId)) return;
+  // V AppData nic nebylo – není co vracet
+  if (!offloaded.backup || !isTauri()) return remove(app.appId);
+  restoring.add(app.appId);
+  const restored = await invoke<boolean>("settings_restore", { appId: app.appId, version: offloaded.version, offload: true }).catch((error) => {
+    writeLog(app.source, "warning", `${app.appName}: ${String(error)}`);
+    return null;
+  });
+  restoring.delete(app.appId);
+  if (restored === null) setOnRequest(app.appId);
+  // Aplikaci mezitím uživatel uvolnil znovu – její nová záloha teprve čeká
+  else if (useOffloaded.getState().items[app.appId]?.at === offloaded.at) remove(app.appId);
+  reportOffloadedSettings(app, restored ? "restored" : restored === null ? "restoreFailed" : "restoreMissing");
+}
+
+/** Co je s nastavením uvolněné aplikace: vrácené, zatím ne, záloha chybí, nebo čeká na uživatele. */
+function reportOffloadedSettings(app: Pick<Job, "appId" | "appName" | "source">, state: "restored" | "restoreFailed" | "restoreMissing" | "waiting") {
+  const message = i18n.t(`offload.${state}`, { name: app.appName });
+  const tone = state === "restored" ? "success" : state === "waiting" ? "info" : "error";
+  writeLog(app.source, tone === "error" ? "warning" : "info", message);
+  notifyEvent({ type: "info", tone, title: app.appName, message, toast: message, record: { kind: "install", source: app.source, appId: app.appId } });
 }
 
 /** Po vrácení aktualizace obnoví nastavení zálohované před ní (je-li záloha k této verzi). */
 async function restoreSettings(job: Job, version: string) {
   if (!isTauri()) return;
-  const restored = await invoke<boolean>("settings_restore", { appId: job.appId, version }).catch(() => false);
-  if (restored) {
-    const message = i18n.t("rollback.settingsRestored", { name: job.appName, version });
-    writeLog(job.source, "info", message);
-    notifyEvent({ type: "info", tone: "success", title: job.appName, message, toast: message, record: { kind: job.kind, source: job.source, appId: job.appId } });
+  const restored = await invoke<boolean>("settings_restore", { appId: job.appId, version, offload: false }).catch((error) => {
+    writeLog(job.source, "warning", `${job.appName}: ${String(error)}`);
+    return null;
+  });
+  // Záloha k této verzi není
+  if (restored === false) return;
+  const message = i18n.t(restored ? "rollback.settingsRestored" : "rollback.settingsFailed", { name: job.appName, version });
+  writeLog(job.source, restored ? "info" : "warning", message);
+  notifyEvent({ type: "info", tone: restored ? "success" : "error", title: job.appName, message, toast: message, record: { kind: job.kind, source: job.source, appId: job.appId } });
+}
+
+/**
+ * Kdy po zrušené odinstalaci zkontrolovat, jestli aplikace přesto nezmizela (pauzy mezi kontrolami).
+ * Hned po zrušení ji HubGet vrátí sám; později ji už mohl odinstalovat i uživatel ve Windows, proto
+ * jen řekne, kde ji vrátit.
+ */
+const INTERRUPTED_CHECKS = [
+  { wait: 4_000, bringBack: true },
+  { wait: 8_000, bringBack: true },
+  { wait: 15_000, bringBack: false },
+  { wait: 30_000, bringBack: false },
+];
+/** Aplikace, u kterých se to právě hlídá – jen jednou, a dokud si uživatel nezvolí něco jiného. */
+const interruptedWatch = new Map<string, object>();
+
+/**
+ * Zrušená nebo neúspěšná odinstalace: ukončit jde jen správce – odinstalátor (NSIS se spouští znovu
+ * z dočasné složky, MSI běží ve službě) může práci dokončit i bez něj. Chvíli hlídat, jestli aplikace
+ * nezmizí (`gone`, `soon` = hned po zrušení), nebo je jisté, že zůstala (`stayed`).
+ */
+async function watchInterrupted(app: AppRef, gone: (soon: boolean) => void, stayed?: () => void) {
+  const watch = {};
+  interruptedWatch.set(app.appId, watch);
+  // Každá další operace uživatele s aplikací hlídání ukončí (enqueue)
+  const watched = () => interruptedWatch.get(app.appId) === watch;
+  let state: Presence = "unknown";
+  for (const check of INTERRUPTED_CHECKS) {
+    await sleep(check.wait);
+    if (!watched()) return;
+    state = await freshPresence(app);
+    if (!watched()) return;
+    // Stahuje se jen instalátor téže aplikace – vrátit ji až potom
+    if (state !== "gone" || (check.bringBack && useJobs.getState().jobs[app.appId])) continue;
+    interruptedWatch.delete(app.appId);
+    return gone(check.bringBack);
   }
+  interruptedWatch.delete(app.appId);
+  if (state === "there") stayed?.();
 }
 
 /** Operace na pozadí, kterou backend nespustil (nebo nezopakoval), protože by potřebovala dialog UAC. */
@@ -473,8 +678,8 @@ async function closeRunningApp(
     const deadline = Date.now() + CLOSE_WAIT_LIMIT_MS;
     while (state.alive.length) {
       await sleep(1000);
-      // Uživatel úlohu zrušil (karta zmizela)
-      if (!useJobs.getState().jobs[job.appId]) return false;
+      // Uživatel úlohu zrušil (aplikace už může mít novou)
+      if (useJobs.getState().jobs[job.appId]?.id !== job.id) return false;
       state = await appCloseState(state.alive).catch(() => state);
       // Okno zavřel (nebo zamrzlo) – co zůstalo bez okna (ikona u hodin, pomocné procesy), natvrdo
       if (state.alive.length && !state.waiting.length) {
@@ -664,8 +869,16 @@ export const useJobs = create<JobsState>()((set, get) => {
       },
     );
     handles.set(job.appId, handle);
-    const result = await handle.done;
+    let result = await handle.done;
     handles.delete(job.appId);
+    // Odinstalátor ohlásil chybu, ale aplikaci odebral. Uvolnění by přišlo o zálohu nastavení a při
+    // instalaci starší verze by aplikace zmizela bez náhrady – platí, co je v počítači
+    // Kvůli běžící aplikaci odinstalátor ani nezačal – zavřít ji a zkusit znovu hned, bez načítání seznamu
+    const running = result.errorKey === "inUse" || result.errorKey === "inUseByOther";
+    if (result.outcome === "error" && !running && job.kind === "uninstall" && (job.offload || whole !== job) && (await freshPresence(job)) === "gone") {
+      writeLog(job.source, "warning", i18n.t("logs.msg.uninstalledAnyway", { name: job.appName, error: result.error ?? "" }));
+      result = { outcome: "success" };
+    }
     // Vydavatel instalátoru: zapamatovat po úspěchu, zastavenou změnu nabídnout k přijetí v detailu
     if (checksSigner(job.source, job.kind) && result.signer !== undefined) {
       if (result.outcome === "success") useSigners.getState().remember(signerKey, result.signer);
@@ -694,10 +907,9 @@ export const useJobs = create<JobsState>()((set, get) => {
       version: recorded.version,
       ...(recorded.track && { track: true }),
       // Z historie se rozhoduje znovu podle toho, co je právě nainstalované (knownMissing)
-      ...((recorded.replaceInstalled || recorded.restoreLatest) && { replaceInstalled: true }),
+      ...(recorded.version && (recorded.replaceInstalled || recorded.restoreLatest) && { replaceInstalled: true, returnTo: recorded.returnTo }),
       ...(recorded.skipVersion && { skipVersion: recorded.skipVersion }),
       ...(recorded.offload && { offload: true }),
-      ...(recorded.requireBackup && { requireBackup: true }),
       ...(before?.installedVersion && { fromVersion: before.installedVersion }),
       ...((job.targetVersion ?? before?.availableVersion) && { toVersion: job.targetVersion ?? before?.availableVersion ?? undefined }),
       options: recorded.options,
@@ -709,6 +921,24 @@ export const useJobs = create<JobsState>()((set, get) => {
       finishedAt: new Date().toISOString(),
     });
     return result;
+  };
+
+  /**
+   * Novější verzi už HubGet odinstaloval a starší se nedoinstalovala (chyba, nebo ji uživatel zrušil) –
+   * aplikace nesmí zmizet: nainstalovat zpátky nejnovější, jako samostatnou úlohu s vlastním výsledkem,
+   * kterou jde pozastavit i zrušit.
+   */
+  const bringBack = (request: EnqueueRequest) => {
+    const { appId, appName } = request;
+    const { source, packageId, options } = request.returnTo ?? request;
+    useToasts.getState().push("info", i18n.t("rollback.bringBack", { name: appName }));
+    get().enqueue({ appId, appName, source, packageId, kind: "install", options, returning: true, confirmed: true });
+  };
+
+  /** Aplikace zůstala odinstalovaná (uživatel zrušil i její vracení) – říct, kde ji vrátit (jen aplikace z katalogu). */
+  const reportLeftOut = ({ appId, appName, source }: Pick<Job, "appId" | "appName" | "source">) => {
+    const message = i18n.t(usePackageIndex.getState().catalog.has(appId) ? "rollback.leftOut" : "rollback.leftOutPlain", { name: appName });
+    notifyEvent({ type: "info", tone: "info", title: appName, message, toast: message, record: { kind: "uninstall", source, appId } });
   };
 
   /** Úloha běží sama – sledovaná instalace (snímek systému), interaktivní, opakování po souběhu MSI. */
@@ -751,7 +981,9 @@ export const useJobs = create<JobsState>()((set, get) => {
         remove(appId);
       }
     } finally {
+      const { offload } = active.get(run) ?? {};
       active.delete(run);
+      watchOffload(appId, offload);
       if (!queue.length && !active.size) endBatch();
       pump();
     }
@@ -796,21 +1028,24 @@ export const useJobs = create<JobsState>()((set, get) => {
       return;
     }
     const first = job;
+    const uninstalled = await settleOffload(job);
+    // Uvolněná aplikace je mezitím zpátky odjinud (z webu výrobce) – uživatel ji používá se současným
+    // nastavením a to ze zálohy ho nesmí samo přepsat
+    const wasInstalled = usePackageIndex.getState().installed.has(appId);
+    if (wasInstalled) useOffloaded.getState().setOnRequest(appId);
     // Verze, na kterou se aktualizuje – pro hlášení spolehlivosti verzí (store/reliability.ts)
     const updateTarget = job.kind === "update" ? (job.targetVersion ?? usePackageIndex.getState().installed.get(job.appId)?.availableVersion ?? undefined) : undefined;
     // Chybějící správce (Chocolatey, Scoop) – nejdřív výzva k jeho instalaci;
     // běžící aplikaci zavřít (nebo se zeptat), ať ji instalátor může přepsat
     let result: OperationResult = { outcome: "cancelled" };
-    // Uvolnění aplikace: verze a jestli se nastavení podařilo zálohovat (po úspěchu do store/offloaded)
-    let offloadInfo: OffloadInfo | null = null;
     // Novější verze už je odinstalovaná (místo ní starší) – opakování ji znovu neodinstalovává…
     let removedNewer = !!job.restoreLatest;
     // …a odinstaloval ji HubGet: nejde-li starší nainstalovat, vrátit aspoň nejnovější
     let restorable = removedNewer;
-    const restoreLatest = async () => {
-      const restored = await attempt({ ...job, id: crypto.randomUUID(), version: undefined, replaceInstalled: undefined, restoreLatest: undefined, skipVersion: undefined });
-      removedNewer = restored.outcome !== "success";
-    };
+    // Odinstalace novější verze zrušená nebo s chybou – jestli zmizela, ukáže až čas (watchInterrupted)
+    let interrupted = false;
+    // Bez internetu by se starší verze nestáhla (a ani nejnovější nevrátila) – ani nezavírat aplikaci
+    const offline = !!job.replaceInstalled && job.kind === "install" && navigator.onLine === false && !knownMissing(job);
     // Kontrola po aktualizaci: hlavní program a jeho podpis před aktualizací (checkAfterUpdate)
     let beforeSignature: AppSignature | null = null;
     // Snímek systému před instalací (sledování instalace)
@@ -820,12 +1055,15 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Málo místa na disku: operaci nespustit (instalátor by spadl v polovině) a poradit úklid;
     // chybějící správce a běžící aplikace – dialogy, proto příprava úloh jedna po druhé
     const prepared = job;
-    const [shortage, ready] = await oneByOne(async () => {
+    const [shortage, ready] = offline ? [null, false] : await oneByOne(async () => {
       const lack = await diskShortage(prepared);
       if (lack) return [lack, false] as const;
       return [null, (await managerReady(prepared.source, prepared.background)) && (await prepareProcesses(prepared, waitingForApp))] as const;
     });
-    if (shortage) {
+    if (offline) {
+      result = { outcome: "error", error: i18n.t("rollback.offline", { version: job.version }) };
+      writeLog(job.source, "warning", `${job.appName}: ${result.error}`);
+    } else if (shortage) {
       const size = (bytes: number) => formatSizeText(bytes, i18n.language);
       result = {
         outcome: "error",
@@ -843,42 +1081,44 @@ export const useJobs = create<JobsState>()((set, get) => {
         if (trace !== null) await traceDiscard(trace).catch(() => undefined);
         return;
       }
-      if (job.replaceInstalled && job.kind === "install") {
+      if (job.kind === "uninstall" && uninstalled) {
+        // Odinstalátor ze zrušeného uvolnění přece jen doběhl – není co odinstalovat
+        result = { outcome: "success" };
+      } else if (job.replaceInstalled && job.kind === "install") {
         // Starší verze místo novější: správce downgrade odmítá – nejdřív odinstalovat (nastavení
         // a data aplikace odinstalátor obvykle nechá), pak nainstalovat zvolenou verzi
         // (při opakování z historie už může být pryč)
         const gone = knownMissing(job);
-        const removed: OperationResult = gone
-          ? { outcome: "success" }
-          : await attempt({ ...job, id: crypto.randomUUID(), kind: "uninstall", version: undefined, options: undefined, replaceInstalled: undefined, skipVersion: undefined }, job);
+        let removed: OperationResult = { outcome: "success" };
+        // Nainstalovaná je původní aplikace, i když má starší verze přijít odjinud (returnTo)
+        if (!gone) removed = await attempt({ ...job, ...job.returnTo, id: crypto.randomUUID(), kind: "uninstall", version: undefined, options: undefined, replaceInstalled: undefined, skipVersion: undefined }, job);
         removedNewer = removed.outcome === "success";
-        restorable = !gone;
+        // Nejde-li starší nainstalovat, nejnovější se vrátí, jen když ji odinstaloval HubGet, ne uživatel
+        restorable = !gone || !!job.restoreLatest;
+        interrupted = !removedNewer;
         if (!removedNewer) result = removed;
         // Zrušeno po odinstalaci – ohlásit zrušení, ne úspěch odinstalace jako instalaci
         else if (!mine()) result = { outcome: "cancelled" };
-        else {
-          result = await attempt(job);
-          // Zvolená verze nejde nainstalovat (už není ke stažení…) – aplikace by zůstala
-          // odinstalovaná: vrátit aspoň nejnovější verzi (chyba vrácení se ohlásí i tak);
-          // ne když ji předtím odinstaloval uživatel
-          if (result.outcome === "error" && mine() && restorable) await restoreLatest();
-        }
+        else result = await attempt(job);
       } else {
         if (job.kind === "update") await backupSettings(job);
         if (job.kind === "update") beforeSignature = await mainProgram(job);
-        if (job.kind === "uninstall" && job.offload) offloadInfo = await offloadBackup(job);
+        const saved = !job.offload || (await offloadBackup(job));
         // Zrušeno během zálohy – nic nespouštět (aplikace mohla mezitím dostat novou úlohu)
         if (!mine()) return;
-        // Automatické uvolnění jen s uloženým nastavením (nebo když aplikace žádné nemá) –
-        // jinak by se po obnovení nevrátilo, co uvolnění slibuje
-        if (job.requireBackup && !offloadInfo?.safe) {
-          const message = i18n.t("autoOffload.noBackup", { name: job.appName });
-          writeLog(job.source, "warning", message);
-          result = { outcome: "error", error: message };
-        } else result = await attempt(job);
-        // Starší verze po pozastavení nebo souběhu instalací: novější už je odinstalovaná
-        if (job.restoreLatest && result.outcome === "error" && mine()) await restoreLatest();
+        // Uvolnit jen s uloženým nastavením (nebo když aplikace žádné nemá) – jinak by se po
+        // obnovení nevrátilo, co uvolnění slibuje
+        if (!saved) {
+          result = { outcome: "error", error: i18n.t("offload.noBackup") };
+          writeLog(job.source, "warning", `${job.appName}: ${result.error}`);
+        } else {
+          // Teprve teď se odinstalátor spouští – zrušení před ním na stáří zálohy nic nemění
+          active.set(run, { appId, jobId: job.id, offload: job.offload });
+          result = await attempt(job);
+        }
       }
+      // Starší verze je na místě – zrušení úlohy během dokončování už nejnovější nevrací (cancel)
+      if (result.outcome === "success" && mine()) patch(appId, { restoreLatest: undefined });
       // Vrácená aktualizace (i dokončená až po pozastavení): vadnou verzi přeskočit
       // a vrátit nastavení z doby před ní (záloha před aktualizací)
       if (result.outcome === "success" && job.kind === "install" && job.skipVersion) {
@@ -938,6 +1178,10 @@ export const useJobs = create<JobsState>()((set, get) => {
     const lastProgress = mine() ? get().jobs[appId]?.progress : undefined;
     // Souběžně běžela jiná úloha – i taková, která začala a skončila během této
     alongside ||= othersRunning() || lastRun > run;
+    // Uvolněná aplikace: zapamatovat (Dříve nainstalované) a uložit zálohu. Jinak o ní rozhodne watchOffload
+    if (job.offload && result.outcome === "success") await finishOffload(appId, true);
+    // Zrušenou čekající úlohu s odinstalovanou novější verzí už vrátilo zrušení samo (cancel)
+    const returned = !mine() && (!!job.restoreLatest || !!job.returning);
     if (mine()) remove(appId);
 
     // Stejná operace pro zopakování – starší verze místo novější už po odinstalaci jen jako instalace
@@ -951,7 +1195,10 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Pokračuje ji uživatel – i aktualizaci, která začala na pozadí.
     if (result.paused) {
       const request: EnqueueRequest = { ...again, background: undefined, confirmed: true };
-      usePausedJobs.getState().add(appId, { request, percent: lastProgress?.percent ?? null, at: Date.now() });
+      // Pouhé stažení instalátoru nepřepíše pozastavené vracení aplikace – bez něj by zůstala odinstalovaná
+      const before = usePausedJobs.getState().items[appId]?.request;
+      if (job.kind !== "download" || !(before?.restoreLatest || before?.returning))
+        usePausedJobs.getState().add(appId, { request, percent: lastProgress?.percent ?? null, at: Date.now() });
       writeLog(job.source, "info", i18n.t("logs.msg.paused", { name: job.appName }));
       return;
     }
@@ -1026,15 +1273,23 @@ export const useJobs = create<JobsState>()((set, get) => {
       }
     }
     if (!quietFailure) batch[outcome]++;
-    if (outcome === "error" && !job.background) batchFailed.push(again);
+    // Starší verze se nenainstalovala a novější už HubGet odinstaloval – vrátit ji (níže)
+    const bringsBack = outcome !== "success" && removedNewer && restorable && !returned;
+    if (outcome === "error" && !job.background) {
+      // Vrácení se nepovedlo: opakuje se původní operace, jen už bez odinstalace
+      const failed = job.returning ? batchFailed.find((request) => request.appId === appId && request.replaceInstalled) : undefined;
+      if (failed) Object.assign(failed, { replaceInstalled: undefined, restoreLatest: true });
+      else batchFailed.push(bringsBack ? { ...again, replaceInstalled: !!job.version || undefined, restoreLatest: undefined } : again);
+    }
     const batchTotal = batch.success + batch.error + batch.cancelled;
     // Dávka pokračuje: něco čeká ve frontě, nebo ještě běží jiná souběžná úloha
     const more = queue.length > 0 || othersRunning();
     // Během dávky víc operací jednotlivé úspěchy jen do historie – na konci přijde souhrn
     const summarize = useNotificationPrefs.getState().batchSummary && (more || batchTotal > 1);
-    // Instalace v popředí selhala, ale aplikace je i u jiných správců → nabídnout je
+    // Instalace v popředí selhala, ale aplikace je i u jiných správců → nabídnout je (ne místo
+    // zvolené verze: jiný správce by nainstaloval nejnovější, třeba přes tu, která se vrátila)
     const alternatives =
-      job.kind === "install" && outcome === "error" && !job.background && OFFER_FALLBACK.has(result.errorKey ?? "")
+      job.kind === "install" && outcome === "error" && !job.background && !job.version && !bringsBack && OFFER_FALLBACK.has(result.errorKey ?? "")
         ? otherSources(job)
         : [];
     notifyEvent({
@@ -1056,13 +1311,21 @@ export const useJobs = create<JobsState>()((set, get) => {
     // Přes kterého správce je aplikace nainstalovaná (štítek a správa i po restartu)
     if (outcome === "success" && job.kind === "install") useInstalledVia.getState().installed(job.source, job.packageId);
     if (outcome === "success" && job.kind === "uninstall") useInstalledVia.getState().removed(job.source, job.packageId);
-    // Uvolněná aplikace: zapamatovat (Dříve nainstalované); po opětovné instalaci vrátit nastavení
-    if (outcome === "success" && job.kind === "uninstall" && job.offload && offloadInfo) reportOffloaded(job, offloadInfo);
-    if (outcome === "success" && job.kind === "install") void restoreOffloaded(job);
+    // Po opětovné instalaci uvolněné aplikace vrátit nastavení
+    const offloaded = useOffloaded.getState().items[appId];
+    if (outcome === "success" && job.kind === "install" && offloaded) {
+      if (!offloaded.onRequest) void restoreOffloaded(job);
+      // Vrátit ho už jednou nešlo – připomenout, kde ho uživatel vrátí
+      else if (offloaded.backup && !wasInstalled) reportOffloadedSettings(job, "waiting");
+    }
+    if (bringsBack) bringBack(again);
+    if (job.returning && outcome === "cancelled" && !returned) reportLeftOut(job);
+    // Dokud si uživatel nezvolil něco jiného
+    if (interrupted && !get().jobs[appId]) void watchInterrupted({ ...job, ...job.returnTo }, (soon) => (soon ? bringBack(again) : reportLeftOut(job)));
     // Aplikace běží (OBS při aktualizaci…) – nabídnout ji zavřít a zkusit znovu; soubory aplikace
     // drží jiný program (virtuální kamera OBS v prohlížeči) – nabídnout zavřít ten
     const inUse = result.errorKey === "inUse" || result.errorKey === "inUseByOther";
-    if (outcome === "error" && inUse && !job.background) useAppInUse.getState().open(again, result.errorKey === "inUseByOther");
+    if (outcome === "error" && inUse && !job.background && !bringsBack) useAppInUse.getState().open(again, result.errorKey === "inUseByOther");
 
     // Stav v UI hned podle výsledku, pak ověření u správce (na pozadí – další úloha nečeká)
     void refreshAfterOperation(job, outcome === "success");
@@ -1082,15 +1345,35 @@ export const useJobs = create<JobsState>()((set, get) => {
     jobs: {},
 
     enqueue: (request) => {
-      const { appId, appName, source, kind, version, replaceInstalled, restoreLatest, skipVersion, background, track, targetVersion, offload, requireBackup, solo } = request;
+      const { appId, appName, source, kind, version, replaceInstalled, skipVersion, background, track, targetVersion, offload, solo } = request;
       if (get().jobs[appId]) return; // už ve frontě nebo běží
+      // Odinstalátor možná ještě dobíhá – co běží na pozadí, počká na příští kontrolu
+      if (background && kind !== "download" && interruptedWatch.has(appId)) return;
+      // HubGet sám sebe přes správce neinstaluje ani neaktualizuje: instalátor by ho ukončil
+      // uprostřed fronty, nebo vedle založil druhou kopii. Aktualizuje se dialogem UpdateDialog.
+      if (kind !== "uninstall" && isOwnPackage(request)) {
+        if (!background) useToasts.getState().push("info", i18n.t("appUpdate.own"));
+        return;
+      }
       // Rodičovský zámek: instalace a odinstalace jen s PINem; na pozadí (bez uživatele) se vynechá
       if (!request.confirmed && needsPin(kind, appId)) {
         if (background) writeLog(source, "info", i18n.t("parental.skipped", { name: appName }));
         else void usePinPrompt.getState().ask(kind, { appId, appName }).then((ok) => ok && get().enqueue(request));
         return;
       }
-      const { packageId, options } = localizeInstall(request);
+      // Pozastavená starší verze (nebo vracení nejnovější), ale uživatel zvolil Instalovat znovu – aplikace je
+      // pořád odinstalovaná. Nejnovější od téhož správce je vrácení té původní (i s její jazykovou variantou);
+      // jiná verze nebo jiný správce můžou selhat, pak se vrátí původní
+      const paused = kind === "install" && !(replaceInstalled && presence(request) === "there") ? usePausedJobs.getState().items[appId]?.request : undefined;
+      const original: PackageChoice | undefined =
+        paused?.restoreLatest || paused?.returning ? (paused.returnTo ?? { source: paused.source, packageId: paused.packageId, options: paused.options }) : undefined;
+      const instead = !!original && (!!version || original.source !== source);
+      const restoreLatest = request.restoreLatest || instead || undefined;
+      const returnTo = request.returnTo ?? (instead ? original : undefined);
+      const returning = request.returning || (!!original && !instead) || undefined;
+      const isBase = usePackageIndex.getState().catalog.get(appId)?.sources.some((s) => s.source === source && s.packageId === request.packageId);
+      const { packageId, options } =
+        returning && original && isBase ? { packageId: original.packageId, options: request.options ?? original.options } : localizeInstall({ ...request, returning });
       // Firemní zásady: neschválená aplikace / zakázaný správce (backend ji odmítne i sám)
       if ((kind === "install" || kind === "update") && (!sourceAllowed(source) || (kind === "install" && !appAllowed(source, packageId)))) {
         useToasts.getState().push("error", i18n.t(sourceAllowed(source) ? "orgPolicy.appBlocked" : "orgPolicy.sourceBlocked", { name: appName, source: getSource(source).label }));
@@ -1109,20 +1392,25 @@ export const useJobs = create<JobsState>()((set, get) => {
             version,
             replaceInstalled,
             restoreLatest,
+            returnTo,
+            returning,
             skipVersion,
             options,
             background,
             track,
             targetVersion,
             offload,
-            requireBackup,
             solo,
             progress: { phase: "queued", percent: null },
           },
         },
       });
       // Pozastavené stahování téže aplikace: nová úloha na rozstažený instalátor naváže sama
-      usePausedJobs.getState().remove(appId);
+      // (pouhé stažení souboru pozastavenou instalaci nenahrazuje)
+      if (kind !== "download") {
+        usePausedJobs.getState().remove(appId);
+        interruptedWatch.delete(appId);
+      }
       queue.push(appId);
       pump();
     },
@@ -1138,7 +1426,12 @@ export const useJobs = create<JobsState>()((set, get) => {
       get().enqueue(paused.request);
     },
 
-    discardPaused: (appId) => usePausedJobs.getState().remove(appId),
+    discardPaused: (appId) => {
+      const paused = usePausedJobs.getState().items[appId];
+      usePausedJobs.getState().remove(appId);
+      if (paused?.request.restoreLatest) bringBack(paused.request);
+      else if (paused?.request.returning) reportLeftOut(paused.request);
+    },
 
     cancel: (appId) => {
       const handle = handles.get(appId);
@@ -1152,6 +1445,9 @@ export const useJobs = create<JobsState>()((set, get) => {
       const waiting = get().jobs[appId];
       if (waiting && isTauri()) void invoke("cancel_prefetch_ahead", { packageId: waiting.packageId }).catch(() => undefined);
       remove(appId);
+      if (waiting?.restoreLatest) bringBack(waiting);
+      else if (waiting?.returning) reportLeftOut(waiting);
+      watchOffload(appId);
     },
   };
 });

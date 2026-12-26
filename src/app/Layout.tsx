@@ -1,7 +1,8 @@
 import { motion, MotionConfig } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigationType } from "react-router";
+import { retryFailedPages } from "@/app/pages";
 import { LoginDialog } from "@/components/auth/LoginDialog";
 import { OnboardingDialog } from "@/components/layout/OnboardingDialog";
 import { DevSourceOverview } from "@/components/home/DevSourceOverview";
@@ -195,27 +196,39 @@ export function Layout() {
           <OfflineBar />
           {/* Stálé místo pro posuvník – obsah při přechodu mezi krátkou a dlouhou stránkou neuskočí do strany */}
           <main id="content" tabIndex={-1} ref={scroller} className="min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable]">
-            {/* Při změně stránky jen krátké prolnutí, bez posunu – okno reaguje svižně jako nativní
-                aplikace. Obsah využívá celou šířku okna – mřížky karet přidávají sloupce (auto-fill). */}
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="px-6 pt-2 pb-12 lg:px-8 2xl:px-10"
-            >
-              {/* Spadne-li stránka, zbytek okna běží dál; přechod na jinou stránku chybu zapomene */}
-              <ErrorBoundary
-                name={`page ${location.pathname}`}
-                resetKey={location.pathname}
-                fallback={(error, reset) => <PageCrash error={error} reset={reset} />}
+            {/* Kód stránky se načítá až při otevření (pages.ts). Hranice je nad klíčem stránky, takže
+                do té doby zůstává vidět předchozí stránka místo prázdného místa. */}
+            <Suspense fallback={null}>
+              {/* Při změně stránky jen krátké prolnutí, bez posunu – okno reaguje svižně jako nativní
+                  aplikace. Obsah využívá celou šířku okna – mřížky karet přidávají sloupce (auto-fill). */}
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                className="px-6 pt-2 pb-12 lg:px-8 2xl:px-10"
               >
-                {/* Virtualizované seznamy aplikací počítají viditelné položky podle posuvné oblasti */}
-                <ScrollContainerContext value={scroller}>
-                  <PageContent pathname={location.pathname} />
-                </ScrollContainerContext>
-              </ErrorBoundary>
-            </motion.div>
+                {/* Spadne-li stránka, zbytek okna běží dál; přechod na jinou stránku chybu zapomene */}
+                <ErrorBoundary
+                  name={`page ${location.pathname}`}
+                  resetKey={location.pathname}
+                  fallback={(error, reset) => (
+                    <PageCrash
+                      error={error}
+                      reset={() => {
+                        retryFailedPages();
+                        reset();
+                      }}
+                    />
+                  )}
+                >
+                  {/* Virtualizované seznamy aplikací počítají viditelné položky podle posuvné oblasti */}
+                  <ScrollContainerContext value={scroller}>
+                    <PageContent pathname={location.pathname} />
+                  </ScrollContainerContext>
+                </ErrorBoundary>
+              </motion.div>
+            </Suspense>
           </main>
         </div>
       </div>

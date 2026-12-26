@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { InstalledPackage } from "@/types";
+import { versionKey } from "./updateHolds";
 import { applyUpdateRules, type UpdateRules } from "./updateRules";
 
 const DAY = 24 * 60 * 60_000;
@@ -31,6 +32,24 @@ const rules = (over: Partial<UpdateRules> = {}): UpdateRules => ({
   security: () => false,
   securityNoWait: true,
   ...over,
+});
+
+describe("HubGet sám", () => {
+  it("se přes správce nenabídne, ani povolený nebo bezpečnostní", () => {
+    for (const own of [
+      pkg({ packageId: "HubGet.HubGet", availableVersion: "9.9.9" }),
+      pkg({ source: "scoop", packageId: "hubget/hubget", availableVersion: "9.9.9" }),
+      pkg({ source: "chocolatey", packageId: "hubget", availableVersion: "9.9.9" }),
+    ]) {
+      const allowed = { [versionKey(own, "9.9.9")]: "2026-11-20T12:00:00Z" };
+      expect(applyUpdateRules([own], rules({ allowed, security: () => true }))[0]?.availableVersion).toBeNull();
+    }
+  });
+
+  it("jiné balíčky s podobným názvem se nabídnou", () => {
+    const others = [pkg({ packageId: "Hubgets.HubGet" }), pkg({ source: "scoop", packageId: "hubget/7zip" }), pkg({ source: "npm", packageId: "hubget" })];
+    expect(applyUpdateRules(others, rules()).every((p) => p.availableVersion === "3.0.21")).toBe(true);
+  });
 });
 
 describe("aplikace, které se aktualizují samy", () => {

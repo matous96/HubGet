@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { usePackageState } from "@/hooks/usePackages";
 import { useIsSecurityUpdate } from "@/hooks/useSecurityUpdates";
+import { appDescription } from "@/lib/appDescription";
 import { cn } from "@/lib/utils";
 import { useInstallerHostChange } from "@/store/installerUrls";
 import { useSelection } from "@/store/selection";
@@ -99,7 +100,7 @@ export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideD
             {note}
           </p>
         ) : (
-          !hideDescription && <p className="truncate text-sm text-muted">{entry.description || entry.sources[0]?.packageId}</p>
+          !hideDescription && <p className="truncate text-sm text-muted">{appDescription(entry) || entry.sources[0]?.packageId}</p>
         )}
       </div>
 

@@ -15,10 +15,8 @@ import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { EmptyState, PageHeader, Spinner } from "@/components/ui/States";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
-  catalogByNameKey,
   catalogSearchIndex,
   mergeRepoResults,
-  nameKey,
   sourceKey,
   useArchFilter,
   useCatalog,
@@ -27,17 +25,15 @@ import {
 import { ARCH_LABEL } from "@/lib/arch";
 import { countForExtension, extensionQuery } from "@/lib/openWith";
 import { normalize } from "@/lib/utils";
-import { isVerified } from "@/lib/verified";
-import { isWebOnly } from "@/lib/webOnly";
-import { getSource, managers, sortBySourceOrder } from "@/services/managers";
+import { getSource, managers } from "@/services/managers";
 import { sourcePriority } from "@/store/settings";
 import { inLockedSource, isDevLock, useSourceScope } from "@/store/sourceLock";
-import type { CatalogEntry, PackageSource, RepoSearchResult } from "@/types";
+import type { CatalogEntry, RepoSearchResult } from "@/types";
 import { intentTerms, matchesIntent } from "@/lib/searchIntents";
 import { communityAvailable } from "@/services/community";
 import { NO_FILTERS, filterCount, filtersActive, matchesFilters } from "@/lib/searchFilters";
 import { suggestQuery } from "@/lib/searchSuggest";
-import { byRelevance, score, type Match } from "@/lib/searchRank";
+import { byRelevance, prepareQuery, PURPOSE, score, toMatch, type Match } from "@/lib/searchRank";
 
 /** Výsledky hledání od všech správců v pořadí podle priority (stabilní funkce – výsledek se sdílí). */
 function combineSearches(results: UseQueryResult<RepoSearchResult[]>[]) {
@@ -54,7 +50,7 @@ function combineSearches(results: UseQueryResult<RepoSearchResult[]>[]) {
  * dotazy do správců balíčků (pomalejší) se posílají s krátkým zpožděním.
  */
 export function SearchPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
   // Výsledky (25 000 aplikací + desítky karet) se počítají a kreslí s nižší prioritou –
@@ -71,16 +67,17 @@ export function SearchPage() {
     if (!q || !catalogData) return { catalogResults: [] as CatalogEntry[], suggestion: null };
     // Hledání podle účelu česky („stříhání videa“ → video editor – lib/searchIntents.ts)
     const terms = intentTerms(q);
+    const prepared = prepareQuery(q);
     const matches: Match[] = [];
     for (const record of catalogSearchIndex(catalogData)) {
-      // Shoda podle účelu pod přímými shodami (ty mají 1–4)
-      const s = score(record, q) || (terms.length && matchesIntent(record, terms) ? 0.5 : 0);
-      if (s > 0 && inLockedSource(record.entry, lock)) matches.push({ p: record.entry, s, verified: isVerified(record.entry) });
+      const s = score(record, prepared) || (terms.length && matchesIntent(record, terms) ? PURPOSE : 0);
+      if (s > 0 && inLockedSource(record.entry, lock)) matches.push(toMatch(record.entry, s));
     }
     // Nic nenalezeno ani v popisu či podle účelu – „Měli jste na mysli…“ (překlep: „fierfox“ → firefox)
     const suggestion = matches.length ? null : suggestQuery(q, catalogSearchIndex(catalogData));
     return { catalogResults: matches.sort(byRelevance).map((x) => x.p), suggestion };
-  }, [catalogData, deferredQuery, lock]);
+    // Jazyk: hledá se i v popisech v jazyce aplikace (catalogSearchIndex)
+  }, [catalogData, deferredQuery, lock, i18n.language]);
 
   // Filtry výsledků (kategorie, licence, hodnocení, ověření) – lib/searchFilters
   const [filters, setFilters] = useSearchFilters();
@@ -105,41 +102,23 @@ export function SearchPage() {
     combine: combineSearches,
   });
 
-  // Výsledky, které patří k aplikaci z katalogu, vynecháme (katalog je ukazuje výše).
-  // Balíček se stejným názvem jako aplikace v katalogu, jehož zdroj katalog ještě
-  // nezná, se k ní připojí jako další zdroj – kromě aplikace jen z webu výrobce (knihovna
-  // „houdini“ z npm není SideFX Houdini). Zbytek se sloučí do profilů podle názvu:
-  // stejný název = jeden profil, jiný název = samostatný profil.
+  // Výsledky, které patří k aplikaci z katalogu, vynecháme (katalog je ukazuje výše). Balíček, který
+  // katalog k aplikaci nepřiřadil, se ukáže zvlášť, i když se jmenuje stejně: název si u Chocolatey
+  // či npm zvolí kdokoli a na kartě známé aplikace by se tvářil jako její další zdroj. Zbytek se
+  // sloučí do profilů podle názvu: stejný název = jeden profil, jiný název = samostatný profil.
   const sourceIndex = useSourceIndex();
   const { filter: archFilter, fits } = useArchFilter();
   const { shownCatalog, repoResults, hiddenByArch } = useMemo(() => {
-    const all = catalogData?.catalog.packages ?? [];
-    const byName = catalogData ? catalogByNameKey(catalogData) : new Map<string, CatalogEntry>();
-    const extra = new Map<string, PackageSource[]>();
-    const rest: RepoSearchResult[] = [];
-    for (const r of repo) {
-      if (sourceIndex.has(sourceKey(r.source, r.packageId))) continue;
-      const named = byName.get(nameKey(r.name));
-      const entry = named && !isWebOnly(named) ? named : undefined;
-      const known = entry && [...entry.sources, ...(extra.get(entry.id) ?? [])].some((s) => s.source === r.source);
-      if (entry && !known) extra.set(entry.id, [...(extra.get(entry.id) ?? []), { source: r.source, packageId: r.packageId, version: r.version }]);
-      else rest.push(r);
-    }
-    const withExtra = (e: CatalogEntry) =>
-      extra.has(e.id) ? { ...e, sources: sortBySourceOrder([...e.sources, ...extra.get(e.id)!]) } : e;
-    // Aplikace z katalogu, ke které se připojil balíček, ale sama dotazu neodpovídala (shoda jen v id balíčku)
-    const added = all.filter((p) => extra.has(p.id) && !catalogResults.some((e) => e.id === p.id));
     // Filtr platformy: verze pro jiné procesory (např. „Discord.Discord.arm64“) skrýt, ale spočítat
-    const catalogAll = [...catalogResults, ...added].map(withExtra);
-    const repoAll = mergeRepoResults(rest);
-    const archCatalog = catalogAll.filter(fits);
+    const repoAll = mergeRepoResults(repo.filter((r) => !sourceIndex.has(sourceKey(r.source, r.packageId))));
+    const archCatalog = catalogResults.filter(fits);
     const archRepo = repoAll.filter(fits);
-    const hiddenByArch = catalogAll.length + repoAll.length - archCatalog.length - archRepo.length;
+    const hiddenByArch = catalogResults.length + repoAll.length - archCatalog.length - archRepo.length;
     // Balíčky přímo od správců kategorii, licenci ani hodnocení neznají – při filtru se skryjí
     const shownCatalog = filtering ? archCatalog.filter((p) => matchesFilters(p, filters, ratings)) : archCatalog;
     const repoResults = filtering ? [] : archRepo;
     return { shownCatalog, repoResults, hiddenByArch };
-  }, [repo, sourceIndex, catalogData, catalogResults, fits, filtering, filters, ratings]);
+  }, [repo, sourceIndex, catalogResults, fits, filtering, filters, ratings]);
 
   if (!query) {
     // Zámek na správce pro vývojáře: místo prázdné stránky jeho přehled a oblíbené balíčky
@@ -187,7 +166,7 @@ export function SearchPage() {
           <Trans
             i18nKey="search.didYouMean"
             values={{ suggestion }}
-            components={{ link: <Link to={withQuery(params, suggestion)} className="font-semibold text-accent hover:underline" /> }}
+            components={{ fix: <Link to={withQuery(params, suggestion)} className="font-semibold text-accent hover:underline" /> }}
           />
         </p>
       )}

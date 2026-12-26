@@ -1,20 +1,26 @@
 /**
  * Dialog „Je k dispozici nová verze HubGetu“ – otevře ho kontrola při
  * spuštění nebo ruční kontrola (nabídka ⋯, Nastavení). Nabízí aktualizaci,
- * odložení a přeskočení verze; během instalace ukazuje průběh stažení.
+ * odložení a přeskočení verze; během instalace ukazuje průběh stažení. HubGet ze
+ * Scoopu aktualizuje Scoop – místo instalace ukáže příkaz a tlačítko pro ukončení (křížek
+ * okno jen schová a běžící aplikaci Scoop neaktualizuje).
  */
+import { exit } from "@tauri-apps/plugin-process";
 import { AlertTriangle, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { CopyCommand } from "@/components/package/ManualInstallDialog";
 import { Button } from "@/components/ui/Button";
 import { HubGetLogo } from "@/components/ui/Logo";
 import { Modal } from "@/components/ui/Modal";
 import { useAppUpdate } from "@/store/appUpdate";
+import { useJobs } from "@/store/jobs";
 import { useSettings } from "@/store/settings";
 
 export function UpdateDialog() {
   const { t } = useTranslation();
   const language = useSettings((s) => s.language);
-  const { update, dialogOpen, installing, progress, error, install, later, skip } = useAppUpdate();
+  const { update, scoopCommand, dialogOpen, installing, progress, error, install, later, skip } = useAppUpdate();
+  const busy = useJobs((s) => Object.keys(s.jobs).length > 0);
   if (!update) return null;
 
   const date = update.date ? new Date(update.date.replace(" ", "T")) : null;
@@ -34,10 +40,17 @@ export function UpdateDialog() {
             <Button variant="secondary" onClick={later}>
               {t("appUpdate.later")}
             </Button>
-            <Button onClick={() => void install()}>
-              <Download className="size-4" />
-              {t("appUpdate.install")}
-            </Button>
+            {scoopCommand ? (
+              // Rozběhnuté operace by ukončení přerušilo – tlačítko počká, než doběhnou
+              <Button onClick={() => void exit()} disabled={busy}>
+                {t("appUpdate.quit")}
+              </Button>
+            ) : (
+              <Button onClick={() => void install()}>
+                <Download className="size-4" />
+                {t("appUpdate.install")}
+              </Button>
+            )}
           </>
         )
       }
@@ -45,7 +58,7 @@ export function UpdateDialog() {
       <div className="flex items-start gap-4">
         <HubGetLogo size={48} className="shrink-0 rounded-xl" />
         <div className="min-w-0">
-          <p className="text-sm">{t("appUpdate.question", { version: update.version, current: update.currentVersion })}</p>
+          <p className="text-sm">{t(scoopCommand ? "appUpdate.scoop" : "appUpdate.question", { version: update.version, current: update.currentVersion })}</p>
           {date && !Number.isNaN(date.getTime()) && (
             <p className="mt-1 text-xs text-muted">
               {t("appUpdate.released", { date: date.toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" }) })}
@@ -53,6 +66,12 @@ export function UpdateDialog() {
           )}
         </div>
       </div>
+
+      {scoopCommand && (
+        <div className="mt-4">
+          <CopyCommand command={scoopCommand} />
+        </div>
+      )}
 
       {update.body && (
         <div className="mt-4 max-h-48 overflow-y-auto rounded-xl bg-surface-2 px-4 py-3 text-sm whitespace-pre-line select-text">{update.body}</div>

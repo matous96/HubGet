@@ -141,9 +141,9 @@ pub async fn install_windows_updates(ids: Vec<String>) -> Result<InstallResult, 
         };
         let cancel = CancelToken::default();
         let exit = if crate::security::policy().cache_elevation {
-            crate::elevation::run_elevated_cached(&program, &args, &cancel, on_output)
+            crate::elevation::run_elevated_cached(&program, &args, None, &cancel, on_output)
         } else {
-            crate::elevation::run_elevated(&program, &args, &cancel, on_output)
+            crate::elevation::run_elevated(&program, &args, None, &cancel, on_output)
         }?;
         if exit.cancelled {
             return Err("cancelled".into());

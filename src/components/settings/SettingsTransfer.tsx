@@ -189,9 +189,12 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const restore = async () => {
     setBusy(true);
     try {
-      const result = await invoke<{ restored: string[] } | null>("settings_transfer_import", { password });
+      const result = await invoke<{ restored: string[]; failed: string[] } | null>("settings_transfer_import", { password });
       if (result) {
-        toast(result.restored.length ? "success" : "info", result.restored.length ? t("transfer.restored", { count: result.restored.length, names: result.restored.join(", ") }) : t("transfer.restoredNothing"));
+        const { restored, failed } = result;
+        if (restored.length) toast("success", t("transfer.restored", { count: restored.length, names: restored.join(", ") }));
+        if (failed.length) toast("error", t("transfer.restoreFailed", { names: failed.join(", ") }));
+        if (!restored.length && !failed.length) toast("info", t("transfer.restoredNothing"));
         close();
       }
     } catch (error) {

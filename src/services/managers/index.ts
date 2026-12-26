@@ -67,7 +67,8 @@ export async function getAllInstalled(enabled: SourceId[]): Promise<InstalledPac
   });
   useListFailures.setState({ sources: enabled.filter((_, i) => results[i].status === "rejected") });
   const via = new Set(useInstalledVia.getState().keys);
-  const merged = mergeChocolatey(results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])), via);
+  const wingetListed = results[enabled.indexOf("winget")]?.status === "fulfilled";
+  const merged = mergeChocolatey(results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])), via, wingetListed);
   // Kdy se který balíček objevil – řazení Nově nainstalované
   useInstallSeen.getState().observe(merged);
   return [...merged.filter((p) => !p.diskLocation), ...merged.filter((p) => p.diskLocation)];
@@ -84,14 +85,15 @@ function wingetKeys(p: InstalledPackage): string[] {
  * instalátory, winget čte registr Windows) – v seznamu má být jednou:
  *  - přenosný balíček Chocolatey zůstane, jen když ho winget nevidí,
  *  - balíček s instalátorem musí winget vidět v registru – jinak byl program
- *    mezitím odinstalován jinak a záznam Chocolatey je zastaralý. Když ho
+ *    mezitím odinstalován jinak a záznam Chocolatey je zastaralý (bez seznamu
+ *    wingetu – vypnutý nebo selhal – se to poznat nedá a balíček zůstane). Když ho
  *    winget zná jen jako záznam registru (bez vlastního balíčku), nebo ho HubGet
  *    nainstaloval přes Chocolatey (store/installedVia), ukáže se pod Chocolatey;
  *    jinak zůstane winget.
  * Shoda: název nebo id balíčku („thunderbird“) odpovídá názvu či id u wingetu,
  * případně jeho začátku nebo konci („TeamSpeak 3 Client“).
  */
-function mergeChocolatey(list: InstalledPackage[], via: Set<string>): InstalledPackage[] {
+function mergeChocolatey(list: InstalledPackage[], via: Set<string>, wingetListed: boolean): InstalledPackage[] {
   // Programy nalezené jen na disku winget nezná – o balíčcích Chocolatey nerozhodují
   const winget = list.filter((p) => p.source === "winget" && !p.diskLocation).map((p) => ({ p, keys: wingetKeys(p) }));
   const matching = (c: InstalledPackage) => {
@@ -104,7 +106,7 @@ function mergeChocolatey(list: InstalledPackage[], via: Set<string>): InstalledP
     if (!c.installer) {
       if (match) dropped.add(c);
     } else if (!match) {
-      dropped.add(c);
+      if (wingetListed) dropped.add(c);
     } else if (match.origin === "local" || via.has(viaKey("chocolatey", c.packageId))) {
       dropped.add(match);
     } else {

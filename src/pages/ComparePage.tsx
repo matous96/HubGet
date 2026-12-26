@@ -9,6 +9,7 @@ import { Check, Columns3, ExternalLink, Minus, Plus, Search, Trophy, X } from "l
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { appSuggestions } from "@/components/layout/SearchSuggestions";
 import { PackageAction } from "@/components/package/PackageAction";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { useRatingSummaries } from "@/components/package/RatingsSection";
@@ -18,7 +19,7 @@ import { EmptyState, PageHeader } from "@/components/ui/States";
 import { Stars } from "@/components/ui/Stars";
 import { catalogSearchIndex, useCatalog, useCatalogIndex, useInstalledIndex } from "@/hooks/usePackages";
 import { bestIndex, COMPARE_MAX, compareFacts } from "@/lib/compare";
-import { cn, formatSizeText, normalize } from "@/lib/utils";
+import { cn, formatSizeText } from "@/lib/utils";
 import { getSource } from "@/services/managers";
 import { useCompare } from "@/store/compare";
 import { useSettings } from "@/store/settings";
@@ -272,22 +273,12 @@ function AddApp({ exclude }: { exclude: string[] }) {
   const toggle = useCompare((s) => s.toggle);
   const [query, setQuery] = useState("");
 
-  // Přesný název, pak název začínající dotazem, pak slovo v názvu („Mozilla Firefox“ na „firefox“),
-  // nakonec kdekoli v názvu – v každé skupině podle popularity (Firefox před FirefoxDownloadsView)
+  // Stejné pořadí jako návrhy pod polem hledání (lib/searchRank)
   const results = useMemo(() => {
-    const q = normalize(query.trim());
-    if (!data || q.length < 2) return [];
-    const scored: { entry: CatalogEntry; rank: number }[] = [];
-    for (const record of catalogSearchIndex(data)) {
-      if (exclude.includes(record.entry.id) || !record.name.includes(q)) continue;
-      const words = record.name.split(/[^\p{L}\p{N}]+/u);
-      const rank = record.name === q || words.at(-1) === q ? 0 : record.name.startsWith(q) ? 1 : words.some((w) => w.startsWith(q)) ? 2 : 3;
-      scored.push({ entry: record.entry, rank });
-    }
-    return scored
-      .sort((a, b) => a.rank - b.rank || b.entry.popularity - a.entry.popularity)
-      .slice(0, 6)
-      .map((s) => s.entry);
+    if (!data || query.trim().length < 2) return [];
+    return appSuggestions(catalogSearchIndex(data), query)
+      .filter((e) => !exclude.includes(e.id))
+      .slice(0, 6);
   }, [data, query, exclude]);
 
   return (

@@ -5,9 +5,13 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, queryKeys } from "@/app/queryClient";
+import i18n from "@/i18n";
+import { appDescription } from "@/lib/appDescription";
 import { archFamilies, matchesArch } from "@/lib/arch";
 import { gameIconSrc, steamIconSrc } from "@/lib/iconSrc";
 import { installedNameKey } from "@/lib/nameKey";
+import { isRetired, sortName } from "@/lib/retired";
+import { nameForms, type NameForms } from "@/lib/searchRank";
 import { isTauri } from "@/lib/tauri";
 import { isWebOnly } from "@/lib/webOnly";
 import { wingetBaseId } from "@/lib/wingetVariant";
@@ -364,6 +368,7 @@ export function useInstalled() {
 export function useComputedInstalledIndex() {
   const { data } = useInstalled();
   const links = useInstalledLinks();
+  const sourceIndex = useSourceIndex();
   if (!data) return NO_INSTALLED;
   let cachedIndex = installedIndexes.get(data);
   // Přepočítat i po načtení jiného katalogu (stejný seznam, nové párování)
@@ -371,9 +376,12 @@ export function useComputedInstalledIndex() {
     const index = new Map<string, InstalledPackage>();
     for (const p of data) {
       if (!isListedInstalled(p, links)) continue;
-      const appId = links.get(p)?.id ?? sourceKey(p.source, p.packageId);
-      if (!index.has(appId)) index.set(appId, p);
-      else if (links.get(p)) index.set(sourceKey(p.source, p.packageId), p);
+      const own = sourceKey(p.source, p.packageId);
+      const appId = links.get(p)?.id ?? own;
+      const first = !index.has(appId);
+      if (first) index.set(appId, p);
+      // Spárovaný jen podle názvu: katalog balíček k aplikaci nepřiřazuje a hledání ho ukazuje zvlášť
+      if (links.get(p) && (!first || !sourceIndex.has(own))) index.set(own, p);
     }
     cachedIndex = { links, index };
     installedIndexes.set(data, cachedIndex);
@@ -434,7 +442,8 @@ export function useEffectiveSource(entry: CatalogEntry, chosen?: SourceId): Pack
 
 /**
  * Zdroj pro instalaci (bez hooků – použitelné i v cyklu, např. „Instalovat vše“):
- * výslovně zvolený, jinak první zapnutý podle priority.
+ * výslovně zvolený, jinak první zapnutý podle priority. Zdroj, u kterého nic nedokládá stejného
+ * vydavatele, až když jiný není.
  */
 export function pickSource(
   entry: CatalogEntry,
@@ -447,11 +456,8 @@ export function pickSource(
     const match = available.find((s) => s.source === chosen);
     if (match) return match;
   }
-  for (const id of sourcePriority(enabled, preferred)) {
-    const match = available.find((s) => s.source === id);
-    if (match) return match;
-  }
-  return undefined;
+  const sorted = sourcePriority(enabled, preferred).flatMap((id) => available.find((s) => s.source === id) ?? []);
+  return sorted.find((s) => !s.unconfirmed) ?? sorted[0];
 }
 
 /**
@@ -512,33 +518,37 @@ export const nameKey = (name: string) => normalize(name).replace(/[^\p{L}\p{N}]+
 export interface SearchRecord {
   entry: CatalogEntry;
   name: string;
+  /** Podoby názvu pro řazení výsledků (lib/searchRank). */
+  forms: NameForms;
   /** Id a vydavatel. */
   idPublisher: string;
-  /** Štítky a popis. */
+  /** Štítky a popis – anglický i v jazyce aplikace. */
   extra: string;
 }
 
-const searchIndexes = new WeakMap<LoadedCatalog, SearchRecord[]>();
-const nameKeyIndexes = new WeakMap<LoadedCatalog, Map<string, CatalogEntry>>();
+const searchIndexes = new WeakMap<LoadedCatalog, { language: string; records: SearchRecord[] }>();
 
 /**
  * Index pro vyhledávání – normalizace 25 000 názvů, popisů a štítků (~100 ms)
- * proběhne jednou pro katalog, ne při každém stisku klávesy.
+ * proběhne jednou pro katalog a jazyk, ne při každém stisku klávesy.
  */
 export function catalogSearchIndex(data: LoadedCatalog): SearchRecord[] {
-  return cached(searchIndexes, data, () =>
-    data.catalog.packages.map((entry) => ({
+  const language = i18n.language;
+  const known = searchIndexes.get(data);
+  if (known?.language === language) return known.records;
+  const records = data.catalog.packages.map((entry) => {
+    const description = appDescription(entry);
+    const both = description === entry.description ? description : `${entry.description} ${description}`;
+    return {
       entry,
       name: normalize(entry.name),
+      forms: nameForms(entry),
       idPublisher: normalize(`${entry.id} ${entry.publisher}`),
-      extra: normalize(`${entry.tags.join(" ")} ${entry.description}`),
-    })),
-  );
-}
-
-/** Aplikace z katalogu podle klíče názvu (nameKey) – jednou pro katalog. */
-export function catalogByNameKey(data: LoadedCatalog): Map<string, CatalogEntry> {
-  return cached(nameKeyIndexes, data, () => new Map(data.catalog.packages.map((p) => [nameKey(p.name), p])));
+      extra: normalize(`${entry.tags.join(" ")} ${both}`),
+    };
+  });
+  searchIndexes.set(data, { language, records });
+  return records;
 }
 
 /** Jak „hezky“ je název zapsaný: velká písmena a mezery místo podtržítek / pomlček. */
@@ -585,15 +595,19 @@ export const isDevOnly = (entry: CatalogEntry) =>
  * Filtr přehledů katalogu: běžný uživatel nevidí balíčky jen pro vývojáře
  * (knihovny a nástroje z npm, pip, Cargo…), vývojář vidí vše. Při zamčeném
  * zdroji (levý panel → WinGet / Chocolatey / Scoop) jen aplikace z něj.
+ * Zastaralé balíčky (lib/retired) se neukazují, pokud si je stránka nevyžádá.
  */
-export function useModeFilter() {
+export const inOverviews = (entry: CatalogEntry, developer: boolean, lock: SourceId | null, withRetired = false) =>
+  (developer || !isDevOnly(entry)) && inLockedSource(entry, lock) && (withRetired || !isRetired(entry));
+
+export function useModeFilter(withRetired = false) {
   const developer = useSettings((s) => s.userMode === "developer");
   const { lock } = useSourceScope();
   return useMemo(
     () =>
       <T extends CatalogEntry>(entries: T[]): T[] =>
-        entries.filter((e) => (developer || !isDevOnly(e)) && inLockedSource(e, lock)),
-    [developer, lock],
+        entries.filter((e) => inOverviews(e, developer, lock, withRetired)),
+    [developer, lock, withRetired],
   );
 }
 
@@ -613,7 +627,7 @@ export function useArchFilter() {
 /** Seřadí balíčky podle aktuálního nastavení řazení. */
 export function sortPackages(packages: CatalogEntry[], mode: SortMode, locale: string) {
   const sorted = [...packages];
-  if (mode === "name") sorted.sort((a, b) => a.name.localeCompare(b.name, locale));
+  if (mode === "name") sorted.sort((a, b) => sortName(a.name).localeCompare(sortName(b.name), locale));
   // „recent“ (nově nainstalované) řadí jen Nainstalované (useInstallOrder) – jinde popularita
   else sorted.sort((a, b) => b.popularity - a.popularity);
   return sorted;

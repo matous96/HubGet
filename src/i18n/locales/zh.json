@@ -630,7 +630,9 @@
       "settingsBackupFailed": "更新前无法备份 {{name}} 的设置：{{error}}",
       "repairDone": "修复成功（{{seconds}} 秒）。",
       "paused": "{{name}}：下载已暂停——已保留部分下载的安装程序，继续时会接着下载。",
-      "busyRetrySolo": "{{name}}：同时有另一个安装在进行（Windows Installer 只允许一个）——其他操作完成后将单独重试。"
+      "busyRetrySolo": "{{name}}：同时有另一个安装在进行（Windows Installer 只允许一个）——其他操作完成后将单独重试。",
+      "settingsBackupPartial": "{{name}} 的设置备份不完整，部分文件正被其他程序使用",
+      "uninstalledAnyway": "{{name}}：卸载程序报告错误，但已移除应用（{{error}}）"
     },
     "notice": {
       "prefetchFailed": "无法提前下载安装程序（{{detail}}）——将由 WinGet 下载。",
@@ -856,7 +858,7 @@
     "searchingRepo": "正在搜索已启用包管理器的仓库…",
     "empty": "没有找到结果。换个关键词试试。",
     "typeToSearch": "开始输入，结果会即时显示",
-    "didYouMean": "您是不是要找 <link>{{suggestion}}</link>？"
+    "didYouMean": "您是不是要找 <fix>{{suggestion}}</fix>？"
   },
   "home": {
     "greeting": "发现应用",
@@ -993,6 +995,8 @@
     "statSize": "大小",
     "statReleased": "{{when}}发布",
     "lastUpdate": "最近更新",
+    "choices": "更多安装选项",
+    "otherVersions": "其他版本",
     "cliTitle": "通过命令行使用 {{name}}",
     "cliInstall": "安装",
     "cliUpgrade": "升级",
@@ -1020,7 +1024,8 @@
     "managedByStore": "此游戏由 {{store}} 管理——更新和文件验证在 {{store}} 中进行",
     "pause": "暂停下载",
     "resume": "继续下载",
-    "paused": "已暂停"
+    "paused": "已暂停",
+    "unconfirmed": "尚未确认 {{source}} 中的软件包来自同一发布者。安装前请确认这是正确的应用。"
   },
   "report": {
     "button": "报告问题",
@@ -1351,7 +1356,8 @@
     "from": "可用版本——{{source}}",
     "latest": "最新",
     "installed": "已安装",
-    "none": "没有其他可用版本"
+    "none": "没有其他可用版本",
+    "confirm": "安装 {{name}} {{version}}？HubGet 会先卸载 {{current}} 版本。"
   },
   "reviews": {
     "title": "评分和评价",
@@ -1574,7 +1580,6 @@
     "desktopShortcut": "桌面快捷方式",
     "contextMenu": "添加到右键菜单",
     "noRestart": "不重启",
-    "toggle": "安装选项",
     "wizard": "使用向导",
     "silent": "静默安装",
     "silentHint": "在后台安装，不显示安装向导窗口。关闭此项可查看安装程序的向导。",
@@ -1632,7 +1637,6 @@
     "uninstallDev": "使用 {{source}} 命令卸载：",
     "frees": "可释放约 {{size}}",
     "dependencies": "依赖项",
-    "noDependencies": "该应用不需要其他任何东西——一切都包含在安装程序中",
     "depInstalled": "已安装",
     "depFeature": "安装时启用",
     "depAuto": "自动安装",
@@ -1664,7 +1668,9 @@
     "repair": "修复",
     "repairHint": "从安装程序恢复应用损坏的文件——适用于应用无法启动或报错的情况。设置会保留。",
     "offload": "卸载并保留数据",
-    "offloadHint": "卸载应用，但保留其设置和数据——重新安装后会恢复"
+    "offloadHint": "卸载应用，但保留其设置和数据——重新安装后会恢复",
+    "restoreSettings": "恢复设置",
+    "restoreSettingsHint": "恢复卸载前保留的设置，当前设置将移至回收站"
   },
   "installOptions": {
     "title": "安装选项——{{name}}",
@@ -1829,6 +1835,9 @@
   "appUpdate": {
     "title": "HubGet 有新版本可用",
     "question": "HubGet {{version}} 已准备就绪（你的版本是 {{current}}）。要更新吗？",
+    "scoop": "HubGet {{version}} 已发布（你的版本是 {{current}}）。你通过 Scoop 安装了它，因此由 Scoop 更新。请复制命令，退出 HubGet，然后在终端中运行该命令：",
+    "quit": "退出 HubGet",
+    "own": "你已经安装了 HubGet。新版本发布后，它会自动提示你更新。",
     "released": "发布于 {{date}}",
     "install": "更新",
     "later": "稍后",
@@ -2320,7 +2329,8 @@
     "installFrom": "通过 {{source}} 安装",
     "version": "版本 {{version}}",
     "needsSetup": "将先安装 {{source}}",
-    "close": "关闭"
+    "close": "关闭",
+    "unconfirmed": "发布者未经确认"
   },
   "managerSetup": {
     "title": "未安装 {{name}}",
@@ -2382,7 +2392,13 @@
     "hint": "更新到 {{current}} 后应用出现问题？将其回退到更新前的版本。",
     "unavailable": "包管理器已不再提供 {{version}} 版本——无法回退",
     "settingsNote": "应用在更新前的设置也会从备份中恢复。当前设置将移至回收站。",
-    "settingsRestored": "已从 {{version}} 版本的备份恢复 {{name}} 的设置"
+    "settingsRestored": "已从 {{version}} 版本的备份恢复 {{name}} 的设置",
+    "unverified": "无法确认 {{version}} 版本是否可下载。请检查网络连接后重试。",
+    "offline": "没有网络连接，无法下载 {{version}} 版本，已保留当前安装的版本",
+    "settingsFailed": "无法恢复 {{name}} 更新前的设置，已保留当前设置",
+    "bringBack": "{{name}} 的较新版本已被卸载，HubGet 正在重新安装",
+    "leftOut": "{{name}} 仍处于卸载状态。可在“以前安装过”中重新安装。",
+    "leftOutPlain": "{{name}} 仍处于卸载状态。"
   },
   "watch": {
     "start": "有新版本时通知我",
@@ -2515,7 +2531,8 @@
     "summary_other": "{{count}} 个应用在上次更新前的设置备份——{{size}}",
     "off": "更新前备份设置已关闭（设置 → 软件包更新）",
     "clear": "删除备份",
-    "cleared": "设置备份已删除"
+    "cleared": "设置备份已删除",
+    "confirm": "删除设置备份？之后回退更新时将无法恢复设置。"
   },
   "vulnerable": {
     "title_other": "{{count}} 个包存在已知漏洞",
@@ -2575,7 +2592,8 @@
     "importText": "选择一个 .hubget-settings 文件并输入保存时使用的密码。文件中的设置会替换当前设置（当前设置将移到回收站）。恢复前请关闭相关应用。",
     "chooseFile": "选择文件并恢复",
     "restored_other": "已恢复 {{count}} 个应用的设置：{{names}}",
-    "restoredNothing": "文件中没有可恢复的设置"
+    "restoredNothing": "文件中没有可恢复的设置",
+    "restoreFailed": "未能恢复设置：{{names}}。应用可能正在运行，请关闭后重试。"
   },
   "openWith": {
     "title": "用什么打开 .{{ext}} 文件？",
@@ -2865,11 +2883,18 @@
       "here": "曾在此电脑上安装、现已不在的应用",
       "devices": "你的其他电脑（我的电脑）上有、而此电脑上没有的应用",
       "hidden": "已隐藏的应用——点眼睛按钮可放回列表"
-    }
+    },
+    "offloadedOnRequest": "{{when}}已卸载并保留设置——重新安装后可在应用菜单中恢复"
   },
   "offload": {
     "done": "已卸载 {{name}} 并保留设置。可在“以前安装过”中重新安装。",
-    "restored": "{{name}} 的设置已恢复，与卸载前相同"
+    "restored": "{{name}} 的设置已恢复，与卸载前相同",
+    "noBackup": "无法完整备份设置，应用可能正在运行或设置过大。应用仍保持安装。",
+    "restoreFailed": "{{name}} 的设置尚未恢复，应用可能正在运行。请关闭它，然后在其菜单中选择“恢复设置”。",
+    "restoreMissing": "{{name}} 卸载前的设置备份已不可用",
+    "waiting": "{{name}} 卸载前的设置仍已保存。要恢复，请在其菜单中选择“恢复设置”。",
+    "doneReplaced": "{{name}} 已卸载并保留当前设置。之前保存的设置已移至回收站。",
+    "unfinished": "{{name}} 已卸载，但设置备份未能完成。详情见“包管理器日志”。"
   },
   "majorUpdate": {
     "title": "重大更新",
@@ -3167,7 +3192,6 @@
     "after": "卸载超过以下时间未打开的应用",
     "months_other": "{{count}} 个月",
     "started_other": "HubGet 正在卸载 {{count}} 个不常用的应用：{{names}}。设置会保留，可在“以前安装过”中恢复。",
-    "noBackup": "{{name}}：无法备份设置（出错或过大），不会自动卸载",
     "preview_other": "下次检查将卸载 {{count}} 个应用：{{names}}。",
     "previewNone": "目前没有符合条件的应用。",
     "previewLoading": "正在确定哪些应用会被卸载…",

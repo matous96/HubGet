@@ -52,12 +52,13 @@ ověřené aplikace jsou ve výsledcích první.
 
 ### Detail aplikace jako v App Storu
 
-Velký banner v barvách ikony aplikace, galerie snímků obrazovky s prohlížečem na celou
-obrazovku, co je nového, hodnocení a recenze, ochrana soukromí a odkazy na web, GitHub,
-dokumentaci a podporu. Technické údaje: SHA-256, typ instalátoru, systémové požadavky
-a závislosti.
+Pás v barvách ikony aplikace, název, popis, tlačítko Instalovat a hned pod nimi galerie snímků
+obrazovky s prohlížečem na celou obrazovku. Dál co je nového, hodnocení a recenze a odkazy na web,
+GitHub, dokumentaci a podporu. Příkazy, technické údaje (SHA-256, systémové požadavky), závislosti
+a soukromí jsou sbalené dole.
 
-Instalace jedním kliknutím z vybraného zdroje, s průběhem stahování přímo v detailu.
+Instalace jedním kliknutím, s průběhem stahování přímo v detailu; jiný zdroj, starší verze a volby
+instalace se rozbalí pod tlačítkem.
 
 <p align="center">
 <picture>
@@ -812,8 +813,15 @@ Vydání nové verze:
 1. `pnpm release` – v `src-tauri/target/release/bundle/nsis/` vznikne instalátor,
    jeho podpis (`.sig`) a `latest.json`.
 2. Na GitHubu vytvořte Release se značkou `v<verze>` (např. `v0.2.0`) a nahrajte
-   do něj **instalátor** a **latest.json**.
+   do něj **oba instalátory** (EXE i MSI, `latest.json` může odkazovat na oba) a **latest.json**.
 3. Hotovo – nainstalované HubGet si novou verzi najdou samy.
+4. Balíčky pro WinGet, Chocolatey a Scoop – viz [HubGet u správců balíčků](#hubget-u-správců-balíčků).
+
+HubGet se aktualizuje stejným druhem instalátoru, jakým byl nainstalovaný: `latest.json` má
+položku `windows-x86_64` (EXE) a `windows-x86_64-msi` (MSI – firmy, Chocolatey). HubGet ze
+Scoopu (`scoop_own_app` v `scoop.rs`) vlastní instalátor nespustí, vedle Scoopu by založil
+druhou kopii – dialog místo toho ukáže `scoop update hubget` a tlačítko Ukončit HubGet (běžící
+aplikaci Scoop neaktualizuje).
 
 Kolikrát se vydání stáhla, vypíše `pnpm downloads` (`scripts/downloads.mjs`, veřejné
 počítadlo GitHubu): instalátor EXE a MSI a `latest.json` – ten si stáhne každá kontrola
@@ -837,6 +845,29 @@ Výsledek v `src-tauri/target/release/bundle/`:
 - `nsis/HubGet_<verze>_x64-setup.exe` – instalátor EXE (instaluje pro aktuálního
   uživatele, bez práv správce; čeština / angličtina),
 - `msi/HubGet_<verze>_x64_en-US.msi` – instalátor MSI (pro nasazení ve firmách).
+
+### HubGet u správců balíčků
+
+`pnpm packages [verze]` (`scripts/packages.mjs`) stáhne instalátory zveřejněného vydání, ověří
+jejich součty a připraví složku `packaging/`:
+
+| Správce | Balíček | Co nainstaluje | Jak se dostane k lidem |
+|---|---|---|---|
+| **WinGet** | `HubGet.HubGet` | EXE pro uživatele, s `--scope machine` MSI pro celý počítač | `pnpm packages:winget` pošle pull request do microsoft/winget-pkgs z účtu přihlášeného v `gh`; schvaluje Microsoft |
+| **Chocolatey** | `hubget` | MSI (Chocolatey běží jako správce, EXE by skončilo v profilu správce) | workflow Správci balíčků s klíčem `CHOCOLATEY_API_KEY` v prostředí `release`; schvalují moderátoři |
+| **Scoop** | `hubget` v bucketu [matous96/scoop-hubget](https://github.com/matous96/scoop-hubget) | program rozbalený z MSI | bucket si nové vydání vezme sám (každé 4 hodiny) |
+
+Po zveřejnění vydání workflow **Správci balíčků** (`.github/workflows/packages.yml`) na čistých
+Windows vyzkouší instalaci, spuštění a odinstalaci všemi třemi správci. `pnpm packages:winget`
+bez úspěšné zkoušky nic neodešle. Token pro WinGet v GitHub Actions záměrně není: uměl by
+zapisovat i do tohoto repozitáře.
+
+HubGet sám sebe přes správce neinstaluje ani neaktualizuje (`src/lib/ownPackage.ts`) – instalátor
+by ho ukončil uprostřed fronty nebo založil druhou kopii.
+
+MSI jde vždy do Program Files (`src-tauri/wix/install-dir.wxs`), i když je v profilu HubGet z EXE.
+Balíček Chocolatey počítá s tím, že se HubGet aktualizuje sám: novější verzi nepřepíše starší
+a odinstaluje tu, která v počítači opravdu je.
 
 ### Podpis kódu (Windows SmartScreen)
 
@@ -1022,7 +1053,7 @@ src/
   services/     managers/ (winget, Scoop, Chocolatey), catalog.ts, reviews.ts
   store/        Zustand: nastavení, fronta úloh, notifikace
   hooks/        data a motiv
-  i18n/         react-i18next, locales/cs.json + en.json
+  i18n/         react-i18next, locales/<jazyk>.json, popisy aplikací descriptions/<jazyk>.json
   data/         definice kategorií, ukázkový katalog
 ```
 
@@ -1045,6 +1076,11 @@ src/
   zasekávání; výběry z celého katalogu (záložky Domů) přes `topN` místo řazení
   25 000 položek. Měřeno: přechody stránek do 0,4 s, scrollování 144 fps bez
   zahozených snímků, opakované otevírání dialogů bez růstu uzlů a posluchačů.
+
+- **Start**: načte se jen jazyk uživatele a úvodní stránka (`app/pages.ts`, `i18n/index.ts`), kód
+  ostatních stránek až v klidu na pozadí. Spodní část Domů se vykreslí odloženě
+  (`useDeferredValue`), aby se okno dřív dalo ovládat. Nové stránky přidávejte přes `page()`
+  v `app/pages.ts`.
 
 ### Screenshoty
 
@@ -1392,6 +1428,8 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   do `settings-backups\<aplikace>` s verzí v `meta.json`; nad 200 MB se nezálohuje. Po
   úspěšném vrácení aktualizace na tuto verzi se současné složky přesunou do Koše a záloha
   se vrátí. Na každou aplikaci jen poslední záloha; přehled a smazání v Přehledu počítače.
+  Přerušenou výměnu složek (pád, vypnutí počítače) dokončí nebo vrátí příští start
+  (`recover_interrupted`).
 - **Open-source alternativy** (`lib/alternatives.ts`): u uzavřené aplikace (Proprietary,
   Freeware, Shareware…) aplikace s otevřenou licencí ze stejné kategorie podle společných
   štítků (vzácné štítky váží víc; aspoň 2 společné, nejméně polovina nejlepší shody) –
@@ -1515,8 +1553,27 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   „Nainstalovat znovu“. Skryté položky (`hidden`); Vymazat historii zapomene vše kromě nainstalovaných.
 - **Uvolnit aplikaci** (nabídka nainstalované aplikace; `store/offloaded.ts`, `Job.offload`):
   před odinstalací se nastavení zálohuje vždy (`settings_backup`, i s vypnutou zálohou před
-  aktualizací), zbytky se nenabízejí ke smazání; po úspěšné instalaci téže aplikace
-  `restoreOffloaded` vrátí zálohu (`settings_restore`) a záznam smaže.
+  aktualizací), a to zvlášť do `settings-offloaded` – aktualizace ani vrácení starší verze ji
+  nepřepíšou. Platí, až když se aplikace odinstaluje (`settings_offload_finish`); dřívější
+  nevrácená záloha pak jde do Koše. Zbytky se nenabízejí ke smazání; po úspěšné instalaci téže
+  aplikace `restoreOffloaded` vrátí zálohu (`settings_restore`) a záznam smaže. Automatické
+  uvolnění aplikaci s nevrácenou zálohou vynechá.
+- **Zdroj bez doloženého vydavatele** (`PackageSource.unconfirmed` z katalogu,
+  `data-pipeline/README.md`): balíček sedí názvem a verzí, ale nic nezaručuje, že je od stejného
+  vydavatele. HubGet ho sám nevybere (`pickSource`), dokud má aplikace jiný zapnutý zdroj, a po
+  chybě, při synchronizaci počítačů ani u sady z odkazu na něj ani z něj nepřejde
+  (`fallbackSources`, `anotherSource`). Uživatel si ho zvolit může; detail aplikace a nabídka jiného
+  zdroje na to upozorní.
+- **Nedokončené vrácení na starší verzi** (`store/jobs.ts`): novější verze se nejdřív odinstaluje.
+  Když se starší nenainstaluje nebo ji uživatel zruší, HubGet vrátí nejnovější (`Job.returning`,
+  balíček podle `returnTo`). Po zrušení během odinstalace ještě 12 s hlídá, jestli odinstalátor
+  přesto nedoběhl; potom už jen řekne, že aplikace zůstala odinstalovaná.
+- **Odinstalátor, který lže** (`store/jobs.ts`, `freshPresence`): u uvolnění aplikace a vrácení verze
+  rozhoduje seznam nainstalovaných, ne návratový kód. Platí jen seznam, který se začal načítat až po
+  operaci; výpadek správce nebo výpis jen podle registru (`registryOnly`) neznamená, že je aplikace pryč.
+- **Rozdělané uvolnění** (`useOffloaded.pending`): vznikne se zálohou a zmizí, až je jisté, jestli se
+  aplikace odinstalovala. Po zrušení nebo chybě to HubGet minutu hlídá (`watchOffload`), před další
+  operací s aplikací zjistí hned (`settleOffload`) a po restartu v tom pokračuje (`resumeOffloads`).
 - **Pozastavit stahování** (`operations.rs` → `pause_operation`, `download.rs`, `store/pausedJobs.ts`):
   jen když instalátor stahuje HubGet sám (předstažení wingetu – událost `pausable`). Pozastavení
   ukončí curl a nechá `.unibox-part`; operace skončí jako `cancelled` s klíčem `paused`, úloha
@@ -1724,7 +1781,8 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   nainstalují až potom; volitelně jen když se 10 minut nesáhne na klávesnici a myš
   (`GetLastInputInfo`).
 - **Volby instalace v detailu** (pod tlačítkem Instalovat schované pod odkazem
-  „Volby instalace“, změněné volby jsou vidět v souhrnu vedle něj; ukládají se k aplikaci):
+  „Další volby instalace“ spolu s výběrem zdroje, starší a předběžnou verzí – `InstallChoices`;
+  změněné volby jsou vidět v souhrnu vedle něj a ukládají se k aplikaci):
   tichá instalace (vypnutím se ukáže průvodce), jako správce, části instalátoru
   (PATH, zástupci, bez restartu) a „Instalovat pro“ – jen pro mě / všechny uživatele
   (jen rozsahy, které instalátor podle manifestu podporuje). Nabízí jen volby, které
@@ -1906,4 +1964,14 @@ neinstaluje – otevře seznam a instalaci potvrdí uživatel. Příklad pro web
 ### Přidání jazyka
 
 1. Zkopírujte `src/i18n/locales/cs.json` na `<kód>.json` a přeložte hodnoty.
-2. Zaregistrujte jazyk v `src/i18n/index.ts` (`LANGUAGES` a `resources`).
+2. Totéž s popisy aplikací `src/i18n/descriptions/cs.json`.
+3. Zaregistrujte jazyk v `src/i18n/index.ts` (`LANGUAGES`, `TEXTS` a `DESCRIPTIONS`).
+
+Že mají všechny jazyky stejné klíče a popisy stejných aplikací, hlídá `pnpm test`.
+
+### Popisy aplikací v jazyce rozhraní
+
+Katalog má popisy anglicky. 300 nejpoužívanějších aplikací má krátký vlastní popis v každém
+jazyce HubGetu (`src/i18n/descriptions/<kód>.json`: id z katalogu → text do 90 znaků, bez tečky na
+konci). Zobrazuje se přes `appDescription()` a najde ho i hledání; aplikace bez překladu zůstane
+anglicky. Další aplikaci přidejte do všech souborů najednou.

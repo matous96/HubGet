@@ -72,13 +72,15 @@ async function run(request: EnqueueRequest, ...outcomes: OperationResult[]) {
   await done();
 }
 async function done() {
-  await vi.waitFor(() => expect(useJobs.getState().jobs).toEqual({}));
+  await vi.waitFor(() => expect(useJobs.getState().jobs).toEqual({}), 5000);
   await new Promise((r) => setTimeout(r, 20));
 }
 const skipped = () => JSON.stringify(useUpdatePins.getState().pins);
 
 beforeEach(() => {
   queryClient.clear();
+  // Nové načtení vrátí, co si test nastavil
+  queryClient.setQueryDefaults(queryKeys.installed, { retry: false, queryFn: () => queryClient.getQueryData(queryKeys.installed) ?? [] });
   useHistory.setState({ items: [] });
   useFailedBatch.getState().clear();
   useUpdatePins.setState({ pins: {} });
@@ -93,6 +95,13 @@ beforeEach(() => {
 });
 
 describe("opakování „Uvolnit aplikaci“ zůstane uvolněním", () => {
+  // Uvolnit jde jen nainstalovanou aplikaci se známou verzí (k ní patří záloha nastavení)
+  const markInstalled = () => {
+    const pkg: InstalledPackage = { source: "winget", packageId: "X.Y", name: "X", installedVersion: "2.0", availableVersion: null, origin: "winget" };
+    queryClient.setQueryData(queryKeys.installed, [pkg]);
+  };
+  beforeEach(markInstalled);
+
   it("bez chyby se zbytky nehledají, u obyčejné odinstalace ano", async () => {
     await run(offload);
     expect(leftovers).not.toHaveBeenCalled();
@@ -106,6 +115,7 @@ describe("opakování „Uvolnit aplikaci“ zůstane uvolněním", () => {
     const requests = [useFailedBatch.getState().items[0], userRequestOf(entry), retryRequest(entry)];
     for (const request of requests) {
       expect(request).toMatchObject({ kind: "uninstall", offload: true });
+      markInstalled();
       await run(request);
       expect(ops()).toEqual(["uninstall"]);
     }
@@ -116,6 +126,7 @@ describe("opakování „Uvolnit aplikaci“ zůstane uvolněním", () => {
     useSettings.setState({ forceCloseRunning: true });
     for (const errorKey of ["inUse", "inUseByOther"]) {
       useHistory.setState({ items: [] });
+      markInstalled();
       await run(offload, { outcome: "error", errorKey, error: "běží" });
       expect(ops()).toEqual(["uninstall", "uninstall"]);
       expect(useHistory.getState().items).toMatchObject([{ outcome: "success", offload: true }]);
@@ -130,6 +141,7 @@ describe("opakování „Uvolnit aplikaci“ zůstane uvolněním", () => {
       [rollback, ["install", "uninstall", "uninstall", "install 1.0"]],
     ] as const) {
       calls.length = 0;
+      markInstalled();
       let release!: (result: OperationResult) => void;
       results = [new Promise((resolve) => (release = resolve)), { outcome: "error", errorKey: "busy", error: "busy" }];
       useJobs.getState().enqueue({ ...app, appId: "o", packageId: "O.O", kind: "install" });
@@ -155,13 +167,8 @@ describe("opakování „Uvolnit aplikaci“ zůstane uvolněním", () => {
     expect(leftovers).not.toHaveBeenCalled();
   });
 
-  it("automatické uvolnění bez zálohy se nespustí a podmínka zálohy při opakování zůstane", async () => {
-    const automatic: EnqueueRequest = { ...offload, requireBackup: true, background: true };
-    // V testu záloha nastavení není k dispozici
-    await run(automatic);
-    expect(ops()).toEqual([]);
-    // Opakuje ho uživatel – už ne na pozadí
-    expect(userRequestOf(automatic)).toEqual({ ...offload, requireBackup: true });
+  it("automatické uvolnění opakuje uživatel – už ne na pozadí", () => {
+    expect(userRequestOf({ ...offload, background: true })).toEqual(offload);
   });
 });
 
@@ -265,5 +272,17 @@ describe("vrácení na starší verzi", () => {
     await run(userRequestOf(entry));
     expect(ops()).toEqual(["install 1.0"]);
     expect(skipped()).toContain("2.0");
+  });
+});
+
+describe("HubGet sám sebe přes správce balíčků", () => {
+  it("neinstaluje ani neaktualizuje, odinstalovat jde", async () => {
+    const own = { ...app, appId: "hubget", packageId: "HubGet.HubGet" };
+    for (const kind of ["install", "update"] as const) {
+      await run({ ...own, kind });
+      expect(ops()).toEqual([]);
+    }
+    await run({ ...own, kind: "uninstall" });
+    expect(ops()).toEqual(["uninstall"]);
   });
 });

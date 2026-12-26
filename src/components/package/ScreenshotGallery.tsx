@@ -28,10 +28,10 @@ interface ScreenshotGalleryProps {
   sources?: ScreenshotSource[];
   /** Tlačítko v záhlaví (Přidat snímek). */
   action?: ReactNode;
-  /** Obsah místo galerie, když snímky nejsou (zobrazí se jen s `action`). */
-  empty?: ReactNode;
-  /** Obsah místo galerie, když snímky jsou, ale žádný se nenačetl (bez internetu) – ne „žádné snímky“. */
-  unavailable?: ReactNode;
+  /** Text místo galerie, když snímky nejsou – tichý řádek s `action`, bez ní se nezobrazí nic. */
+  empty?: string;
+  /** Text místo galerie, když snímky jsou, ale žádný se nenačetl (bez internetu) – ne „žádné snímky“. */
+  unavailable?: string;
 }
 
 /** Popisky zdrojů snímků (vlastní názvy, nepřekládají se). */
@@ -98,7 +98,16 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
   // Prohlížeč zavřít, když jeho snímek zmizel (smazaný vlastní snímek)
   if (openIndex !== null && openIndex >= count) setOpenIndex(count > 0 ? count - 1 : null);
 
-  if (count === 0 && !action) return null;
+  if (count === 0) {
+    if (!action) return null;
+    // Bez snímků jen tichý řádek – většina aplikací je nemá a velký prázdný rám by začínal stránku
+    return (
+      <section aria-label={t("package.screenshots")} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4">
+        <p className="min-w-0 text-sm text-muted">{items.length > 0 ? (unavailable ?? empty) : empty}</p>
+        {action}
+      </section>
+    );
+  }
 
   const go = (delta: number) => scrollTo(Math.min(count - 1, Math.max(0, active + delta)));
   const onKeyDown = (e: ReactKeyboardEvent) => {
@@ -116,7 +125,7 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold">
           {t("package.screenshots")}
-          {count > 0 && <span className="text-base font-medium text-muted tabular-nums">{count}</span>}
+          <span className="text-base font-medium text-muted tabular-nums">{count}</span>
         </h2>
         <div className="flex items-center gap-4">
           {sources && sources.length > 0 && (
@@ -129,79 +138,73 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
         </div>
       </div>
 
-      {count === 0 ? (
-        items.length > 0 ? (unavailable ?? empty) : empty
-      ) : (
-        <>
-          <div className="group/gallery relative">
-            <div
-              ref={track}
-              tabIndex={0}
-              onKeyDown={onKeyDown}
-              aria-label={t("package.screenshots")}
-              className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth rounded-2xl pb-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      <div className="group/gallery relative">
+        <div
+          ref={track}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          aria-label={t("package.screenshots")}
+          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth rounded-2xl pb-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {visible.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setOpenIndex(i)}
+              aria-label={t("package.screenshotOf", { index: i + 1, total: count })}
+              className={cn(
+                "group relative aspect-[16/10] shrink-0 cursor-zoom-in snap-start overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-card",
+                // Jediný snímek přes celou šířku (do 900 px), jinak vykukuje další
+                count === 1 ? "w-full max-w-[900px]" : "w-[min(720px,82%)]",
+              )}
             >
-              {visible.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setOpenIndex(i)}
-                  aria-label={t("package.screenshotOf", { index: i + 1, total: count })}
-                  className={cn(
-                    "group relative aspect-[16/10] shrink-0 cursor-zoom-in snap-start overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-card",
-                    // Jediný snímek přes celou šířku (do 900 px), jinak vykukuje další
-                    count === 1 ? "w-full max-w-[900px]" : "w-[min(720px,82%)]",
-                  )}
-                >
-                  {/* Rozmazaná kopie za snímkem vyplní okraje rámu */}
-                  <img src={item.thumbUrl ?? item.url} alt="" aria-hidden draggable={false} className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
-                  {!loaded.has(item.id) && <span className="absolute inset-0 animate-pulse bg-surface-2" />}
-                  <img
-                    src={item.url}
-                    alt={`${name} – ${t("package.screenshotOf", { index: i + 1, total: count })}`}
-                    loading={i < 2 ? "eager" : "lazy"}
-                    draggable={false}
-                    onLoad={() => markLoaded(item.id)}
-                    onError={() => markFailed(item.id)}
-                    className="relative size-full object-contain p-3 drop-shadow-xl"
-                  />
-                  {item.badge && <span className="pointer-events-none absolute top-3 left-3">{item.badge}</span>}
-                  {/* Ikona zvětšení při najetí */}
-                  <span className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-                    <Expand className="size-4" />
-                  </span>
-                </button>
-              ))}
-            </div>
+              {/* Rozmazaná kopie za snímkem vyplní okraje rámu */}
+              <img src={item.thumbUrl ?? item.url} alt="" aria-hidden draggable={false} className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
+              {!loaded.has(item.id) && <span className="absolute inset-0 animate-pulse bg-surface-2" />}
+              <img
+                src={item.url}
+                alt={`${name} – ${t("package.screenshotOf", { index: i + 1, total: count })}`}
+                loading={i < 2 ? "eager" : "lazy"}
+                draggable={false}
+                onLoad={() => markLoaded(item.id)}
+                onError={() => markFailed(item.id)}
+                className="relative size-full object-contain p-3 drop-shadow-xl"
+              />
+              {item.badge && <span className="pointer-events-none absolute top-3 left-3">{item.badge}</span>}
+              {/* Ikona zvětšení při najetí */}
+              <span className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                <Expand className="size-4" />
+              </span>
+            </button>
+          ))}
+        </div>
 
-            {/* Šipky – objeví se při najetí na galerii */}
-            {count > 1 && (
-              <>
-                <CarouselArrow side="left" label={t("package.previous")} disabled={active === 0} onClick={() => go(-1)} />
-                <CarouselArrow side="right" label={t("package.next")} disabled={active === count - 1} onClick={() => go(1)} />
-              </>
-            )}
-          </div>
+        {/* Šipky – objeví se při najetí na galerii */}
+        {count > 1 && (
+          <>
+            <CarouselArrow side="left" label={t("package.previous")} disabled={active === 0} onClick={() => go(-1)} />
+            <CarouselArrow side="right" label={t("package.next")} disabled={active === count - 1} onClick={() => go(1)} />
+          </>
+        )}
+      </div>
 
-          {/* Tečky – kde v galerii jsem, kliknutím skok na snímek */}
-          {count > 1 && (
-            <div className="mt-4 flex justify-center gap-2">
-              {visible.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={t("package.screenshotOf", { index: i + 1, total: count })}
-                  aria-current={i === active}
-                  onClick={() => scrollTo(i)}
-                  className={cn(
-                    "h-2 cursor-pointer rounded-full transition-[width,background-color] duration-300",
-                    i === active ? "w-6 bg-(--accent)" : "w-2 bg-fg/20 hover:bg-fg/40",
-                  )}
-                />
-              ))}
-            </div>
-          )}
-        </>
+      {/* Tečky – kde v galerii jsem, kliknutím skok na snímek */}
+      {count > 1 && (
+        <div className="mt-4 flex justify-center gap-2">
+          {visible.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={t("package.screenshotOf", { index: i + 1, total: count })}
+              aria-current={i === active}
+              onClick={() => scrollTo(i)}
+              className={cn(
+                "h-2 cursor-pointer rounded-full transition-[width,background-color] duration-300",
+                i === active ? "w-6 bg-(--accent)" : "w-2 bg-fg/20 hover:bg-fg/40",
+              )}
+            />
+          ))}
+        </div>
       )}
 
       <Lightbox

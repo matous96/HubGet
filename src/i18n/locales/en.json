@@ -633,7 +633,9 @@
       "settingsBackupFailed": "Couldn’t back up the settings of {{name}} before the update: {{error}}",
       "repairDone": "Repaired successfully ({{seconds}} s).",
       "paused": "{{name}}: download paused – the partial installer was kept and resumes when you continue.",
-      "busyRetrySolo": "{{name}}: another installation was running at the same time (Windows Installer allows only one) – it will be retried on its own once the others finish."
+      "busyRetrySolo": "{{name}}: another installation was running at the same time (Windows Installer allows only one) – it will be retried on its own once the others finish.",
+      "settingsBackupPartial": "The settings backup of {{name}} is incomplete – another program was using some of the files",
+      "uninstalledAnyway": "{{name}}: the uninstaller reported an error but removed the app ({{error}})"
     },
     "notice": {
       "prefetchFailed": "Couldn't download the installer in advance ({{detail}}) – WinGet will download it.",
@@ -859,7 +861,7 @@
     "searchingRepo": "Searching the repositories of enabled package managers…",
     "empty": "Nothing found. Try a different term.",
     "typeToSearch": "Start typing and results appear as you type",
-    "didYouMean": "Did you mean <link>{{suggestion}}</link>?"
+    "didYouMean": "Did you mean <fix>{{suggestion}}</fix>?"
   },
   "home": {
     "greeting": "Discover apps",
@@ -996,6 +998,8 @@
     "statSize": "Size",
     "statReleased": "Released {{when}}",
     "lastUpdate": "Last update",
+    "choices": "More install options",
+    "otherVersions": "Other versions",
     "cliTitle": "{{name}} from the command line",
     "cliInstall": "Install",
     "cliUpgrade": "Upgrade",
@@ -1023,7 +1027,8 @@
     "managedByStore": "This game is managed by {{store}} – updates and file verification happen in {{store}}",
     "pause": "Pause download",
     "resume": "Resume download",
-    "paused": "Paused"
+    "paused": "Paused",
+    "unconfirmed": "It isn’t verified that the {{source}} package comes from the same publisher. Check that it’s the right app before you install it."
   },
   "report": {
     "button": "Report a problem",
@@ -1358,7 +1363,8 @@
     "from": "Available versions – {{source}}",
     "latest": "Latest",
     "installed": "Installed",
-    "none": "No other versions are available"
+    "none": "No other versions are available",
+    "confirm": "Install {{name}} {{version}}? HubGet will uninstall version {{current}} first."
   },
   "reviews": {
     "title": "Ratings & Reviews",
@@ -1589,7 +1595,6 @@
     "desktopShortcut": "Desktop shortcut",
     "contextMenu": "Add to context menu",
     "noRestart": "No restart",
-    "toggle": "Install options",
     "wizard": "With wizard",
     "silent": "Silent install",
     "silentHint": "Installs in the background without setup wizard windows. Turn it off to see the installer's wizard.",
@@ -1647,7 +1652,6 @@
     "uninstallDev": "Uninstalled with the {{source}} command:",
     "frees": "Frees about {{size}}",
     "dependencies": "Dependencies",
-    "noDependencies": "The app needs nothing else – everything is included in the installer",
     "depInstalled": "Installed",
     "depFeature": "Enabled during install",
     "depAuto": "Installed automatically",
@@ -1681,7 +1685,9 @@
     "repair": "Repair",
     "repairHint": "Restores the app's damaged files from its installer – when it won't start or shows errors. Settings are kept.",
     "offload": "Offload app",
-    "offloadHint": "Uninstalls it but keeps its settings and data – they come back when you reinstall"
+    "offloadHint": "Uninstalls it but keeps its settings and data – they come back when you reinstall",
+    "restoreSettings": "Restore settings",
+    "restoreSettingsHint": "Settings from before the app was offloaded – the current ones go to the Recycle Bin"
   },
   "installOptions": {
     "title": "Installation options – {{name}}",
@@ -1846,6 +1852,9 @@
   "appUpdate": {
     "title": "A new version of HubGet is available",
     "question": "HubGet {{version}} is ready (you have {{current}}). Do you want to update?",
+    "scoop": "HubGet {{version}} is out (you have {{current}}). You installed it with Scoop, so Scoop updates it. Copy the command, quit HubGet and then run the command in a terminal:",
+    "quit": "Quit HubGet",
+    "own": "You already have HubGet. It will offer you the new version as soon as it is out.",
     "released": "Released {{date}}",
     "install": "Update",
     "later": "Later",
@@ -2347,7 +2356,8 @@
     "installFrom": "Install via {{source}}",
     "version": "version {{version}}",
     "needsSetup": "{{source}} will be installed first",
-    "close": "Close"
+    "close": "Close",
+    "unconfirmed": "publisher not verified"
   },
   "managerSetup": {
     "title": "{{name}} isn't installed",
@@ -2409,7 +2419,13 @@
     "hint": "Is the app misbehaving since the update to {{current}}? Roll it back to the version before the update.",
     "unavailable": "Version {{version}} is no longer available from the package manager – it can’t be restored",
     "settingsNote": "The app’s settings from before the update come back too (from the backup). The current settings go to the Recycle Bin.",
-    "settingsRestored": "The settings of {{name}} were restored from the {{version}} backup"
+    "settingsRestored": "The settings of {{name}} were restored from the {{version}} backup",
+    "unverified": "HubGet couldn’t check that version {{version}} is available. Check your internet connection and try again.",
+    "offline": "Version {{version}} can’t be downloaded without an internet connection – the installed one was kept",
+    "settingsFailed": "The settings of {{name}} from before the update couldn’t be restored – the current ones were kept",
+    "bringBack": "The newer version of {{name}} was already uninstalled – HubGet is installing it again",
+    "leftOut": "{{name}} is still uninstalled. You can bring it back in Previously installed.",
+    "leftOutPlain": "{{name}} is still uninstalled."
   },
   "watch": {
     "start": "Notify me about new versions",
@@ -2558,7 +2574,8 @@
     "summary_other": "Settings of {{count}} apps from before their last update – {{size}}",
     "off": "Backing up settings before updates is turned off (Settings → Package updates)",
     "clear": "Delete backups",
-    "cleared": "Settings backups deleted"
+    "cleared": "Settings backups deleted",
+    "confirm": "Delete the settings backups? If you roll back an update later, the settings won’t be restored."
   },
   "vulnerable": {
     "title_one": "{{count}} package has a known vulnerability",
@@ -2626,7 +2643,8 @@
     "chooseFile": "Choose file and restore",
     "restored_one": "Restored the settings of {{count}} app: {{names}}",
     "restored_other": "Restored the settings of {{count}} apps: {{names}}",
-    "restoredNothing": "The file didn’t contain any settings that could be restored"
+    "restoredNothing": "The file didn’t contain any settings that could be restored",
+    "restoreFailed": "Settings not restored: {{names}}. The app is probably running – close it and try again."
   },
   "openWith": {
     "title": "What opens .{{ext}} files?",
@@ -2948,11 +2966,18 @@
       "here": "Apps that were installed here and aren’t anymore",
       "devices": "Apps from your other PCs (My PCs) that aren’t on this one",
       "hidden": "Hidden apps – the eye button brings them back to the list"
-    }
+    },
+    "offloadedOnRequest": "Offloaded {{when}} – after reinstalling, restore the saved settings from the app’s menu"
   },
   "offload": {
     "done": "{{name}} was offloaded – its settings are saved. Reinstall it from Previously installed.",
-    "restored": "{{name}}’s settings are back – as before offloading"
+    "restored": "{{name}}’s settings are back – as before offloading",
+    "noBackup": "its settings couldn’t be fully backed up – the app is probably running, or the settings are too large. It stayed installed.",
+    "restoreFailed": "The settings of {{name}} aren’t back yet – the app is probably running. Close it and choose Restore settings in its menu.",
+    "restoreMissing": "The settings backup of {{name}} from before offloading is no longer available",
+    "waiting": "The settings of {{name}} from before offloading are still saved – choose Restore settings in its menu to get them back.",
+    "doneReplaced": "{{name}} is offloaded and its current settings are saved. The older saved settings are in the Recycle Bin.",
+    "unfinished": "{{name}} is uninstalled, but its settings backup couldn’t be finished. Details: Package Manager Logs."
   },
   "majorUpdate": {
     "title": "Major updates",
@@ -3269,7 +3294,6 @@
     "months_other": "{{count}} months",
     "started_one": "HubGet is offloading an unused app: {{names}}. Its settings stay saved; bring it back from Previously installed.",
     "started_other": "HubGet is offloading {{count}} unused apps: {{names}}. Their settings stay saved; bring them back from Previously installed.",
-    "noBackup": "{{name}}: its settings couldn’t be backed up (an error, or they’re too large) – it won’t be offloaded automatically",
     "preview_one": "The next check would offload: {{names}}.",
     "preview_other": "The next check would offload {{count}} apps: {{names}}.",
     "previewNone": "No app meets the conditions right now.",

@@ -648,7 +648,9 @@
       "settingsBackupFailed": "No se pudo hacer copia de la configuración de {{name}} antes de actualizar: {{error}}",
       "repairDone": "Reparada correctamente ({{seconds}} s).",
       "paused": "{{name}}: descarga en pausa; el instalador parcial se conserva y se reanudará al continuar.",
-      "busyRetrySolo": "{{name}}: había otra instalación en curso a la vez (Windows Installer solo permite una); se repetirá por separado cuando terminen las demás."
+      "busyRetrySolo": "{{name}}: había otra instalación en curso a la vez (Windows Installer solo permite una); se repetirá por separado cuando terminen las demás.",
+      "settingsBackupPartial": "La copia de la configuración de {{name}} está incompleta: otro programa usaba algunos archivos",
+      "uninstalledAnyway": "{{name}}: el desinstalador informó de un error, pero quitó la aplicación ({{error}})"
     },
     "notice": {
       "prefetchFailed": "No se pudo descargar el instalador por adelantado ({{detail}}): lo descargará WinGet.",
@@ -875,7 +877,7 @@
     "searchingRepo": "Buscando en los repositorios de los gestores de paquetes activados…",
     "empty": "No se encontró nada. Prueba con otro término.",
     "typeToSearch": "Empieza a escribir y los resultados aparecerán al instante",
-    "didYouMean": "¿Quisiste decir <link>{{suggestion}}</link>?"
+    "didYouMean": "¿Quisiste decir <fix>{{suggestion}}</fix>?"
   },
   "home": {
     "greeting": "Descubre aplicaciones",
@@ -1014,6 +1016,8 @@
     "statSize": "Tamaño",
     "statReleased": "Publicada {{when}}",
     "lastUpdate": "Última actualización",
+    "choices": "Más opciones de instalación",
+    "otherVersions": "Otras versiones",
     "cliTitle": "{{name}} desde la línea de comandos",
     "cliInstall": "Instalar",
     "cliUpgrade": "Actualizar",
@@ -1041,7 +1045,8 @@
     "managedByStore": "El juego lo gestiona {{store}}: las actualizaciones y la verificación de archivos se hacen en {{store}}",
     "pause": "Pausar descarga",
     "resume": "Reanudar descarga",
-    "paused": "En pausa"
+    "paused": "En pausa",
+    "unconfirmed": "No está verificado que el paquete de {{source}} sea del mismo editor. Antes de instalarlo, compruebe que es la aplicación correcta."
   },
   "report": {
     "button": "Informar de un problema",
@@ -1382,7 +1387,8 @@
     "from": "Versiones disponibles: {{source}}",
     "latest": "Última",
     "installed": "Instalada",
-    "none": "No hay otras versiones disponibles"
+    "none": "No hay otras versiones disponibles",
+    "confirm": "¿Instalar {{name}} {{version}}? HubGet desinstalará primero la versión {{current}}."
   },
   "reviews": {
     "title": "Valoraciones y reseñas",
@@ -1634,7 +1640,6 @@
     "desktopShortcut": "Acceso directo en el escritorio",
     "contextMenu": "Añadir al menú contextual",
     "noRestart": "Sin reiniciar",
-    "toggle": "Opciones de instalación",
     "wizard": "Con asistente",
     "silent": "Instalación silenciosa",
     "silentHint": "Instala en segundo plano sin ventanas del asistente. Desactívala para ver el asistente del instalador.",
@@ -1692,7 +1697,6 @@
     "uninstallDev": "Se desinstala con el comando de {{source}}:",
     "frees": "Libera unos {{size}}",
     "dependencies": "Dependencias",
-    "noDependencies": "La aplicación no necesita nada más: todo está incluido en el instalador",
     "depInstalled": "Instalada",
     "depFeature": "Se activa durante la instalación",
     "depAuto": "Se instala automáticamente",
@@ -1728,7 +1732,9 @@
     "repair": "Reparar",
     "repairHint": "Restaura los archivos dañados de la aplicación desde su instalador, cuando no se inicia o muestra errores. Se conservan los ajustes.",
     "offload": "Liberar aplicación",
-    "offloadHint": "La desinstala pero conserva su configuración y sus datos; volverán al reinstalarla"
+    "offloadHint": "La desinstala pero conserva su configuración y sus datos; volverán al reinstalarla",
+    "restoreSettings": "Restaurar configuración",
+    "restoreSettingsHint": "La configuración de antes de liberar la aplicación; la actual irá a la Papelera"
   },
   "installOptions": {
     "title": "Opciones de instalación: {{name}}",
@@ -1894,6 +1900,9 @@
   "appUpdate": {
     "title": "Hay una nueva versión de HubGet",
     "question": "HubGet {{version}} está listo (tienes la {{current}}). ¿Quieres actualizar?",
+    "scoop": "Ya está HubGet {{version}} (tienes la {{current}}). Lo instalaste con Scoop, así que lo actualiza Scoop. Copia el comando, sal de HubGet y luego ejecuta el comando en un terminal:",
+    "quit": "Salir de HubGet",
+    "own": "Ya tienes HubGet. Te ofrecerá la nueva versión en cuanto salga.",
     "released": "Publicada el {{date}}",
     "install": "Actualizar",
     "later": "Más tarde",
@@ -2431,7 +2440,8 @@
     "installFrom": "Instalar mediante {{source}}",
     "version": "versión {{version}}",
     "needsSetup": "Primero se instalará {{source}}",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "unconfirmed": "editor sin verificar"
   },
   "managerSetup": {
     "title": "{{name}} no está instalado",
@@ -2493,7 +2503,13 @@
     "hint": "¿La aplicación funciona mal desde la actualización a la {{current}}? Vuelve a la versión anterior a la actualización.",
     "unavailable": "La versión {{version}} ya no está disponible en el gestor de paquetes: no se puede restaurar",
     "settingsNote": "También vuelve la configuración de la aplicación de antes de la actualización (desde la copia). La actual irá a la Papelera.",
-    "settingsRestored": "La configuración de {{name}} se restauró desde la copia de la versión {{version}}"
+    "settingsRestored": "La configuración de {{name}} se restauró desde la copia de la versión {{version}}",
+    "unverified": "No se pudo comprobar si la versión {{version}} está disponible. Revisa la conexión a internet e inténtalo de nuevo.",
+    "offline": "Sin conexión a internet no se puede descargar la versión {{version}}: se conserva la instalada",
+    "settingsFailed": "No se pudo restaurar la configuración de {{name}} de antes de la actualización: se conserva la actual",
+    "bringBack": "La versión más reciente de {{name}} ya se había desinstalado: HubGet la vuelve a instalar",
+    "leftOut": "{{name}} sigue desinstalada. Puedes recuperarla en Instaladas antes.",
+    "leftOutPlain": "{{name}} sigue desinstalada."
   },
   "watch": {
     "start": "Avisarme de nuevas versiones",
@@ -2658,7 +2674,8 @@
     "summary_other": "Configuración de {{count}} aplicaciones de antes de su última actualización: {{size}}",
     "off": "La copia de la configuración antes de actualizar está desactivada (Configuración → Actualizaciones de paquetes)",
     "clear": "Eliminar copias",
-    "cleared": "Copias de configuración eliminadas"
+    "cleared": "Copias de configuración eliminadas",
+    "confirm": "¿Eliminar las copias de configuración? Si después reviertes una actualización, la configuración no se restaurará."
   },
   "vulnerable": {
     "title_one": "{{count}} paquete tiene una vulnerabilidad conocida",
@@ -2734,7 +2751,8 @@
     "restored_one": "Se restauraron los ajustes de {{count}} aplicación: {{names}}",
     "restored_many": "Se restauraron los ajustes de {{count}} aplicaciones: {{names}}",
     "restored_other": "Se restauraron los ajustes de {{count}} aplicaciones: {{names}}",
-    "restoredNothing": "El archivo no contenía ajustes que se pudieran restaurar"
+    "restoredNothing": "El archivo no contenía ajustes que se pudieran restaurar",
+    "restoreFailed": "Ajustes no restaurados: {{names}}. Probablemente la aplicación está abierta: ciérrala e inténtalo de nuevo."
   },
   "openWith": {
     "title": "¿Con qué abro archivos .{{ext}}?",
@@ -3088,11 +3106,18 @@
       "here": "Aplicaciones que estuvieron instaladas aquí y ya no lo están",
       "devices": "Aplicaciones de tus otros PC (Mis PC) que no están en este",
       "hidden": "Aplicaciones ocultas: el botón del ojo las devuelve a la lista"
-    }
+    },
+    "offloadedOnRequest": "Liberada {{when}}: tras reinstalar, recupera la configuración guardada en el menú de la aplicación"
   },
   "offload": {
     "done": "{{name}} se ha liberado: su configuración está guardada. Reinstálala desde Instaladas antes.",
-    "restored": "La configuración de {{name}} ha vuelto, como antes de liberarla"
+    "restored": "La configuración de {{name}} ha vuelto, como antes de liberarla",
+    "noBackup": "no se pudo guardar toda la configuración: probablemente la aplicación está abierta o la configuración es demasiado grande. Sigue instalada.",
+    "restoreFailed": "La configuración de {{name}} aún no ha vuelto: probablemente la aplicación está abierta. Ciérrala y elige Restaurar configuración en su menú.",
+    "restoreMissing": "La copia de la configuración de {{name}} anterior a la liberación ya no está disponible",
+    "waiting": "La configuración de {{name}} anterior a la liberación sigue guardada: elige Restaurar configuración en su menú para recuperarla.",
+    "doneReplaced": "{{name}} se liberó y su configuración actual está guardada. La configuración guardada anterior está en la Papelera de reciclaje.",
+    "unfinished": "{{name}} está desinstalada, pero no se pudo completar la copia de su configuración. Detalles: Registros de los gestores de paquetes."
   },
   "majorUpdate": {
     "title": "Actualizaciones importantes",
@@ -3428,7 +3453,6 @@
     "started_one": "HubGet está liberando una aplicación sin usar: {{names}}. Su configuración queda guardada; recupérala desde Instaladas antes.",
     "started_many": "HubGet está liberando {{count}} aplicaciones sin usar: {{names}}. Su configuración queda guardada; recupéralas desde Instaladas antes.",
     "started_other": "HubGet está liberando {{count}} aplicaciones sin usar: {{names}}. Su configuración queda guardada; recupéralas desde Instaladas antes.",
-    "noBackup": "{{name}}: no se pudo guardar la configuración (error o es demasiado grande); no se liberará automáticamente",
     "preview_one": "La próxima revisión liberaría: {{names}}.",
     "preview_many": "La próxima revisión liberaría {{count}} aplicaciones: {{names}}.",
     "preview_other": "La próxima revisión liberaría {{count}} aplicaciones: {{names}}.",

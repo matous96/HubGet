@@ -209,9 +209,9 @@ pub async fn privacy_set(id: String, off: bool) -> Result<bool, String> {
                 let (program, args) = policy_command(key, values, off);
                 let cancel = crate::process::CancelToken::default();
                 let exit = if crate::security::policy().cache_elevation || crate::elevation::batch_active() {
-                    crate::elevation::run_elevated_cached(&program, &args, &cancel, |_| {})
+                    crate::elevation::run_elevated_cached(&program, &args, None, &cancel, |_| {})
                 } else {
-                    crate::elevation::run_elevated(&program, &args, &cancel, |_| {})
+                    crate::elevation::run_elevated(&program, &args, None, &cancel, |_| {})
                 }?;
                 if exit.cancelled {
                     return Err("cancelled".into());

@@ -4,8 +4,9 @@
 //! zobrazí dialog UAC. Povýšený pomocný proces spustí správce balíčků a jeho výstup a návratový
 //! kód posílá pojmenovanou rourou (stejné zprávy jako admin_task.rs), takže průběh i protokol
 //! fungují stejně jako bez povýšení. Zrušení jde stejnou rourou (běžný proces nemůže povýšený
-//! proces ukončit přímo). Žádný soubor ve složce uživatele povýšený pomocník kvůli tomu nezapisuje
-//! ani nečte – jiný program by ho mohl podvrhnout nebo přesměrovat odkazem.
+//! proces ukončit přímo). Žádný soubor ve složce uživatele povýšený pomocník kvůli tomu nezapisuje –
+//! jiný program by ho mohl podvrhnout nebo přesměrovat odkazem. Čte jediný: instalátor, který HubGet
+//! stáhl předem; zkopíruje ho do chráněné složky a tam ověří jeho kontrolní součet (`take_installer`).
 //!
 //! Kdo s kým mluví:
 //! - pomocník dostane v příkazové řádce (kterou potvrdil dialog UAC) id procesu HubGetu, hned ho
@@ -229,8 +230,10 @@ enum Route {
 /// Co program potřebuje místo složek uživatele (`Workspace`).
 #[derive(Clone, Copy, PartialEq)]
 enum Scratch {
-    /// Nic – používá data a dočasnou složku uživatele.
-    None,
+    /// Nic navíc – společnou chráněnou dočasnou složku (`manager_temp`) má každý program. Winget
+    /// a Chocolatey do ní stahují instalátory; ve složce uživatele by je mezi kontrolou součtu
+    /// a spuštěním mohl jiný program vyměnit.
+    Shared,
     /// Chráněná dočasná složka: instalátor Chocolatey do ní stáhne a rozbalí skripty, které pak spustí.
     Temp,
     /// Celý chráněný profil: PowerShellGet čte z profilu seznam repozitářů a načítá z něj knihovny.
@@ -246,8 +249,11 @@ struct Launch {
 
 impl Launch {
     /// Připravený příkaz a jeho chráněná složka (smaže se se zahozením – až program skončí).
-    fn prepare(&self) -> Result<(std::process::Command, Option<Workspace>), String> {
-        let mut command = elevated_command(&self.program)?;
+    /// `installer` = instalátor, který HubGet stáhl předem do dočasné složky uživatele; `alive` se
+    /// volá během jeho kopírování (viz `take_installer`).
+    fn prepare(&self, installer: Option<&Path>, alive: &dyn Fn() -> bool) -> Result<(std::process::Command, Option<Workspace>), String> {
+        let temp = scratch_temp().ok_or(NO_FOLDER)?;
+        let mut command = command_in(&self.program, &temp)?;
         command.args(&self.args);
         // Skripty Chocolatey hledají svou složku v proměnné a nástroje v PATH – jen ta ověřená
         if stem(&self.program.to_string_lossy()) == "choco" {
@@ -260,14 +266,20 @@ impl Launch {
                 }
             }
         }
-        if self.scratch == Scratch::None {
+        if self.scratch == Scratch::Shared {
+            if let Some(installer) = installer {
+                // Když kopie nevyjde, správce balíčků si instalátor stáhne sám
+                take_installer(installer, &temp, alive);
+            }
             return Ok((command, None));
         }
-        let workspace = Workspace::create().ok_or("Chráněnou složku v Program Files se nepodařilo vytvořit")?;
+        let workspace = Workspace::create().ok_or(NO_FOLDER)?;
         command.envs(workspace.vars(self.scratch));
         Ok((command, Some(workspace)))
     }
 }
+
+const NO_FOLDER: &str = "Chráněnou složku v Program Files se nepodařilo vytvořit";
 
 /// Chráněná složka pro jednu operaci PowerShellu s právy správce – s profilem, který jiný program
 /// uživatele nezmění. V Program Files vedle pomocníka z admin_task.rs, po operaci se smaže.
@@ -275,9 +287,178 @@ struct Workspace {
     dir: PathBuf,
 }
 
-/// Oprávnění chráněné složky: jen systém a správci.
-const WORKSPACE_SDDL: &str = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)";
+/// Oprávnění chráněné složky: jen systém a správci. Úroveň integrity High k tomu brání zápisu i do
+/// podsložek, kterým program nastaví vlastní oprávnění – winget dá ve své složce v TEMP uživateli
+/// plný přístup.
+const WORKSPACE_SDDL: &str = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)S:(ML;OICI;NW;;;HI)";
 const WORKSPACE_PREFIX: &str = "profil-";
+/// Po téhle době se zbytky v chráněných složkách smažou.
+const SCRATCH_AGE: Duration = Duration::from_secs(24 * 3600);
+
+/// Společná složka pomocníků v Program Files, kam smí zapisovat jen systém a správci.
+fn protected_root() -> Option<PathBuf> {
+    let root = trusted::helper_root()?;
+    (acl::create_dir(&root, admin_task::HELPER_DIR_SDDL) && acl::admin_only(&root)).then_some(root)
+}
+
+/// Vznikl i naposledy se změnil dřív než před `age`? Samotný čas změny nestačí: rozbalovací programy
+/// ho nastavují podle archivu, takže čerstvý soubor může mít i datum před lety.
+fn older_than(path: &Path, age: Duration) -> bool {
+    let old = |at: std::io::Result<std::time::SystemTime>| at.is_ok_and(|at| at.elapsed().is_ok_and(|elapsed| elapsed > age));
+    std::fs::symlink_metadata(path).is_ok_and(|meta| old(meta.modified()) && old(meta.created()))
+}
+
+/// Dočasná složka správců balíčků spuštěných s právy správce. Po operaci zůstává: instalátor může
+/// doběhnout až po správci balíčků nebo spustit nainstalovanou aplikaci, a ta by o ni přišla.
+fn manager_temp() -> Option<PathBuf> {
+    let create = || {
+        let temp = protected_root()?.join("temp");
+        (acl::create_dir(&temp, WORKSPACE_SDDL) && acl::admin_only(&temp) && acl::high_integrity(&temp)).then_some(temp)
+    };
+    // Souběžná operace mohla prázdnou společnou složku právě smazat (Workspace) – ještě jednou
+    let temp = create().or_else(create)?;
+    sweep(&temp, SCRATCH_AGE);
+    Some(temp)
+}
+
+/// Dočasná složka programu s právy správce. Testy běží i bez nich, a tam chráněná složka vzniknout nemůže.
+fn scratch_temp() -> Option<PathBuf> {
+    manager_temp().or_else(|| cfg!(test).then(std::env::temp_dir))
+}
+
+/// Krátký tvar cesty bez mezer („C:\PROGRA~1\…“), když na disku existuje – starší instalátory
+/// a skripty píšou %TEMP% bez uvozovek. Windows ho ze stejného důvodu používá pro účty s mezerou v názvu.
+fn without_spaces(path: &Path) -> PathBuf {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use windows_sys::Win32::Storage::FileSystem::GetShortPathNameW;
+    let long: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut buffer = vec![0u16; 1024];
+    // SAFETY: cesta končí nulou; zápis do vlastního pole s předanou délkou
+    let len = unsafe { GetShortPathNameW(long.as_ptr(), buffer.as_mut_ptr(), buffer.len() as u32) } as usize;
+    let short = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..len.min(buffer.len())]));
+    if len == 0 || len >= buffer.len() || short.to_string_lossy().contains(' ') {
+        return path.to_path_buf();
+    }
+    short
+}
+
+/// Smaže staré zbytky v dočasné složce; ve složkách správců balíčků po jednotlivých aplikacích.
+fn sweep(dir: &Path, age: Duration) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let (path, name) = (entry.path(), entry.file_name().to_string_lossy().to_lowercase());
+        let is_dir = entry.file_type().is_ok_and(|kind| kind.is_dir());
+        if is_dir && matches!(name.as_str(), "winget" | "chocolatey") {
+            sweep(&path, age);
+        } else if older_than(&path, age) {
+            let _ = if is_dir { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
+        }
+    }
+}
+
+/// Úklid dočasné složky po odinstalaci HubGetu: jen staré zbytky, čerstvé může používat operace
+/// jiného uživatele. Složku smaže, když v ní nic nezbylo.
+pub(crate) fn clear_temp(temp: &Path) {
+    sweep(temp, SCRATCH_AGE);
+    for manager in ["winget", "chocolatey"] {
+        let _ = std::fs::remove_dir(temp.join(manager));
+    }
+    let _ = std::fs::remove_dir(temp);
+}
+
+/// Zkopíruje instalátor `<cokoli>\<id>.<verze>\<sha256>` stažený předem (winget.rs) tam, kde ho winget
+/// najde v chráněné složce `temp`. Zdroj může změnit kterýkoli program uživatele, proto platí jen kopie,
+/// jejíž kontrolní součet je stejný jako název; winget ho pak ještě porovná se svým repozitářem.
+/// `alive` se volá po každém kusu – u velkého instalátoru na pomalém disku kopie trvá minuty; false =
+/// dál nekopírovat (zrušeno).
+fn take_installer(source: &Path, temp: &Path, alive: &dyn Fn() -> bool) -> bool {
+    use sha2::{Digest, Sha256};
+    use std::io::{Read, Write};
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ};
+
+    let text = |part: Option<&std::ffi::OsStr>| part.and_then(|part| part.to_str()).map(str::to_string);
+    let (Some(name), Some(package)) = (text(source.file_name()), text(source.parent().and_then(Path::file_name))) else { return false };
+    let named = name.len() == 64 && name.bytes().all(|b| b.is_ascii_hexdigit());
+    let safe = !package.contains("..") && package.chars().all(|c| c.is_alphanumeric() || "._-+".contains(c));
+    if !named || !safe || !admin_task::local_path(source) {
+        return false;
+    }
+    let folder = temp.join("WinGet").join(&package);
+    let (target, part) = (folder.join(&name), folder.join(format!("{name}.kopie")));
+    let copy = || -> std::io::Result<bool> {
+        let mut from = std::fs::OpenOptions::new().read(true).share_mode(FILE_SHARE_READ).custom_flags(FILE_FLAG_OPEN_REPARSE_POINT).open(source)?;
+        if !from.metadata()?.is_file() {
+            return Ok(false);
+        }
+        std::fs::create_dir_all(&folder)?;
+        let _ = std::fs::remove_file(&part);
+        let mut to = std::fs::OpenOptions::new().write(true).create_new(true).open(&part)?;
+        let (mut hasher, mut buffer) = (Sha256::new(), vec![0u8; 1 << 20]);
+        loop {
+            let read = from.read(&mut buffer)?;
+            if read == 0 {
+                break;
+            }
+            if !alive() {
+                return Ok(false);
+            }
+            hasher.update(&buffer[..read]);
+            to.write_all(&buffer[..read])?;
+        }
+        drop(to);
+        let sum: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+        if !sum.eq_ignore_ascii_case(&name) {
+            return Ok(false);
+        }
+        std::fs::rename(&part, &target)?;
+        Ok(true)
+    };
+    let copied = copy().unwrap_or(false);
+    if !copied {
+        let _ = std::fs::remove_file(&part);
+    }
+    copied
+}
+
+/// Přenosné aplikace winget z dočasné složky jen přejmenuje do složky uživatele a soubory si úroveň
+/// integrity High nesou s sebou: aplikace by si vedle sebe neuložila nastavení a uživatel by ji bez
+/// práv správce neaktualizoval. Vrátí jim běžnou úroveň.
+fn release_portable(packages: &Path) {
+    for package in children(packages).iter().filter(|package| !older_than(package, SCRATCH_AGE)) {
+        release(package);
+    }
+}
+
+/// Běžná úroveň integrity pro složku aplikace a všechno v ní, co má úroveň High.
+fn release(folder: &Path) {
+    fn walk(path: &Path) {
+        if acl::high_integrity(path) && acl::reset_integrity(path) && path.is_dir() {
+            children(path).iter().for_each(|child| walk(child));
+        }
+    }
+    children(folder).iter().for_each(|item| walk(item));
+    walk(folder);
+}
+
+fn children(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|entry| entry.path()).collect()
+}
+
+/// Vlastní složka aplikace z voleb instalace (`--location`), kam smí zapisovat i uživatel. Systémové
+/// složky ne: tam úroveň High nevadí a pomocníka HubGetu a jeho dočasnou složku právě ona chrání.
+fn own_location(args: &[String]) -> Option<PathBuf> {
+    let at = args.iter().position(|arg| arg == "--location")?;
+    let folder = PathBuf::from(args.get(at + 1)?.trim_end_matches('\\'));
+    let system = [trusted::program_files()?, trusted::current_version("ProgramW6432Dir")?, trusted::current_version("ProgramFilesDir (x86)")?, trusted::windows_dir()?];
+    let allowed = admin_task::local_path(&folder) && !system.iter().any(|root| admin_task::same_path(&folder, root) || admin_task::inside(&folder, root));
+    allowed.then_some(folder)
+}
+
+/// Složka, kam winget dává přenosné aplikace jednoho uživatele.
+fn portable_packages() -> Option<PathBuf> {
+    let local = PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
+    admin_task::local_path(&local).then(|| local.join(r"Microsoft\WinGet\Packages"))
+}
 
 impl Workspace {
     fn create() -> Option<Self> {
@@ -286,14 +467,10 @@ impl Workspace {
     }
 
     fn try_create() -> Option<Self> {
-        let root = trusted::helper_root()?;
-        if !acl::create_dir(&root, admin_task::HELPER_DIR_SDDL) || !acl::admin_only(&root) {
-            return None;
-        }
+        let root = protected_root()?;
         // Zbytek po pomocníkovi, kterého něco ukončilo uprostřed operace
         for entry in std::fs::read_dir(&root).into_iter().flatten().flatten() {
-            let old = entry.metadata().and_then(|m| m.modified()).is_ok_and(|at| at.elapsed().is_ok_and(|age| age > Duration::from_secs(24 * 3600)));
-            if old && entry.file_name().to_string_lossy().starts_with(WORKSPACE_PREFIX) {
+            if older_than(&entry.path(), SCRATCH_AGE) && entry.file_name().to_string_lossy().starts_with(WORKSPACE_PREFIX) {
                 let _ = std::fs::remove_dir_all(entry.path());
             }
         }
@@ -441,11 +618,11 @@ fn machine_env_of_pc() -> &'static MachineEnv {
 /// CORECLR_*, DOTNET_* a COMPlus_* by si .NET načetl cizí knihovnu, přes PSModulePath PowerShell cizí
 /// modul, chocolatey* by přesměrovaly Chocolatey, HTTP(S)_PROXY stahování (winget i Chocolatey
 /// používají proxy z nastavení Windows).
-fn clean_env(read: impl Fn(&str) -> Option<String>, machine: &MachineEnv) -> Option<Vec<(String, String)>> {
+/// `temp` = dočasná složka.
+fn clean_env(read: impl Fn(&str) -> Option<String>, machine: &MachineEnv, temp: &Path) -> Option<Vec<(String, String)>> {
     let folder = |name: &str| read(name).filter(|path| admin_task::local_path(Path::new(path)));
     let text = |name: &str| read(name).filter(|value| !value.is_empty() && !value.chars().any(char::is_control));
-    let temp = folder("TEMP").or_else(|| folder("LOCALAPPDATA").map(|local| format!(r"{local}\Temp"))).map(PathBuf::from).or_else(|| Some(trusted::windows_dir()?.join("Temp")))?;
-    let mut env = trusted::system_env(&temp)?;
+    let mut env = trusted::system_env(temp)?;
     if let Some((_, path)) = env.iter_mut().find(|(name, _)| name == "Path") {
         for dir in &machine.path {
             path.push(';');
@@ -467,9 +644,15 @@ fn clean_env(read: impl Fn(&str) -> Option<String>, machine: &MachineEnv) -> Opt
     Some(env)
 }
 
-/// Příkaz spouštěný povýšeným procesem: čisté prostředí (`clean_env`) a pracovní složka System32.
+/// Příkaz spouštěný povýšeným procesem: čisté prostředí (`clean_env`), chráněná dočasná složka
+/// (i pro pouhý výpis – winget v ní nastavuje oprávnění a přes odkaz ve složce uživatele by je
+/// nastavil jinde) a pracovní složka System32.
 pub(crate) fn elevated_command(program: &Path) -> Result<std::process::Command, String> {
-    let env = clean_env(|name| std::env::var(name).ok(), machine_env_of_pc()).ok_or("Prostředí pro program s právy správce se nepodařilo připravit")?;
+    command_in(program, &scratch_temp().ok_or(NO_FOLDER)?)
+}
+
+fn command_in(program: &Path, temp: &Path) -> Result<std::process::Command, String> {
+    let env = clean_env(|name| std::env::var(name).ok(), machine_env_of_pc(), &without_spaces(temp)).ok_or("Prostředí pro program s právy správce se nepodařilo připravit")?;
     let mut command = crate::process::hidden_command(&program.to_string_lossy());
     command.env_clear().envs(env).current_dir(crate::process::system_tool(""));
     Ok(command)
@@ -559,10 +742,10 @@ fn resolve(program: &str, args: &[String], route: Route) -> Result<Launch, Messa
     if stem(program) == "winget" {
         let exe = winget_candidate(program, route).filter(|exe| winget_works(exe)).ok_or_else(|| Message::Failed { error: WINGET_MISSING.into() })?;
         if route == Route::Prompt {
-            return Ok(Launch { program: exe, args: args.to_vec(), scratch: Scratch::None });
+            return Ok(Launch { program: exe, args: args.to_vec(), scratch: Scratch::Shared });
         }
         let args = winget_session_args(args).and_then(|args| installed_for_machine(&exe, args)).ok_or(Message::Denied)?;
-        return Ok(Launch { program: exe, args, scratch: Scratch::None });
+        return Ok(Launch { program: exe, args, scratch: Scratch::Shared });
     }
     if !may_elevate(program, args) {
         return Err(Message::Denied);
@@ -572,7 +755,7 @@ fn resolve(program: &str, args: &[String], route: Route) -> Result<Launch, Messa
     } else if crate::dev::is_module_command(program, args) {
         Scratch::Profile
     } else {
-        Scratch::None
+        Scratch::Shared
     };
     Ok(Launch { program: PathBuf::from(program), args: args.to_vec(), scratch })
 }
@@ -756,6 +939,9 @@ fn encode<T: Serialize>(value: &T) -> Result<String, String> {
 struct Job {
     program: String,
     args: Vec<String>,
+    /// Instalátor stažený předem do dočasné složky uživatele (`take_installer`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    installer: Option<PathBuf>,
     link: Link,
 }
 
@@ -774,10 +960,30 @@ fn reply(writer: &Mutex<File>, message: &Message) {
 /// Spustí ověřený příkaz a průběh posílá HubGetu; Err = zpráva, proč ho nespustí. Program doběhne,
 /// i když HubGet mezitím skončí (instalace se nepřeruší uprostřed) – ukončí ho jen zrušení.
 /// Vrací návratový kód.
-fn run_launch(writer: &Arc<Mutex<File>>, launch: Result<Launch, Message>) -> i32 {
-    match launch.and_then(|launch| launch.prepare().map_err(|error| Message::Failed { error })) {
+fn run_launch(writer: &Arc<Mutex<File>>, launch: Result<Launch, Message>, installer: Option<&Path>) -> i32 {
+    // Během kopírování instalátoru dávat o sobě vědět; cokoli od HubGetu je zrušení (vyřídí ho `stream`)
+    let last = std::cell::Cell::new(Instant::now());
+    let alive = || {
+        if last.get().elapsed() < Duration::from_secs(1) {
+            return true;
+        }
+        last.set(Instant::now());
+        admin_task::send(writer, &Message::Ping) && pipe::available(&writer.lock().unwrap_or_else(|e| e.into_inner())) == Some(0)
+    };
+    let winget = launch.as_ref().is_ok_and(|launch| stem(&launch.program.to_string_lossy()) == "winget");
+    let location = launch.as_ref().ok().filter(|_| winget).and_then(|launch| own_location(&launch.args));
+    match launch.and_then(|launch| launch.prepare(installer, &alive).map_err(|error| Message::Failed { error })) {
         // Chráněná složka se smaže, až program skončí
-        Ok((command, _workspace)) => admin_task::stream(writer, command, true),
+        Ok((command, _workspace)) => {
+            let code = admin_task::stream(writer, command, true);
+            if let Some(packages) = portable_packages().filter(|_| winget) {
+                release_portable(&packages);
+            }
+            if let Some(folder) = location {
+                release(&folder);
+            }
+            code
+        }
         Err(message) => {
             reply(writer, &message);
             ERROR_ACCESS_DENIED
@@ -809,7 +1015,7 @@ fn owner_connection(link: &Link) -> Option<File> {
 pub fn helper_main(payload: &str) -> i32 {
     let Some(job) = decode::<Job>(payload) else { return ERROR_INVALID_PARAMETER };
     let Some(pipe) = owner_connection(&job.link) else { return ERROR_ACCESS_DENIED };
-    run_launch(&greet(pipe), resolve(&job.program, &job.args, Route::Prompt))
+    run_launch(&greet(pipe), resolve(&job.program, &job.args, Route::Prompt), job.installer.as_deref())
 }
 
 /// Pošle HubGetu text z povýšeného pomocníka (výsledek čtení, na které jsou potřeba práva správce).
@@ -824,6 +1030,9 @@ pub(crate) fn send_text(link: &Link, text: String) -> Result<(), String> {
 struct SessionRequest {
     program: String,
     args: Vec<String>,
+    /// Instalátor stažený předem do dočasné složky uživatele (`take_installer`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    installer: Option<PathBuf>,
     #[serde(default)]
     stop: bool,
 }
@@ -931,7 +1140,7 @@ fn serve_session(owner: &Owner, resolve: fn(&str, &[String]) -> Result<Launch, M
             continue;
         }
         std::thread::spawn(move || {
-            run_launch(&writer, resolve(&request.program, &request.args));
+            run_launch(&writer, resolve(&request.program, &request.args), request.installer.as_deref());
             activity().end(Instant::now());
         });
     }
@@ -974,16 +1183,37 @@ impl Process {
     }
 }
 
+/// Soubor, ze kterého HubGet běží, a jeho skutečná cesta. Dokud je otevřený, nejde přejmenovat ani
+/// vyměnit – ani žádná složka na cestě k němu.
+fn own_program() -> Result<(File, String), String> {
+    let mut image = admin_task::own_image();
+    // Antivirus může mít soubor chvíli otevřený jen pro sebe
+    for _ in 0..4 {
+        if image.is_ok() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+        image = admin_task::own_image();
+    }
+    let image = image?;
+    // Cesta z otevřeného souboru: odkaz na složku (Scoop: „current“) by šlo mezitím přesměrovat jinam
+    let path = crate::leftovers::final_path(&image).ok_or("Soubor HubGetu se nepodařilo ověřit")?;
+    Ok((image, path))
+}
+
 /// Spustí HubGet s právy správce v pomocném režimu `flag` (dialog UAC). None = dialog odmítnut.
+/// HubGet nainstalovaný jen pro uživatele leží ve složce, kam smí zapisovat každý jeho program – ten
+/// by na místo běžícího souboru podstrčil svůj a dialog UAC by potvrdil jemu.
 fn launch(flag: &str, payload: &str) -> Result<Option<Process>, String> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Foundation::GetLastError;
     use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    // Držet až do konce funkce – dialog UAC je pak vyřízený a proces běží
+    let (_image, exe) = own_program()?;
     let wide = |text: &std::ffi::OsStr| text.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
-    let file = wide(exe.as_os_str());
+    let file = wide(exe.as_ref());
     let verb = wide("runas".as_ref());
     let params = wide(format!("{flag} {payload}").as_ref());
     // SAFETY: vynulovaná struktura s ukazateli na řetězce, které žijí do konce funkce; volání se
@@ -1050,13 +1280,22 @@ fn talk(mut pipe: &File, reader: &mut Reader, cancel: &CancelToken, on_output: &
     Conversation::Done(Exit { code: 0, cancelled: true })
 }
 
+/// Výsledek podle návratového kódu pomocníka, se kterým se přerušilo spojení (třeba počítač uspaný během
+/// kopírování instalátoru). Program, který se vůbec nespustil, není úspěch.
+fn broken_exit(code: i32, started: bool, cancelled: bool) -> Result<Exit, String> {
+    if !started && !cancelled && code == admin_task::NOT_STARTED {
+        return Err("Povýšený pomocník HubGetu operaci nespustil – zkuste to znovu".into());
+    }
+    Ok(Exit { code, cancelled })
+}
+
 /// Dialogy UAC jeden po druhém – souběžné operace ve frontě by jinak vyvolaly víc dialogů naráz.
 /// Drží se jen do potvrzení nebo odmítnutí dialogu, ne po celou dobu povýšeného programu.
 static ELEVATED_TURN: Mutex<()> = Mutex::new(());
 
 /// Spustí program s právy správce a průběžně předává jeho výstup.
-/// Odmítnutí dialogu UAC se hlásí jako zrušení.
-pub fn run_elevated(program: &str, args: &[String], cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Exit, String> {
+/// Odmítnutí dialogu UAC se hlásí jako zrušení. `installer` = instalátor stažený předem (jen winget).
+pub fn run_elevated(program: &str, args: &[String], installer: Option<&Path>, cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Exit, String> {
     elevation_permitted()?;
     let refused = || format!("{program} nelze spustit jako správce");
     if !may_elevate(program, args) {
@@ -1072,7 +1311,7 @@ pub fn run_elevated(program: &str, args: &[String], cancel: &CancelToken, mut on
         return Ok(Exit { code: 0, cancelled: true });
     }
     let link = Link::new()?;
-    let started = launch(ELEVATED_FLAG, &encode(&Job { program: program.into(), args: args.to_vec(), link: link.clone() })?);
+    let started = launch(ELEVATED_FLAG, &encode(&Job { program: program.into(), args: args.to_vec(), installer: installer.map(Path::to_path_buf), link: link.clone() })?);
     // Dialog UAC je vyřízený – další operace smí ukázat svůj
     drop(turn);
     let Some(process) = started? else {
@@ -1081,12 +1320,16 @@ pub fn run_elevated(program: &str, args: &[String], cancel: &CancelToken, mut on
     let Some((pipe, mut reader)) = connect(&link, process.id(), || !process.exited(0)) else {
         return Err(format!("Povýšený pomocník HubGetu se neozval (kód {})", process.exit_code()));
     };
-    match talk(&pipe, &mut reader, cancel, &mut on_output) {
+    let outcome = talk(&pipe, &mut reader, cancel, &mut on_output);
+    // Pomocník před koncem čeká, až HubGet zprávy přečte – bez zavřené roury by čekali oba navždy
+    drop(pipe);
+    match outcome {
         Conversation::Done(exit) => Ok(exit),
         Conversation::Denied => Err(refused()),
         Conversation::Failed { error, .. } => Err(error),
         // Spojení se přerušilo, program ale doběhne – jeho návratový kód je i kód pomocníka
-        Conversation::Broken { .. } | Conversation::Cancelled => Ok(Exit { code: process.exit_code() as i32, cancelled: cancel.is_cancelled() }),
+        Conversation::Broken { started } => broken_exit(process.exit_code() as i32, started, cancel.is_cancelled()),
+        Conversation::Cancelled => Ok(Exit { code: process.exit_code() as i32, cancelled: true }),
     }
 }
 
@@ -1177,7 +1420,7 @@ fn stop_session() {
         return;
     };
     if let Some((pipe, _)) = session.connect() {
-        send_request(&pipe, &SessionRequest { program: String::new(), args: Vec::new(), stop: true });
+        send_request(&pipe, &SessionRequest { program: String::new(), args: Vec::new(), installer: None, stop: true });
         session.process.exited(3000);
     }
 }
@@ -1213,9 +1456,9 @@ impl Session {
     }
 
     /// Spustí program přes pomocníka. None = příkaz nepřijal, nebo právě skončil (nic se nespustilo).
-    fn run(&self, program: &str, args: &[String], cancel: &CancelToken, on_output: &mut dyn FnMut(Output)) -> Result<Option<Exit>, String> {
+    fn run(&self, program: &str, args: &[String], installer: Option<&Path>, cancel: &CancelToken, on_output: &mut dyn FnMut(Output)) -> Result<Option<Exit>, String> {
         let Some((pipe, mut reader)) = self.connect() else { return Ok(None) };
-        if !send_request(&pipe, &SessionRequest { program: program.into(), args: args.to_vec(), stop: false }) {
+        if !send_request(&pipe, &SessionRequest { program: program.into(), args: args.to_vec(), installer: installer.map(Path::to_path_buf), stop: false }) {
             return Ok(None);
         }
         match talk(&pipe, &mut reader, cancel, on_output) {
@@ -1230,17 +1473,17 @@ impl Session {
 
 /// Operace na pozadí přes už běžícího pomocníka relace – dialog UAC nikdy neukáže.
 /// None = pomocník neběží nebo příkaz nepřijal (operace počká na potvrzení uživatelem).
-pub fn run_in_session(program: &str, args: &[String], cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Option<Exit>, String> {
+pub fn run_in_session(program: &str, args: &[String], installer: Option<&Path>, cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Option<Exit>, String> {
     elevation_permitted()?;
     match running_session().filter(|_| session_safe(program, args)) {
-        Some(session) => session.run(program, args, cancel, &mut on_output),
+        Some(session) => session.run(program, args, installer, cancel, &mut on_output),
         None => Ok(None),
     }
 }
 
 /// Spustí program s právy správce přes povýšeného pomocníka relace (dialog UAC
 /// jen poprvé). Jiný než bezpečný příkaz jde přes běžné povýšení s UAC.
-pub fn run_elevated_cached(program: &str, args: &[String], cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Exit, String> {
+pub fn run_elevated_cached(program: &str, args: &[String], installer: Option<&Path>, cancel: &CancelToken, mut on_output: impl FnMut(Output)) -> Result<Exit, String> {
     elevation_permitted()?;
     // Dialog UAC dávky už jednou odmítnut – zbytek dávky bez dalšího dotazu zrušit
     if batch_active() && BATCH_DECLINED.load(Ordering::SeqCst) {
@@ -1254,12 +1497,12 @@ pub fn run_elevated_cached(program: &str, args: &[String], cancel: &CancelToken,
             }
             return Ok(Exit { code: ERROR_CANCELLED, cancelled: true });
         };
-        if let Some(exit) = session.run(program, args, cancel, &mut on_output)? {
+        if let Some(exit) = session.run(program, args, installer, cancel, &mut on_output)? {
             return Ok(exit);
         }
     }
     // Aplikace, která se ptá zvlášť: odmítnutí platí jen pro ni, ne pro zbytek dávky
-    run_elevated(program, args, cancel, on_output)
+    run_elevated(program, args, installer, cancel, on_output)
 }
 
 /// Běžící pomocník relace, nebo ho spustí (dialog UAC). None = UAC odmítnut.
@@ -1412,18 +1655,17 @@ mod tests {
                 "USERPROFILE" => r"C:\Users\Jan".to_string(),
                 "APPDATA" => r"\\evil\share".into(),
                 "LOCALAPPDATA" => r"C:\Users\Jan\AppData\..\..\Public".into(),
-                "TEMP" => r"C:\Users\Jan\AppData\Local\Temp".into(),
                 "USERNAME" => "Jan".into(),
                 "PROCESSOR_IDENTIFIER" => "x\ny".into(),
                 // Kdyby se funkce zeptala na cokoli dalšího, projde jako „evil“ a test to pozná
                 other => format!("evil-{other}"),
             })
         };
-        let env = clean_env(hostile, &MachineEnv::default()).unwrap();
+        let env = clean_env(hostile, &MachineEnv::default(), Path::new(r"C:\Chranena\temp")).unwrap();
         let get = |name: &str| env.iter().find(|(key, _)| key.eq_ignore_ascii_case(name)).map(|(_, value)| value.as_str());
         assert_eq!((get("USERPROFILE"), get("HOMEDRIVE"), get("HOMEPATH")), (Some(r"C:\Users\Jan"), Some("C:"), Some(r"\Users\Jan")));
         assert_eq!((get("APPDATA"), get("LOCALAPPDATA")), (None, None), "síťová složka a „..“ ne");
-        assert_eq!((get("TEMP"), get("TMP")), (Some(r"C:\Users\Jan\AppData\Local\Temp"), Some(r"C:\Users\Jan\AppData\Local\Temp")));
+        assert_eq!((get("TEMP"), get("TMP")), (Some(r"C:\Chranena\temp"), Some(r"C:\Chranena\temp")), "dočasná složka uživatele ne");
         assert_eq!((get("USERNAME"), get("PROCESSOR_IDENTIFIER")), (Some("Jan"), None));
         let windows = trusted::windows_dir().unwrap();
         let trusted_path = |list: &str| list.split(';').all(|dir| [&crate::process::program_files(), &windows].iter().any(|root| admin_task::inside(Path::new(dir), root) || admin_task::same_path(Path::new(dir), root)));
@@ -1438,9 +1680,6 @@ mod tests {
             assert!(allowed.contains(&name.as_str()), "{name}");
             assert!(!value.contains("evil") || ["USERDOMAIN", "COMPUTERNAME", "OS"].contains(&name.as_str()) || name.starts_with("PROCESSOR") || name == "NUMBER_OF_PROCESSORS", "{name}={value}");
         }
-        // Bez dočasné složky uživatele dočasná složka Windows
-        let bare = clean_env(|_| None, &MachineEnv::default()).unwrap();
-        assert!(bare.iter().any(|(name, value)| name == "TEMP" && admin_task::inside(Path::new(value), &windows)));
     }
 
     /// Skutečný proces dostane jen čisté prostředí; Chocolatey k němu svou ověřenou složku.
@@ -1453,8 +1692,8 @@ mod tests {
         for bad in ["chocolatey", "dotnet_", "cor_", "coreclr_", "complus_", "http_proxy", "https_proxy", "cargo"] {
             assert!(!output.lines().any(|line| line.split('=').next().unwrap_or_default().starts_with(bad)), "{bad}: {output}");
         }
-        let choco = Launch { program: PathBuf::from(r"C:\ProgramData\chocolatey\choco.exe"), args: vec![], scratch: Scratch::None };
-        let (command, workspace) = choco.prepare().unwrap();
+        let choco = Launch { program: PathBuf::from(r"C:\ProgramData\chocolatey\choco.exe"), args: vec![], scratch: Scratch::Shared };
+        let (command, workspace) = choco.prepare(None, &|| true).unwrap();
         let env = |name: &str| command.get_envs().find(|(key, _)| key.eq_ignore_ascii_case(name)).and_then(|(_, value)| Some(value?.to_string_lossy().into_owned()));
         assert_eq!(env("ChocolateyInstall").as_deref(), Some(r"C:\ProgramData\chocolatey"));
         let path = env("Path").unwrap().to_lowercase();
@@ -1513,7 +1752,7 @@ mod tests {
         assert_eq!(machine_env(&system, &all, |_| false).path, Vec::<String>::new());
 
         // V prostředí programu jsou složky Windows první a každá proměnná jen jednou
-        let env = clean_env(|name| (name == "PROCESSOR_LEVEL" || name == "USERNAME").then(|| "uzivatel".to_string()), &result).unwrap();
+        let env = clean_env(|name| (name == "PROCESSOR_LEVEL" || name == "USERNAME").then(|| "uzivatel".to_string()), &result, Path::new(r"C:\Chranena")).unwrap();
         let get = |name: &str| env.iter().filter(|(key, _)| key.eq_ignore_ascii_case(name)).map(|(_, value)| value.as_str()).collect::<Vec<_>>();
         assert_eq!((get("JAVA_HOME"), get("PROCESSOR_LEVEL"), get("USERNAME")), (vec![r"C:\Program Files\Java\jdk-21"], vec!["25"], vec!["uzivatel"]));
         let windows = trusted::windows_dir().unwrap();
@@ -1559,6 +1798,170 @@ mod tests {
         drop(workspace);
         assert!(!dir.exists() && !root.exists(), "po operaci se smaže i prázdná společná složka");
         assert!(acl::Descriptor::new(WORKSPACE_SDDL).is_some());
+    }
+
+    fn sha256(data: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// Instalátor stažený předem: do chráněné složky jen soubor, jehož obsah sedí s názvem.
+    #[test]
+    fn prevzeti_instalatoru() {
+        let root = std::env::temp_dir().join(format!("hubget-prevzeti-{}", std::process::id()));
+        let (from, temp) = (root.join(r"uzivatel\WinGet"), root.join("chranena"));
+        let place = |package: &str, name: &str, data: &[u8]| {
+            let path = from.join(package).join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, data).unwrap();
+            path
+        };
+        let sum = sha256(b"instalator");
+        let good = place("VideoLAN.VLC.3.0.21", &sum, b"instalator");
+        let take = |source: &Path| take_installer(source, &temp, &|| true);
+        assert!(!take_installer(&good, &temp, &|| false), "zrušeno během kopírování");
+        assert!(!temp.join(r"WinGet\VideoLAN.VLC.3.0.21").join(format!("{sum}.kopie")).exists());
+        assert!(take(&good));
+        assert_eq!(std::fs::read(temp.join(r"WinGet\VideoLAN.VLC.3.0.21").join(&sum)).unwrap(), b"instalator");
+        // Opakovaná operace kopii nahradí; velká písmena v součtu nevadí
+        assert!(take(&good) && take(&place("A.B.1", &sum.to_uppercase(), b"instalator")));
+        assert!(good.exists(), "zdroj zůstává – smaže ho až úspěšná operace");
+        // Vyměněný obsah, jiný název, název složky mimo povolené znaky, síťová cesta, chybějící soubor
+        assert!(!take(&place("C.D.1", &sum, b"podvrh")));
+        assert!(!temp.join(r"WinGet\C.D.1").join(&sum).exists() && !temp.join(r"WinGet\C.D.1").join(format!("{sum}.kopie")).exists());
+        assert!(!take(&place("E.F.1", "setup.exe", b"instalator")));
+        assert!(!take(&place("G H", &sum, b"instalator")));
+        assert!(!take(Path::new(&format!(r"\\server\slozka\A.B.1\{sum}"))));
+        assert!(!take(&from.join("X.Y.1").join(&sum)));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// Úklid dočasné složky: staré zbytky pryč, u správců balíčků po jednotlivých aplikacích.
+    #[test]
+    fn uklid_docasne_slozky() {
+        let root = std::env::temp_dir().join(format!("hubget-uklid-{}", std::process::id()));
+        for file in [r"WinGet\A.B.1\x", r"chocolatey\vlc\3\y", r"instalator\z", "protokol.log"] {
+            std::fs::create_dir_all(root.join(file).parent().unwrap()).unwrap();
+            std::fs::write(root.join(file), "x").unwrap();
+        }
+        // Rozbalený soubor s datem z archivu je čerstvý, i když se „změnil“ před lety
+        let packed = std::fs::OpenOptions::new().write(true).open(root.join("protokol.log")).unwrap();
+        packed.set_modified(std::time::SystemTime::now() - Duration::from_secs(3 * 365 * 24 * 3600)).unwrap();
+        drop(packed);
+        sweep(&root, Duration::from_secs(3600));
+        assert!(root.join(r"WinGet\A.B.1\x").exists() && root.join("protokol.log").exists() && root.join(r"instalator\z").exists());
+        std::thread::sleep(Duration::from_millis(30));
+        sweep(&root, Duration::from_millis(10));
+        let left = |dir: &Path| std::fs::read_dir(dir).unwrap().count();
+        assert!(left(&root) == 2 && left(&root.join("WinGet")) == 0 && left(&root.join("chocolatey")) == 0);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// Dočasná složka bez mezer v cestě, když to disk umí – pořád tatáž složka.
+    #[test]
+    fn cesta_bez_mezer() {
+        let folder = crate::process::program_files();
+        let short = without_spaces(&folder);
+        assert!(short == folder || !short.to_string_lossy().contains(' '), "{}", short.display());
+        assert_eq!(std::fs::canonicalize(&short).unwrap(), std::fs::canonicalize(&folder).unwrap());
+        let missing = folder.join("neexistuje hubget");
+        assert_eq!(without_spaces(&missing), missing);
+    }
+
+    /// Přenosná aplikace přesunutá z chráněné složky dostane zpět běžnou úroveň integrity; přes odkaz
+    /// ani pevný odkaz se nezmění soubor jinde.
+    #[test]
+    fn prenosna_aplikace_ma_beznou_uroven() {
+        let sid = crate::startup::current_user_sid().unwrap();
+        let temp = std::fs::canonicalize(std::env::temp_dir()).unwrap();
+        let root = PathBuf::from(temp.to_string_lossy().trim_start_matches(r"\\?\")).join(format!("hubget-prenosna-{}", std::process::id()));
+        // Bez práv správce jde nastavit nejvýš Medium, proto zkouška s úrovní Low
+        assert!(acl::create_dir(&root, &format!("D:P(A;OICI;FA;;;{sid})S:(ML;OICI;NW;;;LW)")));
+        let (inner, file) = (root.join("app"), root.join(r"app\program.txt"));
+        std::fs::create_dir(&inner).unwrap();
+        std::fs::write(&file, "x").unwrap();
+        let level = |path: &Path| acl::integrity_label(path).unwrap_or_default();
+        assert!(level(&file).contains(";LW)"), "{}", level(&file));
+        assert!(acl::reset_integrity(&file) && level(&file).contains(";ME)"), "{}", level(&file));
+        assert!(acl::reset_integrity(&inner) && level(&inner).contains(";ME)"), "{}", level(&inner));
+        let linked = root.join("odkaz.txt");
+        std::fs::hard_link(&file, &linked).unwrap();
+        assert!(!acl::reset_integrity(&linked) && !acl::reset_integrity(&root.join(r"app\..\app")) && !acl::reset_integrity(&root.join("neni")));
+        // Bez úrovně High se balíčků nedotkne
+        let low = root.join("low.txt");
+        std::fs::write(&low, "x").unwrap();
+        release(&root);
+        release_portable(&root);
+        assert!(level(&low).contains(";LW)"), "{}", level(&low));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// Běžnou úroveň dostane jen vlastní složka aplikace, nikdy systémová a chráněná složka pomocníka.
+    #[test]
+    fn vlastni_slozka_aplikace() {
+        let of = |folder: &str| own_location(&["install".into(), "--location".into(), folder.into(), "--silent".into()]);
+        assert_eq!(of(r"D:\Apps\VLC\"), Some(PathBuf::from(r"D:\Apps\VLC")));
+        assert_eq!(own_location(&["install".into()]), None);
+        let helper = trusted::helper_root().unwrap().join(r"temp\WinGet").to_string_lossy().into_owned();
+        let windows = trusted::windows_dir().unwrap().to_string_lossy().into_owned();
+        for refused in [helper.as_str(), &helper.to_uppercase(), &windows, r"C:\Apps\..\Program Files\HubGet Helper", r"\\server\apps", r"\\?\C:\Apps", "Apps"] {
+            assert_eq!(of(refused), None, "{refused}");
+        }
+    }
+
+    /// Přerušené spojení: program, který se nespustil, není úspěch; doběhnutý má svůj kód.
+    #[test]
+    fn preruseny_pomocnik() {
+        assert!(broken_exit(admin_task::NOT_STARTED, false, false).is_err());
+        assert!(broken_exit(admin_task::NOT_STARTED, false, true).is_ok_and(|exit| exit.cancelled));
+        assert!(broken_exit(0, true, false).is_ok_and(|exit| exit.code == 0 && !exit.cancelled));
+        assert!(broken_exit(5, false, false).is_ok_and(|exit| exit.code == 5));
+    }
+
+    /// Úroveň integrity se dědí i do podsložky, které program nastaví vlastní oprávnění (winget dá
+    /// v „TEMP\WinGet“ uživateli plný přístup) – na ní zákaz zápisu stojí.
+    #[test]
+    fn uroven_integrity_se_dedi() {
+        let sid = crate::startup::current_user_sid().unwrap();
+        let root = std::env::temp_dir().join(format!("hubget-integrita-{}", std::process::id()));
+        let own = format!("D:P(A;OICI;FA;;;{sid})");
+        assert!(acl::create_dir(&root, &format!("{own}S:(ML;OICI;NW;;;ME)")));
+        let inner = root.join("WinGet");
+        std::fs::create_dir(&inner).unwrap();
+        assert!(acl::protect(&inner, &format!("O:{sid}{own}")));
+        std::fs::write(inner.join("instalator"), "x").unwrap();
+        for path in [&root, &inner, &inner.join("instalator")] {
+            let label = acl::integrity_label(path).unwrap_or_default();
+            assert!(label.contains("NW") && label.contains(";ME)"), "{}: {label}", path.display());
+            assert!(!acl::high_integrity(path));
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+        // Skutečná složka jde vytvořit jen s právy správce (sestavovací server) – jinak nic
+        if let Some(temp) = manager_temp() {
+            let inner = temp.join(format!("zkouska-{}", std::process::id()));
+            std::fs::create_dir(&inner).unwrap();
+            assert!(acl::protect(&inner, &format!("O:BA{own}(A;OICI;FA;;;BA)")) && acl::high_integrity(&temp) && acl::high_integrity(&inner));
+            std::fs::remove_dir_all(&inner).unwrap();
+        }
+    }
+
+    /// Dokud HubGet čeká na dialog UAC, jeho soubor nejde vyměnit.
+    #[test]
+    fn soubor_hubgetu_nejde_vymenit() {
+        let (image, path) = own_program().unwrap();
+        assert!(same_file(&path, &std::env::current_exe().unwrap()), "{path}");
+        let aside = format!("{path}.vymena");
+        let moved = std::fs::rename(&path, &aside).is_ok();
+        if moved {
+            std::fs::rename(&aside, &path).unwrap();
+        }
+        assert!(!moved && std::fs::OpenOptions::new().write(true).open(&path).is_err());
+        drop(image);
+    }
+
+    fn same_file(a: &str, b: &Path) -> bool {
+        let id = |path: &Path| admin_task::file_id(&std::fs::File::open(path).unwrap());
+        id(Path::new(a)).is_some() && id(Path::new(a)) == id(b)
     }
 
     #[test]
@@ -1615,9 +2018,9 @@ mod tests {
         crate::security::with_policy(prohibited, || {
             let (args, cancel) = (s(&["x"]), CancelToken::default());
             let prohibited = |error: Option<String>| assert!(error.as_deref().is_some_and(|e| e.contains("zakázané")), "{error:?}");
-            prohibited(run_elevated("nesmysl.exe", &args, &cancel, |_| {}).err());
-            prohibited(run_elevated_cached("nesmysl.exe", &args, &cancel, |_| {}).err());
-            prohibited(run_in_session("nesmysl.exe", &args, &cancel, |_| {}).err());
+            prohibited(run_elevated("nesmysl.exe", &args, None, &cancel, |_| {}).err());
+            prohibited(run_elevated_cached("nesmysl.exe", &args, None, &cancel, |_| {}).err());
+            prohibited(run_in_session("nesmysl.exe", &args, None, &cancel, |_| {}).err());
             prohibited(read_elevated("--nesmysl", |_| Err("zadání se nemělo sestavit".into())).err());
             prohibited(elevation_permitted().err());
             assert!(!session_elevates_silently("winget", &args));
@@ -1675,7 +2078,7 @@ mod tests {
     }
 
     fn tool(name: &str, args: Vec<String>) -> Launch {
-        Launch { program: crate::process::system_tool(name), args, scratch: Scratch::None }
+        Launch { program: crate::process::system_tool(name), args, scratch: Scratch::Shared }
     }
 
     /// Místo wingetu where.exe (nebo ping.exe na zrušení) – jen pro příkazy, které by prošly.
@@ -1698,7 +2101,7 @@ mod tests {
         let own = std::process::id();
         let talk_to = |program: &str, args: Vec<String>, cancel: &CancelToken| {
             let (pipe, mut reader) = connect(&link, own, || true).expect("spojení");
-            assert!(send_request(&pipe, &SessionRequest { program: program.into(), args, stop: false }));
+            assert!(send_request(&pipe, &SessionRequest { program: program.into(), args, installer: None, stop: false }));
             let mut events = Vec::new();
             let outcome = talk(&pipe, &mut reader, cancel, &mut |output| {
                 events.push(match output {
@@ -1739,7 +2142,7 @@ mod tests {
 
         // Konec dávky
         let (pipe, _) = connect(&link, own, || true).expect("spojení");
-        assert!(send_request(&pipe, &SessionRequest { program: String::new(), args: vec![], stop: true }));
+        assert!(send_request(&pipe, &SessionRequest { program: String::new(), args: vec![], installer: None, stop: true }));
         assert!(server.join().unwrap());
     }
 
@@ -1751,7 +2154,7 @@ mod tests {
             let link = link.clone();
             std::thread::spawn(move || {
                 let pipe = Owner::open(&link, "").expect("HubGet").accept_one().expect("klient");
-                run_launch(&greet(pipe), Ok(tool("cmd.exe", s(&["/D", "/C", "echo ahoj& exit 7"]))))
+                run_launch(&greet(pipe), Ok(tool("cmd.exe", s(&["/D", "/C", "echo ahoj& exit 7"]))), None)
             })
         };
         let (pipe, mut reader) = connect(&link, std::process::id(), || true).expect("spojení");
@@ -1798,7 +2201,8 @@ mod tests {
             match resolve(&sent, &s(&["--version"]), Route::Prompt) {
                 Ok(launch) => {
                     assert!(admin_task::inside(&launch.program, &apps), "{sent}: {}", launch.program.display());
-                    let version = run(launch.prepare().unwrap().0, &[]);
+                    assert!(launch.scratch == Scratch::Shared, "{sent}");
+                    let version = run(elevated_command(&launch.program).unwrap(), &["--version"]);
                     assert!(version.starts_with('v') && version != whoami, "{sent}: {version}");
                 }
                 // Bez wingetu (třeba sestavovací server) jen chyba

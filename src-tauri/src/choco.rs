@@ -276,7 +276,7 @@ pub async fn choco_setup() -> Result<(), String> {
         let program = crate::powershell::powershell_exe().to_string_lossy().into_owned();
         let args = crate::elevation::choco_setup_args();
         let mut last = String::new();
-        let exit = crate::elevation::run_elevated(&program, &args, &process::CancelToken::default(), |output| {
+        let exit = crate::elevation::run_elevated(&program, &args, None, &process::CancelToken::default(), |output| {
             if let process::Output::Line(line) = output {
                 last = line.to_string();
             }

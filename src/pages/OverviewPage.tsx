@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState, PageHeader, Spinner } from "@/components/ui/States";
 import { WindowsHealthPanel } from "@/components/home/WindowsHealthPanel";
 import { InstalledTips } from "@/components/package/InstalledTips";
@@ -29,6 +30,7 @@ import { isTauri } from "@/lib/tauri";
 import { cn, formatRelative, formatSizeText } from "@/lib/utils";
 import { useHistory } from "@/store/history";
 import { useJobs } from "@/store/jobs";
+import { useOffloaded } from "@/store/offloaded";
 import { useSettings } from "@/store/settings";
 import { useToasts } from "@/store/toasts";
 
@@ -245,19 +247,28 @@ function OpenSourcePanel({ items }: { items: ReturnType<typeof useInstalledItems
   );
 }
 
-/** Zálohy nastavení aplikací před aktualizací (settings_backup.rs) – kolik zabírají a smazání. */
+/**
+ * Zálohy nastavení aplikací před aktualizací (settings_backup.rs) – kolik zabírají a smazání.
+ * Uvolněné aplikace se nepočítají ani nemažou: jejich záloha je jediná kopie nastavení.
+ */
+/** Uvolněné aplikace i ty, u kterých se teprve zjišťuje, jestli se odinstalovaly – jejich záloha je možná jediná. */
+const keptBackups = ({ items, pending }: Pick<ReturnType<typeof useOffloaded.getState>, "items" | "pending">) => Object.keys({ ...items, ...pending });
+
 function BackupsPanel() {
   const { t } = useTranslation();
   const language = useSettings((s) => s.language);
   const enabled = useSettings((s) => s.backupSettings);
   const toast = useToasts((s) => s.push);
+  const keep = keptBackups(useOffloaded());
+  const [confirming, setConfirming] = useState(false);
   const { data, refetch } = useQuery({
-    queryKey: ["settings-backups"],
-    queryFn: () => invoke<{ count: number; bytes: number }>("settings_backups_info"),
+    queryKey: ["settings-backups", keep],
+    queryFn: () => invoke<{ count: number; bytes: number }>("settings_backups_info", { keep }),
     staleTime: 10 * 60_000,
   });
   const clear = useMutation({
-    mutationFn: () => invoke("settings_backups_clear"),
+    mutationFn: () => invoke("settings_backups_clear", { keep: keptBackups(useOffloaded.getState()) }),
+    onError: (error) => toast("error", String(error)),
     onSuccess: () => {
       toast("success", t("settingsBackup.cleared"));
       void refetch();
@@ -269,7 +280,7 @@ function BackupsPanel() {
       title={t("settingsBackup.title")}
       action={
         data.count > 0 && (
-          <Button variant="secondary" onClick={() => clear.mutate()} disabled={clear.isPending}>
+          <Button variant="secondary" onClick={() => setConfirming(true)} disabled={clear.isPending}>
             <Trash2 className="size-4" />
             {t("settingsBackup.clear")}
           </Button>
@@ -281,6 +292,14 @@ function BackupsPanel() {
           ? t("settingsBackup.summary", { count: data.count, size: formatSizeText(data.bytes, language) })
           : t("settingsBackup.off")}
       </p>
+      <ConfirmDialog
+        open={confirming}
+        danger
+        title={t("settingsBackup.confirm")}
+        confirmLabel={t("settingsBackup.clear")}
+        onConfirm={() => clear.mutate()}
+        onClose={() => setConfirming(false)}
+      />
     </Panel>
   );
 }

@@ -663,7 +663,9 @@
       "settingsBackupFailed": "Nastavení aplikace {{name}} se před aktualizací nepodařilo zálohovat: {{error}}",
       "repairDone": "Úspěšně opraveno ({{seconds}} s).",
       "paused": "{{name}}: stahování pozastaveno – rozstažený instalátor zůstal, po Pokračovat se naváže.",
-      "busyRetrySolo": "{{name}}: souběžně běžela jiná instalace (Windows Installer dovolí jen jednu) – zopakuje se samostatně, až ostatní doběhnou."
+      "busyRetrySolo": "{{name}}: souběžně běžela jiná instalace (Windows Installer dovolí jen jednu) – zopakuje se samostatně, až ostatní doběhnou.",
+      "settingsBackupPartial": "Záloha nastavení aplikace {{name}} není úplná – některé soubory držel jiný program",
+      "uninstalledAnyway": "{{name}}: odinstalátor ohlásil chybu, ale aplikaci odebral ({{error}})"
     },
     "notice": {
       "prefetchFailed": "Instalátor se nepodařilo stáhnout předem ({{detail}}) – stáhne ho WinGet.",
@@ -891,7 +893,7 @@
     "searchingRepo": "Prohledávám repozitáře zapnutých správců balíčků…",
     "empty": "Nic jsme nenašli. Zkuste jiný výraz.",
     "typeToSearch": "Začněte psát a výsledky se zobrazí průběžně",
-    "didYouMean": "Měli jste na mysli <link>{{suggestion}}</link>?"
+    "didYouMean": "Měli jste na mysli <fix>{{suggestion}}</fix>?"
   },
   "home": {
     "greeting": "Objevujte aplikace",
@@ -1032,6 +1034,8 @@
     "statSize": "Velikost",
     "statReleased": "Vydáno {{when}}",
     "lastUpdate": "Poslední aktualizace",
+    "choices": "Další volby instalace",
+    "otherVersions": "Jiné verze",
     "cliTitle": "{{name}} přes příkazový řádek",
     "cliInstall": "Instalace",
     "cliUpgrade": "Aktualizace",
@@ -1059,7 +1063,8 @@
     "managedByStore": "Hru spravuje {{store}} – aktualizace a ověřování souborů probíhá v {{store}}",
     "pause": "Pozastavit stahování",
     "resume": "Pokračovat ve stahování",
-    "paused": "Pozastaveno"
+    "paused": "Pozastaveno",
+    "unconfirmed": "Není ověřeno, že balíček v {{source}} vydává stejný autor. Než ho nainstalujete, zkontrolujte, že jde o správnou aplikaci."
   },
   "report": {
     "button": "Nahlásit problém",
@@ -1406,7 +1411,8 @@
     "from": "Dostupné verze – {{source}}",
     "latest": "Nejnovější",
     "installed": "Nainstalováno",
-    "none": "Žádné další verze nejsou k dispozici"
+    "none": "Žádné další verze nejsou k dispozici",
+    "confirm": "Nainstalovat {{name}} {{version}}? HubGet nejdřív odinstaluje verzi {{current}}."
   },
   "reviews": {
     "title": "Hodnocení a recenze",
@@ -1679,7 +1685,6 @@
     "desktopShortcut": "Zástupce na ploše",
     "contextMenu": "Do kontextové nabídky",
     "noRestart": "Bez restartu",
-    "toggle": "Volby instalace",
     "wizard": "S průvodcem",
     "silent": "Tichá instalace",
     "silentHint": "Instalace proběhne na pozadí bez oken průvodce. Vypnutím se zobrazí průvodce instalátoru.",
@@ -1737,7 +1742,6 @@
     "uninstallDev": "Odinstaluje se příkazem správce {{source}}:",
     "frees": "Uvolní přibližně {{size}}",
     "dependencies": "Závislosti",
-    "noDependencies": "Aplikace nepotřebuje nic dalšího – vše potřebné je součástí instalátoru",
     "depInstalled": "Nainstalováno",
     "depFeature": "Zapne se při instalaci",
     "depAuto": "Nainstaluje se automaticky",
@@ -1775,7 +1779,9 @@
     "repair": "Opravit",
     "repairHint": "Obnoví poškozené soubory aplikace z jejího instalátoru – když nejde spustit nebo hlásí chyby. Nastavení zůstane.",
     "offload": "Uvolnit aplikaci",
-    "offloadHint": "Odinstaluje ji, ale nastavení a data ponechá – po opětovné instalaci se vrátí"
+    "offloadHint": "Odinstaluje ji, ale nastavení a data ponechá – po opětovné instalaci se vrátí",
+    "restoreSettings": "Vrátit nastavení",
+    "restoreSettingsHint": "Nastavení z doby před uvolněním aplikace – současné půjde do Koše"
   },
   "installOptions": {
     "title": "Možnosti instalace – {{name}}",
@@ -1942,6 +1948,9 @@
   "appUpdate": {
     "title": "Je k dispozici nová verze HubGetu",
     "question": "HubGet {{version}} je připravený (máte {{current}}). Chcete ho aktualizovat?",
+    "scoop": "Vyšel HubGet {{version}} (máte {{current}}). Nainstalovali jste ho přes Scoop, proto ho aktualizuje Scoop. Zkopírujte příkaz, ukončete HubGet a pak příkaz spusťte v terminálu:",
+    "quit": "Ukončit HubGet",
+    "own": "HubGet už máte. Novou verzi vám nabídne sám, jakmile vyjde.",
     "released": "Vydáno {{date}}",
     "install": "Aktualizovat",
     "later": "Později",
@@ -2515,7 +2524,8 @@
     "installFrom": "Instalovat přes {{source}}",
     "version": "verze {{version}}",
     "needsSetup": "{{source}} se nejdřív nainstaluje",
-    "close": "Zavřít"
+    "close": "Zavřít",
+    "unconfirmed": "vydavatel neověřen"
   },
   "managerSetup": {
     "title": "{{name}} není nainstalovaný",
@@ -2577,7 +2587,13 @@
     "hint": "Aplikace se po aktualizaci na {{current}} chová špatně? Vraťte ji na verzi před aktualizací.",
     "unavailable": "Verze {{version}} už u správce balíčků není ke stažení – vrátit ji nejde",
     "settingsNote": "Vrátí se i nastavení aplikace z doby před aktualizací (ze zálohy). Současné nastavení půjde do Koše.",
-    "settingsRestored": "Nastavení aplikace {{name}} je obnovené ze zálohy verze {{version}}"
+    "settingsRestored": "Nastavení aplikace {{name}} je obnovené ze zálohy verze {{version}}",
+    "unverified": "Nepodařilo se ověřit, že je verze {{version}} ke stažení. Zkontrolujte připojení k internetu a zkuste to znovu.",
+    "offline": "Bez připojení k internetu by se verze {{version}} nestáhla – nainstalovaná zůstala",
+    "settingsFailed": "Nastavení aplikace {{name}} z doby před aktualizací se nepodařilo vrátit – zůstalo současné",
+    "bringBack": "Novější verze aplikace {{name}} už byla odinstalovaná – HubGet ji nainstaluje zpátky",
+    "leftOut": "Aplikace {{name}} zůstala odinstalovaná. Vrátíte ji v Dříve nainstalovaných.",
+    "leftOutPlain": "Aplikace {{name}} zůstala odinstalovaná."
   },
   "watch": {
     "start": "Hlídat novou verzi",
@@ -2758,7 +2774,8 @@
     "summary_other": "Zálohy nastavení {{count}} aplikací z doby před poslední aktualizací – {{size}}",
     "off": "Zálohování nastavení před aktualizací je vypnuté (Nastavení → Aktualizace balíčků)",
     "clear": "Smazat zálohy",
-    "cleared": "Zálohy nastavení jsou smazané"
+    "cleared": "Zálohy nastavení jsou smazané",
+    "confirm": "Smazat zálohy nastavení? Když pak vrátíte aktualizaci, nastavení se neobnoví."
   },
   "vulnerable": {
     "title_one": "{{count}} balíček má známou zranitelnost",
@@ -2842,7 +2859,8 @@
     "restored_few": "Obnoveno nastavení {{count}} aplikací: {{names}}",
     "restored_many": "Obnoveno nastavení {{count}} aplikace: {{names}}",
     "restored_other": "Obnoveno nastavení {{count}} aplikací: {{names}}",
-    "restoredNothing": "Soubor neobsahoval žádné nastavení, které by šlo obnovit"
+    "restoredNothing": "Soubor neobsahoval žádné nastavení, které by šlo obnovit",
+    "restoreFailed": "Nastavení se nevrátilo: {{names}}. Aplikace nejspíš běží – zavřete ji a zkuste to znovu."
   },
   "openWith": {
     "title": "Čím otevřu soubor .{{ext}}?",
@@ -3228,11 +3246,18 @@
       "here": "Aplikace, které tu byly nainstalované a teď nejsou",
       "devices": "Aplikace z vašich ostatních počítačů (Moje počítače), které tu nejsou",
       "hidden": "Skryté aplikace – tlačítkem s okem je vrátíte do seznamu"
-    }
+    },
+    "offloadedOnRequest": "Uvolněno {{when}} – uložené nastavení vrátíte po instalaci v nabídce aplikace"
   },
   "offload": {
     "done": "{{name}} je uvolněná – nastavení zůstalo uložené. Znovu ji nainstalujete v Dříve nainstalovaných.",
-    "restored": "Nastavení aplikace {{name}} je zpět – jako před uvolněním"
+    "restored": "Nastavení aplikace {{name}} je zpět – jako před uvolněním",
+    "noBackup": "nastavení se nepodařilo celé zálohovat – aplikace nejspíš běží, nebo je nastavení příliš velké. Zůstala nainstalovaná.",
+    "restoreFailed": "Nastavení aplikace {{name}} se zatím nevrátilo – nejspíš běží. Zavřete ji a v její nabídce zvolte Vrátit nastavení.",
+    "restoreMissing": "Záloha nastavení aplikace {{name}} z doby před uvolněním už není k dispozici",
+    "waiting": "Nastavení aplikace {{name}} z doby před uvolněním je pořád uložené – vrátíte ho v její nabídce volbou Vrátit nastavení.",
+    "doneReplaced": "{{name}} je uvolněná a její současné nastavení je uložené. Starší uložené nastavení je v Koši.",
+    "unfinished": "Aplikace {{name}} je odinstalovaná, ale zálohu nastavení se nepodařilo dokončit. Podrobnosti: Protokoly správců balíčků."
   },
   "majorUpdate": {
     "title": "Významné aktualizace",
@@ -3587,7 +3612,6 @@
     "started_few": "HubGet uvolňuje {{count}} nepoužívané aplikace: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
     "started_many": "HubGet uvolňuje {{count}} nepoužívané aplikace: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
     "started_other": "HubGet uvolňuje {{count}} nepoužívaných aplikací: {{names}}. Nastavení zůstane uložené a vrátíte je v Dříve nainstalovaných.",
-    "noBackup": "{{name}}: nastavení se nepodařilo zálohovat (chyba, nebo je příliš velké) – automaticky se neuvolní",
     "preview_one": "Při příští kontrole by se uvolnila: {{names}}.",
     "preview_few": "Při příští kontrole by se uvolnily {{count}} aplikace: {{names}}.",
     "preview_many": "Při příští kontrole by se uvolnilo {{count}} aplikace: {{names}}.",

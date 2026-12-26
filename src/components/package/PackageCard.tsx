@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { usePackageState } from "@/hooks/usePackages";
 import { useIsSecurityUpdate } from "@/hooks/useSecurityUpdates";
+import { appDescription } from "@/lib/appDescription";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/store/favorites";
 import { useInstallerHostChange } from "@/store/installerUrls";
@@ -145,9 +146,9 @@ export const PackageCard = memo(function PackageCard({ entry, showUninstall, hid
             "mt-2 line-clamp-2 h-10 shrink-0 text-sm leading-5 break-words",
             note ? noteToneClass(noteTone) : "text-muted",
           )}
-          title={note ?? (entry.description || undefined)}
+          title={note ?? (appDescription(entry) || undefined)}
         >
-          {note ?? (entry.description || entry.sources[0]?.packageId)}
+          {note ?? (appDescription(entry) || entry.sources[0]?.packageId)}
         </p>
       )}
 

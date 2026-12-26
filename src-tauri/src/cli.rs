@@ -20,6 +20,11 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 pub const CLI_FLAG: &str = "--cli";
 /// Příkaz předávaný aplikaci (druhé spuštění → single-instance, nebo první spuštění).
 const FORWARD_PREFIX: &str = "--hubget-cli=";
+/// Starší příkaz se neprovede a stejný nikdy dvakrát: po vlastní aktualizaci se HubGet spustí se
+/// stejnými parametry jako předtím a instalaci z terminálu by zopakoval.
+const FORWARD_AGE_MS: u64 = 60_000;
+/// Příkazy předané za poslední minutu (kdy vznikly) – přežijí restart HubGetu.
+const HANDLED_FILE: &str = "cli-handled.json";
 /// Událost pro frontend: čeká nový příkaz (vyzvedne si ho `take_cli_commands`).
 const EVENT: &str = "hubget-cli";
 
@@ -29,6 +34,18 @@ pub struct CliCommand {
     /// install | update | search | show | updates | installed | overview | open | wake
     pub command: String,
     pub args: Vec<String>,
+}
+
+/// Příkaz předávaný v parametru spuštění a kdy vznikl (milisekundy od roku 1970).
+#[derive(Serialize, Deserialize)]
+struct Forwarded {
+    at: u64,
+    #[serde(flatten)]
+    command: CliCommand,
+}
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis() as u64
 }
 
 /// Příkazy čekající na frontend (přišly dřív, než se načetl).
@@ -232,7 +249,7 @@ pub fn cli_main(args: &[String]) -> i32 {
 /// Spustí HubGet s příkazem – běžící HubGet ho dostane přes single-instance, jinak se tím spustí.
 fn forward(command: &CliCommand) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let json = serde_json::to_string(command).map_err(|e| e.to_string())?;
+    let json = serde_json::to_string(&Forwarded { at: now(), command: command.clone() }).map_err(|e| e.to_string())?;
     let mut child = std::process::Command::new(exe);
     child.arg(format!("{FORWARD_PREFIX}{json}"));
     // Bez zděděných rukojetí: terminál (i roura v PowerShellu) nesmí čekat na okno HubGetu
@@ -243,16 +260,29 @@ fn forward(command: &CliCommand) -> Result<(), String> {
 /// Příkaz z parametrů spuštění (`HubGet.exe --hubget-cli=<JSON>`) – jen když je to jediný parametr,
 /// jak ho předá `forward`. Spuštění odkazem hubget:// či unibox:// má vlastní parametr s adresou
 /// z webu a příkaz za ní by mohla podstrčit stránka (single-instance parametry skládá a dělí podle
-/// „|“ – adresa se svislítkem přijde jako víc parametrů).
-fn command_from_args<S: AsRef<str>>(args: &[S]) -> Option<CliCommand> {
+/// „|“ – adresa se svislítkem přijde jako víc parametrů). `now` = teď, viz FORWARD_AGE_MS;
+/// `handled` = už předané příkazy, tenhle k nim přibude.
+fn command_from_args<S: AsRef<str>>(args: &[S], now: u64, handled: &mut Vec<u64>) -> Option<CliCommand> {
     let [_, arg] = args else { return None };
-    serde_json::from_str(arg.as_ref().strip_prefix(FORWARD_PREFIX)?).ok()
+    let forwarded: Forwarded = serde_json::from_str(arg.as_ref().strip_prefix(FORWARD_PREFIX)?).ok()?;
+    let expired = |at: u64| now.saturating_sub(at) > FORWARD_AGE_MS;
+    handled.retain(|at| !expired(*at));
+    if expired(forwarded.at) || handled.contains(&forwarded.at) {
+        return None;
+    }
+    handled.push(forwarded.at);
+    Some(forwarded.command)
 }
 
 /// Parametry spuštění HubGetu (první spuštění i druhé přes single-instance) – příkaz z terminálu
 /// uloží pro frontend a dá mu vědět. Vrací, jestli šlo o příkaz.
 pub fn receive<R: Runtime, S: AsRef<str>>(app: &AppHandle<R>, args: &[S]) -> bool {
-    let Some(command) = command_from_args(args) else { return false };
+    let file = app.path().app_local_data_dir().ok().map(|dir| dir.join(HANDLED_FILE));
+    let mut handled = file.as_ref().and_then(|file| serde_json::from_str(&std::fs::read_to_string(file).ok()?).ok()).unwrap_or_default();
+    let Some(command) = command_from_args(args, now(), &mut handled) else { return false };
+    if let (Some(file), Ok(json)) = (file, serde_json::to_string(&handled)) {
+        let _ = std::fs::write(file, json);
+    }
     if let Some(pending) = app.try_state::<PendingCommands>() {
         pending.0.lock().unwrap_or_else(|e| e.into_inner()).push(command);
     }
@@ -354,8 +384,22 @@ mod tests {
     #[test]
     fn prikaz_z_parametru_spusteni() {
         let command = CliCommand { command: "install".into(), args: vec!["Notepad++.Notepad++".into()] };
-        let arg = format!("{FORWARD_PREFIX}{}", serde_json::to_string(&command).unwrap());
-        assert_eq!(command_from_args(&["HubGet.exe".to_string(), arg.clone()]), Some(command));
+        let at = 1_800_000_000_000;
+        let at_time = |args: &[&str], now: u64| super::command_from_args(args, now, &mut Vec::new());
+        let command_from_args = |args: &[&str]| at_time(args, at + 5);
+        let arg = format!("{FORWARD_PREFIX}{}", serde_json::to_string(&Forwarded { at, command: command.clone() }).unwrap());
+        assert_eq!(command_from_args(&["HubGet.exe", &arg]), Some(command.clone()));
+        // HubGet spuštěný znovu se stejnými parametry (po vlastní aktualizaci) příkaz neopakuje
+        assert_eq!(at_time(&["HubGet.exe", &arg], at + FORWARD_AGE_MS), Some(command.clone()));
+        assert_eq!(at_time(&["HubGet.exe", &arg], at + FORWARD_AGE_MS + 1), None);
+        // … ani během té minuty; jiný příkaz projde
+        let (mut handled, other) = (vec![at - FORWARD_AGE_MS], format!("{FORWARD_PREFIX}{}", serde_json::to_string(&Forwarded { at: at + 1, command: command.clone() }).unwrap()));
+        let mut receive = |arg: &str| super::command_from_args(&["HubGet.exe", arg], at + 5, &mut handled);
+        assert_eq!((receive(&other), receive(&arg), receive(&arg), receive(&other)), (Some(command.clone()), Some(command.clone()), None, None));
+        assert_eq!(handled, [at + 1, at], "prošlé se zapomenou");
+        // Bez času vzniku ne; hodiny posunuté zpět nevadí
+        assert_eq!(command_from_args(&["HubGet.exe", &format!("{FORWARD_PREFIX}{}", serde_json::to_string(&command).unwrap())]), None);
+        assert_eq!(at_time(&["HubGet.exe", &arg], at - 3_600_000), Some(command));
         // Jen jako jediný parametr – nikdy spolu s odkazem (ani před ním) nebo s něčím dalším
         for link in ["hubget://a", "HUBGET:a", "unibox://import?apps=x", "--autostart", ""] {
             assert_eq!(command_from_args(&["HubGet.exe", link, &arg]), None, "{link}");
@@ -363,7 +407,7 @@ mod tests {
         }
         assert_eq!(command_from_args(&["HubGet.exe", &format!("hubget://a {arg}")]), None);
         assert_eq!(command_from_args(&[&arg]), None);
-        assert_eq!(command_from_args::<&str>(&[]), None);
+        assert_eq!(command_from_args(&[]), None);
         assert_eq!(command_from_args(&["HubGet.exe", "--autostart"]), None);
         assert_eq!(command_from_args(&["HubGet.exe", "--hubget-cli=nesmysl"]), None);
     }

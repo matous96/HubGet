@@ -8,7 +8,7 @@
  *    k té aplikaci v katalogu opravdu patří. Jinak by odkaz mohl ukázat Firefox a nainstalovat
  *    úplně jiný balíček. Nepatří-li, ukáže se pod svým skutečným id.
  */
-import type { CatalogEntry, SourceId } from "@/types";
+import type { CatalogEntry, PackageSource, SourceId } from "@/types";
 
 /** Id balíčku: písmena a číslice (i s diakritikou) a znaky, které správci v id používají; „@“ na začátku jen u npm (@skupina/název); ne přepínač. */
 const PACKAGE_ID = /^(?=.{1,200}$)(?:@[\p{L}\p{N}][\p{L}\p{N}._-]*\/)?[\p{L}\p{N}][\p{L}\p{N}._\-/@+,&!]*$/u;
@@ -76,9 +76,16 @@ export function trustedRefs<T extends PackageRef>(items: T[], catalog: ReadonlyM
 
 /**
  * Zdroj, přes který aplikaci nainstalovat: zvolený, když je zapnutý a balíček k aplikaci v katalogu
- * opravdu patří, jinak jiný zapnutý zdroj z katalogu.
+ * opravdu patří, jinak jiný zapnutý zdroj z katalogu – jen když je doložené, že jde o stejného
+ * vydavatele (PackageSource.unconfirmed). Jinak by jiný počítač sám nainstaloval cizí program.
  */
 export function trustedSource(entry: CatalogEntry, source: SourceId, packageId: string, enabled: SourceId[]): { source: SourceId; packageId: string } | null {
   if (enabled.includes(source) && belongsToEntry(entry, source, packageId)) return { source, packageId };
-  return entry.sources.find((s) => enabled.includes(s.source)) ?? null;
+  return anotherSource(entry, source, enabled);
+}
+
+/** Jiný zapnutý zdroj téže aplikace, na který smí HubGet přejít sám (první v pořadí `enabled`). */
+export function anotherSource(entry: CatalogEntry, source: SourceId, enabled: SourceId[]): PackageSource | null {
+  if (entry.sources.find((s) => s.source === source)?.unconfirmed) return null;
+  return enabled.flatMap((id) => entry.sources.find((s) => s.source === id && !s.unconfirmed) ?? [])[0] ?? null;
 }

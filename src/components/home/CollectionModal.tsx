@@ -17,6 +17,7 @@ import { Doodles } from "@/components/package/Doodles";
 import { PackageAction } from "@/components/package/PackageAction";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { VerifiedBadge } from "@/components/package/VerifiedBadge";
+import { appDescription } from "@/lib/appDescription";
 import { isVerified } from "@/lib/verified";
 import { localize, type CollectionStory } from "@/data/editorial";
 import { useCollectionInstall } from "@/hooks/useCollectionInstall";
@@ -170,7 +171,7 @@ function CollectionRow({ entry, onNavigate }: { entry: CatalogEntry; onNavigate:
           </Link>
           {isVerified(entry) && <VerifiedBadge size={15} />}
         </p>
-        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{entry.description || entry.publisher}</p>
+        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{appDescription(entry) || entry.publisher}</p>
         {category && <p className="mt-0.5 text-xs text-muted">{t(`categories.${category}`)}</p>}
       </div>
       <PackageAction entry={entry} className="relative z-10 shrink-0" />

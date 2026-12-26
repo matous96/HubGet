@@ -67,7 +67,7 @@ export function PreviousPage() {
     const map = new Map<string, string>();
     for (const entry of shown) {
       const off = offloaded[entry.id];
-      if (off) map.set(entry.id, t(off.backup ? "previous.offloaded" : "previous.offloadedNoBackup", { when: formatRelative(new Date(off.at).toISOString(), language) }));
+      if (off) map.set(entry.id, t(!off.backup ? "previous.offloadedNoBackup" : off.onRequest ? "previous.offloadedOnRequest" : "previous.offloaded", { when: formatRelative(new Date(off.at).toISOString(), language) }));
       else if (elsewhere[entry.id] && !(entry.id in ids)) map.set(entry.id, t("previous.onDevices", { names: elsewhere[entry.id].join(", ") }));
     }
     return map;

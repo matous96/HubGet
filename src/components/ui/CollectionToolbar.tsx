@@ -73,7 +73,8 @@ interface SegmentedProps<T extends string> {
 /** Obecný segmentový přepínač (použitý i v Nastavení). */
 export function Segmented<T extends string>({ value, onChange, options }: SegmentedProps<T>) {
   return (
-    <div className="flex rounded-full border border-line bg-surface-2 p-0.5">
+    // Popisky se nelámou; když se volby do řádku nevejdou, přejde na další celá volba
+    <div className="flex max-w-full shrink-0 flex-wrap rounded-[17px] border border-line bg-surface-2 p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -81,7 +82,7 @@ export function Segmented<T extends string>({ value, onChange, options }: Segmen
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-7 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors",
+            "h-7 cursor-pointer rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors",
             value === o.value ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
           )}
         >

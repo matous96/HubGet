@@ -1,13 +1,14 @@
 /**
  * Detail aplikace ve stylu App Store:
- *  banner → hlavička (ikona, název, akce, výběr zdroje) → pruh s údaji →
- *  příkaz pro CLI → Ukázka → Hodnocení → Informace → Mohlo by se vám líbit.
+ *  banner → hlavička (ikona, název, popis, akce) → snímky → pruh s údaji a odkazy →
+ *  novinky → hodnocení → sbalené podrobnosti (příkazy, technické údaje, závislosti,
+ *  soukromí, informace) → podobné aplikace.
  *
  * Jeden profil aplikace sdružuje všechny zdroje (winget, Scoop, Chocolatey);
  * uživatel si vybere, odkud instalovat.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Award, ExternalLink, Info, UserSquare2 } from "lucide-react";
+import { Award, CircleAlert, ExternalLink, Info, UserSquare2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
@@ -19,7 +20,8 @@ import { PackageCommand } from "@/components/package/PackageCommand";
 import { PackageIcon } from "@/components/package/PackageIcon";
 import { ArchitectureInfo } from "@/components/package/ArchitectureInfo";
 import { PrivacySection } from "@/components/package/PrivacySection";
-import { ChannelLinks } from "@/components/package/ChannelLinks";
+import { ChannelNotice } from "@/components/package/ChannelLinks";
+import { appDescription } from "@/lib/appDescription";
 import { appsByPublisher, publisherKey, publisherUrl } from "@/lib/publisher";
 import { editorsChoiceWhy } from "@/lib/editorsChoice";
 import { FloatingJobProgress } from "@/components/package/FloatingJobProgress";
@@ -33,11 +35,11 @@ import { AbandonedNote } from "@/components/package/AbandonedNotice";
 import { RollbackButton } from "@/components/package/RollbackDialog";
 import { WatchButton } from "@/components/package/WatchlistWatcher";
 import { EndOfLifeNote } from "@/components/package/InstalledNotices";
-import { InlineInstallParameters } from "@/components/package/InstallParameters";
+import { InstallChoices } from "@/components/package/InstallChoices";
 import { QuickLinks } from "@/components/package/QuickLinks";
 import { RatingsSection, ratingsEnabled, useRatingFormat, useRatingSummary } from "@/components/package/RatingsSection";
 import { AppScreenshots } from "@/components/package/AppScreenshots";
-import { TechnicalDetails } from "@/components/package/TechnicalDetails";
+import { Dependencies, TechnicalDetails } from "@/components/package/TechnicalDetails";
 import { WhatsNew } from "@/components/package/WhatsNew";
 import { ReleaseHistory } from "@/components/package/ReleaseHistory";
 import { DetailLibraryButtons } from "@/components/package/QuickActions";
@@ -50,8 +52,8 @@ import { AutoUpdateToggle, InstallerHostWarning, InstallerSignerWarning, UpdateP
 import { NameWithBadge, VerifiedBadge } from "@/components/package/VerifiedBadge";
 import { isVerified } from "@/lib/verified";
 import { isClosed, licenseKind, openSourceAlternatives } from "@/lib/alternatives";
-import { VersionPicker } from "@/components/package/VersionPicker";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
+import { Fold } from "@/components/ui/Fold";
 import { Notice } from "@/components/ui/Notice";
 import { Shelf, ShelfItem } from "@/components/ui/Shelf";
 import { Stars } from "@/components/ui/Stars";
@@ -68,9 +70,10 @@ import {
   useModeFilter,
 } from "@/hooks/usePackages";
 import { useInstallActions } from "@/hooks/useInstallActions";
+import { useRequirements } from "@/hooks/useRequirements";
 import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
 import { overlayOpen } from "@/hooks/useOverlay";
-import { allArchitectures } from "@/lib/arch";
+import { allArchitectures, ARCH_LABEL } from "@/lib/arch";
 import { cn, formatRelative, formatSize, formatSizeText } from "@/lib/utils";
 import { isWebOnly } from "@/lib/webOnly";
 import { useGithubStars } from "@/services/github";
@@ -80,7 +83,7 @@ import { useInstallUi } from "@/store/installUi";
 import { useRecent } from "@/store/recent";
 import { sourcePriority, useSettings } from "@/store/settings";
 import { useSourceLock, useSourceScope } from "@/store/sourceLock";
-import type { CatalogEntry, PackageSource, SourceId } from "@/types";
+import type { CatalogEntry, InstalledPackage, PackageSource, SourceId } from "@/types";
 
 /** Zamčený zdroj (jen zapnutý) a jeho zrušení. */
 function useSourceLockView() {
@@ -89,7 +92,6 @@ function useSourceLockView() {
   return { lock, clearLock };
 }
 
-/** Hrubé rozlišení licence pro pruh s údaji. */
 /** Stránka detailu: dohledá profil aplikace a předá ho zobrazení. */
 export function PackageDetailPage() {
   const { t } = useTranslation();
@@ -149,7 +151,6 @@ export function PackageDetailPage() {
 function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntry; inCatalog: boolean }) {
   const { t } = useTranslation();
   const language = useSettings((s) => s.language);
-  const enabledSources = useSettings((s) => s.enabledSources);
   const { data: catalogData } = useCatalog();
   const catalogIndex = useCatalogIndex();
   const modeFilter = useModeFilter();
@@ -180,6 +181,8 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
   const actions = useInstallActions(entry, effective?.source);
   const openOptions = useInstallUi((s) => s.openOptions);
   const canInstall = actions.status === "available" && !job && !!effective;
+  // Technické údaje jsou sbalené – že aplikace na tomto počítači nepoběží, musí být vidět u tlačítka
+  const { device, system, requiredBuild, osOk, wontRun } = useRequirements(entry, shownSource);
   // Tlačítko s průběhem v hlavičce – po posunu dolů průběh ukáže plovoucí pilulka
   const actionRef = useRef<HTMLDivElement>(null);
 
@@ -242,135 +245,138 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
       <FloatingJobProgress entry={entry} job={job} paused={paused} anchor={actionRef} />
 
       {/* ── Hlavička ─────────────────────────────────────────────── */}
-      {/* Mřížka: ikona přes obě řádky, vpravo nahoře oblíbené a sdílení. Široký detail
-          (container query na <article>): vlevo název, popis a akce, vpravo pod ikonami
-          panel se stavem instalace a ověřením – využije místo pod nimi. Užší detail:
-          panel pod akcemi přes celou šířku, jeho skupiny vedle sebe, když je místo. Velmi široký
-          (celá obrazovka): panel v řádku s akcemi vpravo, skupiny vedle sebe – nízká hlavička bez prázdna.
-          Velmi úzký (malé okno s velkým písmem): menší ikona vedle názvu, pod nimi po řádcích ikonová
-          tlačítka, akce a panel přes celou šířku. */}
-      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-8 pb-8 @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-5 @6xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,24rem)] @min-[120rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
+      {/* Mřížka: ikona přes obě řádky (přesahuje do banneru), vedle ní název s popisem a pod nimi akce,
+          vpravo nahoře oblíbené a sdílení. Velmi úzký detail (container query na <article> – malé okno
+          s velkým písmem): menší ikona vedle názvu, ikonová tlačítka a akce pod nimi přes celou šířku. */}
+      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-5 pb-8 @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-5">
         <PackageIcon
           id={entry.id}
           name={entry.name}
           iconUrl={entry.iconUrl}
           size={150}
-          className="icon-lifted row-span-2 @max-2xl:row-span-1 @max-2xl:[zoom:0.6]"
+          className="icon-lifted relative z-10 -mt-20 row-span-2 ml-6 @max-2xl:row-span-1 @max-2xl:[zoom:0.6]"
         />
-        {/* Úzký detail: obal se „rozpustí“ (contents) a název i akce jsou samostatné položky mřížky –
-            akce pod názvem přes celou šířku. Široký: jeden sloupec přes obě řádky, vpravo panel. */}
-        <div className="contents @6xl:col-start-2 @6xl:row-span-2 @6xl:row-start-1 @6xl:block @6xl:min-w-0 @6xl:pt-3 @min-[120rem]:contents">
-          <div className="col-start-2 row-start-1 min-w-0 pt-3 @max-2xl:pt-0 @6xl:pt-0 @min-[120rem]:pt-3">
-            {/* Název a popis jdou označit a zkopírovat (jinak má okno výběr textu vypnutý) */}
-            <h1 className="font-display text-[40px] leading-tight font-semibold tracking-tight @max-2xl:text-3xl">
-              <span className="cursor-text select-text">
-                <NameWithBadge name={entry.name} verified={isVerified(entry)} size={28} />
-              </span>
-            </h1>
-            {/* Vedle panelu je sloupec užší – popis smí mít o řádek víc */}
-            <p className="mt-1 line-clamp-2 cursor-text text-xl text-muted select-text @6xl:line-clamp-3">
-              {inCatalog ? entry.description : entry.publisher}
+        <div className="col-start-2 row-start-1 min-w-0">
+          {/* Název a popis jdou označit a zkopírovat (jinak má okno výběr textu vypnutý) */}
+          <h1
+            className={cn(
+              "font-display leading-tight font-semibold tracking-tight",
+              // Dlouhý název by se velkým písmem lámal do mnoha řádků
+              entry.name.length > 35 ? "text-3xl @max-4xl:text-2xl" : "text-[40px] @max-2xl:text-3xl",
+            )}
+          >
+            <span className="cursor-text select-text">
+              <NameWithBadge name={entry.name} verified={isVerified(entry)} size={28} />
+            </span>
+          </h1>
+          <p className="mt-1 line-clamp-2 max-w-4xl cursor-text text-xl text-muted select-text @max-4xl:line-clamp-3 @max-4xl:text-lg">
+            {inCatalog ? appDescription(entry) : entry.publisher}
+          </p>
+          {/* Výběr redakce (jako Editors' Choice v App Storu) – odkaz na celý výběr */}
+          {inCatalog && editorsWhy && (
+            <Link
+              to="/editors-choice"
+              title={editorsWhy}
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm transition-colors hover:bg-surface-3"
+            >
+              <Award className="size-4 shrink-0 text-warning" />
+              <span className="shrink-0 font-semibold">{t("editorsChoice.badge")}</span>
+              <span className="hidden truncate text-muted @3xl:inline">· {editorsWhy}</span>
+            </Link>
+          )}
+          {lockedOut && lock && (
+            <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
+              <span className={cn("size-2 shrink-0 rounded-full", getSource(lock).dot)} />
+              <span className="min-w-0 flex-1">{t("sourceLock.notInSource", { source: getSource(lock).label })}</span>
+              <button type="button" onClick={clearLock} className="cursor-pointer font-semibold text-accent hover:underline">
+                {t("sourceLock.showAll")}
+              </button>
             </p>
-            {/* Výběr redakce (jako Editors' Choice v App Storu) – odkaz na celý výběr */}
-            {inCatalog && editorsWhy && (
-              <Link
-                to="/editors-choice"
-                title={editorsWhy}
-                className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm transition-colors hover:bg-surface-3"
-              >
-                <Award className="size-4 shrink-0 text-warning" />
-                <span className="shrink-0 font-semibold">{t("editorsChoice.badge")}</span>
-                <span className="hidden truncate text-muted @3xl:inline">· {editorsWhy}</span>
-              </Link>
-            )}
-            {lockedOut && lock && (
-              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
-                <span className={cn("size-2 shrink-0 rounded-full", getSource(lock).dot)} />
-                <span className="min-w-0 flex-1">{t("sourceLock.notInSource", { source: getSource(lock).label })}</span>
-                <button type="button" onClick={clearLock} className="cursor-pointer font-semibold text-accent hover:underline">
-                  {t("sourceLock.showAll")}
-                </button>
-              </p>
-            )}
-          </div>
+          )}
+        </div>
 
-          {/* Akce; nenainstalovaná aplikace i s výběrem zdroje a parametry instalace */}
-          <div className={cn("col-span-2 col-start-2 row-start-2 mt-6 flex min-w-0 flex-col gap-4 @max-2xl:col-start-1 @max-2xl:row-start-3 @6xl:col-span-1 @6xl:col-start-2", lockedOut && "hidden")}>
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Při běžící úloze potřebuje průběh pevnou šířku */}
-              <div ref={actionRef} className={cn((job || paused) && "w-80")}>
-                <PackageAction entry={entry} source={effective?.source} size="lg" />
-              </div>
-              {/* Starší verze jde i spustit – Otevřít vedle Aktualizovat */}
-              {actions.status === "updatable" && !job && !web && <LaunchButton entry={entry} installed={installed} size="lg" />}
-              {/* Možnosti instalace: jako správce, interaktivně, ruční instalace…; u nainstalované aplikace
-                  stejná nabídka jako pravým tlačítkem na kartě (Opravit, zámek verze, stažení instalátoru…) */}
-              {(canInstall || (!!installed && !job && !web && !lockedOut)) && <InstallSplitMenu entry={entry} source={effective?.source} />}
-              {/* Instalace konkrétní (starší) verze ze zvoleného zdroje */}
-              {/* Správce bez výběru verze (vcpkg) nabízí jen aktuální verzi */}
-              {effective && getSource(effective.source).supportsVersions && !unmanaged && !web && !job && (
-                <VersionPicker entry={entry} pkg={effective} installed={installed} />
-              )}
-              {/* Poslední aktualizace se nepovedla – zpět na verzi před ní */}
-              {!web && !job && <RollbackButton entry={entry} installed={installed} />}
-              <UninstallButton entry={entry} variant="full" />
+        {/* Akce a pod nimi tichý řádek s dalšími volbami (jiný zdroj, starší verze…) */}
+        <div className={cn("col-span-2 col-start-2 row-start-2 mt-6 flex min-w-0 flex-col gap-4 @max-2xl:col-start-1 @max-2xl:row-start-3", lockedOut && "hidden")}>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Při běžící úloze potřebuje průběh pevnou šířku */}
+            <div ref={actionRef} className={cn((job || paused) && "w-80")}>
+              <PackageAction entry={entry} source={effective?.source} size="lg" />
             </div>
-
-            {/* Předběžné verze (Beta, Insiders…) a cesta zpět na stabilní – jako TestFlight */}
-            {inCatalog && <ChannelLinks entry={entry} />}
-
-            {/* Nainstalovaná verze už nedostává bezpečnostní opravy (endoflife.date) */}
-            <EndOfLifeNote pkg={installed} />
-            {/* Nainstalovaná aplikace se nejspíš už nevyvíjí – s náhradami */}
-            {installed && <AbandonedNote entry={entry} />}
-
-            {/* Aplikace jen z webu výrobce: proč ji HubGet nespravuje */}
-            {web && (
-              <Notice icon={Info} className="max-w-2xl">
-                {t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })}
-              </Notice>
-            )}
-
-            {/* Nenainstalovaná aplikace: výběr zdroje instalace */}
-            {!installed && entry.sources.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="mr-1 text-muted">{t("package.sourceLabel")}</span>
-                {entry.sources.map((s) => {
-                  const enabled = enabledSources.includes(s.source);
-                  const active = effective?.source === s.source;
-                  return (
-                    <button
-                      key={s.source}
-                      type="button"
-                      disabled={!enabled || !!job}
-                      aria-pressed={active}
-                      title={enabled ? undefined : t("package.sourceDisabled")}
-                      onClick={() => setChosen(s.source)}
-                      className={cn(
-                        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                        active
-                          ? "border-accent/40 bg-accent/12 text-accent"
-                          : "border-line bg-surface text-fg hover:bg-surface-2",
-                      )}
-                    >
-                      <span className={cn("size-2 rounded-full", getSource(s.source).dot)} />
-                      <span className="font-medium">{getSource(s.source).label}</span>
-                      <span className={cn("text-xs tabular-nums", !active && "text-muted")}>
-                        {s.version}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Podrobné parametry instalace: PATH, zástupci, bez restartu (podle instalátoru) */}
-            {canInstall && <InlineInstallParameters entry={entry} pkg={effective} />}
+            {/* Starší verze jde i spustit – Otevřít vedle Aktualizovat */}
+            {actions.status === "updatable" && !job && !web && <LaunchButton entry={entry} installed={installed} size="lg" />}
+            {/* Možnosti instalace: jako správce, interaktivně, ruční instalace…; u nainstalované aplikace
+                stejná nabídka jako pravým tlačítkem na kartě (Opravit, zámek verze, stažení instalátoru…) */}
+            {(canInstall || (!!installed && !job && !web && !lockedOut)) && <InstallSplitMenu entry={entry} source={effective?.source} />}
+            {/* Poslední aktualizace se nepovedla – zpět na verzi před ní */}
+            {!web && !job && <RollbackButton entry={entry} installed={installed} />}
+            <UninstallButton entry={entry} variant="full" />
           </div>
+
+          {/* Tichý řádek: odkud je nainstalovaná a pravidla aktualizací, nebo ujištění o bezpečné
+              instalaci; pod ním se rozbalí jiný zdroj, starší verze a volby instalace */}
+          <InstallChoices
+            entry={entry}
+            pkg={effective}
+            installed={installed}
+            canInstall={canInstall}
+            // Správce bez výběru verze (vcpkg) nabízí jen aktuální verzi
+            versions={!!effective && !!getSource(effective.source).supportsVersions && !unmanaged && !web && !job}
+            channels={inCatalog}
+            busy={!!job}
+            onSource={setChosen}
+          >
+            {installed && (
+              <span className="flex items-center gap-2">
+                {t("package.installedVia")}
+                <OriginBadge origin={installed.origin} />
+                {web && <WebBadge />}
+              </span>
+            )}
+            {/* Ne u programů mimo správce a her ze Steamu; u nainstalované jen varování o vypnuté kontrole */}
+            {!unmanaged && !web && effective && (!installed || savedSkipHash) && <SafeInstallNote pkg={effective} skipHash={savedSkipHash} />}
+            {/* Všechny její správce má uživatel vypnuté – proč je tlačítko Instalovat neaktivní */}
+            {!installed && !web && !effective && <span>{t("installOptions.noSource")}</span>}
+            {/* Přeskočit nabízenou verzi / zamknout verzi; automatická aktualizace této aplikace */}
+            {installed && !web && <UpdatePinBar installed={installed} appName={entry.name} />}
+            {installed && !web && <AutoUpdateToggle installed={installed} />}
+            {/* Kdy naposledy použila kameru, mikrofon nebo polohu (Přehled počítače → Kamera, mikrofon a poloha) */}
+            {installed && <SensorAccessNote appId={entry.id} />}
+          </InstallChoices>
+
+          {installed && <InstalledNotes installed={installed} entry={entry} web={web} onTrust={actions.update} />}
+
+          {/* Aplikace na tomto počítači nepoběží (starší Windows, jiný procesor) */}
+          {!installed && shownSource && wontRun && (
+            <Notice icon={CircleAlert} className="max-w-2xl">
+              {osOk ? t("tech.compat_unsupported", { arch: ARCH_LABEL[device!] }) : t("tech.osTooOld", { os: [system?.osName, system?.osDisplayVersion].filter(Boolean).join(" "), build: requiredBuild })}
+            </Notice>
+          )}
+
+          {/* Zvolený (nebo jediný zapnutý) zdroj, u kterého nic nedokládá stejného vydavatele */}
+          {!installed && effective?.unconfirmed && (
+            <Notice icon={CircleAlert} className="max-w-2xl">
+              {t("package.unconfirmed", { source: getSource(effective.source).label })}
+            </Notice>
+          )}
+
+          {/* Předběžná verze (Beta, Insiders…): upozornění a cesta zpět na stabilní – jako TestFlight */}
+          {inCatalog && <ChannelNotice entry={entry} />}
+
+          {/* Nainstalovaná verze už nedostává bezpečnostní opravy (endoflife.date) */}
+          <EndOfLifeNote pkg={installed} />
+          {/* Nainstalovaná aplikace se nejspíš už nevyvíjí – s náhradami */}
+          {installed && <AbandonedNote entry={entry} />}
+
+          {/* Aplikace jen z webu výrobce: proč ji HubGet nespravuje */}
+          {web && (
+            <Notice icon={Info} className="max-w-2xl">
+              {t("package.webOnlyNote", { name: entry.name, publisher: entry.publisher })}
+            </Notice>
+          )}
         </div>
 
         {/* Oblíbené, sada balíčků, nahlášení problému a sdílení vpravo nahoře (jako v App Store) */}
-        <div className="col-start-3 row-start-1 flex justify-end gap-2 pt-3 @max-2xl:col-span-2 @max-2xl:col-start-1 @max-2xl:row-start-2 @max-2xl:justify-start @max-2xl:pt-5">
+        <div className="col-start-3 row-start-1 flex justify-end gap-2 @max-2xl:col-span-2 @max-2xl:col-start-1 @max-2xl:row-start-2 @max-2xl:justify-start @max-2xl:pt-5">
           <DetailLibraryButtons entry={entry} pkg={shownSource} />
           <WatchButton entry={entry} />
           <ReportButton entry={entry} pkg={shownSource} installedVersion={installed?.installedVersion} />
@@ -378,67 +384,10 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           {/* Podpořit vývojáře (FUNDING.yml na GitHubu) – jen když nějaké odkazy jsou */}
           {inCatalog && <FundingButton entry={entry} />}
         </div>
-
-        {/* Panel: odkud a jak je aplikace nainstalovaná, pravidla aktualizací a ověření instalátoru */}
-        {(installed || (!unmanaged && !web)) && (
-          <div
-            className={cn(
-              "col-span-2 col-start-2 row-start-3 mt-6 flex flex-wrap items-start @max-2xl:col-start-1 @max-2xl:row-start-4 gap-x-10 gap-y-3 self-start rounded-2xl border border-line bg-surface/60 px-5 py-4 text-sm",
-              "@6xl:col-span-1 @6xl:col-start-3 @6xl:row-start-2 @6xl:mt-5",
-              // Velmi široký detail: v řádku s akcemi (stejný horní okraj), skupiny vedle sebe
-              "@min-[120rem]:mt-6",
-              lockedOut && "hidden",
-            )}
-          >
-            {installed && (
-              <div className="flex min-w-0 flex-col gap-2">
-                <span className="flex items-center gap-2 text-muted">
-                  {t("package.installedVia")}
-                  <OriginBadge origin={installed.origin} />
-                  {web && <WebBadge />}
-                </span>
-                {/* Hry ze Steamu aktualizuje Steam sám; programy mimo správce HubGet jen odinstaluje */}
-                {installed.origin === "steam" && (
-                  <p className="text-xs text-muted">
-                    {t("package.managedBySteam")}{" "}
-                    <a
-                      href={`steam://nav/games/details/${steamAppId(installed.packageId)}`}
-                      className="font-medium text-accent hover:underline"
-                    >
-                      {t("package.openInSteam")}
-                    </a>
-                  </p>
-                )}
-                {isGameStore(installed.origin) && installed.origin !== "steam" && (
-                  <p className="text-xs text-muted">{t("package.managedByStore", { store: getOrigin(installed.origin).label })}</p>
-                )}
-                {installed.diskLocation ? (
-                  <p className="text-xs break-all text-muted">
-                    {t(installed.portable ? "package.portableInstall" : "package.diskInstall", { folder: installed.diskLocation })}
-                  </p>
-                ) : (
-                  installed.origin === "local" && !web && <p className="text-xs text-muted">{t("package.localInstall")}</p>
-                )}
-                {/* Program mimo správce, který je i ve WinGetu – převzít do správy (u převzatého zrušit převzetí) */}
-                {!web && <AdoptNote pkg={installed} entry={entry} />}
-                {/* Instalátor nové verze z jiného serveru (winget) */}
-                <InstallerHostWarning installed={installed} />
-                {/* Instalátor nové verze podepsal jiný vydavatel – nespuštěno, změnu jde přijmout */}
-                <InstallerSignerWarning installed={installed} onTrust={actions.update} />
-                {/* Přeskočit nabízenou verzi / zamknout verzi; automatická aktualizace této aplikace */}
-                {!web && <UpdatePinBar installed={installed} appName={entry.name} />}
-                {!web && <AutoUpdateToggle installed={installed} />}
-                {/* Soukromí aplikací – Neodesílat telemetrii (Firefox, Chrome, VS Code…) */}
-                {privacyIdFor(installed.name) && <PrivacySwitch id={privacyIdFor(installed.name)!} />}
-                {/* Kdy naposledy použila kameru, mikrofon nebo polohu (Přehled počítače → Kamera, mikrofon a poloha) */}
-                <SensorAccessNote appId={entry.id} />
-              </div>
-            )}
-            {/* Ujištění o bezpečné instalaci (ne u programů mimo správce a her ze Steamu) */}
-            {!unmanaged && shownSource && <SafeInstallNote pkg={shownSource} skipHash={savedSkipHash} />}
-          </div>
-        )}
       </header>
+
+      {/* ── Screenshoty (od uživatelů HubGetu, z databáze UniGetUI a popisů balíčků v Chocolatey) ── */}
+      <AppScreenshots entry={entry} />
 
       {/* ── Pruh s údaji ─────────────────────────────────────────── */}
       <section className="no-scrollbar flex overflow-x-auto border-y border-line py-5">
@@ -539,15 +488,6 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
       {/* ── Rychlé odkazy: web, GitHub, hlášení chyb, dokumentace ── */}
       <QuickLinks entry={entry} />
 
-      {/* ── Příkazy pro příkazový řádek všech správců ────────────── */}
-      {/* Hry ze Steamu a programy mimo správce přes příkazy nainstalovat nejdou */}
-      {!unmanaged && shownSource && (
-        <PackageCommand sources={entry.sources} active={shownSource.source} installed={installed} name={entry.name} />
-      )}
-
-      {/* ── Screenshoty (od uživatelů HubGetu, z databáze UniGetUI a popisů balíčků v Chocolatey) ── */}
-      <AppScreenshots entry={entry} />
-
       {/* ── Co je nového v aktuální verzi ────────────────────────── */}
       {inCatalog && <WhatsNew entry={entry} />}
 
@@ -564,124 +504,131 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
         </p>
       )}
 
-      {/* ── Technické údaje: požadavky, SHA-256, rozsah, velikost, závislosti ── */}
-      {!unmanaged && inCatalog && shownSource && <TechnicalDetails entry={entry} pkg={shownSource} />}
-
-      {/* ── Ochrana soukromí ─────────────────────────────────────── */}
-      {!unmanaged && <PrivacySection entry={entry} />}
-
-      {/* ── Informace ────────────────────────────────────────────── */}
-      <section className="mb-10 border-t border-line pt-6">
-        <h2 className="mb-5 font-display text-2xl font-semibold">{t("package.information")}</h2>
-        <dl className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-10 gap-y-6">
-          <InfoItem label={t("package.publisher")}>{entry.publisher}</InfoItem>
-          {entry.categories.length > 0 && (
-            <InfoItem label={t("package.categories")}>
-              <div className="flex flex-wrap gap-1.5">
-                {entry.categories.map((c) => (
-                  <Link
-                    key={c}
-                    to={`/categories/${c}`}
-                    className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium transition-colors hover:bg-surface-3"
-                  >
-                    {t(`categories.${c}`)}
-                  </Link>
-                ))}
-              </div>
-            </InfoItem>
-          )}
-          {/* Aplikace jen z webu výrobce bez zjistitelné verze ji nemá */}
-          {entry.latestVersion && <InfoItem label={t("package.latestVersion")}>{entry.latestVersion}</InfoItem>}
-          {entry.releaseDate && (
-            <InfoItem label={t("package.lastUpdate")}>
-              {new Date(entry.releaseDate).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" })}
-            </InfoItem>
-          )}
-          {entry.addedAt && (
-            <InfoItem label={t("package.statAdded")}>{new Date(entry.addedAt).getFullYear()}</InfoItem>
-          )}
-          {installed && <InfoItem label={t("package.installedVersion")}>{installed.installedVersion}</InfoItem>}
-          {entry.license && <InfoItem label={t("package.license")}>{entry.license}</InfoItem>}
-          {shownSource?.installerType && (
-            <InfoItem label={t("package.installerType")}>{t(`installerTypes.${shownSource.installerType}`)}</InfoItem>
-          )}
-          {entry.homepage && (
-            <InfoItem label={t("package.website")}>
-              {/* V Tauri se odkaz otevře v systémovém prohlížeči (plugin opener – krok 3). */}
-              <a
-                href={entry.homepage}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent hover:underline"
-              >
-                {new URL(entry.homepage).hostname.replace(/^www\./, "")}
-                <ExternalLink className="size-3.5" />
-              </a>
-            </InfoItem>
-          )}
-          {/* Architektury zvoleného zdroje (jinak sjednocení všech) + kompatibilita s tímto PC */}
-          {shownSource && ((shownSource.architectures?.length ?? 0) > 0 || allArchitectures(entry.sources).length > 0) ? (
-            <InfoItem label={t("arch.label", { source: getSource(shownSource.source).label })}>
-              <ArchitectureInfo architectures={shownSource.architectures ?? allArchitectures(entry.sources)} />
-            </InfoItem>
-          ) : null}
-          {/* Aplikace jen z webu výrobce: oficiální stránka ke stažení */}
-          {entry.downloadUrl && (
-            <InfoItem label={t("package.downloadPage")}>
-              <a
-                href={entry.downloadUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent hover:underline"
-              >
-                {new URL(entry.downloadUrl).hostname.replace(/^www\./, "")}
-                <ExternalLink className="size-3.5" />
-              </a>
-            </InfoItem>
-          )}
-          {/* Id balíčku v každém zdroji s odkazem do repozitáře */}
-          {entry.sources.length > 0 && (
-            <InfoItem label={t("package.availableIn")}>
-              <ul className="flex flex-col gap-1.5">
-                {entry.sources.map((s) => (
-                  <li key={s.source} className="flex items-center gap-2 text-sm">
-                    <span className={cn("size-2 shrink-0 rounded-full", getSource(s.source).dot)} />
-                    <span className="w-28 shrink-0 text-muted">{getSource(s.source).label}</span>
-                    <a
-                      href={sourcePackageUrl(s.source, s.packageId)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="truncate font-mono text-xs text-fg hover:text-accent hover:underline"
+      {/* ── Sbalené podrobnosti ──────────────────────────────────── */}
+      <div className="mb-10 border-t border-line">
+        {/* Příkazy všech správců; hry ze Steamu a programy mimo správce přes příkazy nainstalovat nejdou */}
+        {!unmanaged && shownSource && (
+          <PackageCommand sources={entry.sources} active={shownSource.source} installed={installed} name={entry.name} />
+        )}
+        {/* Požadavky, SHA-256, rozsah, velikost a závislosti */}
+        {!unmanaged && inCatalog && shownSource && (
+          <>
+            <TechnicalDetails entry={entry} pkg={shownSource} />
+            <Dependencies entry={entry} pkg={shownSource} />
+          </>
+        )}
+        {!unmanaged && <PrivacySection entry={entry} />}
+        <Fold icon={Info} title={t("package.information")}>
+          <dl className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-10 gap-y-6">
+            <InfoItem label={t("package.publisher")}>{entry.publisher}</InfoItem>
+            {entry.categories.length > 0 && (
+              <InfoItem label={t("package.categories")}>
+                <div className="flex flex-wrap gap-1.5">
+                  {entry.categories.map((c) => (
+                    <Link
+                      key={c}
+                      to={`/categories/${c}`}
+                      className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium transition-colors hover:bg-surface-3"
                     >
-                      {s.packageId}
-                    </a>
-                    {s.size ? (
-                      <span className="ml-auto shrink-0 text-xs text-muted tabular-nums">
-                        {formatSizeText(s.size, language)}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </InfoItem>
-          )}
-          {entry.tags.length > 0 && (
-            <InfoItem label={t("package.tags")}>
-              <div className="flex flex-wrap gap-1.5">
-                {entry.tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    to={`/search?q=${encodeURIComponent(tag)}`}
-                    className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted transition-colors hover:bg-surface-3 hover:text-fg"
-                  >
-                    #{tag}
-                  </Link>
-                ))}
-              </div>
-            </InfoItem>
-          )}
-        </dl>
-      </section>
+                      {t(`categories.${c}`)}
+                    </Link>
+                  ))}
+                </div>
+              </InfoItem>
+            )}
+            {/* Aplikace jen z webu výrobce bez zjistitelné verze ji nemá */}
+            {entry.latestVersion && <InfoItem label={t("package.latestVersion")}>{entry.latestVersion}</InfoItem>}
+            {entry.releaseDate && (
+              <InfoItem label={t("package.lastUpdate")}>
+                {new Date(entry.releaseDate).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" })}
+              </InfoItem>
+            )}
+            {entry.addedAt && (
+              <InfoItem label={t("package.statAdded")}>{new Date(entry.addedAt).getFullYear()}</InfoItem>
+            )}
+            {installed && <InfoItem label={t("package.installedVersion")}>{installed.installedVersion}</InfoItem>}
+            {entry.license && <InfoItem label={t("package.license")}>{entry.license}</InfoItem>}
+            {shownSource?.installerType && (
+              <InfoItem label={t("package.installerType")}>{t(`installerTypes.${shownSource.installerType}`)}</InfoItem>
+            )}
+            {entry.homepage && (
+              <InfoItem label={t("package.website")}>
+                {/* V Tauri se odkaz otevře v systémovém prohlížeči (plugin opener – krok 3). */}
+                <a
+                  href={entry.homepage}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-accent hover:underline"
+                >
+                  {new URL(entry.homepage).hostname.replace(/^www\./, "")}
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </InfoItem>
+            )}
+            {/* Architektury zvoleného zdroje (jinak sjednocení všech) + kompatibilita s tímto PC */}
+            {shownSource && ((shownSource.architectures?.length ?? 0) > 0 || allArchitectures(entry.sources).length > 0) ? (
+              <InfoItem label={t("arch.label", { source: getSource(shownSource.source).label })}>
+                <ArchitectureInfo architectures={shownSource.architectures ?? allArchitectures(entry.sources)} />
+              </InfoItem>
+            ) : null}
+            {/* Aplikace jen z webu výrobce: oficiální stránka ke stažení */}
+            {entry.downloadUrl && (
+              <InfoItem label={t("package.downloadPage")}>
+                <a
+                  href={entry.downloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-accent hover:underline"
+                >
+                  {new URL(entry.downloadUrl).hostname.replace(/^www\./, "")}
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </InfoItem>
+            )}
+            {/* Id balíčku v každém zdroji s odkazem do repozitáře */}
+            {entry.sources.length > 0 && (
+              <InfoItem label={t("package.availableIn")}>
+                <ul className="flex flex-col gap-1.5">
+                  {entry.sources.map((s) => (
+                    <li key={s.source} className="flex items-center gap-2 text-sm">
+                      <span className={cn("size-2 shrink-0 rounded-full", getSource(s.source).dot)} />
+                      <span className="w-28 shrink-0 text-muted">{getSource(s.source).label}</span>
+                      <a
+                        href={sourcePackageUrl(s.source, s.packageId)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="truncate font-mono text-xs text-fg hover:text-accent hover:underline"
+                      >
+                        {s.packageId}
+                      </a>
+                      {s.size ? (
+                        <span className="ml-auto shrink-0 text-xs text-muted tabular-nums">
+                          {formatSizeText(s.size, language)}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </InfoItem>
+            )}
+            {entry.tags.length > 0 && (
+              <InfoItem label={t("package.tags")}>
+                <div className="flex flex-wrap gap-1.5">
+                  {entry.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      to={`/search?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted transition-colors hover:bg-surface-3 hover:text-fg"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              </InfoItem>
+            )}
+          </dl>
+        </Fold>
+      </div>
 
       {/* ── Alternativy (kurátorský výběr, např. Steam → Epic, GOG) ── */}
       {alternatives.length > 0 && (
@@ -727,6 +674,47 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
         </Shelf>
       )}
     </article>
+  );
+}
+
+/** Poznámky k nainstalované aplikaci: kdo ji spravuje, kde leží, převzetí do správy, varování a soukromí. */
+function InstalledNotes({ installed, entry, web, onTrust }: { installed: InstalledPackage; entry: CatalogEntry; web: boolean; onTrust: () => void }) {
+  const { t } = useTranslation();
+  const privacyId = privacyIdFor(installed.name);
+  return (
+    <>
+      {/* Hry ze Steamu aktualizuje Steam sám; programy mimo správce HubGet jen odinstaluje */}
+      {installed.origin === "steam" && (
+        <p className="text-xs text-muted">
+          {t("package.managedBySteam")}{" "}
+          <a href={`steam://nav/games/details/${steamAppId(installed.packageId)}`} className="font-medium text-accent hover:underline">
+            {t("package.openInSteam")}
+          </a>
+        </p>
+      )}
+      {isGameStore(installed.origin) && installed.origin !== "steam" && (
+        <p className="text-xs text-muted">{t("package.managedByStore", { store: getOrigin(installed.origin).label })}</p>
+      )}
+      {installed.diskLocation ? (
+        <p className="text-xs break-all text-muted">
+          {t(installed.portable ? "package.portableInstall" : "package.diskInstall", { folder: installed.diskLocation })}
+        </p>
+      ) : (
+        installed.origin === "local" && !web && <p className="text-xs text-muted">{t("package.localInstall")}</p>
+      )}
+      {/* Instalátor nové verze z jiného serveru (winget) */}
+      <InstallerHostWarning installed={installed} />
+      {/* Instalátor nové verze podepsal jiný vydavatel – nespuštěno, změnu jde přijmout */}
+      <InstallerSignerWarning installed={installed} onTrust={onTrust} />
+      {/* Program mimo správce, který je i ve WinGetu – převzít do správy (u převzatého zrušit převzetí) */}
+      {!web && <AdoptNote pkg={installed} entry={entry} />}
+      {/* Neodesílat telemetrii (Firefox, Chrome, VS Code…) */}
+      {privacyId && (
+        <div className="max-w-2xl empty:hidden">
+          <PrivacySwitch id={privacyId} />
+        </div>
+      )}
+    </>
   );
 }
 

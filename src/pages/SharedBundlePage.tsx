@@ -16,10 +16,11 @@ import {
 } from "@/hooks/usePackages";
 import { useTrustedPackages } from "@/hooks/useTrustedPackages";
 import { decodeBundle } from "@/lib/bundleShare";
-import { cleanName, validPackage } from "@/lib/packageTrust";
+import { anotherSource, cleanName, validPackage } from "@/lib/packageTrust";
 import { getSource } from "@/services/managers";
 import { useBundle } from "@/store/bundle";
 import { useBusyAppIds, useJobs } from "@/store/jobs";
+import { sourcePriority } from "@/store/settings";
 import { useSourceScope } from "@/store/sourceLock";
 import { useToasts } from "@/store/toasts";
 import type { BundleFile, BundleItem } from "@/store/bundle";
@@ -47,7 +48,7 @@ function bundleFromApps(
     const parsed = parseSourceKey(id);
     const key = parsed && validPackage(parsed.source, parsed.packageId) ? parsed : null;
     const entry = catalog.get(id) ?? (key ? sources.get(sourceKey(key.source, key.packageId)) : sources.get(sourceKey("winget", id)));
-    const source = entry && (key ? entry.sources.find((s) => s.source === key.source) : pickSource(entry, enabled, preferred));
+    const source = entry && (key ? entry.sources.find((s) => s.source === key.source && enabled.includes(s.source)) : pickSource(entry, enabled, preferred));
     if (entry && source) packages.push({ source: source.source, packageId: source.packageId, appId: entry.id, name: entry.name });
     // Balíček mimo katalog se zdrojem („scoop:extras/neco“) jde nainstalovat i tak
     else if (key && enabled.includes(key.source)) packages.push({ source: key.source, packageId: key.packageId, appId: id, name: key.packageId });
@@ -64,7 +65,7 @@ function withEnabledSources(bundle: BundleFile, catalog: Map<string, CatalogEntr
   const packages = bundle.packages.flatMap((p): BundleItem[] => {
     if (enabled.includes(p.source)) return [p];
     const entry = catalog.get(p.appId);
-    const other = entry && pickSource(entry, enabled, preferred);
+    const other = entry && anotherSource(entry, p.source, sourcePriority(enabled, preferred));
     return other ? [{ appId: p.appId, name: p.name, source: other.source, packageId: other.packageId }] : [];
   });
   return { bundle: { ...bundle, packages }, missing: bundle.packages.length - packages.length };

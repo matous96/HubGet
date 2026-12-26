@@ -276,6 +276,31 @@ pub async fn scoop_refresh_buckets() -> Result<bool, String> {
     .await
 }
 
+/// HubGet nainstalovaný Scoopem (`…\apps\<název>\<current nebo verze>\unibox.exe`).
+#[derive(Serialize, Debug, PartialEq)]
+pub struct OwnApp {
+    name: String,
+    global: bool,
+}
+
+/// Aplikace Scoopu, do které patří `exe`; složku verze pozná podle souborů, které do ní Scoop zapisuje.
+fn own_app(exe: &Path, global_root: &Path) -> Option<OwnApp> {
+    let dir = exe.parent()?;
+    let app = dir.parent()?;
+    let apps = app.parent()?;
+    let scoop = apps.file_name()?.eq_ignore_ascii_case("apps") && dir.join("install.json").is_file() && dir.join("manifest.json").is_file();
+    // Název jde do příkazu, který uživatel zkopíruje do terminálu
+    let name = app.file_name()?.to_str().filter(|name| split_id(name).is_some())?;
+    let global = apps.parent().is_some_and(|root| root.as_os_str().eq_ignore_ascii_case(global_root));
+    scoop.then(|| OwnApp { name: name.to_string(), global })
+}
+
+/// Nainstaloval tenhle HubGet Scoop? Pak ho aktualizuje Scoop – vlastní instalátor by vedle založil druhou kopii.
+#[tauri::command]
+pub async fn scoop_own_app() -> Result<Option<OwnApp>, String> {
+    background(|| Ok(own_app(&std::env::current_exe().map_err(|e| e.to_string())?, &global_root()))).await
+}
+
 /// Nainstaluje Scoop oficiálním instalátorem (get.scoop.sh) pro aktuálního
 /// uživatele – bez práv správce (Scoop je odmítá).
 #[tauri::command]
@@ -472,6 +497,27 @@ mod tests {
         let uninstall = operation_script(&request(Kind::Uninstall, "extras/aimp"), &root, Path::new("C:\\Downloads")).unwrap();
         assert!(uninstall.contains("& $scoop uninstall 'aimp' *>&1") && !uninstall.contains("bucket add"));
         assert!(operation_script(&request(Kind::Install, "extras/x y"), &root, Path::new("C:\\")).is_err());
+    }
+
+    #[test]
+    fn own_installation() {
+        let root = std::env::temp_dir().join("hubget-scoop-own-test");
+        let dir = root.join(r"apps\hubget\current");
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("unibox.exe");
+        // Složka „apps“ sama nestačí – program tam může ležet i bez Scoopu
+        assert_eq!(own_app(&exe, Path::new(r"C:\ProgramData\scoop")), None);
+        std::fs::write(dir.join("install.json"), "{}").unwrap();
+        std::fs::write(dir.join("manifest.json"), "{}").unwrap();
+        assert_eq!(own_app(&exe, Path::new(r"C:\ProgramData\scoop")), Some(OwnApp { name: "hubget".into(), global: false }));
+        assert_eq!(own_app(&exe, &PathBuf::from(root.to_string_lossy().to_uppercase())), Some(OwnApp { name: "hubget".into(), global: true }));
+        let odd = root.join(r"apps\hub get & calc\current");
+        std::fs::create_dir_all(&odd).unwrap();
+        std::fs::write(odd.join("install.json"), "{}").unwrap();
+        std::fs::write(odd.join("manifest.json"), "{}").unwrap();
+        assert_eq!(own_app(&odd.join("unibox.exe"), Path::new(r"C:\ProgramData\scoop")), None);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(own_app(Path::new(r"C:\Users\Jana\AppData\Local\HubGet\unibox.exe"), Path::new(r"C:\ProgramData\scoop")), None);
     }
 
     #[test]

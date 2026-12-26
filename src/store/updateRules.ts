@@ -13,6 +13,7 @@
  *     starší verzi (Discord), aktualizace přes správce se jim nenabízejí; známé aplikace
  *     s vlastním aktualizátorem (data/selfUpdating.ts – Chrome, Steam…) dostanou čas
  *     aktualizovat se samy a nabídnou se až po lhůtě (bezpečnostní oprava po kratší).
+ * HubGet sám se přes správce neaktualizuje nikdy (lib/ownPackage.ts).
  * Bezpečnostní aktualizace (lib/securityUpdates.ts) pravidlo 2 obejdou (Nastavení →
  * Bezpečnostní aktualizace bez čekání).
  * „Nabídnout hned / znovu“ (store/updateHolds.ts → allowed) pravidla 2 a 3 obejde,
@@ -21,6 +22,7 @@
 import { queryClient, queryKeys } from "@/app/queryClient";
 import type { LoadedCatalog } from "@/services/catalog";
 import { isSecurityRelease, type OsvFinding } from "@/lib/securityUpdates";
+import { isOwnPackage } from "@/lib/ownPackage";
 import { wingetBaseId } from "@/lib/wingetVariant";
 import { SELF_UPDATE_GRACE_DAYS, SELF_UPDATE_SECURITY_GRACE_DAYS, SELF_UPDATING_WINGET } from "@/data/selfUpdating";
 import type { InstalledPackage, SourceId } from "@/types";
@@ -184,6 +186,9 @@ export function applyUpdateRules(data: InstalledPackage[], rules: UpdateRules): 
   return pinned.map((pkg) => {
     const version = pkg.availableVersion;
     if (!version) return pkg;
+    // Sám sebe aktualizuje HubGet vlastní aktualizací (services/updates.ts) – instalátor spuštěný
+    // správcem by HubGet ukončil uprostřed fronty
+    if (isOwnPackage(pkg)) return { ...pkg, availableVersion: null };
     const key = versionKey(pkg, version);
     if (rules.allowed[key]) return pkg;
     const hold = (pin: "age" | "stuck" | "self", until?: number): InstalledPackage => ({

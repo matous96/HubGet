@@ -199,7 +199,7 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
   });
 
   return (
-    <section ref={section} className="scroll-mt-6 border-t border-line pt-6">
+    <section ref={section} className="scroll-mt-6 pt-6">
       <div className="flex items-center gap-3">
         <h2 className="font-display text-2xl font-semibold">{t(withText ? "reviews.title" : "reviews.titleRatings")}</h2>
         {reviews.isSample && (

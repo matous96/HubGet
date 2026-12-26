@@ -381,6 +381,9 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
         } else if policy.always_elevate && elevation::is_allowed(&spec.program) {
             spec.elevated = true;
         }
+        // Jen stažení instalátoru do složky uživatele práva správce nepotřebuje – soubor by pak
+        // patřil správci a uživatel by ho nezměnil
+        spec.elevated &= spec.kind != Kind::Download;
         if !policy.allow_pre_post_commands {
             spec.pre_command = None;
             spec.post_command = None;
@@ -419,6 +422,7 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
 
         // 1) Instalátor stáhne HubGet sám (přesný průběh); když to nejde, stáhne ho správce
         let mut signer: Option<String> = None;
+        let mut installer: Option<PathBuf> = None;
         if let Some(resolve) = prefetch {
             tracker.prefetching();
             let job = resolve();
@@ -442,6 +446,7 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
                 }
                 match fetched {
                     Fetch::Done => {
+                        installer = Some(job.target.clone());
                         tracker.prefetched();
                         // 1b) Podpis instalátoru před spuštěním: kdo ho podepsal – a jestli stejný
                         //     vydavatel jako minule (jinak se instalátor nespustí)
@@ -507,7 +512,7 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
         }
 
         // 2) Správce balíčků
-        let mut exit = match run(&spec, &spec.args, spec.elevated, &token, &mut tracker)? {
+        let mut exit = match run(&spec, &spec.args, spec.elevated, installer.as_deref(), &token, &mut tracker)? {
             Ran::Exit(exit) => exit,
             Ran::NeedsAdmin => return Ok(needs_admin(&tracker, 0)),
         };
@@ -521,6 +526,7 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
         };
         if (!spec.elevated || retry_args.is_some())
             && !policy.elevation_prohibited
+            && spec.kind != Kind::Download
             && !exit.cancelled
             && tracker.crash().is_none()
             && (spec.interpret)(spec.kind, exit.code).retry_elevated
@@ -530,7 +536,8 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
                 return Ok(needs_admin(&tracker, exit.code));
             }
             tracker.notice("retryElevated", None);
-            exit = match run(&spec, &args, true, &token, &mut tracker)? {
+            installer.iter().for_each(|installer| restore_name(installer));
+            exit = match run(&spec, &args, true, installer.as_deref(), &token, &mut tracker)? {
                 Ran::Exit(exit) => exit,
                 Ran::NeedsAdmin => return Ok(needs_admin(&tracker, exit.code)),
             };
@@ -539,6 +546,15 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
         let detail = tracker.take_last_line();
         // Vydavatel instalátoru jde do výsledku – frontend si ho zapamatuje pro příští aktualizaci
         let result = OperationResult { signer, ..finish(&spec, exit, detail, tracker.crash()) };
+        // S právy správce winget použil kopii v chráněné složce – stažený soubor už k ničemu není
+        // (jinak ho winget smazal sám)
+        if let (Some(installer), Outcome::Success, Kind::Install | Kind::Update) = (&installer, result.outcome, spec.kind) {
+            restore_name(installer);
+            let _ = std::fs::remove_file(installer);
+            if let Some(folder) = installer.parent() {
+                let _ = std::fs::remove_dir(folder);
+            }
+        }
 
         // 4) Vlastní příkaz po úspěšné instalaci – jeho selhání operaci nezmění, jen se zapíše
         if let (Some(command), Outcome::Success) = (spec.post_command.clone(), result.outcome) {
@@ -559,6 +575,14 @@ pub async fn execute(id: String, spec: Spec, channel: Channel<OpEvent>) -> Resul
     result
 }
 
+/// Instalátor stažený předem winget před spuštěním přejmenuje podle serveru („Setup.exe“) – vrátí mu
+/// jméno podle součtu, pod kterým se hledá.
+fn restore_name(installer: &Path) {
+    if let (false, Some(sha256)) = (installer.exists(), installer.file_name().and_then(|name| name.to_str())) {
+        download::reuse_renamed(installer, sha256);
+    }
+}
+
 /// Operace na pozadí potřebuje práva správce – bez dialogu UAC ji nechat na uživateli.
 fn needs_admin(tracker: &Tracker, code: i32) -> OperationResult {
     tracker.notice("needsAdmin", None);
@@ -572,8 +596,8 @@ enum Ran {
     NeedsAdmin,
 }
 
-/// Spustí příkaz správce – normálně, nebo s právy správce (UAC).
-fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracker: &mut Tracker) -> Result<Ran, String> {
+/// Spustí příkaz správce – normálně, nebo s právy správce (UAC). `installer` = instalátor stažený předem.
+fn run(spec: &Spec, args: &[String], elevated: bool, installer: Option<&Path>, token: &CancelToken, tracker: &mut Tracker) -> Result<Ran, String> {
     // Aktualizace s právy správce bez ptaní: pomocník z Plánovače úloh, žádný dialog UAC. Když ji
     // nespustí (není k dispozici, aplikace je nainstalovaná jen pro uživatele…), běžné povýšení
     // s dialogem UAC – na pozadí ale dialog nikdy, operace počká na potvrzení
@@ -600,14 +624,14 @@ fn run(spec: &Spec, args: &[String], elevated: bool, token: &CancelToken, tracke
     let exit = if elevated {
         // Na pozadí jen už povýšený pomocník relace („Požádat … pouze jednou“) – nikdy dialog UAC
         if spec.background {
-            return Ok(elevation::run_in_session(&spec.program, args, token, on_output)?.map_or(Ran::NeedsAdmin, Ran::Exit));
+            return Ok(elevation::run_in_session(&spec.program, args, installer, token, on_output)?.map_or(Ran::NeedsAdmin, Ran::Exit));
         }
         // „Požádat o práva správce jen jednou“ a dávka s jediným dialogem UAC – další operace
         // obslouží už povýšený pomocník
         if security::policy().cache_elevation || elevation::batch_active() {
-            elevation::run_elevated_cached(&spec.program, args, token, on_output)
+            elevation::run_elevated_cached(&spec.program, args, installer, token, on_output)
         } else {
-            elevation::run_elevated(&spec.program, args, token, on_output)
+            elevation::run_elevated(&spec.program, args, installer, token, on_output)
         }
     } else {
         let mut command = process::hidden_command(&spec.program);

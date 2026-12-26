@@ -153,6 +153,14 @@ pub struct Installed {
     installed_at: Option<i64>,
 }
 
+/// Nainstalované programy; `registry_only` = výpis wingetu selhal a jsou jen podle registru.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstalledList {
+    packages: Vec<Installed>,
+    registry_only: bool,
+}
+
 impl Installed {
     fn from_winget(p: PsInstalled) -> Self {
         // Verzi, kterou winget nezjistil, hlásí jako „Unknown“. Taková aplikace
@@ -482,8 +490,9 @@ fn game_store_of(p: &PsInstalled, registry: &arp::Registry) -> Option<&'static s
 ///     jen se zástupcem v nabídce Start, který odliší instalaci od složky
 ///     ponechané odinstalátorem.
 #[tauri::command]
-pub async fn winget_installed(app: AppHandle) -> Result<Vec<Installed>, String> {
+pub async fn winget_installed(app: AppHandle) -> Result<InstalledList, String> {
     background(move || {
+        let mut registry_only = false;
         let pending = with_pending(&app, |pending| pending.packages.clone());
         let registry = arp::Registry::load();
         let mut items: Vec<Installed> = match winget_list() {
@@ -498,6 +507,7 @@ pub async fn winget_installed(app: AppHandle) -> Result<Vec<Installed>, String> 
                 .collect(),
             Err(error) => {
                 eprintln!("Výpis wingetu selhal, nainstalované podle registru: {error}");
+                registry_only = true;
                 registry.installed().into_iter().map(Installed::from_arp).collect()
             }
         };
@@ -516,7 +526,7 @@ pub async fn winget_installed(app: AppHandle) -> Result<Vec<Installed>, String> 
             let targets = apps::launch_targets(Duration::from_secs(60)).unwrap_or_default();
             items.extend(disk::with_shortcut(found, &targets).into_iter().map(Installed::from_disk));
         }
-        Ok(items)
+        Ok(InstalledList { packages: items, registry_only })
     })
     .await
 }
@@ -966,9 +976,9 @@ async fn finish_deferred(staged: Vec<String>, on_event: &Channel<OpEvent>) -> Re
                 }
             };
             let exit = if crate::security::policy().cache_elevation || crate::elevation::batch_active() {
-                crate::elevation::run_elevated_cached(&program, &args, &cancel, on_output)
+                crate::elevation::run_elevated_cached(&program, &args, None, &cancel, on_output)
             } else {
-                crate::elevation::run_elevated(&program, &args, &cancel, on_output)
+                crate::elevation::run_elevated(&program, &args, None, &cancel, on_output)
             };
             if !exit.is_ok_and(|e| !e.cancelled && e.code == 0) {
                 return Ok(false);

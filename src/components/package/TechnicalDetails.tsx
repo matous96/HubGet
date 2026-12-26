@@ -21,10 +21,10 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { queryKeys } from "@/app/queryClient";
-import { useDeviceArch } from "@/hooks/useDeviceArch";
-import { useSystemInfo } from "@/hooks/useSystemInfo";
+import { Fold } from "@/components/ui/Fold";
 import { useCatalog, useInstalledIndex } from "@/hooks/usePackages";
-import { allArchitectures, ARCH_LABEL, ARCHES, compatibility } from "@/lib/arch";
+import { useRequirements } from "@/hooks/useRequirements";
+import { ARCH_LABEL, ARCHES } from "@/lib/arch";
 import { cn, formatSizeText } from "@/lib/utils";
 import { windowsRequirement } from "@/lib/windows";
 import { getSource, managers, sourceCommand } from "@/services/managers";
@@ -46,7 +46,7 @@ const LOCATION: Partial<Record<PackageSource["source"], string>> = {
 /**
  * Technické údaje aplikace pro zvolený zdroj: systémové požadavky, kontrolní
  * součet SHA-256, rozsah instalace (User / Machine), velikost ke stažení
- * a na disku, způsob odinstalace a závislosti.
+ * a na disku a způsob odinstalace.
  */
 export function TechnicalDetails({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
   const { t } = useTranslation();
@@ -56,9 +56,8 @@ export function TechnicalDetails({ entry, pkg }: { entry: CatalogEntry; pkg: Pac
   const isSample = !!data?.catalog.sample;
 
   return (
-    <section className="mb-10 border-t border-line pt-6">
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <h2 className="font-display text-2xl font-semibold">{t("tech.title")}</h2>
+    <Fold icon={Cpu} title={t("tech.title")}>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted">
           <span className={cn("size-1.5 rounded-full", meta.dot)} />
           {t("tech.forSource", { source: meta.label })}
@@ -79,9 +78,7 @@ export function TechnicalDetails({ entry, pkg }: { entry: CatalogEntry; pkg: Pac
         <Uninstall pkg={pkg} language={language} />
         <FileTypes entry={entry} />
       </div>
-
-      <Dependencies entry={entry} pkg={pkg} />
-    </section>
+    </Fold>
   );
 }
 
@@ -131,15 +128,9 @@ function Card({ icon: Icon, title, children, className }: { icon: LucideIcon; ti
 /** Systémové požadavky: verze Windows, architektury a kompatibilita s tímto PC. */
 function Requirements({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
   const { t } = useTranslation();
-  const device = useDeviceArch();
-  const system = useSystemInfo();
   const req = windowsRequirement(pkg.minOsVersion);
-  // Minimální sestavení Windows z manifestu („10.0.17763.0“ → 17763)
-  const requiredBuild = Number(pkg.minOsVersion?.split(".")[2] ?? 0);
-  const osOk = !system || system.osBuild >= requiredBuild;
-  const archs = pkg.architectures?.length ? pkg.architectures : allArchitectures(entry.sources);
+  const { device, system, requiredBuild, architectures: archs, osOk, compat } = useRequirements(entry, pkg);
   const only64 = archs.length > 0 && !archs.includes("x86");
-  const compat = device && archs.length ? compatibility(device, archs) : null;
 
   const os = !req.os
     ? t("tech.osAny")
@@ -331,30 +322,24 @@ function Uninstall({ pkg, language }: { pkg: PackageSource; language: string }) 
 /**
  * Závislosti: z katalogu (WSL, WebView2, Java…) a běhové prostředí, které
  * potřebují balíčky vývojářských správců (Node.js u npm, Python u pip…).
+ * Aplikace, která nic dalšího nepotřebuje, sekci nemá.
  */
-function Dependencies({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
+export function Dependencies({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
   const { t } = useTranslation();
   const meta = getSource(pkg.source);
   const fromCatalog = (entry.dependencies ?? []).filter((d) => !d.source || d.source === pkg.source);
   const runtime: Dependency | null = meta.runtime ? { name: meta.runtime.name, appId: meta.runtime.appId, kind: "runtime" } : null;
   const deps = runtime ? [runtime, ...fromCatalog] : fromCatalog;
+  if (deps.length === 0) return null;
 
   return (
-    <div className="mt-6">
-      <h3 className="mb-3 text-lg font-semibold">{t("tech.dependencies")}</h3>
-      {deps.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-muted">
-          <Check className="size-4 text-success" />
-          {t("tech.noDependencies")}
-        </p>
-      ) : (
-        <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
-          {deps.map((d, i) => (
-            <DependencyRow key={`${d.name}-${i}`} dep={d} pkg={pkg} isRuntime={d === runtime} />
-          ))}
-        </ul>
-      )}
-    </div>
+    <Fold icon={Layers} title={t("tech.dependencies")} summary={deps.map((d) => d.name).join(", ")}>
+      <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
+        {deps.map((d, i) => (
+          <DependencyRow key={`${d.name}-${i}`} dep={d} pkg={pkg} isRuntime={d === runtime} />
+        ))}
+      </ul>
+    </Fold>
   );
 }
 

@@ -490,6 +490,13 @@ export interface Job {
    * nainstalovat, vrátit aspoň nejnovější – jinak by aplikace zůstala odinstalovaná.
    */
   restoreLatest?: boolean;
+  /** S `restoreLatest`: který balíček vrátit, když se místo něj instaluje verze z jiného zdroje. */
+  returnTo?: PackageChoice;
+  /**
+   * Nejnovější verze zpátky, protože ji HubGet odinstaloval a starší se nenainstalovala: přesně stejný
+   * balíček, nepočítá se jako nová instalace.
+   */
+  returning?: boolean;
   /** Vrácení aktualizace: po úspěchu tuto (vadnou) verzi automatické aktualizace přeskočí. */
   skipVersion?: string;
   /** Volby instalace (jako správce, interaktivně…). */
@@ -500,10 +507,8 @@ export interface Job {
   track?: boolean;
   /** Automatická aktualizace: nabízená verze (počítadlo neúspěchů v updateHolds). */
   targetVersion?: string;
-  /** Uvolnit aplikaci: odinstalace se zálohou nastavení, bez úklidu zbytků (store/offloaded). */
+  /** Uvolnit aplikaci: odinstalace jen s uloženou zálohou nastavení, bez úklidu zbytků (store/offloaded). */
   offload?: boolean;
-  /** Automatické uvolnění: bez uložené zálohy nastavení (chyba, příliš velké, neznámá verze) neodinstalovat. */
-  requireBackup?: boolean;
   /**
    * Běžet samostatně: opakování po chybě „probíhá jiná instalace“, když souběžně běžela jiná
    * operace (MSI dovolí jen jednu instalaci najednou) – lib/jobConcurrency.ts.
@@ -511,6 +516,13 @@ export interface Job {
   solo?: boolean;
   progress: OperationProgress;
   error?: string;
+}
+
+/** Balíček u konkrétního správce a volby jeho instalace. */
+export interface PackageChoice {
+  source: SourceId;
+  packageId: string;
+  options?: InstallOptions;
 }
 
 /** Stav správce balíčků v systému. */

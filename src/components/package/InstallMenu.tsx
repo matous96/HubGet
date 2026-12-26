@@ -9,6 +9,7 @@
  */
 import {
   AlarmClock,
+  ArchiveRestore,
   ArrowDownToLine,
   ChevronDown,
   Columns3,
@@ -48,6 +49,8 @@ import { cn } from "@/lib/utils";
 import { isTauri } from "@/lib/tauri";
 import { isWebOnly, openDownloadPage } from "@/lib/webOnly";
 import { useCompare } from "@/store/compare";
+import { restoreOffloaded } from "@/store/jobs";
+import { useOffloaded } from "@/store/offloaded";
 import { useScheduled } from "@/store/scheduled";
 import { useTrials } from "@/store/trials";
 import { formatScheduled, useScheduleUi } from "./ScheduleInstall";
@@ -103,6 +106,8 @@ export function InstallMenuItems({ entry, source, showDetails = true, onClose }:
   // Poslední aktualizace se nepovedla – vrátit předchozí verzi (RollbackDialog)
   const rollback = useRollback(entry.id, actions.installed);
   const openRollback = useRollbackUi((s) => s.open);
+  // Nastavení uvolněné aplikace se po instalaci nevrátilo samo (store/offloaded)
+  const settingsWaiting = useOffloaded((s) => !!s.items[entry.id]?.backup);
   const compare = useCompareToggle(entry);
   const language = useSettings((s) => s.language);
   // Naplánovaná instalace této aplikace (Nainstalovat později…)
@@ -112,7 +117,7 @@ export function InstallMenuItems({ entry, source, showDetails = true, onClose }:
   const repoPackage = !!actions.source && !/^(ARP|MSIX|DISK|EPIC)\\/i.test(actions.source.packageId);
   // Je nad Podrobnostmi aspoň jedna akce (jinak by nabídka začínala oddělovačem – hra ze Steamu)
   const hasActions =
-    notInstalled || status === "updatable" || actions.canRepair || actions.canOffload || pin.canPin || (!!rollback && !!actions.installed) || repoPackage;
+    notInstalled || status === "updatable" || actions.canRepair || actions.canOffload || settingsWaiting || pin.canPin || (!!rollback && !!actions.installed) || repoPackage;
 
   const run = (fn: () => void) => () => {
     onClose();
@@ -149,6 +154,15 @@ export function InstallMenuItems({ entry, source, showDetails = true, onClose }:
       {/* Uvolnit aplikaci: odinstalovat, nastavení nechat – vrátí se po Nainstalovat znovu (mráček) */}
       {!notInstalled && actions.canOffload && (
         <Item icon={CloudUpload} label={t("installMenu.offload")} hint={t("installMenu.offloadHint")} disabled={!!job} onClick={run(actions.offload)} />
+      )}
+      {!notInstalled && settingsWaiting && actions.installed && (
+        <Item
+          icon={ArchiveRestore}
+          label={t("installMenu.restoreSettings")}
+          hint={t("installMenu.restoreSettingsHint")}
+          disabled={!!job}
+          onClick={run(() => void restoreOffloaded({ appId: entry.id, appName: entry.name, source: actions.installed!.source }))}
+        />
       )}
       {/* Přeskočit nabízenou verzi / odložit / ignorovat aktualizace / zrušit zámek */}
       {pin.canPin && pin.offered && (

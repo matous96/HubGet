@@ -180,6 +180,7 @@ pub fn run() {
             // Spuštění příkazem z terminálu, když HubGet neběžel
             cli::receive(app.handle(), &std::env::args().collect::<Vec<_>>());
             winget::warm_up();
+            std::thread::spawn(settings_backup::recover_interrupted);
             Ok(())
         })
         .on_window_event(tray::on_window_event)
@@ -232,6 +233,7 @@ pub fn run() {
             scoop::scoop_search,
             scoop::scoop_versions,
             scoop::scoop_setup,
+            scoop::scoop_own_app,
             scoop::scoop_operation,
             dev::dev_status,
             dev::dev_installed,
@@ -262,6 +264,7 @@ pub fn run() {
             offline::offline_cancel,
             settings_backup::settings_backup,
             settings_backup::settings_backup_version,
+            settings_backup::settings_offload_finish,
             settings_backup::settings_restore,
             settings_backup::settings_backups_info,
             settings_backup::settings_backups_clear,

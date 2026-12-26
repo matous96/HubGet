@@ -1210,13 +1210,16 @@ fn open_checked(path: &Path) -> Result<std::fs::File, String> {
 }
 
 /// Skutečná cesta otevřeného souboru či složky („C:\…“, dlouhé názvy).
-fn final_path(file: &std::fs::File) -> Option<String> {
+pub(crate) fn final_path(file: &std::fs::File) -> Option<String> {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
     let mut buffer = vec![0u16; 1024];
     // SAFETY: platný handle; zápis do vlastního pole s předanou délkou
     let len = unsafe { GetFinalPathNameByHandleW(file.as_raw_handle() as _, buffer.as_mut_ptr(), buffer.len() as u32, 0) } as usize;
     let text = (len > 0 && len < buffer.len()).then(|| String::from_utf16_lossy(&buffer[..len]))?;
+    if let Some(share) = text.strip_prefix(r"\\?\UNC\") {
+        return Some(format!(r"\\{share}"));
+    }
     Some(text.strip_prefix(r"\\?\").unwrap_or(&text).to_string())
 }
 
