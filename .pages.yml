@@ -345,6 +345,24 @@ content:
               - name: contactReason
                 label: "Kontaktní formulář – důvod chyby"
                 type: string
+              - name: tryInstall
+                label: "Ukázka – tlačítko Instalovat"
+                type: string
+              - name: tryDownloading
+                label: "Ukázka – stahování (za textem jsou procenta)"
+                type: string
+              - name: tryInstalling
+                label: "Ukázka – probíhá instalace"
+                type: string
+              - name: tryOpen
+                label: "Ukázka – tlačítko Otevřít"
+                type: string
+              - name: tryDone
+                label: "Ukázka – hotovo ({app} = název aplikace)"
+                type: string
+              - name: tryOpened
+                label: "Ukázka – klik na Otevřít ({app} = název aplikace)"
+                type: string
       - name: texty-cs-index
         label: "Domů"
         type: file
@@ -521,6 +539,9 @@ content:
               - name: t144
                 label: "Tlačítko · Podívejte se dovnitř"
                 type: string
+              - name: t164
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
               - name: t83
                 label: "Odstavec · Podívejte se dovnitř"
                 type: string
@@ -530,6 +551,153 @@ content:
               - name: t85
                 label: "Odstavec · Podívejte se dovnitř"
                 type: text
+              - name: t165
+                label: "Odstavec · Podívejte se dovnitř"
+                type: text
+              - name: t166
+                label: "Nápověda v poli · Podívejte se dovnitř"
+                type: string
+              - name: t167
+                label: "Nadpis · Podívejte se dovnitř"
+                type: string
+              - name: t168
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t169
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t170
+                label: "Odstavec · Podívejte se dovnitř"
+                type: text
+              - name: t171
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t172
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t173
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t174
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t175
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t176
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t177
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t178
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t179
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t180
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t181
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t182
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t183
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t184
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t185
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t186
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t187
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t188
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t189
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t190
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t191
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t192
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t193
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t194
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t195
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t196
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t197
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t198
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t199
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t200
+                label: "Odstavec · Podívejte se dovnitř"
+                type: text
+              - name: t201
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t202
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t203
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t204
+                label: "Odstavec · Podívejte se dovnitř"
+                type: string
+              - name: t205
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t206
+                label: "Text · Podívejte se dovnitř"
+                type: string
+              - name: t207
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t208
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t209
+                label: "Tlačítko · Podívejte se dovnitř"
+                type: string
+              - name: t210
+                label: "Popisek · Podívejte se dovnitř"
+                type: string
+              - name: t211
+                label: "Popisek · Podívejte se dovnitř"
+                type: string
+              - name: t212
+                label: "Popisek · Podívejte se dovnitř"
+                type: string
+              - name: t213
+                label: "Nadpis · Podívejte se dovnitř"
+                type: string
               - name: t86
                 label: "Tlačítko · Podívejte se dovnitř"
                 type: string
@@ -1386,6 +1554,136 @@ content:
                     type: text
               - name: i22
                 label: "Snímek obrazovky – tmavý motiv · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i160
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i161
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i162
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i163
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i164
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i165
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i166
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i167
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i168
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i169
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i170
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i171
+                label: "Snímek obrazovky · Podívejte se dovnitř"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i172
+                label: "Snímek obrazovky · Podívejte se dovnitř"
                 type: object
                 fields:
                   - name: src
@@ -4825,6 +5123,24 @@ content:
               - name: contactReason
                 label: "Kontaktní formulář – důvod chyby"
                 type: string
+              - name: tryInstall
+                label: "Ukázka – tlačítko Instalovat"
+                type: string
+              - name: tryDownloading
+                label: "Ukázka – stahování (za textem jsou procenta)"
+                type: string
+              - name: tryInstalling
+                label: "Ukázka – probíhá instalace"
+                type: string
+              - name: tryOpen
+                label: "Ukázka – tlačítko Otevřít"
+                type: string
+              - name: tryDone
+                label: "Ukázka – hotovo ({app} = název aplikace)"
+                type: string
+              - name: tryOpened
+                label: "Ukázka – klik na Otevřít ({app} = název aplikace)"
+                type: string
       - name: texty-en-index
         label: "Domů"
         type: file
@@ -5001,6 +5317,9 @@ content:
               - name: t144
                 label: "Tlačítko · Take a look inside"
                 type: string
+              - name: t164
+                label: "Tlačítko · Take a look inside"
+                type: string
               - name: t83
                 label: "Odstavec · Take a look inside"
                 type: text
@@ -5010,6 +5329,153 @@ content:
               - name: t85
                 label: "Odstavec · Take a look inside"
                 type: text
+              - name: t165
+                label: "Odstavec · Take a look inside"
+                type: text
+              - name: t166
+                label: "Nápověda v poli · Take a look inside"
+                type: string
+              - name: t167
+                label: "Nadpis · Take a look inside"
+                type: string
+              - name: t168
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t169
+                label: "Text · Take a look inside"
+                type: string
+              - name: t170
+                label: "Odstavec · Take a look inside"
+                type: text
+              - name: t171
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t172
+                label: "Text · Take a look inside"
+                type: string
+              - name: t173
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t174
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t175
+                label: "Text · Take a look inside"
+                type: string
+              - name: t176
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t177
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t178
+                label: "Text · Take a look inside"
+                type: string
+              - name: t179
+                label: "Odstavec · Take a look inside"
+                type: text
+              - name: t180
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t181
+                label: "Text · Take a look inside"
+                type: string
+              - name: t182
+                label: "Odstavec · Take a look inside"
+                type: text
+              - name: t183
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t184
+                label: "Text · Take a look inside"
+                type: string
+              - name: t185
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t186
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t187
+                label: "Text · Take a look inside"
+                type: string
+              - name: t188
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t189
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t190
+                label: "Text · Take a look inside"
+                type: string
+              - name: t191
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t192
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t193
+                label: "Text · Take a look inside"
+                type: string
+              - name: t194
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t195
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t196
+                label: "Text · Take a look inside"
+                type: string
+              - name: t197
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t198
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t199
+                label: "Text · Take a look inside"
+                type: string
+              - name: t200
+                label: "Odstavec · Take a look inside"
+                type: text
+              - name: t201
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t202
+                label: "Text · Take a look inside"
+                type: string
+              - name: t203
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t204
+                label: "Odstavec · Take a look inside"
+                type: string
+              - name: t205
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t206
+                label: "Text · Take a look inside"
+                type: string
+              - name: t207
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t208
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t209
+                label: "Tlačítko · Take a look inside"
+                type: string
+              - name: t210
+                label: "Popisek · Take a look inside"
+                type: string
+              - name: t211
+                label: "Popisek · Take a look inside"
+                type: string
+              - name: t212
+                label: "Popisek · Take a look inside"
+                type: string
+              - name: t213
+                label: "Nadpis · Take a look inside"
+                type: string
               - name: t86
                 label: "Tlačítko · Take a look inside"
                 type: string
@@ -5866,6 +6332,136 @@ content:
                     type: text
               - name: i22
                 label: "Snímek obrazovky – tmavý motiv · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i160
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i161
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i162
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i163
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i164
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i165
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i166
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i167
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i168
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i169
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i170
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i171
+                label: "Snímek obrazovky · Take a look inside"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i172
+                label: "Snímek obrazovky · Take a look inside"
                 type: object
                 fields:
                   - name: src

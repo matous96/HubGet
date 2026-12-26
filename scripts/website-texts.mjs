@@ -53,6 +53,12 @@ const SCRIPT_LABELS = {
   contactRateLimit: "Kontaktní formulář – příliš mnoho zpráv",
   contactFailed: "Kontaktní formulář – zprávu se nepodařilo odeslat",
   contactReason: "Kontaktní formulář – důvod chyby",
+  tryInstall: "Ukázka – tlačítko Instalovat",
+  tryDownloading: "Ukázka – stahování (za textem jsou procenta)",
+  tryInstalling: "Ukázka – probíhá instalace",
+  tryOpen: "Ukázka – tlačítko Otevřít",
+  tryDone: "Ukázka – hotovo ({app} = název aplikace)",
+  tryOpened: "Ukázka – klik na Otevřít ({app} = název aplikace)",
 };
 
 const SEO_FIELDS = [

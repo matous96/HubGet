@@ -32,6 +32,12 @@
     "contactOffline": "The message couldn’t be sent. Check your internet connection.",
     "contactRateLimit": "Another message can’t be sent right now. Please try again in a moment.",
     "contactFailed": "The message couldn’t be sent. Please try again, or report the problem on GitHub.",
-    "contactReason": "Reason"
+    "contactReason": "Reason",
+    "tryInstall": "Install",
+    "tryDownloading": "Downloading",
+    "tryInstalling": "Installing…",
+    "tryOpen": "Open",
+    "tryDone": "Done: {app}. Only a demo, nothing changed on your computer.",
+    "tryOpened": "In the real HubGet, {app} would open now."
   }
 }

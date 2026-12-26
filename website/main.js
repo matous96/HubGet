@@ -29,6 +29,12 @@ const TEXTS = {
     contactRateLimit: "Teď nejde odeslat další zprávu. Zkuste to prosím za chvíli.",
     contactFailed: "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu, nebo problém nahlaste na GitHubu.",
     contactReason: "Důvod",
+    tryInstall: "Instalovat",
+    tryDownloading: "Stahuji",
+    tryInstalling: "Instaluji…",
+    tryOpen: "Otevřít",
+    tryDone: "Hotovo: {app}. Jen nanečisto, v počítači se nic nezměnilo.",
+    tryOpened: "Ve skutečném HubGetu by se teď otevřela aplikace {app}.",
   },
   en: {
     placeholder: "Link coming soon",
@@ -42,6 +48,12 @@ const TEXTS = {
     contactRateLimit: "Another message can’t be sent right now. Please try again in a moment.",
     contactFailed: "The message couldn’t be sent. Please try again, or report the problem on GitHub.",
     contactReason: "Reason",
+    tryInstall: "Install",
+    tryDownloading: "Downloading",
+    tryInstalling: "Installing…",
+    tryOpen: "Open",
+    tryDone: "Done: {app}. Only a demo, nothing changed on your computer.",
+    tryOpened: "In the real HubGet, {app} would open now.",
   },
 };
 const T = TEXTS[document.documentElement.lang] || TEXTS.cs;
@@ -342,6 +354,133 @@ if (tour) {
     const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length];
     select(next);
     next.focus();
+  });
+}
+
+// ---------- Ukázka HubGetu nanečisto (jen domovská stránka) – nic nestahuje ani neinstaluje ----------
+const demo = document.querySelector(".try");
+if (demo) {
+  const home = demo.querySelector(".try__home");
+  const detail = demo.querySelector(".try__detail");
+  const search = demo.querySelector(".try__search");
+  const status = demo.querySelector(".try__status");
+  const none = demo.querySelector(".try__none");
+  const part = (name) => detail.querySelector(`[data-try="${name}"]`);
+  const more = detail.querySelector(".try__more");
+  const detailGet = detail.querySelector(".try__get");
+  const sourceButtons = [...detail.querySelectorAll("[data-source]")];
+  // Bez diakritiky a velikosti písmen – „prehravac“ najde „Přehrávač“
+  const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const apps = [...demo.querySelectorAll(".try__app")].map((row) => {
+    const name = row.querySelector(".try__name");
+    return { row, open: name, name: name.textContent.trim(), get: row.querySelector(".try__get"), source: "winget", state: "none", percent: 0 };
+  });
+  let current = null;
+
+  const paint = (app) => {
+    const text = { none: T.tryInstall, downloading: `${T.tryDownloading} ${app.percent}${document.documentElement.lang === "en" ? "" : " "}%`, installing: T.tryInstalling, done: T.tryOpen }[app.state];
+    for (const button of current === app ? [app.get, detailGet] : [app.get]) {
+      button.textContent = text;
+      // Čtečka neslyší každé procento, jen že se stahuje
+      button.setAttribute("aria-label", `${app.state === "downloading" ? T.tryDownloading : text}: ${app.name}`);
+      button.setAttribute("aria-disabled", String(app.state === "downloading" || app.state === "installing"));
+      button.dataset.state = app.state;
+      button.style.setProperty("--done", String(app.percent / 100));
+    }
+    if (current !== app) return;
+    for (const b of sourceButtons) {
+      b.setAttribute("aria-pressed", String(b.dataset.source === app.source));
+      b.disabled = app.state !== "none";
+    }
+    part("package").textContent = app.row.dataset[app.source];
+  };
+  const say = (text, app) => { status.textContent = text.replace("{app}", () => app.name); };
+  const run = (app) => {
+    if (app.state === "done") return say(T.tryOpened, app);
+    if (app.state !== "none") return;
+    status.textContent = "";
+    app.state = "downloading";
+    const step = () => {
+      app.percent = Math.min(100, app.percent + 4 + Math.round(Math.random() * 9));
+      if (app.percent < 100) {
+        paint(app);
+        return setTimeout(step, 130);
+      }
+      app.state = "installing";
+      paint(app);
+      setTimeout(() => {
+        app.state = "done";
+        paint(app);
+        say(T.tryDone, app);
+      }, 1100);
+    };
+    paint(app);
+    setTimeout(step, 200);
+  };
+  const show = (app) => {
+    current = app;
+    const { publisher, license } = app.row.dataset;
+    part("icon").src = app.row.querySelector("img").src;
+    part("name").textContent = app.name;
+    part("kind").textContent = app.row.querySelector(".try__text span").textContent;
+    part("about").textContent = app.row.querySelector(".try__about").textContent;
+    part("publisher").textContent = publisher;
+    part("license").textContent = license;
+    // Tři následující aplikace ze seznamu, ať jde pokračovat bez návratu
+    const at = apps.indexOf(app);
+    more.replaceChildren(...[1, 2, 3].map((n) => {
+      const next = apps[(at + n) % apps.length];
+      const button = document.createElement("button");
+      button.type = "button";
+      const icon = next.row.querySelector("img").cloneNode();
+      icon.removeAttribute("data-t");
+      button.append(icon, next.name);
+      button.addEventListener("click", () => show(next));
+      return button;
+    }));
+    status.textContent = "";
+    paint(app);
+    home.hidden = true;
+    detail.hidden = false;
+    part("name").focus({ preventScroll: true });
+    // Na telefonu je okno vyšší než obrazovka – začít od jeho začátku
+    if (demo.getBoundingClientRect().top < 0) demo.scrollIntoView({ block: "start", behavior: "instant" });
+  };
+  for (const app of apps) {
+    paint(app);
+    app.open.addEventListener("click", () => show(app));
+    app.get.addEventListener("click", () => run(app));
+  }
+  detailGet.addEventListener("click", () => run(current));
+  for (const b of sourceButtons) {
+    b.addEventListener("click", () => {
+      current.source = b.dataset.source;
+      paint(current);
+    });
+  }
+  detail.querySelector(".try__back").addEventListener("click", () => {
+    const app = current;
+    current = null;
+    status.textContent = "";
+    detail.hidden = true;
+    home.hidden = false;
+    // Karta může být skrytá (hledáním nebo na menší obrazovce) – pak pokračovat od hledání
+    (app.row.offsetHeight ? app.open : search).focus({ preventScroll: true });
+    app.row.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+  search.addEventListener("input", () => {
+    const words = plain(search.value).split(/\s+/).filter(Boolean);
+    let found = 0;
+    for (const app of apps) {
+      const { publisher, winget, chocolatey } = app.row.dataset;
+      const text = plain([app.row.querySelector(".try__text").textContent, app.row.querySelector(".try__about").textContent, publisher, winget, chocolatey].join(" "));
+      // „vs code“ najde balíček vscode i bez mezery
+      const on = words.every((w) => text.includes(w)) || text.includes(words.join(""));
+      app.row.hidden = !on;
+      if (on) found += 1;
+    }
+    none.hidden = found > 0;
+    demo.classList.toggle("is-searching", words.length > 0);
   });
 }
 

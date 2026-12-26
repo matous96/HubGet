@@ -56,9 +56,59 @@
     "t142": "Today",
     "t143": "App page",
     "t144": "Installed",
+    "t164": "Try it",
     "t83": "New tips and an App of the Day, every day. Search covers the whole catalog.",
     "t84": "One app has one page, with its description, screenshots, ratings and every source you can install it from.",
     "t85": "Every app on your PC, including the ones you installed without HubGet. Update them all with one button.",
+    "t165": "Find an app and try installing it. It’s only a demo, so nothing is downloaded to your computer.",
+    "t166": "Search the demo",
+    "t167": "Apps",
+    "t168": "Mozilla Firefox",
+    "t169": "Web browser",
+    "t170": "A browser backed by a non-profit. It can block trackers and works with add-ons.",
+    "t171": "VLC media player",
+    "t172": "Video and music player",
+    "t173": "Plays most video and music files without extra codecs.",
+    "t174": "7-Zip",
+    "t175": "ZIP, 7z and other archives",
+    "t176": "Opens common archives and creates its own.",
+    "t177": "OBS Studio",
+    "t178": "Recording and streaming",
+    "t179": "Records your screen and streams live, for example to Twitch or YouTube.",
+    "t180": "LibreOffice",
+    "t181": "Office suite",
+    "t182": "Documents, spreadsheets and presentations. It opens Microsoft Office files too.",
+    "t183": "Blender",
+    "t184": "3D modeling and animation",
+    "t185": "Models, animation, rendering and video editing in one program.",
+    "t186": "Visual Studio Code",
+    "t187": "Code editor",
+    "t188": "A code editor with extensions for most programming languages.",
+    "t189": "Inkscape",
+    "t190": "Vector graphics",
+    "t191": "Draws logos, icons and illustrations. It works with SVG files.",
+    "t192": "ShareX",
+    "t193": "Screenshots",
+    "t194": "Captures or records your screen and lets you edit the shot right away.",
+    "t195": "PowerToys",
+    "t196": "Tools for Windows",
+    "t197": "Window layouts, a color picker, bulk renaming and more.",
+    "t198": "Bitwarden",
+    "t199": "Password manager",
+    "t200": "Keeps passwords in an encrypted vault and makes them available on all your devices.",
+    "t201": "Steam",
+    "t202": "Game store",
+    "t203": "Buy, download and launch games in it.",
+    "t204": "This app isn’t in the demo. HubGet searches more than 25,000 of them.",
+    "t205": "{ikona}Back to apps",
+    "t206": "Install from",
+    "t207": "WinGet",
+    "t208": "Chocolatey",
+    "t209": "Scoop",
+    "t210": "Publisher",
+    "t211": "License",
+    "t212": "Package",
+    "t213": "More apps",
     "t86": "All features",
     "t20": "Why install with HubGet",
     "t21": "From official sources",
@@ -400,6 +450,58 @@
     "i22": {
       "src": "img/screens/en/nainstalovane.webp",
       "alt": "List of installed apps with Open and Update all buttons"
+    },
+    "i160": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i161": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i162": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i163": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i164": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i165": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i166": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i167": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i168": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i169": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i170": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i171": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i172": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
     },
     "i156": {
       "src": "img/apps/videolan-vlc.webp",

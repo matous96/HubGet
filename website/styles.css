@@ -226,17 +226,81 @@ a.is-placeholder { cursor: not-allowed; }
 
 /* ---------- Obrazovky HubGetu ----------
    Nadpis, přepínač a pod nimi celé okno aplikace bez ořezu. */
-.tour { position: relative; display: grid; justify-items: center; text-align: center; }
+.tour { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 /* Přepínač: jezdec pod vybranou položkou posouvá main.js (--left, --width) */
 .tour__tabs { position: relative; display: flex; margin-top: 24px; padding: 5px; border-radius: 99px; background: var(--pill); }
 .tour__tabs::before { content: ""; position: absolute; left: var(--left, 0); top: 5px; bottom: 5px; width: var(--width, 0); border-radius: 99px; background: var(--ink); }
 .tour__tabs button { position: relative; padding: 11px 24px; border: 0; border-radius: 99px; background: none; color: var(--ink); font: 600 1rem/1.3 var(--text); white-space: nowrap; cursor: pointer; }
 .tour__tabs [aria-selected="true"] { color: var(--paper); }
-.tour__screen { display: grid; justify-items: center; width: 100%; }
+.tour__screen { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; }
 .tour__screen > p { display: grid; align-items: center; max-width: 44em; color: var(--muted); min-height: 3.2em; margin-block: 14px 18px; }
-/* Celý panel se má na velkém monitoru vejít na obrazovku, proto šířku hlídá i výška okna prohlížeče */
-.tour__window { position: relative; width: min(100%, max(900px, (100svh - 420px) * 1.6)); aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: var(--ground); box-shadow: var(--lift); }
+/* Šířka jako ostatní sekce; výška tak, aby se celé okno vešlo na obrazovku pod hlavičku */
+.tour__window { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: max(560px, 100svh - 120px); border-radius: 36px; overflow: hidden; background: var(--ground); box-shadow: var(--lift); }
 .tour .btn { margin-top: 28px; }
+/* Ukázka nanečisto: okno HubGetu z webových prvků */
+/* clip: okno s poměrem stran vyroste, když se obsah nevejde */
+.tour__window.try { aspect-ratio: auto; max-height: none; min-height: min(56vw, max(560px, 100svh - 260px)); display: flex; flex-direction: column; overflow: clip; padding: clamp(20px, 2.6vw, 40px); text-align: left; scrollbar-width: thin; }
+.try h3 { font-size: 1.7rem; letter-spacing: -0.03em; }
+.try img { flex: none; width: 56px; height: 56px; padding: 8px; border-radius: 13px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); object-fit: contain; }
+.try__bar { position: relative; width: min(520px, 100%); margin: 0 auto 24px; }
+.try__bar svg { position: absolute; left: 18px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.try__search { width: 100%; padding: 12px 20px 12px 48px; border: 1px solid var(--line); border-radius: 99px; background: var(--raised); color: var(--ink); font: 1rem/1.4 var(--text); }
+.try__search::placeholder { color: var(--muted); opacity: 1; }
+.try__list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; }
+.try__app { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 16px; border-radius: 18px; background: var(--raised); }
+/* Na běžném monitoru tři řady, ať se okno vejde na obrazovku – zbytek najde hledání */
+@media (min-width: 2200px) { .try__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 2199px) { .try:not(.is-searching) .try__app:nth-child(n + 10) { display: none; } }
+@media (min-width: 1200px) and (max-width: 1599px) { .try:not(.is-searching) .try__app:nth-child(n + 7) { display: none; } }
+.try__text { flex: 1; min-width: 0; display: grid; line-height: 1.35; }
+.try__text span, .try__head span { color: var(--muted); font-size: 0.88rem; }
+.try__name { justify-self: start; padding: 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1.35 var(--text); text-align: left; cursor: pointer; }
+/* Celá karta otevře detail, tlačítko Instalovat zůstává nad ní */
+.try__name::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.try__name:focus-visible { outline: none; }
+.try__name:focus-visible::after { outline: 3px solid var(--link); outline-offset: 2px; }
+.try__get { position: relative; isolation: isolate; min-width: 8.6em; border: 0; overflow: hidden; font-family: var(--text); line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+.try__app .try__get { width: 100%; }
+.try__get:hover { background: var(--line); }
+.try__get::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--ink) 16%, transparent); transform: scaleX(var(--done, 0)); transform-origin: left; }
+.try__get[aria-disabled="true"] { cursor: default; }
+.try__get:is([data-state="none"], [data-state="done"])::before { content: none; }
+.try__get[data-state="done"], .try__head .try__get[data-state="none"] { background: var(--brand); color: var(--on-brand); }
+.try__get[data-state="done"]:hover, .try__head .try__get[data-state="none"]:hover { background: var(--brand-deep); }
+.try h4 { margin: 32px 0 0; font-size: 1.05rem; }
+.try__more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.try__more button { display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: 16px; background: var(--raised); color: var(--ink); font: 600 0.95rem/1.35 var(--text); text-align: left; cursor: pointer; }
+.try__more button:hover { background: var(--pill); }
+.try__more img { width: 44px; height: 44px; padding: 6px; border-radius: 11px; }
+.try__none { margin-top: 20px; color: var(--muted); }
+.try__back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px 8px 10px; border: 0; border-radius: 99px; background: var(--pill); color: var(--ink); font: 600 0.95rem/1.4 var(--text); cursor: pointer; }
+.try__back:hover { background: var(--line); }
+.try__back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.try__head { display: flex; align-items: center; gap: 24px; margin-top: 32px; }
+.try__head > div { flex: 1; min-width: 0; }
+.try__head img { width: 112px; height: 112px; padding: 16px; border-radius: 26px; }
+.try__head h3 { font-size: clamp(1.7rem, 2.6vw, 2.6rem); outline: none; }
+.try__head .try__get { padding: 12px 28px; font-size: 1.05rem; }
+.try__detail > p { max-width: 40em; margin-top: 28px; font-size: 1.12rem; }
+.try__sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
+.try__sources span { margin-right: 8px; color: var(--muted); }
+.try__sources button { padding: 8px 18px; border: 0; border-radius: 99px; background: var(--pill); color: var(--ink); font: 600 0.95rem/1.4 var(--text); cursor: pointer; }
+.try__sources button:hover:enabled { background: var(--line); }
+.try__sources [aria-pressed="true"], .try__sources [aria-pressed="true"]:hover:enabled { background: var(--ink); color: var(--paper); }
+.try__sources button:disabled { cursor: default; }
+.try__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.try__facts dt { color: var(--muted); font-size: 0.88rem; }
+.try__facts dd { font-weight: 600; overflow-wrap: anywhere; }
+.try__home, .try__detail { flex: none; padding-bottom: 20px; }
+.try__status:not(:empty) { position: sticky; bottom: 0; width: fit-content; margin: auto auto 0; padding: 12px 20px; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 0.95rem; }
+/* Na počítači panel široký jako ostatní sekce: vlevo popis, vpravo okno v rozumné velikosti */
+@media (min-width: 1200px) {
+  .tour__screen { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); align-items: center; gap: clamp(32px, 3vw, 64px); margin-top: 28px; padding: clamp(28px, 2.6vw, 48px); border-radius: 36px; background: var(--ground); }
+  .tour__screen > p { display: block; min-height: 0; margin: 0; color: var(--ink); font-size: clamp(1.25rem, 1.45vw, 1.75rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; text-align: left; text-wrap: pretty; }
+  .tour__window { max-height: max(520px, 100svh - 220px); border-radius: 20px; }
+  .tour__window.try { min-height: min(34vw, max(520px, 100svh - 220px)); padding: clamp(20px, 1.8vw, 32px); background: var(--paper); }
+  .try__app, .try__more button, .try__search { background: var(--ground); }
+}
 .btn--light { background: #fff; color: #1d1d1f; }
 .btn--light:hover { background: #e8e8ed; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1166,8 +1230,20 @@ a.is-placeholder { cursor: not-allowed; }
   .tour__tabs button { padding: 10px 11px; font-size: 0.86rem; }
   .tour__screen > p { min-height: 4.8em; padding-inline: 8px; }
   /* Na telefonu by celé okno bylo nečitelné – ukáže se jeho levá horní část */
-  .tour__window { aspect-ratio: 1 / 1.05; }
+  .tour__window { aspect-ratio: 1 / 1.05; border-radius: 28px; }
   .tour__window .shot__img { object-position: top left; }
+  .tour__window.try { min-height: 0; aspect-ratio: auto; padding: 16px; }
+  /* Bez posouvání uvnitř okna: na telefonu jen první aplikace, ostatní najde hledání */
+  .try:not(.is-searching) .try__app:nth-child(n + 7) { display: none; }
+  .try__list { grid-template-columns: minmax(0, 1fr); }
+  .try__app { flex-wrap: nowrap; padding: 12px; }
+  .try__app .try__get { width: auto; min-width: 0; padding-inline: 14px; font-size: 0.86rem; }
+  .try__head { flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+  .try__head img { width: 80px; height: 80px; padding: 11px; border-radius: 19px; }
+  .try__head .try__get { width: 100%; }
+  .try__sources span { width: 100%; }
+  .try__sources button { padding-inline: 14px; }
+  :is(.try__facts, .try__more) { grid-template-columns: minmax(0, 1fr); }
   .hero__copy .btn, .hero__cta, .hero__cta .btn, .contact-form__foot .btn, .picker__side .btn { width: 100%; }
   .apps { grid-template-columns: 1fr; }
   .page-head { padding-top: 40px; }

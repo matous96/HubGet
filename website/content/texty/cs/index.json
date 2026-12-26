@@ -54,11 +54,61 @@
     "t141": "Snímky obrazovky",
     "t79": "Podívejte se dovnitř",
     "t142": "Dnes",
-    "t143": "Detail aplikace",
+    "t143": "Detail",
     "t144": "Nainstalované",
+    "t164": "Vyzkoušet",
     "t83": "Každý den nové tipy a Aplikace dne. Vyhledávání prohledá celý katalog.",
-    "t84": "Jedna aplikace má jednu kartu. Na ní je popis, snímky, hodnocení a všechny zdroje, ze kterých jde nainstalovat.",
+    "t84": "Jedna aplikace má jednu kartu. Na ní je popis, snímky, hodnocení a všechny zdroje, ze kterých jde nainstalovat.",
     "t85": "Všechny aplikace v počítači, i ty, které jste nainstalovali bez HubGetu. Aktualizujete je jedním tlačítkem.",
+    "t165": "Najděte aplikaci a zkuste ji nainstalovat. Jen nanečisto, do počítače se nic nestáhne.",
+    "t166": "Hledat v ukázce",
+    "t167": "Aplikace",
+    "t168": "Mozilla Firefox",
+    "t169": "Webový prohlížeč",
+    "t170": "Prohlížeč od neziskové organizace. Umí blokovat sledování a rozšíříte ho doplňky.",
+    "t171": "VLC media player",
+    "t172": "Přehrávač videa a hudby",
+    "t173": "Přehraje většinu videí a hudby bez dalších kodeků.",
+    "t174": "7-Zip",
+    "t175": "Archivy ZIP, 7z a další",
+    "t176": "Rozbalí běžné archivy a sám je umí i vytvořit.",
+    "t177": "OBS Studio",
+    "t178": "Nahrávání a streamování",
+    "t179": "Nahrává obrazovku a vysílá živě, třeba na Twitch nebo YouTube.",
+    "t180": "LibreOffice",
+    "t181": "Kancelářský balík",
+    "t182": "Dokumenty, tabulky a prezentace. Otevře i soubory z Microsoft Office.",
+    "t183": "Blender",
+    "t184": "3D modelování a animace",
+    "t185": "Modely, animace, vykreslování i střih videa v jednom programu.",
+    "t186": "Visual Studio Code",
+    "t187": "Editor kódu",
+    "t188": "Editor kódu s rozšířeními pro většinu programovacích jazyků.",
+    "t189": "Inkscape",
+    "t190": "Vektorová grafika",
+    "t191": "Kreslí loga, ikony a ilustrace. Pracuje s formátem SVG.",
+    "t192": "ShareX",
+    "t193": "Snímky obrazovky",
+    "t194": "Vyfotí nebo nahraje obrazovku a snímek rovnou upravíte.",
+    "t195": "PowerToys",
+    "t196": "Nástroje pro Windows",
+    "t197": "Rozložení oken, kapátko na barvy, hromadné přejmenování a další.",
+    "t198": "Bitwarden",
+    "t199": "Správce hesel",
+    "t200": "Uloží hesla do šifrovaného trezoru a zpřístupní je na všech zařízeních.",
+    "t201": "Steam",
+    "t202": "Obchod s hrami",
+    "t203": "Kupujete, stahujete a spouštíte v něm hry.",
+    "t204": "Tuhle aplikaci v ukázce nemáme. HubGet jich prohledá přes 25 000.",
+    "t205": "{ikona}Zpět na aplikace",
+    "t206": "Nainstalovat přes",
+    "t207": "WinGet",
+    "t208": "Chocolatey",
+    "t209": "Scoop",
+    "t210": "Vydavatel",
+    "t211": "Licence",
+    "t212": "Balíček",
+    "t213": "Další aplikace",
     "t86": "Všechny funkce",
     "t20": "Proč instalovat přes HubGet",
     "t21": "Z oficiálních zdrojů",
@@ -400,6 +450,58 @@
     "i22": {
       "src": "img/screens/nainstalovane.webp",
       "alt": "Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše"
+    },
+    "i160": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
+    },
+    "i161": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i162": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i163": {
+      "src": "img/apps/obsproject-obsstudio.webp",
+      "alt": ""
+    },
+    "i164": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i165": {
+      "src": "img/apps/blenderfoundation-blender.webp",
+      "alt": ""
+    },
+    "i166": {
+      "src": "img/apps/microsoft-visualstudiocode.webp",
+      "alt": ""
+    },
+    "i167": {
+      "src": "img/apps/inkscape-inkscape.webp",
+      "alt": ""
+    },
+    "i168": {
+      "src": "img/apps/sharex-sharex.webp",
+      "alt": ""
+    },
+    "i169": {
+      "src": "img/apps/microsoft-powertoys.webp",
+      "alt": ""
+    },
+    "i170": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i171": {
+      "src": "img/apps/valve-steam.webp",
+      "alt": ""
+    },
+    "i172": {
+      "src": "img/apps/mozilla-firefox.webp",
+      "alt": ""
     },
     "i156": {
       "src": "img/apps/videolan-vlc.webp",

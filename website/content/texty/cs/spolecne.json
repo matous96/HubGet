@@ -31,6 +31,12 @@
     "contactOffline": "Zprávu se nepodařilo odeslat. Zkontrolujte připojení k internetu.",
     "contactRateLimit": "Teď nejde odeslat další zprávu. Zkuste to prosím za chvíli.",
     "contactFailed": "Zprávu se nepodařilo odeslat. Zkuste to prosím znovu, nebo problém nahlaste na GitHubu.",
-    "contactReason": "Důvod"
+    "contactReason": "Důvod",
+    "tryInstall": "Instalovat",
+    "tryDownloading": "Stahuji",
+    "tryInstalling": "Instaluji…",
+    "tryOpen": "Otevřít",
+    "tryDone": "Hotovo: {app}. Jen nanečisto, v počítači se nic nezměnilo.",
+    "tryOpened": "Ve skutečném HubGetu by se teď otevřela aplikace {app}."
   }
 }

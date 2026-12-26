@@ -203,8 +203,9 @@
           <h2 data-t="t79">Podívejte se dovnitř</h2>
           <div class="tour__tabs" role="tablist" aria-label="Obrazovky HubGetu">
             <button type="button" role="tab" id="tab-1" aria-controls="screen-1" aria-selected="true" data-t="t142">Dnes</button>
-            <button type="button" role="tab" id="tab-2" aria-controls="screen-2" aria-selected="false" tabindex="-1" data-t="t143">Detail aplikace</button>
+            <button type="button" role="tab" id="tab-2" aria-controls="screen-2" aria-selected="false" tabindex="-1" data-t="t143">Detail</button>
             <button type="button" role="tab" id="tab-3" aria-controls="screen-3" aria-selected="false" tabindex="-1" data-t="t144">Nainstalované</button>
+            <button type="button" role="tab" id="tab-0" aria-controls="screen-0" aria-selected="false" tabindex="-1" data-t="t164">Vyzkoušet</button>
           </div>
           <div class="tour__screen" role="tabpanel" id="screen-1" aria-labelledby="tab-1">
             <p data-t="t83">Každý den nové tipy a&nbsp;Aplikace dne. Vyhledávání prohledá celý katalog.</p>
@@ -214,7 +215,7 @@
             </div>
           </div>
           <div class="tour__screen" role="tabpanel" id="screen-2" aria-labelledby="tab-2" hidden>
-            <p data-t="t84">Jedna aplikace má jednu kartu. Na ní je popis, snímky, hodnocení a&nbsp;všechny zdroje, ze kterých jde nainstalovat.</p>
+            <p data-t="t84">Jedna aplikace má jednu kartu. Na&nbsp;ní je popis, snímky, hodnocení a&nbsp;všechny zdroje, ze kterých jde nainstalovat.</p>
             <div class="tour__window">
               <img class="shot__img shot__img--light" src="img/screens/detail-svetly.webp" alt="Detail aplikace VLC media player s oranžovým bannerem, údaji o aplikaci a galerií snímků obrazovky" loading="lazy" data-t="i19">
               <img class="shot__img shot__img--dark" src="img/screens/detail.webp" alt="Detail aplikace Steam s bannerem, údaji o aplikaci a rychlými odkazy" loading="lazy" data-t="i20">
@@ -225,6 +226,116 @@
             <div class="tour__window">
               <img class="shot__img shot__img--light" src="img/screens/nainstalovane-svetly.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i21">
               <img class="shot__img shot__img--dark" src="img/screens/nainstalovane.webp" alt="Seznam nainstalovaných aplikací s tlačítky Otevřít a Aktualizovat vše" loading="lazy" data-t="i22">
+            </div>
+          </div>
+          <div class="tour__screen" role="tabpanel" id="screen-0" aria-labelledby="tab-0" hidden>
+            <p data-t="t165">Najděte aplikaci a&nbsp;zkuste ji nainstalovat. Jen nanečisto, do&nbsp;počítače se nic nestáhne.</p>
+            <div class="tour__window try" role="group" aria-label="Ukázka HubGetu">
+              <div class="try__home">
+                <div class="try__bar">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input class="try__search" type="search" placeholder="Hledat v ukázce" aria-label="Hledat v ukázce" autocomplete="off" spellcheck="false" maxlength="60" data-t="t166">
+                </div>
+                <h3 data-t="t167">Aplikace</h3>
+                <ul class="try__list">
+                  <li class="try__app" data-publisher="Mozilla" data-license="MPL-2.0" data-winget="Mozilla.Firefox" data-chocolatey="Firefox" data-scoop="extras/firefox">
+                    <img src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy" data-t="i160">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t168">Mozilla Firefox</button><span data-t="t169">Webový prohlížeč</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t170">Prohlížeč od neziskové organizace. Umí blokovat sledování a&nbsp;rozšíříte ho doplňky.</p>
+                  </li>
+                  <li class="try__app" data-publisher="VideoLAN" data-license="GPL-2.0" data-winget="VideoLAN.VLC" data-chocolatey="vlc" data-scoop="extras/vlc">
+                    <img src="img/apps/videolan-vlc.webp" alt="" width="128" height="128" loading="lazy" data-t="i161">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t171">VLC media player</button><span data-t="t172">Přehrávač videa a&nbsp;hudby</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t173">Přehraje většinu videí a&nbsp;hudby bez dalších kodeků.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Igor Pavlov" data-license="LGPL-2.1" data-winget="7zip.7zip" data-chocolatey="7zip" data-scoop="main/7zip">
+                    <img src="img/apps/7zip-7zip.webp" alt="" width="128" height="128" loading="lazy" data-t="i162">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t174">7-Zip</button><span data-t="t175">Archivy ZIP, 7z a&nbsp;další</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t176">Rozbalí běžné archivy a&nbsp;sám je umí i&nbsp;vytvořit.</p>
+                  </li>
+                  <li class="try__app" data-publisher="OBS Project" data-license="GPL-2.0" data-winget="OBSProject.OBSStudio" data-chocolatey="obs-studio" data-scoop="extras/obs-studio">
+                    <img src="img/apps/obsproject-obsstudio.webp" alt="" width="128" height="128" loading="lazy" data-t="i163">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t177">OBS Studio</button><span data-t="t178">Nahrávání a&nbsp;streamování</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t179">Nahrává obrazovku a&nbsp;vysílá živě, třeba na Twitch nebo YouTube.</p>
+                  </li>
+                  <li class="try__app" data-publisher="The Document Foundation" data-license="MPL-2.0" data-winget="TheDocumentFoundation.LibreOffice" data-chocolatey="libreoffice-fresh" data-scoop="extras/libreoffice">
+                    <img src="img/apps/thedocumentfoundation-libreoffice.webp" alt="" width="128" height="128" loading="lazy" data-t="i164">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t180">LibreOffice</button><span data-t="t181">Kancelářský balík</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t182">Dokumenty, tabulky a&nbsp;prezentace. Otevře i&nbsp;soubory z&nbsp;Microsoft Office.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Blender Foundation" data-license="GPL-3.0-or-later" data-winget="BlenderFoundation.Blender" data-chocolatey="blender" data-scoop="extras/blender">
+                    <img src="img/apps/blenderfoundation-blender.webp" alt="" width="128" height="128" loading="lazy" data-t="i165">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t183">Blender</button><span data-t="t184">3D modelování a&nbsp;animace</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t185">Modely, animace, vykreslování i&nbsp;střih videa v&nbsp;jednom programu.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Microsoft Corporation" data-license="Microsoft Software License" data-winget="Microsoft.VisualStudioCode" data-chocolatey="vscode" data-scoop="extras/vscode">
+                    <img src="img/apps/microsoft-visualstudiocode.webp" alt="" width="128" height="128" loading="lazy" data-t="i166">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t186">Visual Studio Code</button><span data-t="t187">Editor kódu</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t188">Editor kódu s&nbsp;rozšířeními pro většinu programovacích jazyků.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Inkscape" data-license="GPL-2.0" data-winget="Inkscape.Inkscape" data-chocolatey="InkScape" data-scoop="extras/inkscape">
+                    <img src="img/apps/inkscape-inkscape.webp" alt="" width="128" height="128" loading="lazy" data-t="i167">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t189">Inkscape</button><span data-t="t190">Vektorová grafika</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t191">Kreslí loga, ikony a&nbsp;ilustrace. Pracuje s&nbsp;formátem SVG.</p>
+                  </li>
+                  <li class="try__app" data-publisher="ShareX Team" data-license="GPL-3.0" data-winget="ShareX.ShareX" data-chocolatey="sharex" data-scoop="extras/sharex">
+                    <img src="img/apps/sharex-sharex.webp" alt="" width="128" height="128" loading="lazy" data-t="i168">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t192">ShareX</button><span data-t="t193">Snímky obrazovky</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t194">Vyfotí nebo nahraje obrazovku a&nbsp;snímek rovnou upravíte.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Microsoft Corporation" data-license="MIT" data-winget="Microsoft.PowerToys" data-chocolatey="powertoys" data-scoop="extras/powertoys">
+                    <img src="img/apps/microsoft-powertoys.webp" alt="" width="128" height="128" loading="lazy" data-t="i169">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t195">PowerToys</button><span data-t="t196">Nástroje pro Windows</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t197">Rozložení oken, kapátko na barvy, hromadné přejmenování a&nbsp;další.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Bitwarden Inc." data-license="GPL-3.0 / Bitwarden-1.0" data-winget="Bitwarden.Bitwarden" data-chocolatey="bitwarden" data-scoop="extras/bitwarden">
+                    <img src="img/apps/bitwarden-bitwarden.webp" alt="" width="128" height="128" loading="lazy" data-t="i170">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t198">Bitwarden</button><span data-t="t199">Správce hesel</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t200">Uloží hesla do šifrovaného trezoru a&nbsp;zpřístupní je na všech zařízeních.</p>
+                  </li>
+                  <li class="try__app" data-publisher="Valve Corporation" data-license="Proprietary" data-winget="Valve.Steam" data-chocolatey="steam" data-scoop="games/steam">
+                    <img src="img/apps/valve-steam.webp" alt="" width="128" height="128" loading="lazy" data-t="i171">
+                    <div class="try__text"><button class="try__name" type="button" data-t="t201">Steam</button><span data-t="t202">Obchod s&nbsp;hrami</span></div>
+                    <button class="get try__get" type="button"></button>
+                    <p class="try__about" hidden data-t="t203">Kupujete, stahujete a&nbsp;spouštíte v&nbsp;něm hry.</p>
+                  </li>
+                </ul>
+                <div role="status"><p class="try__none" hidden data-t="t204">Tuhle aplikaci v&nbsp;ukázce nemáme. HubGet jich prohledá přes 25&nbsp;000.</p></div>
+              </div>
+              <div class="try__detail" hidden>
+                <button class="try__back" type="button" data-t="t205"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Zpět na aplikace</button>
+                <div class="try__head">
+                  <img data-try="icon" src="img/apps/mozilla-firefox.webp" alt="" width="128" height="128" loading="lazy" data-t="i172">
+                  <div><h3 data-try="name" tabindex="-1"></h3><span data-try="kind"></span></div>
+                  <button class="get try__get" type="button"></button>
+                </div>
+                <p data-try="about"></p>
+                <div class="try__sources" role="group" aria-label="Nainstalovat přes">
+                  <span data-t="t206">Nainstalovat přes</span>
+                  <button type="button" data-source="winget" aria-pressed="true" data-t="t207">WinGet</button>
+                  <button type="button" data-source="chocolatey" aria-pressed="false" data-t="t208">Chocolatey</button>
+                  <button type="button" data-source="scoop" aria-pressed="false" data-t="t209">Scoop</button>
+                </div>
+                <dl class="try__facts">
+                  <div><dt data-t="t210">Vydavatel</dt><dd data-try="publisher"></dd></div>
+                  <div><dt data-t="t211">Licence</dt><dd data-try="license"></dd></div>
+                  <div><dt data-t="t212">Balíček</dt><dd data-try="package"></dd></div>
+                </dl>
+                <h4 data-t="t213">Další aplikace</h4>
+                <div class="try__more"></div>
+              </div>
+              <p class="try__status" role="status"></p>
             </div>
           </div>
           <a class="btn btn--ghost" href="funkce.html" data-t="t86">Všechny funkce</a>
