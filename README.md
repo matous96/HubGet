@@ -229,6 +229,14 @@ website: [hubget.eu](https://hubget.eu/en/index.html).
 > Keep anyway**) and Windows SmartScreen shows a warning on the first run
 > (**More info → Run anyway**).
 
+### Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by
+[SignPath Foundation](https://signpath.org) – applies from the first signed version.
+Committer, reviewer and approver: [matous96](https://github.com/matous96). Full
+[code signing policy](https://hubget.eu/en/code-signing.html) and
+[privacy policy](https://hubget.eu/en/privacy.html).
+
 ## Free and open source
 
 HubGet is free, with no ads and no telemetry, under the [MIT](LICENSE) license. The

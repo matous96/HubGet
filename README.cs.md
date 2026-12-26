@@ -264,6 +264,14 @@ Windows předinstalovaný. HubGet se pak aktualizuje sám. Víc na webu:
 > Zobrazit další → Přesto ponechat**), a Windows SmartScreen při prvním spuštění zobrazí
 > varování (**Další informace → Přesto spustit**).
 
+### Zásady podepisování kódu (Code signing policy)
+
+Podpis zdarma poskytuje [SignPath.io](https://signpath.io), certifikát
+[SignPath Foundation](https://signpath.org) – platí od první podepsané verze.
+Změny zapisuje, kontroluje a podpisy schvaluje [matous96](https://github.com/matous96).
+Celé [zásady podepisování kódu](https://hubget.eu/podpis-kodu.html) a
+[ochrana soukromí](https://hubget.eu/soukromi.html).
+
 ## Zdarma a open source
 
 HubGet je zdarma, bez reklam a bez telemetrie, pod licencí [MIT](LICENSE). Katalog se
@@ -958,7 +966,7 @@ Podmínky SignPath Foundation (signpath.org/terms) a co je v projektu připraven
 |---|---|
 | Licence schválená OSI, jen open-source součásti | MIT ✓ |
 | Veřejný repozitář, sestavení z něj automaticky v CI | [github.com/matous96/HubGet](https://github.com/matous96/HubGet), workflow Vydání ✓ |
-| Projekt už vydaný a udržovaný | vydání 0.1.14 a 0.1.15 na GitHubu ✓ |
+| Projekt už vydaný a udržovaný | vydání na GitHubu od 0.1.14, naposledy 0.3.8 ✓ |
 | Stránka „Code signing policy“ s poděkováním SignPath, rolemi a odkazem na zásady soukromí, odkaz z úvodní stránky a ze stahování | [hubget.eu/podpis-kodu.html](https://hubget.eu/podpis-kodu.html), [en/code-signing.html](https://hubget.eu/en/code-signing.html), role: matous96 ✓ |
 | Zásady ochrany soukromí; software, který kontaktuje servery, je ukáže při instalaci a umožní funkce vypnout | `website/soukromi.html`, `website/en/privacy.html` ✓; instalátor NSIS i MSI ukáže před instalací stránku „Ochrana soukromí a licence“ ✓ (`bundle.licenseFile`); kontrolu aktualizací, synchronizaci a přihlášení jde vypnout ✓ |
 | Název a verze produktu v souborech (kontrola v konfiguraci artefaktů) | `HubGet` + verze z `tauri.conf.json` ✓ |
