@@ -196,11 +196,11 @@ a.is-placeholder { cursor: not-allowed; }
 /* Hromádka skutečných ikon; --x, --y střed dlaždice, --s velikost, --r natočení */
 .set__icons { position: relative; }
 .set__icons > * { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); padding: calc(var(--s) * 0.17); border-radius: calc(var(--s) * 0.235); background: #fff; box-shadow: 0 14px 34px rgb(0 0 0 / 0.26); object-fit: contain; rotate: var(--r); }
-.set__icons :nth-child(1) { --x: 50%; --y: 49%; --s: 136px; --r: -8deg; z-index: 2; }
-.set__icons :nth-child(2) { --x: 86%; --y: 24%; --s: 108px; --r: 10deg; }
-.set__icons :nth-child(3) { --x: 88%; --y: 72%; --s: 116px; --r: -6deg; z-index: 1; }
-.set__icons :nth-child(4) { --x: 40%; --y: 9%; --s: 92px; --r: 12deg; }
-.set__icons :nth-child(5) { --x: 42%; --y: 90%; --s: 96px; --r: 7deg; }
+.set__icons > :nth-child(1) { --x: 50%; --y: 49%; --s: 136px; --r: -8deg; z-index: 2; }
+.set__icons > :nth-child(2) { --x: 86%; --y: 24%; --s: 108px; --r: 10deg; }
+.set__icons > :nth-child(3) { --x: 88%; --y: 72%; --s: 116px; --r: -6deg; z-index: 1; }
+.set__icons > :nth-child(4) { --x: 40%; --y: 9%; --s: 92px; --r: 12deg; }
+.set__icons > :nth-child(5) { --x: 42%; --y: 90%; --s: 96px; --r: 7deg; }
 
 /* ---------- Nový počítač ---------- */
 .picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 72px; align-items: start; }
@@ -501,11 +501,11 @@ a.is-placeholder { cursor: not-allowed; }
 .origins .set p { margin: 10px 0 0; }
 .origins .set .set__count { margin-top: 4px; font-size: 1.1rem; font-weight: 600; }
 .origins .set__icons .src-tile { width: var(--s); height: var(--s); padding: 0; border-radius: calc(var(--s) * 0.235); }
-.origins .set__icons :nth-child(1) { --x: 50%; --y: 53%; --s: 144px; --r: -5deg; }
-.origins .set__icons :nth-child(2) { --x: 82%; --y: 28%; --s: 92px; }
-.origins .set__icons :nth-child(3) { --x: 84%; --y: 80%; --s: 88px; }
-.origins .set__icons :nth-child(4) { --x: 18%; --y: 27%; --s: 88px; }
-.origins .set__icons :nth-child(5) { --x: 16%; --y: 80%; --s: 92px; }
+.origins .set__icons > :nth-child(1) { --x: 50%; --y: 53%; --s: 144px; --r: -5deg; }
+.origins .set__icons > :nth-child(2) { --x: 82%; --y: 28%; --s: 92px; }
+.origins .set__icons > :nth-child(3) { --x: 84%; --y: 80%; --s: 88px; }
+.origins .set__icons > :nth-child(4) { --x: 18%; --y: 27%; --s: 88px; }
+.origins .set__icons > :nth-child(5) { --x: 16%; --y: 80%; --s: 92px; }
 
 /* Nástroje v režimu Vývojář */
 .panel--dev { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); }
@@ -1009,11 +1009,11 @@ a.is-placeholder { cursor: not-allowed; }
 
   /* Hotové sady: ikony naskáčou, až na kartu dojde řada; pod myší se hromádka rozestoupí */
   .set__icons > * { transition: translate 0.45s cubic-bezier(0.2, 1.3, 0.4, 1), rotate 0.45s cubic-bezier(0.2, 1.3, 0.4, 1); }
-  .set:hover .set__icons :nth-child(1) { rotate: 0deg; }
-  .set:hover .set__icons :nth-child(2) { translate: 6px -10px; }
-  .set:hover .set__icons :nth-child(3) { translate: 8px 10px; }
-  .set:hover .set__icons :nth-child(4) { translate: -8px 14px; }
-  .set:hover .set__icons :nth-child(5) { translate: -8px -14px; }
+  .set:hover .set__icons > :nth-child(1) { rotate: 0deg; }
+  .set:hover .set__icons > :nth-child(2) { translate: 6px -10px; }
+  .set:hover .set__icons > :nth-child(3) { translate: 8px 10px; }
+  .set:hover .set__icons > :nth-child(4) { translate: -8px 14px; }
+  .set:hover .set__icons > :nth-child(5) { translate: -8px -14px; }
   .is-ready .set__icons > * { animation: pop 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) backwards; }
   /* Ukázky na stránce Funkce: zaškrtnutí naskáčou, hvězdičkové pruhy dorostou */
   .is-ready .cleanup__check { animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
@@ -1078,10 +1078,10 @@ a.is-placeholder { cursor: not-allowed; }
   .is-ready:not(.is-playing) :is(.plan__icon, .steps li, .steps .is-now::before, .publisher, .done__tile, .done__stars svg) { animation-play-state: paused; }
   .is-ready .symbols { animation: symbols 0.9s ease-out backwards; }
   .is-ready:not(.is-playing) :is(.set__icons > *, .symbols) { animation-play-state: paused; }
-  .is-ready .set__icons :nth-child(2) { animation-delay: 0.1s; }
-  .is-ready .set__icons :nth-child(3) { animation-delay: 0.18s; }
-  .is-ready .set__icons :nth-child(4) { animation-delay: 0.26s; }
-  .is-ready .set__icons :nth-child(5) { animation-delay: 0.34s; }
+  .is-ready .set__icons > :nth-child(2) { animation-delay: 0.1s; }
+  .is-ready .set__icons > :nth-child(3) { animation-delay: 0.18s; }
+  .is-ready .set__icons > :nth-child(4) { animation-delay: 0.26s; }
+  .is-ready .set__icons > :nth-child(5) { animation-delay: 0.34s; }
 
   /* Tlačítka reagují na stisk */
   .btn, .get, .round, .app__add { transition: transform 0.15s, background-color 0.15s; }
@@ -1326,11 +1326,11 @@ a.is-placeholder { cursor: not-allowed; }
   .set__copy { order: 1; padding: 28px 24px 28px; }
   .set__icons { height: 210px; }
   .set__icons > * { box-shadow: 0 8px 20px rgb(0 0 0 / 0.24); }
-  .set__icons :nth-child(1) { --x: 50%; --y: 50%; --s: 112px; }
-  .set__icons :nth-child(2) { --x: 80%; --y: 28%; --s: 82px; }
-  .set__icons :nth-child(3) { --x: 84%; --y: 82%; --s: 76px; }
-  .set__icons :nth-child(4) { --x: 20%; --y: 28%; --s: 78px; }
-  .set__icons :nth-child(5) { --x: 16%; --y: 82%; --s: 80px; }
+  .set__icons > :nth-child(1) { --x: 50%; --y: 50%; --s: 112px; }
+  .set__icons > :nth-child(2) { --x: 80%; --y: 28%; --s: 82px; }
+  .set__icons > :nth-child(3) { --x: 84%; --y: 82%; --s: 76px; }
+  .set__icons > :nth-child(4) { --x: 20%; --y: 28%; --s: 78px; }
+  .set__icons > :nth-child(5) { --x: 16%; --y: 82%; --s: 80px; }
 }
 @media (min-width: 1500px) {
   .sets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
