@@ -140,163 +140,163 @@
       "alt": ""
     },
     "i116": {
-      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "src": "img/apps/spotify-spotify.webp",
       "alt": ""
     },
     "i117": {
-      "src": "img/apps/obsidian-obsidian.webp",
+      "src": "img/apps/notion-notion.webp",
       "alt": ""
     },
     "i118": {
-      "src": "img/apps/zoom-zoom.webp",
+      "src": "img/apps/brave-brave.webp",
       "alt": ""
     },
     "i119": {
-      "src": "img/apps/openjs-nodejs-lts.webp",
+      "src": "img/apps/microsoft-powertoys.webp",
       "alt": ""
     },
     "i120": {
-      "src": "img/apps/epicgames-epicgameslauncher.webp",
+      "src": "img/apps/dropbox-dropbox.webp",
       "alt": ""
     },
     "i121": {
-      "src": "img/apps/blenderfoundation-blender.webp",
+      "src": "img/apps/google-chrome.svg",
       "alt": ""
     },
     "i122": {
-      "src": "img/apps/videolan-vlc.webp",
-      "alt": ""
-    },
-    "i123": {
-      "src": "img/apps/discord-discord.webp",
-      "alt": ""
-    },
-    "i124": {
-      "src": "img/apps/bitwarden-bitwarden.webp",
-      "alt": ""
-    },
-    "i125": {
-      "src": "img/apps/inkscape-inkscape.webp",
-      "alt": ""
-    },
-    "i126": {
-      "src": "img/apps/notion-notion.webp",
-      "alt": ""
-    },
-    "i127": {
-      "src": "img/apps/gog-galaxy.webp",
-      "alt": ""
-    },
-    "i128": {
-      "src": "img/apps/slacktechnologies-slack.webp",
-      "alt": ""
-    },
-    "i129": {
-      "src": "img/apps/microsoft-visualstudiocode.webp",
-      "alt": ""
-    },
-    "i130": {
-      "src": "img/apps/7zip-7zip.webp",
-      "alt": ""
-    },
-    "i131": {
-      "src": "img/apps/obsproject-obsstudio.webp",
-      "alt": ""
-    },
-    "i132": {
-      "src": "img/apps/microsoft-powertoys.webp",
-      "alt": ""
-    },
-    "i133": {
-      "src": "img/apps/docker-dockerdesktop.webp",
-      "alt": ""
-    },
-    "i134": {
-      "src": "img/apps/sharex-sharex.webp",
-      "alt": ""
-    },
-    "i135": {
-      "src": "img/apps/valve-steam.webp",
-      "alt": ""
-    },
-    "i136": {
       "src": "img/apps/obsidian-obsidian.webp",
       "alt": ""
     },
-    "i137": {
-      "src": "img/apps/mozilla-firefox.webp",
-      "alt": ""
-    },
-    "i138": {
+    "i123": {
       "src": "img/apps/microsoft-windowsterminal.webp",
       "alt": ""
     },
-    "i139": {
-      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+    "i124": {
+      "src": "img/apps/telegram-telegramdesktop.webp",
       "alt": ""
     },
-    "i140": {
+    "i125": {
       "src": "img/apps/videolan-vlc.webp",
       "alt": ""
     },
-    "i141": {
-      "src": "img/apps/bitwarden-bitwarden.webp",
-      "alt": ""
-    },
-    "i142": {
-      "src": "img/apps/discord-discord.webp",
-      "alt": ""
-    },
-    "i143": {
+    "i126": {
       "src": "img/apps/openjs-nodejs-lts.webp",
       "alt": ""
     },
-    "i144": {
+    "i127": {
+      "src": "img/apps/ubisoft-connect.webp",
+      "alt": ""
+    },
+    "i128": {
+      "src": "img/apps/discord-discord.webp",
+      "alt": ""
+    },
+    "i129": {
       "src": "img/apps/blenderfoundation-blender.webp",
       "alt": ""
     },
-    "i145": {
-      "src": "img/apps/zoom-zoom.webp",
+    "i130": {
+      "src": "img/apps/microsoft-edge.webp",
       "alt": ""
     },
-    "i146": {
+    "i131": {
+      "src": "img/apps/gimp-gimp.webp",
+      "alt": ""
+    },
+    "i132": {
+      "src": "img/apps/slacktechnologies-slack.svg",
+      "alt": ""
+    },
+    "i133": {
       "src": "img/apps/epicgames-epicgameslauncher.webp",
       "alt": ""
     },
-    "i147": {
-      "src": "img/apps/slacktechnologies-slack.webp",
+    "i134": {
+      "src": "img/apps/postman-postman.webp",
       "alt": ""
     },
-    "i148": {
-      "src": "img/apps/obsproject-obsstudio.webp",
-      "alt": ""
-    },
-    "i149": {
+    "i135": {
       "src": "img/apps/microsoft-visualstudiocode.webp",
       "alt": ""
     },
-    "i150": {
-      "src": "img/apps/notion-notion.webp",
+    "i136": {
+      "src": "img/apps/vivaldi-vivaldi.webp",
       "alt": ""
     },
-    "i151": {
-      "src": "img/apps/microsoft-powertoys.webp",
+    "i137": {
+      "src": "img/apps/obsproject-obsstudio.webp",
       "alt": ""
     },
-    "i152": {
-      "src": "img/apps/gog-galaxy.webp",
+    "i138": {
+      "src": "img/apps/microsoft-teams.svg",
       "alt": ""
     },
-    "i153": {
-      "src": "img/apps/mozilla-firefox.webp",
+    "i139": {
+      "src": "img/apps/sharex-sharex.webp",
       "alt": ""
     },
-    "i154": {
+    "i140": {
+      "src": "img/apps/zoom-zoom.webp",
+      "alt": ""
+    },
+    "i141": {
+      "src": "img/apps/7zip-7zip.webp",
+      "alt": ""
+    },
+    "i142": {
+      "src": "img/apps/canva-canva.webp",
+      "alt": ""
+    },
+    "i143": {
       "src": "img/apps/inkscape-inkscape.webp",
       "alt": ""
     },
-    "i155": {
+    "i144": {
+      "src": "img/apps/bitwarden-bitwarden.webp",
+      "alt": ""
+    },
+    "i145": {
+      "src": "img/apps/notepadplusplus-notepadplusplus.webp",
+      "alt": ""
+    },
+    "i146": {
+      "src": "img/apps/electronicarts-eadesktop.webp",
+      "alt": ""
+    },
+    "i147": {
+      "src": "img/apps/gog-galaxy.webp",
+      "alt": ""
+    },
+    "i148": {
+      "src": "img/apps/audacity-audacity.webp",
+      "alt": ""
+    },
+    "i149": {
       "src": "img/apps/docker-dockerdesktop.webp",
+      "alt": ""
+    },
+    "i150": {
+      "src": "img/apps/thedocumentfoundation-libreoffice.webp",
+      "alt": ""
+    },
+    "i151": {
+      "src": "img/apps/github-githubdesktop.webp",
+      "alt": ""
+    },
+    "i152": {
+      "src": "img/apps/openwhispersystems-signal.webp",
+      "alt": ""
+    },
+    "i153": {
+      "src": "img/apps/teamviewer-teamviewer.webp",
+      "alt": ""
+    },
+    "i154": {
+      "src": "img/apps/blizzard-battlenet.webp",
+      "alt": ""
+    },
+    "i155": {
+      "src": "img/apps/malwarebytes-malwarebytes.webp",
       "alt": ""
     },
     "i94": {
