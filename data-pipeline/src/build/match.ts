@@ -14,6 +14,8 @@
  * Chocolatey a Scoop bez wingetu se párují podle id, názvu a webu aplikace.
  * Přiřazuje se hladově od nejsilnějších shod; každý balíček wingetu může mít
  * nejvýš jeden protějšek z každého správce. Co se nespáruje, je samostatná karta.
+ * Opuštěný balíček Chocolatey („obs“ z roku 2020) nakonec nahradí udržovaný téže
+ * aplikace („obs-studio“) – viz replaceOutdated.
  */
 import { wingetVariant } from "../../../src/lib/wingetVariant.ts";
 import type { ChocoPackage } from "../sources/chocolatey.ts";
@@ -95,23 +97,61 @@ export function dedupeWinget(entries: WingetIndexEntry[]): { entries: WingetInde
   return { entries: kept, variants };
 }
 
+/** Id balíčku Chocolatey bez typu („vlc.install“ → „vlc“). */
+const chocoBase = (id: string) => id.toLowerCase().replace(/\.(install|portable)$/, "");
+
 /** Pomocné balíčky Chocolatey, které nejsou aplikacemi (rozšíření, šablony). */
 const isChocoHelper = (id: string) => /\.(extension|template)$/i.test(id) || /^chocolatey-/i.test(id);
 
+/** Čísla verze („26.8.3“ → [26, 8, 3], „5.02“ → [5, 2]); bez čísel („latest“) prázdné. */
+const versionParts = (version: string) => (version.match(/\d+/g) ?? []).map(Number);
+
+/** Porovná první dvě čísla verze – drobnější části mají správci každý jiné. */
+function compareRelease(a: string, b: string): number {
+  const [x, y] = [versionParts(a), versionParts(b)];
+  return (x[0] ?? 0) - (y[0] ?? 0) || (x[1] ?? 0) - (y[1] ?? 0);
+}
+
+/** O kolik musí být udržovaný balíček novější, aby se starší považoval za opuštěný. */
+const OUTDATED_MS = 180 * 24 * 3600 * 1000;
+
+/** Je `old` proti `fresh` opuštěný – vydaný aspoň o půl roku dřív a s nižší verzí? */
+function isOutdated(old: ChocoPackage, fresh: ChocoPackage): boolean {
+  const age = Date.parse(fresh.published ?? "") - Date.parse(old.published ?? "");
+  return age >= OUTDATED_MS && compareRelease(old.version, fresh.version) < 0;
+}
+
+const DEPRECATED = /\b(deprecated|obsolete|discontinued)\b/i;
+
+/** Název balíčku Chocolatey bez značek a závorek („[Deprecated] FreeRDP (Stable)“ → freerdp). */
+const plainTitle = (title: string) => matchKey(title.replace(/\[[^\]]*\]|\([^)]*\)/g, " "));
+
+/**
+ * Smí varianta (.install, .portable) zastoupit opuštěný základní balíček? Jen když je to
+ * týž program: „powershell“ je Windows PowerShell 5.1, „powershell.portable“ PowerShell 7.
+ */
+function supersedesMain(main: ChocoPackage, variant: ChocoPackage): boolean {
+  if (!isOutdated(main, variant)) return false;
+  const [a, b] = [plainTitle(main.title), plainTitle(variant.title)];
+  return versionParts(main.version)[0] === versionParts(variant.version)[0] || (!!a && !!b && (a.startsWith(b) || b.startsWith(a)));
+}
+
 /**
  * Chocolatey má často trojici „app“ (meta), „app.install“ a „app.portable“.
- * Ponechá se základní balíček; varianta jen tehdy, když základní neexistuje.
+ * Ponechá se základní balíček; varianta jen tehdy, když základní neexistuje
+ * nebo je proti ní opuštěný („freecommander-xe“ × „freecommander-xe.install“).
  */
 export function dedupeChoco(packages: ChocoPackage[]): ChocoPackage[] {
-  const ids = new Set(packages.map((p) => p.id.toLowerCase()));
+  const byId = new Map(packages.map((p) => [p.id.toLowerCase(), p]));
   const kept = new Map<string, ChocoPackage>();
   for (const p of packages) {
     if (isChocoHelper(p.id)) continue;
-    const base = p.id.toLowerCase().replace(/\.(install|portable)$/, "");
-    if (base !== p.id.toLowerCase() && ids.has(base)) continue; // existuje základní balíček
+    const base = chocoBase(p.id);
+    const main = byId.get(base);
+    if (main && main !== p && !supersedesMain(main, p)) continue; // existuje udržovaný základní balíček
     const existing = kept.get(base);
-    // Z .install a .portable ponechat ten stahovanější
-    if (!existing || p.downloadCount > existing.downloadCount) kept.set(base, p);
+    // Z .install a .portable ponechat ten stahovanější; opuštěný základní balíček jim ustoupí
+    if (!existing || existing === main || (p !== main && p.downloadCount > existing.downloadCount)) kept.set(base, p);
   }
   return [...kept.values()];
 }
@@ -123,7 +163,6 @@ export function dedupeScoop(packages: ScoopPackage[]): ScoopPackage[] {
   return [...kept.values()];
 }
 
-const chocoBase = (id: string) => id.toLowerCase().replace(/\.(install|portable)$/, "");
 const idTail = (id: string) => id.split(".").pop() ?? id;
 
 /** Klíče názvu pro párování – „+“ se počítá: „Notepad++“ ≠ „Notepad--“ (nameKey by z obou udělal „notepad“). */
@@ -238,6 +277,108 @@ function wingetIdentity(w: WingetIndexEntry, sites: string[]): Identity & { know
 /** Autoři balíčku Chocolatey jako stopy vlastníka („Epic Games, Inc.“ → epicgames). */
 const authorOwners = (authors: string) => clean(authors.toLowerCase().replace(LEGAL_FORMS, "").split(/,|&|;|\/|\band\b/));
 
+/**
+ * Dohání `fresh` winget? Chocolatey bývá o vydání pozadu, přesná shoda verzí by proto náhradu
+ * střídavě zapínala a vypínala. Stačí, když urazil aspoň půl cesty od staré verze k verzi
+ * wingetu (5 → 25 → 26) nebo je za ní jediné hlavní číslo (3.0 → 3.34 → 4.0), a nepředbíhá
+ * ji víc než o jedno číslo.
+ */
+function catchesUp(old: string, fresh: string, target: string): boolean {
+  const [a, b, c] = [old, fresh, target].map(versionParts);
+  const i = (a[0] ?? 0) === (c[0] ?? 0) ? 1 : 0;
+  if (i === 1 && b[0] !== c[0]) return false;
+  if (i === 0 && (c[0] ?? 0) - (b[0] ?? 0) === 1) return true;
+  const [from, now, to] = [a[i] ?? 0, b[i] ?? 0, c[i] ?? 0];
+  return now > from && now - from >= (to - from) / 2 && now <= to + 1;
+}
+
+/** Přívěsky, které znamenají jinou edici nebo jiný produkt, ne udržovaný balíček téže aplikace. */
+const OTHER_EDITION =
+  /(oss|community|ultimate|enterprise|professional|pro|edu|education|express|lite|beta|alpha|rc|preview|prerelease|insiders?|canary|nightly|dev|eap|esr|lts|cli|sdk|server|agent|plugin|addon|extension|chrome|firefox|edge|vscode|viewer|reader|docs?|jre|jdk)$/;
+
+/**
+ * Opuštěné balíčky Chocolatey u karet wingetu nahradí udržovanými: „obs“ (2020) má
+ * silnější shodu (moniker) než „obs-studio“, „libreoffice“ (2018) než „libreoffice-fresh“,
+ * ale nabízely by roky starou verzi. Náhrada musí být
+ *  - výrazně novější s vyšší verzí (isOutdated) a bez vlastní karty wingetu,
+ *  - téže aplikace: buď už s balíčkem wingetu spojená (`edges`), nebo od stejného vlastníka
+ *    s názvem, který ten původní jen prodlužuje („clink-maintained“),
+ *  - verzí blízko wingetu (catchesUp).
+ * Vrátí nahrazené balíčky: index opuštěného → index udržovaného.
+ */
+function replaceOutdated(
+  winget: WingetIndexEntry[],
+  choco: ChocoPackage[],
+  chocoToWinget: Map<number, number>,
+  edges: Edge[],
+  identities: (Identity & { known: boolean })[],
+): Map<number, number> {
+  const linked = new Set(edges.map((e) => `${e.from}>${e.to}`));
+  const keys = choco.map((c) => clean([matchKey(chocoBase(c.id)), matchKey(c.title)], 3));
+  const free = choco.map((_, i) => i).filter((i) => !chocoToWinget.has(i));
+  const replaced = new Map<number, number>();
+  for (const [from, to] of [...chocoToWinget]) {
+    const [old, w] = [choco[from], winget[to]];
+    if (!versionParts(w.version).length || compareRelease(old.version, w.version) >= 0) continue;
+    const names = [...new Set([...keys[from], ...clean([matchKey(cleanName(w.name))], 3)])];
+    let best: number | undefined;
+    const isLinked = (i: number) => linked.has(`${i}>${to}`);
+    for (const i of free) {
+      const c = choco[i];
+      if (chocoToWinget.has(i) || !isOutdated(old, c)) continue;
+      if (!catchesUp(old.version, c.version, w.version)) continue;
+      if (!isLinked(i)) {
+        const extends_ = keys[i].some((key) => names.some((name) => key.startsWith(name))) && !keys[i].some((key) => OTHER_EDITION.test(key));
+        // Autory uvádějí i cizí odnože (JPEGView_L), proto rozhoduje web a autoři jen bez něj
+        const site = siteIdentity(c.projectUrl).owners;
+        const owners = site.length ? site : authorOwners(c.authors);
+        if (!extends_ || !overlaps(owners, identities[to].owners)) continue;
+      }
+      // Víc udržovaných (LibreOffice Fresh a Still) → se shodou názvu, pak novější verze, pak stahovanější
+      const closer = best === undefined ? 1 : Number(isLinked(i)) - Number(isLinked(best)) || compareRelease(c.version, choco[best].version);
+      if (best === undefined || closer > 0 || (closer === 0 && c.downloadCount > choco[best].downloadCount)) best = i;
+    }
+    if (best === undefined) continue;
+    chocoToWinget.delete(from);
+    chocoToWinget.set(best, to);
+    replaced.set(from, best);
+  }
+  return replaced;
+}
+
+/**
+ * Je opuštěný balíček jen starou kopií aplikace, kterou teď zastupuje udržovaný? Pak nedostane
+ * vlastní kartu (dvakrát „LM Studio“). Buď je označený „deprecated“, nebo má stejného vlastníka
+ * i název jako udržovaný. Když se jmenuje jen jako balíček wingetu, musí mít navíc stejné
+ * hlavní číslo verze nebo být o dva roky starší. Jiný program
+ * (Spark od Ignite Realtime, HTTPie pro terminál) zůstane samostatně.
+ */
+function isAbandonedCopy(old: ChocoPackage, fresh: ChocoPackage, w: WingetIndexEntry, identity: Identity): boolean {
+  if (DEPRECATED.test(old.title)) return true;
+  // Jiná edice (Glary Utilities Pro × Free) není kopie, i když se jinak jmenuje stejně
+  if (OTHER_EDITION.test(matchKey(chocoBase(old.id))) && !OTHER_EDITION.test(matchKey(cleanName(w.name)))) return false;
+  const site = siteIdentity(fresh.projectUrl);
+  if (!overlaps([...siteIdentity(old.projectUrl).owners, ...authorOwners(old.authors)], [...identity.owners, ...site.owners])) return false;
+  const title = plainTitle(old.title);
+  if (title === plainTitle(fresh.title)) return true;
+  if (title !== matchKey(cleanName(w.name))) return false;
+  const years = (Date.parse(fresh.published ?? "") - Date.parse(old.published ?? "")) / (365 * 24 * 3600 * 1000);
+  return years >= 2 || versionParts(old.version)[0] === versionParts(fresh.version)[0];
+}
+
+/** Patří balíček Scoopu k balíčku Chocolatey (stejné id, název nebo repozitář)? */
+function sameScoopApp(s: ScoopPackage, c: ChocoPackage): boolean {
+  if (s.name.toLowerCase() === chocoBase(c.id) || nameKey(s.name) === nameKey(c.title)) return true;
+  const site = siteKey(s.homepage);
+  return !!site && site.split("/").length === 3 && site === siteKey(c.projectUrl);
+}
+
+/** Mají balíčky zjevně různé weby? Bez webu nebo stop na jedné straně se to nedá říct. */
+function unrelatedSites(s: ScoopPackage, c: ChocoPackage): boolean {
+  const [a, b] = [siteIdentity(s.homepage), siteIdentity(c.projectUrl)].map((x) => [...x.owners, ...x.products]);
+  return a.length > 0 && b.length > 0 && !overlaps(a, b);
+}
+
 export function pairSources(
   winget: WingetIndexEntry[],
   chocoAll: ChocoPackage[],
@@ -314,6 +455,7 @@ export function pairSources(
     for (const [to, score] of found) chocoEdges.push({ from, to, score });
   });
   const chocoToWinget = assign(chocoEdges);
+  const outdated = replaceOutdated(winget, choco, chocoToWinget, chocoEdges, identities);
 
   // Scoop → winget
   const scoopEdges: Edge[] = [];
@@ -333,6 +475,27 @@ export function pairSources(
     for (const [to, score] of found) scoopEdges.push({ from, to, score });
   });
   const scoopToWinget = assign(scoopEdges);
+  const abandoned = new Set(
+    [...outdated].flatMap(([old, fresh]) => {
+      const to = chocoToWinget.get(fresh)!;
+      return isAbandonedCopy(choco[old], choco[fresh], winget[to], identities[to]) ? [old] : [];
+    }),
+  );
+  /** Staré balíčky Scoopu, jejichž protějšek z Chocolatey je opuštěná kopie – bez karty stejně jako on. */
+  const abandonedScoop = new Set<number>();
+  // Udržovaný balíček Chocolatey si na kartu přivede i svůj protějšek ze Scoopu („mpc-hc-fork“)
+  for (const [old, fresh] of outdated) {
+    const to = chocoToWinget.get(fresh)!;
+    const own = scoop.findIndex((s, i) => !scoopToWinget.has(i) && sameScoopApp(s, choco[fresh]) && compareRelease(s.version, winget[to].version) === 0);
+    if (own < 0) continue;
+    const current = [...scoopToWinget].find(([, w]) => w === to)?.[0];
+    if (current !== undefined) {
+      if (compareRelease(scoop[current].version, winget[to].version) >= 0) continue;
+      scoopToWinget.delete(current);
+      if (abandoned.has(old) && sameScoopApp(scoop[current], choco[old])) abandonedScoop.add(current);
+    }
+    scoopToWinget.set(own, to);
+  }
 
   // Záznamy s wingetem (i s jeho variantami – jazyky, typy instalátoru)
   const records: AppRecord[] = winget.map((w) => {
@@ -343,7 +506,9 @@ export function pairSources(
   for (const [s, w] of scoopToWinget) records[w].scoop = scoop[s];
 
   // Chocolatey bez wingetu → samostatné záznamy; k nim ještě zkusit Scoop
-  const chocoOnly = choco.filter((_, i) => !chocoToWinget.has(i));
+  const chocoOnly = choco.filter((_, i) => !chocoToWinget.has(i) && !abandoned.has(i));
+  // Vytlačený balíček („Spark“ od Ignite Realtime) nesmí podle jména získat cizí Scoop (Apache Spark)
+  const displaced = new Set([...outdated.keys()].map((i) => choco[i]));
   const chocoOnlyStart = records.length;
   for (const c of chocoOnly) records.push({ choco: c });
 
@@ -353,9 +518,10 @@ export function pairSources(
   const byChocoSite = indexBy(chocoOnly, (c) => [siteKey(c.projectUrl)]);
   const scoopChocoEdges: Edge[] = [];
   scoop.forEach((s, from) => {
-    if (scoopToWinget.has(from)) return;
-    for (const to of byChocoId.get(s.name.toLowerCase()) ?? []) scoopChocoEdges.push({ from, to, score: 90 });
-    for (const to of byChocoTitle.get(nameKey(s.name)) ?? []) scoopChocoEdges.push({ from, to, score: 80 });
+    if (scoopToWinget.has(from) || abandonedScoop.has(from)) return;
+    const foreign = (to: number) => displaced.has(chocoOnly[to]) && unrelatedSites(s, chocoOnly[to]);
+    for (const to of byChocoId.get(s.name.toLowerCase()) ?? []) if (!foreign(to)) scoopChocoEdges.push({ from, to, score: 90 });
+    for (const to of byChocoTitle.get(nameKey(s.name)) ?? []) if (!foreign(to)) scoopChocoEdges.push({ from, to, score: 80 });
     const site = siteKey(s.homepage);
     // Jen weby konkrétní aplikace (repozitář), ne společné domény vydavatelů
     if (site && site.split("/").length === 3) for (const to of byChocoSite.get(site) ?? []) scoopChocoEdges.push({ from, to, score: 70 });
@@ -365,7 +531,7 @@ export function pairSources(
 
   // Scoop bez protějšku
   scoop.forEach((s, i) => {
-    if (!scoopToWinget.has(i) && !scoopToChoco.has(i)) records.push({ scoop: s });
+    if (!scoopToWinget.has(i) && !scoopToChoco.has(i) && !abandonedScoop.has(i)) records.push({ scoop: s });
   });
 
   return records;

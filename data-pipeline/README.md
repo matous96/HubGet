@@ -89,6 +89,15 @@ z každého správce. Chocolatey a Scoop bez wingetu se párují podle id, názv
 přívěsků) a webu aplikace – u GitHubu včetně repozitáře (`github.com/sharkdp/bat`).
 Dvojice Chocolatey `app.install` / `app.portable` se sloučí. Co se nespáruje, je samostatná karta.
 
+**Opuštěné balíčky Chocolatey** – název ani moniker neřeknou, jestli balíček někdo udržuje:
+`obs` skončil v roce 2020, `libreoffice` v roce 2018. Když k aplikaci existuje balíček vydaný
+aspoň o půl roku později s vyšší verzí, nahradí ho (`obs-studio`, `libreoffice-fresh`,
+`replaceOutdated` v `match.ts`). Náhrada musí být spárovaná s týmž balíčkem wingetu, nebo mít stejného
+vlastníka a prodloužený název (`clink-maintained`), a verzí být blízko wingetu (Chocolatey smí být
+o vydání pozadu, `catchesUp`); edice (`-oss`, `-community`, `-beta`…) náhradou nejsou. Stejně ustoupí
+opuštěný základní balíček své variantě `.install` / `.portable`. Stará kopie téže aplikace kartu
+nedostane, jiný program se stejným jménem ano. Kde udržovaný balíček neexistuje, zůstává ten starý.
+
 **Varianty wingetu** – jazykové (`Mozilla.Firefox.cs`, `Mozilla.Firefox.en-GB`) a s jiným
 typem instalátoru (`Google.Chrome.EXE`, `Mozilla.Firefox.MSIX`, `KDE.Kate.appx`) – nemají
 vlastní kartu, ale v katalogu zůstávají: zdroj winget karty základního balíčku má pole
