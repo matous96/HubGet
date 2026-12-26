@@ -8,6 +8,45 @@
   "texty": {
     "t33": "Tři zdroje. Jeden obchod.",
     "t34": "Aplikace pro Windows sbírají tři velké katalogy: WinGet, Chocolatey a Scoop. HubGet je spojí do jednoho obchodu, takže nemusíte řešit, kde co hledat.",
+    "t101": "Co je správce balíčků?",
+    "t102": "Program, který za vás aplikaci najde, stáhne a nainstaluje. Vy jen řeknete, kterou chcete. Zkuste si obě cesty na přehrávači VLC. Jen nanečisto, do počítače se nic nestáhne.",
+    "t103": "Ručně",
+    "t104": "Každý krok je na vás.",
+    "t105": "Najít stránku",
+    "t106": "Najít stránku",
+    "t107": "Mezi reklamami a odkazy hledáte tu pravou.",
+    "t108": "Stáhnout soubor",
+    "t109": "Vyberete ten, který patří k vašemu Windows.",
+    "t110": "Ověřit soubor",
+    "t111": "Sami posoudíte, jestli je pravý.",
+    "t112": "Projít průvodce",
+    "t113": "Další, další, souhlasím, dokončit.",
+    "t114": "Váš počítač",
+    "t115": "Se správcem balíčků",
+    "t116": "Kliknete jednou, zbytek udělá on.",
+    "t117": "Instalovat",
+    "t118": "Najde",
+    "t119": "Podívá se do svého katalogu aplikací.",
+    "t120": "Stáhne",
+    "t121": "Adresu zná z katalogu, nic nehledá.",
+    "t122": "Ověří",
+    "t123": "Obvykle porovná soubor s otiskem v katalogu.",
+    "t124": "Nainstaluje",
+    "t125": "Většinou bez průvodce. Windows se může zeptat na povolení.",
+    "t126": "Váš počítač",
+    "t127": "A co je ten balíček?",
+    "t128": "Lístek s návodem. Stojí na něm, odkud aplikaci stáhnout, jak ověřit, že se stáhl ten správný soubor, a jak ho nainstalovat. Samotná aplikace v něm většinou není.",
+    "t129": "K čemu je HubGet?",
+    "t130": "Správci balíčků se obvykle ovládají psanými příkazy. HubGet je píše za vás, takže vám stačí obchod s tlačítkem Instalovat.",
+    "t131": "Balíček VLC v katalogu WinGet",
+    "t132": "Verze",
+    "t133": "3.0.24",
+    "t134": "Odkud stáhnout",
+    "t135": "videolan.org",
+    "t138": "Otisk souboru",
+    "t139": "D711E1E1…782FF3",
+    "t140": "Jak nainstalovat",
+    "t141": "Bez průvodce",
     "t35": "Jedna aplikace, jedna karta",
     "t36": "Když je aplikace ve více zdrojích, HubGet ji ukáže jen jednou a vy si vyberete, odkud ji nainstalovat. Takových aplikací je v katalogu přes 5 000.",
     "t83": "{prvek}WinGet",
@@ -59,6 +98,18 @@
     "t82": "Všechny funkce"
   },
   "obrazky": {
+    "i17": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i18": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i19": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
     "i4": {
       "src": "img/apps/videolan-vlc.webp",
       "alt": ""

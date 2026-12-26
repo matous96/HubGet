@@ -35,6 +35,10 @@ const TEXTS = {
     tryOpen: "Otevřít",
     tryDone: "Hotovo: {app}. Jen nanečisto, v počítači se nic nezměnilo.",
     tryOpened: "Ve skutečném HubGetu by se teď otevřela aplikace {app}.",
+    wayProgress: "Krok {n} ze 4: {step}",
+    wayHandDone: "Ukázka hotová. Každý krok jste museli udělat sami.",
+    wayAutoDone: "Ukázka hotová. Stačilo jedno kliknutí.",
+    wayAgain: "Zkusit znovu",
   },
   en: {
     placeholder: "Link coming soon",
@@ -54,6 +58,10 @@ const TEXTS = {
     tryOpen: "Open",
     tryDone: "Done: {app}. Only a demo, nothing changed on your computer.",
     tryOpened: "In the real HubGet, {app} would open now.",
+    wayProgress: "Step {n} of 4: {step}",
+    wayHandDone: "Demo finished. You had to do every step yourself.",
+    wayAutoDone: "Demo finished. One click was enough.",
+    wayAgain: "Try again",
   },
 };
 const T = TEXTS[document.documentElement.lang] || TEXTS.cs;
@@ -634,4 +642,55 @@ if (contactForm && contactDone) {
     contactForm.hidden = false;
     contactForm.querySelector("textarea").focus();
   });
+}
+
+// Co je správce balíčků: stejná instalace dvakrát – ručně krok po kroku, se správcem na jedno kliknutí
+for (const way of document.querySelectorAll(".way")) {
+  const auto = way.dataset.way === "auto";
+  const steps = [...way.querySelectorAll("li")];
+  const last = steps.length - 1;
+  const move = way.querySelector(".way__move");
+  const note = way.querySelector(".way__note");
+  const go = way.querySelector(".way__go");
+  const idle = { note: note.textContent, go: go.textContent };
+  let at = -1;
+  const label = (i) => steps[i].querySelector("b").textContent;
+
+  const place = () => {
+    // Zastávka leží v levém horním rohu svého kroku
+    const step = steps[Math.max(at, 0)];
+    move.style.translate = `${step.offsetLeft}px ${step.offsetTop}px`;
+  };
+  const show = () => {
+    steps.forEach((step, i) => {
+      step.classList.toggle("is-done", i < at || at === last);
+      step.classList.toggle("is-now", i === at);
+    });
+    way.classList.toggle("is-moving", at >= 0);
+    way.classList.toggle("is-home", at === last);
+    const running = (auto && at >= 0 && at < last) || at === last - 1;
+    go.setAttribute("aria-disabled", String(running));
+    if (at < 0) [note.textContent, go.textContent] = [idle.note, idle.go];
+    else if (at === last) [note.textContent, go.textContent] = [auto ? T.wayAutoDone : T.wayHandDone, T.wayAgain];
+    else {
+      note.textContent = T.wayProgress.replace("{n}", at + 1).replace("{step}", () => label(at));
+      // Ručně nese tlačítko vždy název dalšího kroku
+      if (!auto && at < last - 1) go.textContent = label(at + 1);
+    }
+    place();
+  };
+  const next = () => {
+    at += 1;
+    show();
+    // Za posledním krokem aplikace dojede do počítače sama
+    if (at < last && (auto || at === last - 1)) setTimeout(next, 1100);
+  };
+  go.addEventListener("click", () => {
+    if (go.getAttribute("aria-disabled") === "true") return;
+    if (at === last) {
+      at = -1;
+      show();
+    } else if (at < last - 1) next();
+  });
+  new ResizeObserver(place).observe(way);
 }

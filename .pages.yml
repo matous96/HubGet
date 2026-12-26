@@ -363,6 +363,18 @@ content:
               - name: tryOpened
                 label: "Ukázka – klik na Otevřít ({app} = název aplikace)"
                 type: string
+              - name: wayProgress
+                label: "Co je správce balíčků – průběh ({n} = číslo kroku, {step} = jeho název)"
+                type: string
+              - name: wayHandDone
+                label: "Co je správce balíčků – hotovo ručně"
+                type: string
+              - name: wayAutoDone
+                label: "Co je správce balíčků – hotovo se správcem"
+                type: string
+              - name: wayAgain
+                label: "Co je správce balíčků – tlačítko Zkusit znovu"
+                type: string
       - name: texty-cs-index
         label: "Domů"
         type: file
@@ -3269,6 +3281,123 @@ content:
               - name: t34
                 label: "Úvodní text · Tři zdroje. Jeden obchod."
                 type: text
+              - name: t101
+                label: "Nadpis sekce"
+                type: string
+              - name: t102
+                label: "Odstavec · Co je správce balíčků?"
+                type: text
+              - name: t103
+                label: "Nadpis · Co je správce balíčků?"
+                type: string
+              - name: t104
+                label: "Odstavec · Co je správce balíčků?"
+                type: string
+              - name: t105
+                label: "Tlačítko · Co je správce balíčků?"
+                type: string
+              - name: t106
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t107
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t108
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t109
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t110
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t111
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t112
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t113
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t114
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t115
+                label: "Nadpis · Co je správce balíčků?"
+                type: string
+              - name: t116
+                label: "Odstavec · Co je správce balíčků?"
+                type: string
+              - name: t117
+                label: "Tlačítko · Co je správce balíčků?"
+                type: string
+              - name: t118
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t119
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t120
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t121
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t122
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t123
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t124
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t125
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t126
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t127
+                label: "Nadpis · Co je správce balíčků?"
+                type: string
+              - name: t128
+                label: "Odstavec · Co je správce balíčků?"
+                type: text
+              - name: t129
+                label: "Nadpis · Co je správce balíčků?"
+                type: string
+              - name: t130
+                label: "Odstavec · Co je správce balíčků?"
+                type: text
+              - name: t131
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t132
+                label: "Popisek · Co je správce balíčků?"
+                type: string
+              - name: t133
+                label: "Hodnota · Co je správce balíčků?"
+                type: string
+              - name: t134
+                label: "Popisek · Co je správce balíčků?"
+                type: string
+              - name: t135
+                label: "Hodnota · Co je správce balíčků?"
+                type: string
+              - name: t138
+                label: "Popisek · Co je správce balíčků?"
+                type: string
+              - name: t139
+                label: "Text · Co je správce balíčků?"
+                type: string
+              - name: t140
+                label: "Popisek · Co je správce balíčků?"
+                type: string
+              - name: t141
+                label: "Hodnota · Co je správce balíčků?"
+                type: string
               - name: t35
                 label: "Nadpis sekce"
                 type: string
@@ -3420,6 +3549,36 @@ content:
             label: "Snímky obrazovky"
             type: object
             fields:
+              - name: i17
+                label: "Snímek obrazovky · Co je správce balíčků?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i18
+                label: "Snímek obrazovky · Co je správce balíčků?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i19
+                label: "Snímek obrazovky · Co je správce balíčků?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
               - name: i4
                 label: "Snímek obrazovky · Jedna aplikace, jedna karta"
                 type: object
@@ -5140,6 +5299,18 @@ content:
                 type: string
               - name: tryOpened
                 label: "Ukázka – klik na Otevřít ({app} = název aplikace)"
+                type: string
+              - name: wayProgress
+                label: "Co je správce balíčků – průběh ({n} = číslo kroku, {step} = jeho název)"
+                type: string
+              - name: wayHandDone
+                label: "Co je správce balíčků – hotovo ručně"
+                type: string
+              - name: wayAutoDone
+                label: "Co je správce balíčků – hotovo se správcem"
+                type: string
+              - name: wayAgain
+                label: "Co je správce balíčků – tlačítko Zkusit znovu"
                 type: string
       - name: texty-en-index
         label: "Domů"
@@ -9084,6 +9255,123 @@ content:
               - name: t34
                 label: "Úvodní text · Three sources. One store."
                 type: text
+              - name: t101
+                label: "Nadpis sekce"
+                type: string
+              - name: t102
+                label: "Odstavec · What is a package manager?"
+                type: text
+              - name: t103
+                label: "Nadpis · What is a package manager?"
+                type: string
+              - name: t104
+                label: "Odstavec · What is a package manager?"
+                type: string
+              - name: t105
+                label: "Tlačítko · What is a package manager?"
+                type: string
+              - name: t106
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t107
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t108
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t109
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t110
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t111
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t112
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t113
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t114
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t115
+                label: "Nadpis · What is a package manager?"
+                type: string
+              - name: t116
+                label: "Odstavec · What is a package manager?"
+                type: string
+              - name: t117
+                label: "Tlačítko · What is a package manager?"
+                type: string
+              - name: t118
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t119
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t120
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t121
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t122
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t123
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t124
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t125
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t126
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t127
+                label: "Nadpis · What is a package manager?"
+                type: string
+              - name: t128
+                label: "Odstavec · What is a package manager?"
+                type: text
+              - name: t129
+                label: "Nadpis · What is a package manager?"
+                type: string
+              - name: t130
+                label: "Odstavec · What is a package manager?"
+                type: text
+              - name: t131
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t132
+                label: "Popisek · What is a package manager?"
+                type: string
+              - name: t133
+                label: "Hodnota · What is a package manager?"
+                type: string
+              - name: t134
+                label: "Popisek · What is a package manager?"
+                type: string
+              - name: t135
+                label: "Hodnota · What is a package manager?"
+                type: string
+              - name: t138
+                label: "Popisek · What is a package manager?"
+                type: string
+              - name: t139
+                label: "Text · What is a package manager?"
+                type: string
+              - name: t140
+                label: "Popisek · What is a package manager?"
+                type: string
+              - name: t141
+                label: "Hodnota · What is a package manager?"
+                type: string
               - name: t35
                 label: "Nadpis sekce"
                 type: string
@@ -9235,6 +9523,36 @@ content:
             label: "Snímky obrazovky"
             type: object
             fields:
+              - name: i17
+                label: "Snímek obrazovky · What is a package manager?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i18
+                label: "Snímek obrazovky · What is a package manager?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
+              - name: i19
+                label: "Snímek obrazovky · What is a package manager?"
+                type: object
+                fields:
+                  - name: src
+                    label: "Obrázek"
+                    type: image
+                  - name: alt
+                    label: "Popis obrázku (pro nevidomé a vyhledávače)"
+                    type: text
               - name: i4
                 label: "Snímek obrazovky · One app, one page"
                 type: object

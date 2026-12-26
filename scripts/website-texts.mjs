@@ -59,6 +59,10 @@ const SCRIPT_LABELS = {
   tryOpen: "Ukázka – tlačítko Otevřít",
   tryDone: "Ukázka – hotovo ({app} = název aplikace)",
   tryOpened: "Ukázka – klik na Otevřít ({app} = název aplikace)",
+  wayProgress: "Co je správce balíčků – průběh ({n} = číslo kroku, {step} = jeho název)",
+  wayHandDone: "Co je správce balíčků – hotovo ručně",
+  wayAutoDone: "Co je správce balíčků – hotovo se správcem",
+  wayAgain: "Co je správce balíčků – tlačítko Zkusit znovu",
 };
 
 const SEO_FIELDS = [

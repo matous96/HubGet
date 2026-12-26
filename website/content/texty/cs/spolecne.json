@@ -37,6 +37,10 @@
     "tryInstalling": "Instaluji…",
     "tryOpen": "Otevřít",
     "tryDone": "Hotovo: {app}. Jen nanečisto, v počítači se nic nezměnilo.",
-    "tryOpened": "Ve skutečném HubGetu by se teď otevřela aplikace {app}."
+    "tryOpened": "Ve skutečném HubGetu by se teď otevřela aplikace {app}.",
+    "wayProgress": "Krok {n} ze 4: {step}",
+    "wayHandDone": "Ukázka hotová. Každý krok jste museli udělat sami.",
+    "wayAutoDone": "Ukázka hotová. Stačilo jedno kliknutí.",
+    "wayAgain": "Zkusit znovu"
   }
 }

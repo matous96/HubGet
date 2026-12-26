@@ -8,6 +8,45 @@
   "texty": {
     "t33": "Three sources. One store.",
     "t34": "Three big catalogs collect apps for Windows: WinGet, Chocolatey and Scoop. HubGet brings them together, so you don’t have to work out where to look.",
+    "t101": "What is a package manager?",
+    "t102": "A program that finds, downloads and installs apps for you. You just say which one you want. Try both ways with VLC, a video player. It’s only a demo, nothing is downloaded.",
+    "t103": "By hand",
+    "t104": "Every step is up to you.",
+    "t105": "Find the page",
+    "t106": "Find the page",
+    "t107": "You look for the real one among ads and links.",
+    "t108": "Download the file",
+    "t109": "You pick the one that fits your Windows.",
+    "t110": "Check the file",
+    "t111": "You judge for yourself whether it’s genuine.",
+    "t112": "Click through setup",
+    "t113": "Next, next, I agree, finish.",
+    "t114": "Your computer",
+    "t115": "With a package manager",
+    "t116": "You click once, it does the rest.",
+    "t117": "Install",
+    "t118": "Finds it",
+    "t119": "It looks in its own catalog of apps.",
+    "t120": "Downloads it",
+    "t121": "The catalog has the address, so no searching.",
+    "t122": "Checks it",
+    "t123": "It usually compares the file with the catalog’s fingerprint.",
+    "t124": "Installs it",
+    "t125": "Usually with no setup wizard. Windows may ask for permission.",
+    "t126": "Your computer",
+    "t127": "So what’s a package?",
+    "t128": "A slip with instructions. It says where to download the app, how to check that the right file was downloaded and how to install it. The app itself usually isn’t inside.",
+    "t129": "Where does HubGet come in?",
+    "t130": "Package managers are usually controlled by typed commands. HubGet types them for you, so all you need is a store with an Install button.",
+    "t131": "The VLC package in the WinGet catalog",
+    "t132": "Version",
+    "t133": "3.0.24",
+    "t134": "Download from",
+    "t135": "videolan.org",
+    "t138": "File fingerprint",
+    "t139": "D711E1E1…782FF3",
+    "t140": "How to install",
+    "t141": "No setup wizard",
     "t35": "One app, one page",
     "t36": "When an app comes from several sources, HubGet shows it just once and you choose where to install it from. The catalog has more than 5,000 apps like that.",
     "t83": "{prvek}WinGet",
@@ -59,6 +98,18 @@
     "t82": "All features"
   },
   "obrazky": {
+    "i17": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i18": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
+    "i19": {
+      "src": "img/apps/videolan-vlc.webp",
+      "alt": ""
+    },
     "i4": {
       "src": "img/apps/videolan-vlc.webp",
       "alt": ""

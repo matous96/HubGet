@@ -38,6 +38,10 @@
     "tryInstalling": "Installing…",
     "tryOpen": "Open",
     "tryDone": "Done: {app}. Only a demo, nothing changed on your computer.",
-    "tryOpened": "In the real HubGet, {app} would open now."
+    "tryOpened": "In the real HubGet, {app} would open now.",
+    "wayProgress": "Step {n} of 4: {step}",
+    "wayHandDone": "Demo finished. You had to do every step yourself.",
+    "wayAutoDone": "Demo finished. One click was enough.",
+    "wayAgain": "Try again"
   }
 }
