@@ -3,10 +3,10 @@
 // Ve stránkách přepíše oblasti mezi značkami <!--obsah:klíč--> … <!--/obsah:klíč-->:
 //   novinky.html, en/changelog.html (vydání z content/novinky/*.json – jeden soubor na řadu
 //   verzí, „0.1“, „0.2“…, s počtem vydání v řadě `releases`; jde i jednotlivá verze „0.1.23“):
-//     releases        řady verzí od nejnovější: barevný panel s hlavními novinkami (`highlights`,
-//                     ikona z website-icons.mjs) a pod ním rozbalovací seznam změn po jednotlivých
-//                     verzích (číslo z „(0.3.7)“ v textu, body bez čísla patří k první verzi řady),
-//     latest          karta nejnovější verze v úvodu stránky,
+//     releases        řady verzí od nejnovější: popis řady a panel s hlavními novinkami (`highlights`)
+//                     a rozbalovacím seznamem změn po jednotlivých verzích
+//                     (číslo z „(0.3.7)“ v textu, body bez čísla patří k první verzi řady),
+//     latest          panel nejnovější verze v úvodu stránky,
 //     versions        čipy verzí pod nadpisem,
 //     version, updates, updates-words, updates-words-capital
 //                     aktuální verze a počet aktualizací od první verze (číslem i slovy –
@@ -43,10 +43,7 @@ const PAGES = {
       download: "Stáhnout HubGet",
       hint: "Už ho máte? Novou verzi vám nabídne sám.",
       all: (n) => `Zobrazit všech ${n} změn`,
-      few: "Zobrazit podrobnosti",
     },
-    latest: "Nejnovější",
-    first: "První verze",
     steps: { done: "Hotovo", now: "Teď čekáme", next: "Pak" },
     publisher: { today: "Dnes", signed: "S podpisem", label: "Vydavatel", unknown: "Neznámý", file: "Instalátor HubGetu" },
     words: czechNumber,
@@ -63,10 +60,7 @@ const PAGES = {
       download: "Download HubGet",
       hint: "Already have it? HubGet will offer you the new version.",
       all: (n) => `See all ${n} changes`,
-      few: "See the details",
     },
-    latest: "Latest",
-    first: "First release",
     steps: { done: "Done", now: "Waiting now", next: "Next" },
     publisher: { today: "Today", signed: "Signed", label: "Publisher", unknown: "Unknown", file: "HubGet installer" },
     words: englishNumber,
@@ -75,9 +69,6 @@ const PAGES = {
 
 /** Druhy změn v pořadí na stránce. */
 const KINDS = ["new", "improved", "fixed"];
-
-/** Barva panelu podle druhého čísla verze (0.1 fialová, 0.2 růžová, 0.3 neutrální, 0.4 zelená, …) – řadě zůstává. */
-const PANEL_COLORS = ["teal", "violet", "pink", "brand"];
 
 /** Číslo verze a počet aktualizací stránka mít nemusí, počet slovy jen v jednom jazyce – česky malým písmenem uprostřed věty, anglicky velkým na začátku. */
 const OPTIONAL_KEYS = new Set(["version", "updates", "updates-words", "updates-words-capital"]);
@@ -235,40 +226,33 @@ function releaseDates(root) {
 const timeTag = (date, page) => `<time datetime="${date}">${page.date(...date.split("-").map(Number))}</time>`;
 
 /** HTML jedné řady verzí (odsazení vůči značce). */
-function releaseBlock(release, lang, { latest, first, dates }) {
+function releaseBlock(release, lang, dates) {
   const page = PAGES[lang];
   const [text, textLang] = localized(release, lang);
-  const badge = latest ? page.latest : first ? page.first : null;
   const id = anchor(release.version);
   const highlights = (Array.isArray(text.highlights) ? text.highlights : []).filter((h) => h?.title?.trim());
-  const iconOf = (h) => (Object.hasOwn(ICONS, h.icon ?? "") ? h.icon : "sparkles");
-  const color = PANEL_COLORS[(Number(release.version.split(".")[1]) || 0) % PANEL_COLORS.length];
   const groups = changesByVersion(release, text);
   return [
     `<!-- ${release.version} -->`,
     `<article class="release" id="${id}">`,
-    `  <div class="release__panel panel--${color}">`,
-    `    <div class="release__head">`,
-    `      <p class="release__ver">${release.version}${badge ? ` <span class="badge">${badge}</span>` : ""}</p>`,
-    `      <h2>${inline(text.title, textLang)}</h2>`,
-    text.lead?.trim()
-      ? `      <p>${inline(text.lead, textLang)}</p>`
-      : `      <p>${timeTag(release.date, page)}</p>`,
-    `    </div>`,
+    `  <div class="release__head">`,
+    `    <p class="release__ver">${release.version}</p>`,
+    `    <h3>${inline(text.title, textLang)}</h3>`,
+    text.lead?.trim() ? `    <p>${inline(text.lead, textLang)}</p>` : `    <p>${timeTag(release.date, page)}</p>`,
+    `  </div>`,
+    `  <div class="release__body">`,
     ...(highlights.length
       ? [
-          `    <div class="release__cards">`,
+          `  <div class="release__top">`,
           ...highlights.flatMap((h) => [
-            `      <div class="release__card">`,
-            `        <span class="release__icon">${icon(iconOf(h))}</span>`,
-            `        <h3>${inline(h.title, textLang)}</h3>`,
-            ...(h.text?.trim() ? [`        <p>${inline(h.text, textLang)}</p>`] : []),
-            `      </div>`,
+            `    <div>`,
+            `      <h4>${inline(h.title, textLang)}</h4>`,
+            ...(h.text?.trim() ? [`      <p>${inline(h.text, textLang)}</p>`] : []),
+            `    </div>`,
           ]),
-          `    </div>`,
+          `  </div>`,
         ]
       : []),
-    `  </div>`,
     ...(groups.length
       ? [
           `  <div class="changes">`,
@@ -277,7 +261,7 @@ function releaseBlock(release, lang, { latest, first, dates }) {
             `      <summary>`,
             `        <span class="changes__ver">${version ?? page.series}${dates.has(version) ? timeTag(dates.get(version), page) : ""}</span>`,
             `        <span class="changes__names">${items.slice(0, 3).map((item) => inline(changeName(item), textLang)).join("<i></i>")}</span>`,
-            `        <span class="tag">${page.changes(items.length)}</span>`,
+            `        <span class="changes__count">${page.changes(items.length)}</span>`,
             `      </summary>`,
             `      <ul id="${version ? anchor(version) : `${id}-zmeny`}">`,
             ...items.flatMap(({ kind, title, body }) => [
@@ -293,11 +277,24 @@ function releaseBlock(release, lang, { latest, first, dates }) {
           `  </div>`,
         ]
       : []),
+    `  </div>`,
     `</article>`,
   ];
 }
 
-/** Karta nejnovější verze v úvodu: číslo, datum, tlačítko a názvy hlavních změn. */
+/** Kolik změn nejnovější verze se vypíše rovnou v úvodu. */
+const SPOTLIGHT_ITEMS = 6;
+
+/** Změna jako nadpis a vysvětlení; bod bez tučného nadpisu se rozdělí v dvojtečce nebo pomlčce („Úklid: nabídne jen…“). */
+function splitChange({ kind, title, body }) {
+  if (title) return { kind, title, body };
+  const at = /: | – /.exec(body);
+  return at
+    ? { kind, title: body.slice(0, at.index).replaceAll("**", ""), body: capitalize(body.slice(at.index + at[0].length)) }
+    : { kind, title: body.replaceAll("**", "").replace(/\.$/, ""), body: null };
+}
+
+/** Panel nejnovější verze v úvodu: číslo, datum, tlačítko a změny s vysvětlením. */
 function spotlightBlock(release, lang, current, dates) {
   const page = PAGES[lang];
   const [text, textLang] = localized(release, lang);
@@ -305,11 +302,10 @@ function spotlightBlock(release, lang, current, dates) {
   const group = groups.find(({ version }) => version === current) ?? groups[0];
   const items = group?.items ?? [];
   const target = group?.version ? anchor(group.version) : `${anchor(release.version)}-zmeny`;
-  const { label, download, hint, all, few } = page.spotlight;
+  const { label, download, hint, all } = page.spotlight;
   return [
     `<div class="latest">`,
     `  <div class="latest__copy">`,
-    `    <img class="latest__box" src="${lang === "en" ? "../" : ""}assets/unibox-logo.svg" alt="" width="176" height="176">`,
     `    <p class="latest__label">${label}</p>`,
     `    <h2>HubGet ${current}</h2>`,
     `    <p>${timeTag(dates.get(current) ?? release.date, page)}</p>`,
@@ -318,9 +314,15 @@ function spotlightBlock(release, lang, current, dates) {
     `  </div>`,
     `  <div class="latest__news">`,
     `    <ul>`,
-    ...items.slice(0, 5).map((item) => `      <li>${icon("sparkles")}${inline(changeName(item), textLang)}</li>`),
+    ...items.slice(0, SPOTLIGHT_ITEMS).map(splitChange).flatMap((item) => [
+      `      <li>`,
+      // U opravy musí být hned jasné, že chyba už neplatí
+      `        <h3>${item.kind === "fixed" ? `<span class="tag tag--fixed">${page.sections.fixed}</span> ` : ""}${inline(item.title, textLang)}</h3>`,
+      ...(item.body ? [`        <p>${inline(item.body, textLang)}</p>`] : []),
+      `      </li>`,
+    ]),
     `    </ul>`,
-    `    <a class="more" href="#${target}">${items.length > 4 ? all(items.length) : few}</a>`,
+    ...(items.length > SPOTLIGHT_ITEMS ? [`    <a class="more" href="#${target}">${all(items.length)}</a>`] : []),
     `  </div>`,
     `</div>`,
   ];
@@ -339,7 +341,7 @@ function changelogValues(releases, lang, current, dates) {
     versions: releases.map((r) => `<a class="chip" href="#${anchor(r.version)}">${r.version}</a>`),
     releases: releases.flatMap((release, i) => [
       ...(i ? [""] : []),
-      ...releaseBlock(release, lang, { latest: i === 0, first: i === releases.length - 1 && releases.length > 1, dates }),
+      ...releaseBlock(release, lang, dates),
     ]),
   };
 }
