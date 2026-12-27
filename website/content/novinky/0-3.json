@@ -1,10 +1,10 @@
 {
   "version": "0.3",
-  "date": "2026-12-25",
-  "releases": 9,
+  "date": "2026-12-27",
+  "releases": 10,
   "cs": {
     "title": "Přehled počítače, hry ze všech obchodů a bezpečnostní aktualizace napřed",
-    "lead": "Verze 0.3.0 až 0.3.8 (19. 11. – 25. 12. 2026).",
+    "lead": "Verze 0.3.0 až 0.3.9 (19. 11. – 27. 12. 2026).",
     "highlights": [
       {
         "icon": "gauge",
@@ -23,6 +23,8 @@
       }
     ],
     "new": [
+      "**Popisy ve vašem jazyce** (0.3.9) – 300 oblíbených aplikací má popis v jazyce, ve kterém HubGet používáte.",
+      "**Nový instalátor** (0.3.9) – vypadá jako stránka aplikace, má méně kroků a je o 40 % menší; celý katalog se stáhne po prvním spuštění.",
       "**Nové logo, vaše barva** (0.3.8) – písmeno H se šipkou stahování; tlačítka a aktivní prvky mají barvu loga a vyberete si ji v Nastavení nebo hned v úvodu.",
       "**Víc účtů v jednom počítači** (0.3.8) – oblíbené, sada balíčků, seznam počítačů a vzhled aplikací se mezi účty nemíchají; po návratu k účtu se zase objeví.",
       "**Aktualizace s právy správce bez ptaní** (0.3.7) – po jednom potvrzení je HubGet nainstaluje sám i na pozadí; jen aktualizace z oficiálního zdroje wingetu, výchozí vypnuto.",
@@ -73,6 +75,9 @@
       "**Win+Shift+H** otevře HubGet odkudkoli s kurzorem ve vyhledávání a jednou týdně přijde **souhrn** aktualizací."
     ],
     "improved": [
+      "Klidnější detail aplikace, rychlejší start, logo a vyhledávání v jedné řadě nahoře a ikona na hlavním panelu v barvě rozhraní. Stránku Výběr redakce jsme odebrali (0.3.9).",
+      "Bezpečnější instalace: správci balíčků pracují s právy správce v chráněné dočasné složce a na zdroj, který nejde ověřit, HubGet sám nepřejde (0.3.9).",
+      "Přesnější hledání a Nově v katalogu rozdělené po dnech (0.3.9).",
       "Bezpečnější úklid po odinstalaci: nabídne jen data odinstalované aplikace – složky podobně pojmenovaných programů, jiných aplikací stejného vydavatele a druhé kopie téže aplikace zůstanou (0.3.8).",
       "Klidnější vzhled v celé aplikaci: výrazné je jen hlavní tlačítko, ostatní jsou tichá, bez záře a nápisů velkými písmeny (0.3.8).",
       "Čistší rozhraní: míň pruhů a štítků, méně časté akce v nabídkách, boční panel podle výšky okna a větší rozhraní v maximalizovaném okně (0.3.7).",
@@ -94,6 +99,8 @@
       "U instalátoru v technických údajích je odkaz na kontrolu ve VirusTotalu."
     ],
     "fixed": [
+      "Aplikace z Chocolatey mizely ze seznamu, když winget neodpověděl (0.3.9).",
+      "Uvolněná aplikace: starší záloha mohla přepsat novější nastavení a přerušené uvolnění zůstalo nedokončené (0.3.9).",
       "Opakování po chybě mohlo spustit jinou operaci – uvolnění aplikace teď zůstane uvolněním a vrácená vadná verze se znovu nenainstaluje (0.3.8).",
       "Hodnocení hvězdičkami přepsalo text dřívější recenze (0.3.8).",
       "HubGet spuštěný z PowerShellu 7 nepřečetl digitální podpis instalátoru (0.3.7).",
@@ -109,7 +116,7 @@
   },
   "en": {
     "title": "PC overview, games from every store and security updates first",
-    "lead": "Versions 0.3.0 to 0.3.8 (Nov 19 – Dec 25, 2026).",
+    "lead": "Versions 0.3.0 to 0.3.9 (Nov 19 – Dec 27, 2026).",
     "highlights": [
       {
         "icon": "gauge",
@@ -128,6 +135,8 @@
       }
     ],
     "new": [
+      "**Descriptions in your language** (0.3.9) – 300 popular apps are described in the language you use HubGet in.",
+      "**A new installer** (0.3.9) – it looks like an app page, has fewer steps and is 40% smaller; the full catalog downloads after the first start.",
       "**A new logo in your color** (0.3.8) – the letter H with a download arrow; buttons and active elements share the logo’s color, and you pick it in Settings or right at the start.",
       "**Several accounts on one PC** (0.3.8) – favorites, the bundle, the list of PCs and app looks no longer mix between accounts; they come back when you return to an account.",
       "**Administrator updates without asking** (0.3.7) – after one confirmation HubGet installs them on its own, even in the background; only updates from the official winget source, off by default.",
@@ -178,6 +187,9 @@
       "**Win+Shift+H** opens HubGet from anywhere with the cursor in search, and a weekly **summary** of updates."
     ],
     "improved": [
+      "A calmer app page, faster startup, the logo and search in one row at the top and a taskbar icon in the color of the interface. The Editors’ choice page is gone (0.3.9).",
+      "Safer installs: package managers with administrator rights work in a protected temporary folder, and HubGet doesn’t switch to a source it can’t verify on its own (0.3.9).",
+      "More accurate search, and New in the catalog is grouped by day (0.3.9).",
       "Safer cleanup after uninstalling: it only offers data of the app you removed – folders of similarly named programs, other apps by the same publisher and a second copy of the same app stay (0.3.8).",
       "A calmer look across the whole app: only the main button stands out, the others stay quiet, with no glow and no all-caps labels (0.3.8).",
       "A cleaner interface: fewer banners and badges, less common actions in menus, a sidebar that adapts to the window height and a larger interface in a maximized window (0.3.7).",
@@ -199,6 +211,8 @@
       "The installer’s technical details include a link to check it on VirusTotal."
     ],
     "fixed": [
+      "Chocolatey apps disappeared from the list when winget didn’t respond (0.3.9).",
+      "Offloaded apps: an older backup could overwrite newer settings, and an interrupted offload stayed unfinished (0.3.9).",
       "Retrying after an error could run a different operation – offloading an app now stays an offload, and a faulty version you rolled back isn’t installed again (0.3.8).",
       "Rating with stars overwrote the text of an earlier review (0.3.8).",
       "HubGet started from PowerShell 7 couldn’t read an installer’s digital signature (0.3.7).",
