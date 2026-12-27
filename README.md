@@ -223,18 +223,23 @@ which comes preinstalled with Windows. HubGet then keeps itself up to date. More
 website: [hubget.eu](https://hubget.eu/en/index.html).
 
 > [!NOTE]
-> The installer isn't digitally signed yet (signing through the SignPath Foundation is
-> on the way). Edge may say the file "isn't commonly downloaded" (**… → Keep → Show more →
-> Keep anyway**) and Windows SmartScreen shows a warning on the first run
-> (**More info → Run anyway**).
+> The installer isn't digitally signed yet. Edge may say the file "isn't commonly
+> downloaded" (**… → Keep → Show more → Keep anyway**) and Windows SmartScreen shows
+> a warning on the first run (**More info → Run anyway**).
 
-### Code signing policy
+### Verifying the download
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by
-[SignPath Foundation](https://signpath.org) – applies from the first signed version.
-Committer, reviewer and approver: [matous96](https://github.com/matous96). Full
-[code signing policy](https://hubget.eu/en/code-signing.html) and
-[privacy policy](https://hubget.eu/en/privacy.html).
+Every file in the [releases](https://github.com/matous96/HubGet/releases) has its SHA-256
+hash next to it (after `sha256:`). Compute it in the folder with the downloaded file; the two
+must match, letter case doesn't matter:
+
+```powershell
+Get-FileHash .\HubGet_*
+```
+
+Releases are built by GitHub Actions from this repository, then checked and published by
+[matous96](https://github.com/matous96). More about [signing and verification](https://hubget.eu/en/code-signing.html)
+and [privacy](https://hubget.eu/en/privacy.html).
 
 ## Free and open source
 
@@ -307,8 +312,8 @@ SmartScreen doesn't show up for it at all. For a copy you downloaded (from GitHu
 browser) and test on your own machine, `Unblock-File .\HubGet_<version>_x64-setup.exe`
 removes the mark. Smart App Control in Windows 11 is a separate check – when it's on, it
 may still block unsigned or self-signed builds. For other people, only a certificate from
-a trusted authority plus reputation removes the warning (free for open source: SignPath
-Foundation, see the Czech docs). Never distribute builds signed with the development
+a trusted authority plus reputation removes the warning (options for open source, including
+a free one, are in the Czech docs). Never distribute builds signed with the development
 certificate. Certificates and passwords don't
 belong in the repository (`.gitignore` skips `*.pfx`, `*.p12`, `*.key`).
 

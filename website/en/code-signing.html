@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Code signing policy – HubGet</title>
-  <meta name="description" content="How and by whom HubGet is signed: free code signing by SignPath.io with a SignPath Foundation certificate, builds from the public repository and approval of every release.">
+  <title>Signature and installer verification – HubGet</title>
+  <meta name="description" content="HubGet has no digital signature yet. How to verify the installer you downloaded, how every release is made and who is behind it.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -57,8 +57,8 @@
     <section class="page-head">
       <div class="wrap">
         <div class="page-head__inner">
-          <h1 data-t="t2">Signed HubGet</h1>
-          <p class="lead" data-t="t3">A digital signature confirms that an installer comes from the HubGet project and nobody changed it along the way.</p>
+          <h1 data-t="t2">How to tell it’s the real HubGet</h1>
+          <p class="lead" data-t="t3">The installer has no digital signature yet. You can still check for yourself that nobody changed it along the way.</p>
         </div>
       </div>
     </section>
@@ -67,19 +67,18 @@
       <div class="wrap">
         <div class="plan panel--brand">
           <div class="plan__copy">
-            <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></svg></span>
-            <p class="data__short"><strong data-t="t4">Free code signing provided by <a href="https://signpath.io" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</strong></p>
+            <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <p class="data__short" data-t="t4">Every release is built automatically from public source code and goes out only after a manual check.</p>
           </div>
           <div class="sheet sheet--wait">
-            <b class="sheet__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span data-t="t32">Waiting for the certificate</span></b>
-            <p data-t="t33">Today’s installers aren’t signed yet. The policy on this page applies from the first signed version. Until then, only download HubGet from this website or from <a data-link="releases" href="#">GitHub</a>.</p>
-            <p><a href="roadmap.html" data-t="t34">See how far we are</a></p>
+            <b class="sheet__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span data-t="t32">No digital signature yet</span></b>
+            <p data-t="t33">Free signing for open source goes to better-known projects. We’ll apply again once more people use HubGet. For now, Edge and SmartScreen warn about it.</p>
+            <p><a href="roadmap.html" data-t="t34">What’s still missing</a></p>
           </div>
           <ol class="route">
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span><b data-t="t35">Public source code</b></li>
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg></span><b data-t="t36">Automated build</b></li>
-            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><b data-t="t37">Manual approval</b></li>
-            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></svg></span><b data-t="t38">SignPath signature</b></li>
+            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><b data-t="t37">Manual check</b></li>
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span><b data-t="t39">Release on GitHub</b></li>
           </ol>
         </div>
@@ -88,23 +87,23 @@
 
     <section class="section">
       <div class="wrap">
-        <h2 data-t="t5">What gets signed</h2>
+        <h2 data-t="t5">What’s true for every release</h2>
         <div class="extras extras--two extras--gap">
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
-            <p class="extra__plain" data-t="t6">The <strong>unibox.exe</strong> program and the <strong>EXE (NSIS)</strong> and <strong>MSI</strong> installers from the official releases on <a data-link="releases" href="#">GitHub</a>.</p>
+            <p class="extra__plain" data-t="t6">We publish the <strong>EXE</strong> and <strong>MSI</strong> installers only on <a data-link="releases" href="#">GitHub</a>. The Download button on this website leads there too.</p>
           </article>
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg></span>
-            <p class="extra__plain" data-t="t7">Every signed file is produced by an automated build (GitHub Actions) from the source code in the public <a data-link="github" href="#">HubGet repository</a> – never on a developer's computer.</p>
+            <p class="extra__plain" data-t="t7">Every installer is produced by an automated build (GitHub Actions) from the source code in the public <a data-link="github" href="#">HubGet repository</a> – never on a developer’s computer.</p>
           </article>
           <article class="extra">
-            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
-            <p class="extra__plain" data-t="t8">We only sign files built from the project's own code. Third-party tools and libraries are signed by their authors.</p>
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+            <p class="extra__plain" data-t="t8">HubGet verifies its own updates. Each one must be signed with our key, otherwise HubGet refuses it.</p>
           </article>
           <article class="extra">
-            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></svg></span>
-            <p class="extra__plain" data-t="t9">The publisher in the signature is <strong>SignPath Foundation</strong>, the product name is <strong>HubGet</strong>.</p>
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+            <p class="extra__plain" data-t="t9">Windows shows an <strong>unknown publisher</strong> for the installer. That’s the case for every program without a digital signature and by itself doesn’t mean it contains a virus.</p>
           </article>
         </div>
       </div>
@@ -114,13 +113,13 @@
       <div class="wrap">
         <div class="plan panel--teal">
           <div class="plan__copy">
-            <h2 data-t="t26">How to verify the signature</h2>
-            <p data-t="t29">Don't run an installer downloaded from anywhere other than the official releases, without a signature or with a different publisher.</p>
-            <span class="badge" data-t="t40">Applies from the first signed version.</span>
+            <h2 data-t="t26">How to verify the file</h2>
+            <p data-t="t29">Compare the hash of the file you downloaded with the hash on GitHub. If they differ, don’t run the file.</p>
+            <span class="badge" data-t="t40">SHA-256 hash</span>
           </div>
           <div class="sheet">
-            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg><p data-t="t27">Right-click the installer → <strong>Properties → Digital Signatures</strong>: signed by “SignPath Foundation”.</p></div>
-            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg><p data-t="t28">In PowerShell: <code>Get-AuthenticodeSignature .\HubGet_*_x64-setup.exe</code> – status <code>Valid</code>.</p></div>
+            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg><p data-t="t27">On <a data-link="releases" href="#">GitHub</a>, find your version and copy the hash starting with <strong>sha256</strong> next to the file you downloaded.</p></div>
+            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg><p data-t="t28">In the folder with the downloaded file, run this in PowerShell<br><code>Get-FileHash .\HubGet_*</code><br>The characters after <strong>sha256:</strong> must match, upper or lower case doesn’t matter.</p></div>
           </div>
         </div>
       </div>
@@ -129,12 +128,12 @@
     <section class="section">
       <div class="wrap">
         <div class="extras">
-          <!-- Při změně týmu upravit i v podpis-kodu.html a v SignPath -->
+          <!-- Při změně týmu upravit i v podpis-kodu.html -->
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
             <div>
-              <h2 data-t="t41">Team</h2>
-              <p data-t="t42">The committer, reviewer and approver is <a href="https://github.com/matous96" rel="noopener">matous96</a>. Outside contributions are reviewed before merging and every signature is approved manually. The account uses multi-factor authentication on GitHub and SignPath.</p>
+              <h2 data-t="t41">Who publishes HubGet</h2>
+              <p data-t="t42"><a href="https://github.com/matous96" rel="noopener">matous96</a> writes the code, then checks and publishes each release. Outside contributions are reviewed before they get into HubGet.</p>
             </div>
           </article>
           <article class="extra">
@@ -148,7 +147,7 @@
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg></span>
             <div>
               <h2 data-t="t30">Reporting a problem</h2>
-              <p data-t="t31">Report a suspicious signed file or misuse of the signature through the <a href="contact.html">contact form</a> and to <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</p>
+              <p data-t="t31">Report a suspicious file that only pretends to be HubGet through the <a href="contact.html">contact form</a>.</p>
             </div>
           </article>
         </div>
@@ -181,7 +180,7 @@
         <ul>
           <li><a href="privacy.html" data-t="s15">Privacy</a></li>
           <li><a href="terms.html" data-t="s20">Terms of use</a></li>
-          <li><a href="code-signing.html" aria-current="page" data-t="s16">Code signing policy</a></li>
+          <li><a href="code-signing.html" aria-current="page" data-t="s16">Verify the installer</a></li>
           <li><a href="../podpis-kodu.html" hreflang="cs" lang="cs" data-lang-switch data-t="s17">Česky</a></li>
         </ul>
       </nav>

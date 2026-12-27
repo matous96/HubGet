@@ -50,7 +50,7 @@
     "t61": "The HubGet setup takes it from here.",
     "t62": "Try again",
     "t63": "Simplified demo, click through it",
-    "t64": "Why the warning? The installer isn’t digitally signed yet and few people have downloaded it. That doesn’t mean it contains a virus. Only get it here or from [GitHub](@releases). [Signing is on the way](roadmap.html).",
+    "t64": "Why the warning? The installer isn’t digitally signed yet and few people have downloaded it. That doesn’t mean it contains a virus. Only get it here or from [GitHub](@releases). See [how to verify it](code-signing.html).",
     "t65": "Short answers",
     "t66": "Is HubGet free?",
     "t67": "Yes",

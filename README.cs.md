@@ -259,18 +259,23 @@ Windows předinstalovaný. HubGet se pak aktualizuje sám. Víc na webu:
 [hubget.eu](https://hubget.eu/).
 
 > [!NOTE]
-> Instalátor zatím není digitálně podepsaný (podpis přes SignPath Foundation
-> připravujeme). Edge může hlásit, že se soubor „běžně nestahuje“ (**… → Ponechat →
-> Zobrazit další → Přesto ponechat**), a Windows SmartScreen při prvním spuštění zobrazí
-> varování (**Další informace → Přesto spustit**).
+> Instalátor zatím není digitálně podepsaný. Edge může hlásit, že se soubor „běžně
+> nestahuje“ (**… → Ponechat → Zobrazit další → Přesto ponechat**), a Windows SmartScreen
+> při prvním spuštění zobrazí varování (**Další informace → Přesto spustit**).
 
-### Zásady podepisování kódu (Code signing policy)
+### Ověření staženého souboru
 
-Podpis zdarma poskytuje [SignPath.io](https://signpath.io), certifikát
-[SignPath Foundation](https://signpath.org) – platí od první podepsané verze.
-Změny zapisuje, kontroluje a podpisy schvaluje [matous96](https://github.com/matous96).
-Celé [zásady podepisování kódu](https://hubget.eu/podpis-kodu.html) a
-[ochrana soukromí](https://hubget.eu/soukromi.html).
+U každého souboru ve [vydáních](https://github.com/matous96/HubGet/releases) je otisk
+SHA-256 (za `sha256:`). Ve složce se staženým souborem ho spočítáte takhle a oba se musí
+shodovat, na velikosti písmen nezáleží:
+
+```powershell
+Get-FileHash .\HubGet_*
+```
+
+Vydání sestavuje GitHub Actions z tohoto repozitáře, kontroluje a zveřejňuje je
+[matous96](https://github.com/matous96). Víc o [podpisu a ověření](https://hubget.eu/podpis-kodu.html)
+a o [ochraně soukromí](https://hubget.eu/soukromi.html).
 
 ## Zdarma a open source
 
@@ -984,9 +989,14 @@ Certifikát ani heslo nepatří do repozitáře (`.gitignore` vynechává `*.pfx
 
 #### Podpis zdarma: SignPath Foundation + GitHub Actions
 
-Certifikát vydá SignPath Foundation (vydavatel v podpisu „SignPath Foundation“),
-podepisuje služba SignPath.io – zdarma pro open source. Sestavení a podpis obstará
-workflow `.github/workflows/release.yml`:
+> **Stav (prosinec 2026):** SignPath Foundation první žádost zamítla. Projekt podle nich zatím
+> nemá dost veřejné známosti – hodnotí hvězdičky, forky a přispěvatele na GitHubu, články
+> a diskuse a trvalou aktivitu. Požádat znovu lze, až bude známější. Do té doby vychází
+> HubGet bez digitálního podpisu a příprava níže zůstává pro novou žádost.
+
+Po schválení by certifikát vydala SignPath Foundation (vydavatel v podpisu „SignPath
+Foundation“) a podepisovala služba SignPath.io – zdarma pro open source. Sestavení
+a podpis obstará workflow `.github/workflows/release.yml`:
 
 1. `tauri build --no-bundle` → `unibox.exe` → SignPath (konfigurace artefaktu `app`),
 2. instalátory NSIS a MSI z podepsaného `unibox.exe` (`tauri bundle`) → SignPath
@@ -1011,8 +1021,9 @@ Podmínky SignPath Foundation (signpath.org/terms) a co je v projektu připraven
 |---|---|
 | Licence schválená OSI, jen open-source součásti | MIT ✓ |
 | Veřejný repozitář, sestavení z něj automaticky v CI | [github.com/matous96/HubGet](https://github.com/matous96/HubGet), workflow Vydání ✓ |
+| Dostatečná veřejná známost projektu (na webu bez konkrétní hranice) | zatím ne – důvod zamítnutí |
 | Projekt už vydaný a udržovaný | vydání na GitHubu od 0.1.14, naposledy 0.3.8 ✓ |
-| Stránka „Code signing policy“ s poděkováním SignPath, rolemi a odkazem na zásady soukromí, odkaz z úvodní stránky a ze stahování | [hubget.eu/podpis-kodu.html](https://hubget.eu/podpis-kodu.html), [en/code-signing.html](https://hubget.eu/en/code-signing.html), role: matous96 ✓ |
+| Stránka „Code signing policy“ s poděkováním SignPath, rolemi a odkazem na zásady soukromí, odkaz z úvodní stránky a ze stahování | [hubget.eu/podpis-kodu.html](https://hubget.eu/podpis-kodu.html), [en/code-signing.html](https://hubget.eu/en/code-signing.html) – teď vysvětlují ověření bez podpisu; před novou žádostí na ně vrátit zásady podepisování s poděkováním a rolemi (znění v historii gitu) |
 | Zásady ochrany soukromí; software, který kontaktuje servery, je ukáže při instalaci a umožní funkce vypnout | `website/soukromi.html`, `website/en/privacy.html` ✓; instalátor NSIS i MSI ukáže před instalací stránku se zásadami soukromí a licencí ✓; kontrolu aktualizací, synchronizaci a přihlášení jde vypnout ✓ |
 | Název a verze produktu v souborech (kontrola v konfiguraci artefaktů) | `HubGet` + verze z `tauri.conf.json` ✓ |
 | Dvoufázové ověření pro všechny členy týmu na GitHubu i v SignPathu | zapnout |
@@ -1023,9 +1034,10 @@ Postup:
    (adresa je v `plugins.updater.endpoints` v `src-tauri/tauri.conf.json`, v `src/config.ts`
    a v `LINKS` ve `website/main.js`).
 2. Vydejte první verzi workflowem bez podpisu (značka `v<verze>`), ať je projekt „vydaný“.
-3. Web se zásadami podepisování je zveřejněný na GitHub Pages (workflow Katalog);
-   při změně týmu upravte tabulku rolí (`podpis-kodu.html`, `en/code-signing.html`).
-4. Požádejte o podpis na [signpath.org/apply](https://signpath.org/apply).
+3. Na web (`podpis-kodu.html`, `en/code-signing.html`) a do obou README vraťte zásady
+   podepisování s poděkováním SignPath a rolemi – platí od první podepsané verze. Odkaz
+   v zápatí webu má zase znít „Code signing policy“ (podmínka SignPath).
+4. Požádejte znovu o podpis na [signpath.org/apply](https://signpath.org/apply).
 5. Po schválení v SignPathu: **Trusted Build Systems** → přidat GitHub.com a propojit
    s projektem; **Artifact Configurations** → `app` a `installers` z
    `.signpath/artifact-configurations/*.xml`; **Signing Policy** (např. `release-signing`)
@@ -1040,8 +1052,7 @@ Postup:
 7. Vydání: `node scripts/bump-version.mjs`, commit, `git tag v<verze>` a `git push --tags`
    → workflow sestaví → dvakrát schválit v SignPathu → zkontrolovat koncept vydání
    na GitHubu a zveřejnit. Na webu pak změnit text „Instalátor zatím není digitálně
-   podepsaný“, na stránkách Podpis kódu (`podpis-kodu.html`,
-   `en/code-signing.html`) odstranit „Zatím čekáme na certifikát“ a „Platí od první podepsané verze“
+   podepsaný“, na stránkách `podpis-kodu.html` a `en/code-signing.html` popsat ověření podpisu
    a v `website/content/co-chystame.json` označit kroky podpisu za hotové.
 
 Místní `pnpm release` funguje dál (bez podpisu nebo s vlastním certifikátem).

@@ -90,8 +90,8 @@
     "t89": "You can ask to see, correct, transfer or delete your data, including your whole account, restrict its processing or object to it. Just [write to us](contact.html). You can file a complaint with the [Czech Office for Personal Data Protection](https://uoou.gov.cz).",
     "t90": "GitHub, [Supabase](https://supabase.com/privacy) and [Web3Forms](https://web3forms.com/privacy) help run HubGet. Your data may therefore be processed outside the EU, mainly in the USA.",
     "t25": "Contact",
-    "t26": "Send privacy questions through the [contact form](contact.html) or on [GitHub](@github). See also the [Code signing policy](code-signing.html).",
+    "t26": "Send privacy questions through the [contact form](contact.html) or on [GitHub](@github). See also [how to verify the installer](code-signing.html).",
     "t65": "Write to us",
-    "t66": "Code signing"
+    "t66": "Verify the installer"
   }
 }

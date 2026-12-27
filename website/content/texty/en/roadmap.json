@@ -1,9 +1,9 @@
 {
   "seo": {
     "title": "Roadmap – HubGet",
-    "description": "What’s in the works for HubGet and what’s already here. Right now we’re mainly waiting for the installer’s digital signature.",
+    "description": "What’s in the works for HubGet, what’s already here and what’s missing for a digitally signed installer.",
     "ogTitle": "Roadmap – HubGet",
-    "ogDescription": "What’s in the works for HubGet and what’s already here. Right now we’re mainly waiting for the installer’s digital signature."
+    "ogDescription": "What’s in the works for HubGet, what’s already here and what’s missing for a digitally signed installer."
   },
   "texty": {
     "t2": "Where HubGet is heading next.",
