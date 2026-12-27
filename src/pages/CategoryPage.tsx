@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { ArchFilter, ArchHiddenNote } from "@/components/package/ArchFilter";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { matchesSource, SourceFilter, type SourceFilterValue } from "@/components/package/SourceFilter";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
@@ -58,6 +59,7 @@ export function CategoryPage() {
           <CollectionToolbar count={sorted.length} />
         </div>
       </div>
+      <PartialCatalogNote />
       {isLoading ? (
         <CardSkeletons />
       ) : sorted.length === 0 ? (

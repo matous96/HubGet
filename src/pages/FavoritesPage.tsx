@@ -2,9 +2,10 @@ import { Heart } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { EmptyState, PageHeader } from "@/components/ui/States";
-import { fallbackEntry, parseSourceKey, useCatalogIndex } from "@/hooks/usePackages";
+import { fallbackEntry, parseSourceKey, useCatalogIndex, useCatalogPartial } from "@/hooks/usePackages";
 import { useFavorites } from "@/store/favorites";
 import { useWatchlist } from "@/store/watchlist";
 import { inLockedSource, useSourceScope } from "@/store/sourceLock";
@@ -35,6 +36,10 @@ export function FavoritesPage() {
     [items, catalogIndex, lock],
   );
 
+  // Nový počítač po přihlášení: oblíbené z účtu, které startovní výběr nezná, přibudou s celým katalogem
+  const partial = useCatalogPartial();
+  const incomplete = partial && items.some((i) => !catalogIndex.has(i.appId) && !parseSourceKey(i.appId));
+
   // Hlídané aplikace (nabídka ⋯ v detailu) – jen ty, které katalog zná
   const watchedIds = useWatchlist((s) => s.items);
   const watched = useMemo(
@@ -46,9 +51,10 @@ export function FavoritesPage() {
     <>
       <PageHeader title={t("favorites.title")} subtitle={t("favorites.subtitle")} />
       {entries.length === 0 ? (
-        watched.length === 0 && <EmptyState icon={Heart} message={t("favorites.empty")} />
+        watched.length === 0 && <EmptyState icon={Heart} message={t(incomplete ? "catalog.partial" : "favorites.empty")} />
       ) : (
         <>
+          {incomplete && <PartialCatalogNote />}
           <div className="mb-5 flex justify-end">
             <CollectionToolbar hideSort />
           </div>

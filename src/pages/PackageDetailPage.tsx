@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, ExternalLink, Info } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { queryKeys } from "@/app/queryClient";
 import { LaunchButton, PackageAction } from "@/components/package/PackageAction";
 import { PackageBanner } from "@/components/package/PackageBanner";
@@ -60,11 +60,14 @@ import {
   mergeRepoResults,
   parseSourceKey,
   useCatalog,
+  useCatalogPartial,
+  useCatalogPending,
   useCatalogIndex,
   useEffectiveSource,
   useInstalled,
   usePackageState,
   useModeFilter,
+  useSourceIndex,
 } from "@/hooks/usePackages";
 import { useInstallActions } from "@/hooks/useInstallActions";
 import { useRequirements } from "@/hooks/useRequirements";
@@ -78,6 +81,7 @@ import { useGithubStars } from "@/services/github";
 import { getOrigin, getSource, isGameStore, searchAll, sourcePackageUrl, steamAppId } from "@/services/managers";
 import { useInstallOptions } from "@/store/installOptions";
 import { useInstallUi } from "@/store/installUi";
+import { usePackageIndex } from "@/store/packageIndex";
 import { useRecent } from "@/store/recent";
 import { sourcePriority, useSettings } from "@/store/settings";
 import { useSourceLock, useSourceScope } from "@/store/sourceLock";
@@ -96,9 +100,14 @@ export function PackageDetailPage() {
   const { packageId: appId = "" } = useParams();
   const recordView = useRecent((s) => s.record);
   const { isLoading: catalogLoading } = useCatalog();
+  // První spuštění: aplikace z odkazu nemusí být ve startovním výběru – počkat na celý katalog
+  const partial = useCatalogPartial();
+  const catalogPending = useCatalogPending();
   const { isLoading: installedLoading } = useInstalled();
   const catalogIndex = useCatalogIndex();
-  const { installed } = usePackageState(appId);
+  const sourceIndex = useSourceIndex();
+  const { installed, job, paused } = usePackageState(appId);
+  const installedReady = usePackageIndex((s) => s.installed.size > 0);
 
   // Profil z katalogu, případně náhradní profil pro balíček mimo katalog
   // (id "zdroj:balíček"): nejdřív z nainstalovaných, jinak dohledáním u správce.
@@ -114,7 +123,7 @@ export function PackageDetailPage() {
     queryFn: ({ signal }) => searchAll(lookupTerm, sourcePriority(enabled, preferred), signal),
     enabled: needsLookup,
   });
-  const fromRepo = mergeRepoResults(repoResults ?? []).find((e) =>
+  const fromRepo = mergeRepoResults(repoResults ?? [], partial).find((e) =>
     e.sources.some((s) => s.source === parsed?.source && s.packageId === parsed?.packageId),
   );
   const entry =
@@ -133,14 +142,20 @@ export function PackageDetailPage() {
     if (entryId && entryName) recordView({ id: entryId, name: entryName, version: entryVersion ?? "" });
   }, [entryId, entryName, entryVersion, recordView]);
 
-  if (catalogLoading || (!entry && (installedLoading || (needsLookup && repoLoading)))) {
+  // Stránka otevřená podle balíčku, který katalog (už) zná – po prvním spuštění se mezitím stáhl celý.
+  // Ne u nainstalovaného (druhá kopie aplikace od jiného správce má vlastní profil) a ne během
+  // operace ani s pozastaveným stahováním, ty jsou vedené pod původním id. Bez seznamu nainstalovaných to ještě nejde poznat.
+  const moved = !fromCatalog && !installed && !job && !paused && installedReady ? sourceIndex.get(appId) : undefined;
+  if (moved) return <Navigate to={`/package/${encodeURIComponent(moved.id)}`} replace />;
+
+  if (catalogLoading || (!entry && (catalogPending || installedLoading || (needsLookup && repoLoading)))) {
     return (
       <div className="flex justify-center py-20">
         <Spinner />
       </div>
     );
   }
-  if (!entry) return <EmptyState message={t("package.notFound")} />;
+  if (!entry) return <EmptyState message={t(partial ? "catalog.partial" : "package.notFound")} />;
 
   // key = při přechodu na jinou aplikaci se vynuluje zvolený zdroj
   return <PackageDetailView key={entry.id} entry={entry} inCatalog={!!fromCatalog} />;

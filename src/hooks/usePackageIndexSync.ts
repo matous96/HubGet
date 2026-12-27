@@ -1,6 +1,7 @@
-import { useLayoutEffect } from "react";
-import { sourceKey, useCatalogIndex, useComputedInstalledIndex, useSourceIndex } from "@/hooks/usePackages";
+import { useLayoutEffect, useRef } from "react";
+import { sourceKey, useCatalogIndex, useCatalogPartial, useComputedInstalledIndex, useSourceIndex } from "@/hooks/usePackages";
 import { useStartApps } from "@/lib/launch";
+import { adoptCatalogIds } from "@/store/catalogIds";
 import { freshDevices, useDevices } from "@/store/devices";
 import { useEverInstalled } from "@/store/everInstalled";
 import { useHistory } from "@/store/history";
@@ -15,15 +16,25 @@ export function usePackageIndexSync() {
   const installed = useComputedInstalledIndex();
   const catalog = useCatalogIndex();
   const sourceIndex = useSourceIndex();
+  const partial = useCatalogPartial();
   const { data: startApps } = useStartApps();
   const devices = useDevices((s) => s.devices);
   const deviceId = useDevices((s) => s.deviceId);
+  const startedPartial = useRef(false);
   // Před vykreslením – karty nové stránky ani na okamžik neukážou prázdný stav
   useLayoutEffect(() => {
-    usePackageIndex.setState({ installed, catalog, startApps });
+    usePackageIndex.setState({ installed, catalog, startApps, partial });
+    if (partial) {
+      startedPartial.current = true;
+      return;
+    }
+    // Oblíbené, historie a zkoušky z doby před stažením celého katalogu (i operace, která doběhla až po něm)
+    // – až se seznamem nainstalovaných, jinak by se nepoznala druhá kopie téže aplikace
+    if (startedPartial.current && installed.size) adoptCatalogIds(sourceIndex, installed);
     // Aplikace, které tu někdy byly nainstalované – karta je pak ukáže s mráčkem (Nainstalovat znovu)
+    // – až podle celého katalogu: se startovním výběrem by se program mohl spárovat s jinou aplikací stejného jména
     useEverInstalled.getState().observe(installed.keys(), useHistory.getState().items);
-  }, [installed, catalog, startApps]);
+  }, [installed, catalog, sourceIndex, startApps, partial]);
 
   // Aplikace z ostatních počítačů na účtu (Moje počítače) – také s mráčkem a na stránce Dříve nainstalované
   useLayoutEffect(() => {

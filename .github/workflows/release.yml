@@ -102,14 +102,17 @@ jobs:
           }
           "version=$version" >> $env:GITHUB_OUTPUT
 
-      # Přibalený katalog (public/ není v repozitáři) – aplikace ho použije, dokud
-      # nestáhne čerstvý z VITE_CATALOG_URL (poprvé, nebo offline)
+      # Přibalený katalog (public/ není v repozitáři) – jen startovní výběr, aby byl instalátor
+      # malý; celý katalog si aplikace stáhne z VITE_CATALOG_URL hned po prvním spuštění
       - name: Katalog aplikací
         shell: pwsh
         run: |
-          Invoke-WebRequest $env:VITE_CATALOG_URL -OutFile public/catalog.json
-          node scripts/check-catalog.mjs public/catalog.json
+          $full = "$env:RUNNER_TEMP/catalog.json"
+          Invoke-WebRequest $env:VITE_CATALOG_URL -OutFile $full
+          node scripts/check-catalog.mjs $full
           if ($LASTEXITCODE -ne 0) { throw "Katalog z $env:VITE_CATALOG_URL nejde přibalit – spusťte workflow Katalog" }
+          node scripts/starter-catalog.mjs $full public/catalog.json
+          if ($LASTEXITCODE -ne 0) { throw "Startovní katalog se nepodařilo vytvořit" }
           # Ikony redakčních aplikací pro první spuštění podle přibaleného katalogu (adresy musí sedět)
           node scripts/first-run-icons.mjs public/catalog.json
 

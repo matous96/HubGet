@@ -651,6 +651,14 @@ Když stažení selže (offline), použije se místní `public/catalog.json` (p�
 poslední uložená kopie, v sestavené aplikaci `catalog.json` přibalený při sestavení
 (z `public/`) a nakonec malý ukázkový `src/data/catalog.sample.json`.
 
+K vydané verzi se přibaluje jen **startovní katalog** (`scripts/starter-catalog.mjs`): 1 000
+nejoblíbenějších aplikací, naposledy přidané a aktualizované a všechny, které uvádí příběhy
+a kolekce, dohromady asi 1 200. Celý katalog dělal z instalátoru přes 3 MB. HubGet ho
+stáhne na pozadí hned po prvním spuštění, bez připojení to zkouší znovu (poprvé za 30 sekund,
+pak v delších pauzách) a po připojení ihned (`src/services/catalog.ts`). Do té doby seznamy
+ukážou poznámku, že ostatní aplikace přibudou, a odkaz na aplikaci, sdílená sada i
+`hubget install` na celý katalog nejvýš 45 sekund počkají.
+
 Nastavení (jednou): repozitář → **Settings → Pages → Build and deployment → Source:
 GitHub Actions**, pak **Actions → Katalog → Run workflow**. První běh trvá kolem
 45 minut (stažení všech zdrojů, ikony z webů aplikací), další díky mezipaměti Actions
@@ -659,12 +667,12 @@ aspoň 10 000 aplikací) a porovná ho se zveřejněným – pokles aplikací ne
 a víc ho zastaví (záměrnou změnu pustí ruční spuštění s „povolit_pokles“), takže po
 výpadku zdroje zůstane na webu předchozí verze. Výpis z posledního běhu pipeline je na
 https://hubget.eu/catalog-report.json. Workflow
-**Vydání** přibalí k instalátoru právě zveřejněný katalog.
+**Vydání** přibalí k instalátoru startovní výběr z právě zveřejněného katalogu.
 
 ## Produkční sestavení (instalátor)
 
 ```bash
-pnpm pipeline --local   # aktuální katalog do public/catalog.json (přibalí se k aplikaci)
+pnpm pipeline --local   # aktuální katalog do public/catalog.json (místně se přibalí celý)
 pnpm release            # zvýší verzi (0.1.2 → 0.1.3), sestaví a podepíše instalátory
 ```
 
@@ -780,15 +788,21 @@ s beze změny ponechanou logikou instalace; úpravy jsou označené `UNIBOX:`. P
 aktualizaci tauri-cli ji porovnejte s novou výchozí šablonou
 (`crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi`).
 
-- `nsis/unibox-ui.nsh` (installerHooks) – písmo Segoe UI 9, barvy designového systému,
-  logo vpravo v záhlaví, vlastní texty úvodní a závěrečné obrazovky, průběh bez výpisu,
-- `nsis/unibox-pages.nsh` – texty (CZ/EN) a funkce: boční panel i logo v záhlaví se
-  zmenšují kvalitně (GDI HALFTONE) přesně na velikost ovládacího prvku, takže jsou
-  ostré při jakémkoli zvětšení obrazovky,
-- `nsis/sidebar.bmp`, `nsis/header.bmp` – grafika ve vysokém rozlišení, generuje ji
-  `powershell -ExecutionPolicy Bypass -File scripts\installer-art.ps1` z geometrie loga,
-- jazyk instalátoru se volí podle Windows (čeština, jinak angličtina), ikona odinstalátoru
-  je ikona aplikace, místo „Nullsoft Install System“ je dole název a verze.
+Vypadá jako stránka aplikace v HubGetu: nahoře banner s logem, pod ním název, údaje
+a jedno hlavní tlačítko. Je černobílý jako web a světlý nebo tmavý podle Windows. Kroky:
+úvod (verze, velikost, složka s odkazem „Změnit“) → soukromí a licence → průběh → hotovo.
+Starší verze se rovnou aktualizuje, na stejnou, novější nebo nainstalovanou z MSI se instalátor
+zeptá. Odinstalátor: potvrzení (s volbou smazat i nastavení) → průběh → hotovo.
+
+- `nsis/unibox-ui.nsh` (installerHooks) – rozměry, barvy a makra pro prvky na stránkách,
+- `nsis/unibox-pages.nsh` – texty (CZ/EN) a stránky. Obrázky se zmenšují kvalitně (GDI
+  HALFTONE) přesně na velikost prvku, tlačítka a zaškrtávátka se kreslí podle motivu,
+  takže jsou ostrá při jakémkoli zvětšení obrazovky,
+- `nsis/banner-*.bmp`, `nsis/mark-*.bmp` – grafika ve vysokém rozlišení, generuje ji
+  `powershell -ExecutionPolicy Bypass -File scripts\installer-art.ps1` z geometrie loga
+  a ikon lucide,
+- `icons/installer.ico` – černé logo pro instalátor i odinstalátor (`scripts/build-icons.mjs`),
+- jazyk instalátoru se volí podle Windows (čeština, jinak angličtina).
 
 ### Aktualizace HubGetu (auto-updater)
 
@@ -999,7 +1013,7 @@ Podmínky SignPath Foundation (signpath.org/terms) a co je v projektu připraven
 | Veřejný repozitář, sestavení z něj automaticky v CI | [github.com/matous96/HubGet](https://github.com/matous96/HubGet), workflow Vydání ✓ |
 | Projekt už vydaný a udržovaný | vydání na GitHubu od 0.1.14, naposledy 0.3.8 ✓ |
 | Stránka „Code signing policy“ s poděkováním SignPath, rolemi a odkazem na zásady soukromí, odkaz z úvodní stránky a ze stahování | [hubget.eu/podpis-kodu.html](https://hubget.eu/podpis-kodu.html), [en/code-signing.html](https://hubget.eu/en/code-signing.html), role: matous96 ✓ |
-| Zásady ochrany soukromí; software, který kontaktuje servery, je ukáže při instalaci a umožní funkce vypnout | `website/soukromi.html`, `website/en/privacy.html` ✓; instalátor NSIS i MSI ukáže před instalací stránku „Ochrana soukromí a licence“ ✓ (`bundle.licenseFile`); kontrolu aktualizací, synchronizaci a přihlášení jde vypnout ✓ |
+| Zásady ochrany soukromí; software, který kontaktuje servery, je ukáže při instalaci a umožní funkce vypnout | `website/soukromi.html`, `website/en/privacy.html` ✓; instalátor NSIS i MSI ukáže před instalací stránku se zásadami soukromí a licencí ✓; kontrolu aktualizací, synchronizaci a přihlášení jde vypnout ✓ |
 | Název a verze produktu v souborech (kontrola v konfiguraci artefaktů) | `HubGet` + verze z `tauri.conf.json` ✓ |
 | Dvoufázové ověření pro všechny členy týmu na GitHubu i v SignPathu | zapnout |
 
@@ -1032,11 +1046,11 @@ Postup:
 
 Místní `pnpm release` funguje dál (bez podpisu nebo s vlastním certifikátem).
 
-**Stránka „Ochrana soukromí a licence“ v instalátoru**: text je v
+**Stránka se soukromím a licencí v instalátoru**: text je v
 `src-tauri/installer/license.txt` (česky i anglicky, licence MIT). Po změně spusťte
-`node scripts/installer-license.mjs` – vytvoří `license.rtf` (WiX bere jen RTF, znaky
-mimo ASCII jako `\uN?`), který oba instalátory zobrazí před instalací. Při tiché
-automatické aktualizaci se stránka přeskočí.
+`node scripts/installer-license.mjs` – vytvoří `license.rtf` s oběma jazyky pro MSI (WiX bere
+jen RTF, znaky mimo ASCII jako `\uN?`) a `license-cs.rtf` a `license-en.rtf` pro instalátor
+`.exe`, který ukáže jen jazyk Windows. Při tiché automatické aktualizaci se stránka přeskočí.
 
 Vlastní hlášky instalátoru Tauri (přeinstalace / odinstalace, WebView2, zástupce na
 ploše…) jsou jen anglicky – český překlad je v `src-tauri/nsis/Czech.nsh`

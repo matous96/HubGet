@@ -14,6 +14,7 @@ import { useVisibleCategories } from "@/hooks/useCategories";
 import { useDismiss } from "@/hooks/useDismiss";
 import { useUrlState } from "@/hooks/useUrlState";
 import { useArchFilter, useCatalog, useModeFilter } from "@/hooks/usePackages";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { trendingScore } from "@/lib/trending";
 import { cn, topN } from "@/lib/utils";
 import { useAutoUpdates } from "@/store/autoUpdates";
@@ -159,6 +160,8 @@ export function TopChartsPage() {
           </button>
         ))}
       </div>
+
+      <PartialCatalogNote />
 
       {/* Skokani týdne bez týdne historie v katalogu – řadí se zatím podle trendů */}
       {sort === "movers" && !hasMovers && (

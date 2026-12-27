@@ -28,7 +28,7 @@ import { notifyEvent } from "@/services/notify";
 import { useProfileImport } from "@/store/profileImport";
 import { useSettings } from "@/store/settings";
 import { useSync } from "@/store/sync";
-import { sourceKey, useCatalogIndex, useInstalledIndex, useSourceIndex } from "@/hooks/usePackages";
+import { sourceKey, useCatalogIndex, useCatalogPartial, useInstalledIndex, useSourceIndex } from "@/hooks/usePackages";
 import type { CatalogEntry } from "@/types";
 import { Card, SwitchRow } from "./SettingsUi";
 
@@ -76,12 +76,14 @@ export function DeviceAutoInstaller() {
   const { deviceId, devices } = useDevices();
   const installed = useInstalledIndex();
   const catalog = useCatalogIndex();
+  const partial = useCatalogPartial();
   const sourceIndex = useSourceIndex();
   const enabledSources = useSettings((s) => s.enabledSources);
 
   useEffect(() => {
     // Bez načtených nainstalovaných a katalogu by se nainstalovalo i to, co tu už je
-    if (!enabled || !user || !syncOn || !installed.size || !catalog.size) return;
+    // (se startovním výběrem by se aplikace zapamatovaly jako vyřízené, i když je celý katalog zná)
+    if (!enabled || !user || !syncOn || !installed.size || !catalog.size || partial) return;
     const others = Object.entries(freshDevices(devices)).filter(([id]) => id !== deviceId);
     const byDevice = Object.fromEntries(others.map(([id, device]) => [id, device.apps.map((app) => deviceAppKey(app[0], app[1]))]));
     const { known, remember } = useDeviceInstalls.getState();
@@ -90,7 +92,7 @@ export function DeviceAutoInstaller() {
     for (const [id, keys] of Object.entries(byDevice)) if (!known[id]) remember(id, keys);
     if (!fresh.length) return;
     void installFresh(fresh);
-  }, [enabled, user, syncOn, devices, deviceId, installed, catalog, sourceIndex, enabledSources]);
+  }, [enabled, user, syncOn, devices, deviceId, installed, catalog, partial, sourceIndex, enabledSources]);
 
   /** Instalace nově přibylých aplikací – na měřeném připojení (volba jako u automatických aktualizací) počká. */
   async function installFresh(fresh: { deviceId: string; key: string }[]) {
@@ -141,6 +143,7 @@ export function DeviceCommandRunner() {
   const { updatable, pending, updateAll } = useUpdates();
   const installed = useInstalledIndex();
   const catalog = useCatalogIndex();
+  const partial = useCatalogPartial();
   const sourceIndex = useSourceIndex();
   const enabledSources = useSettings((s) => s.enabledSources);
   const importOpen = useProfileImport((s) => !!s.pending);
@@ -164,8 +167,9 @@ export function DeviceCommandRunner() {
     }
 
     // Nainstalovat na jiný počítač: přes stejného správce, jinak přes jiný zapnutý zdroj z katalogu –
-    // po potvrzení tady, žádosti z jednoho počítače najednou
-    const installs = importOpen ? [] : due.filter((d) => d.command.kind === "install" && d.command.app);
+    // po potvrzení tady, žádosti z jednoho počítače najednou. Se startovním výběrem počkají na celý
+    // katalog – aplikace, kterou nezná, by se odmítla natrvalo
+    const installs = importOpen || partial ? [] : due.filter((d) => d.command.kind === "install" && d.command.app);
     const ask: { id: string; device: string; item: BundleItem }[] = [];
     const { jobs } = useJobs.getState();
     for (const { command, from: device } of installs) {
@@ -196,7 +200,7 @@ export function DeviceCommandRunner() {
     if (self && (updates.length || ask.length)) setSelf({ ...self, seen: new Date().toISOString() });
     // updateAll je při každém vykreslení nová funkce – stačí aktuální pending
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, syncOn, deviceId, devices, handled, items, isLoading, isError, pending, updatable, installed, catalog, sourceIndex, enabledSources, importOpen, acceptInstalls, t]);
+  }, [user, syncOn, deviceId, devices, handled, items, isLoading, isError, pending, updatable, installed, catalog, partial, sourceIndex, enabledSources, importOpen, acceptInstalls, t]);
 
   return null;
 }

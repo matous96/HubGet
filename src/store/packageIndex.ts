@@ -18,10 +18,13 @@ interface PackageIndexState {
   catalog: ReadonlyMap<string, CatalogEntry>;
   /** Položky nabídky Start (tlačítko Otevřít, ikony nainstalovaných); undefined = ještě nenačtené. */
   startApps: StartApp[] | undefined;
+  /** Katalog je jen startovní výběr z instalátoru – co v něm chybí, ještě neznamená, že neexistuje. */
+  partial: boolean;
 }
 
 export const usePackageIndex = create<PackageIndexState>(() => ({
   installed: new Map(),
   catalog: new Map(),
   startApps: undefined,
+  partial: false,
 }));

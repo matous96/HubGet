@@ -18,6 +18,7 @@ import {
   pickSource,
   sourceKey,
   useCatalog,
+  useCatalogPending,
   useCatalogIndex,
   useSourceIndex,
 } from "@/hooks/usePackages";
@@ -99,6 +100,7 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data, isLoading: catalogLoading } = useCatalog();
+  const catalogPending = useCatalogPending();
   const byId = useCatalogIndex();
   const bySource = useSourceIndex();
   const { items, isLoading: installedLoading } = useInstalledItems();
@@ -109,13 +111,16 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
   const done = useRef(false);
 
   const needsInstalled = command.command === "install" || command.command === "update";
-  const ready = !catalogLoading && (!needsInstalled || !installedLoading);
+  const needsCatalog = command.command === "install" || command.command === "show";
+  const ready = !catalogLoading && !(needsCatalog && catalogPending) && (!needsInstalled || !installedLoading);
 
   useEffect(() => {
     if (!ready || done.current) return;
     done.current = true;
     const toast = useToasts.getState().push;
-    const catalog = data?.catalog.packages ?? [];
+    // Podle názvu jen v celém katalogu: ve startovním výběru (první spuštění bez internetu) by se
+    // jediná shoda mohla týkat jiné aplikace. Přesné id najdou byId a bySource i tak.
+    const catalog = data && !data.catalog.partial ? data.catalog.packages : [];
     const { args } = command;
 
     switch (command.command) {

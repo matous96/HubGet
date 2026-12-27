@@ -63,11 +63,10 @@
         "languages": ["English", "Czech"],
         "displayLanguageSelector": false,
         "customLanguageFiles": { "Czech": "nsis/Czech.nsh" },
-        "installerIcon": "icons/icon.ico",
-        "uninstallerIcon": "icons/icon.ico",
-        "sidebarImage": "nsis/sidebar.bmp",
-        "headerImage": "nsis/header.bmp",
-        "uninstallerHeaderImage": "nsis/header.bmp"
+        "installerIcon": "icons/installer.ico",
+        "uninstallerIcon": "icons/installer.ico",
+        "headerImage": "nsis/banner-dark.bmp",
+        "uninstallerHeaderImage": "nsis/banner-dark.bmp"
       }
     }
   },

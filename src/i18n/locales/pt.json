@@ -863,6 +863,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "Por enquanto só os apps mais populares estão aqui, os demais aparecem quando o catálogo completo for baixado"
+  },
   "search": {
     "placeholder": "Buscar aplicativos…",
     "placeholderCount_one": "Buscar em {{formatted}} aplicativo…",

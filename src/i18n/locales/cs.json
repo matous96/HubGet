@@ -878,6 +878,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "Zatím tu jsou jen nejoblíbenější aplikace, ostatní přibudou po stažení celého katalogu"
+  },
   "search": {
     "placeholder": "Hledat aplikace…",
     "placeholderCount_one": "Prohledat {{formatted}} aplikaci…",

@@ -1,6 +1,6 @@
 ; Šablona instalátoru HubGetu – kopie výchozí šablony Tauri (tauri-cli v2.12.4,
-; crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi). Logika instalace je
-; beze změny; úpravy vzhledu jsou označené „UNIBOX:“ (vzhled v unibox-ui.nsh
+; crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi). Sekce instalace a odinstalace
+; jsou beze změny; vlastní stránky a úpravy jsou označené „UNIBOX:“ (vzhled v unibox-ui.nsh
 ; a unibox-pages.nsh). Při aktualizaci tauri-cli porovnejte s novou výchozí šablonou.
 Unicode true
 ManifestDPIAware true
@@ -171,16 +171,15 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 
 ; Installer pages, must be ordered as they appear
-; 1. Welcome Page
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-; UNIBOX: ostrý boční panel, větší titulek
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW HubGet.WelcomeShow
-!insertmacro MUI_PAGE_WELCOME
+; UNIBOX: 1. úvod s údaji a složkou místo uvítací stránky a výběru složky (HubGet.WelcomeCreate)
+Page custom HubGet.WelcomeCreate HubGet.WelcomeLeave
 
 ; 2. License Page (if defined)
+; UNIBOX: soukromí a licence v jazyce instalátoru, vlastní vzhled
 !if "${LICENSE}" != ""
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-  !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW HubGet.LicenseShow
+  !insertmacro MUI_PAGE_LICENSE "$(hubgetLicense)"
 !endif
 
 ; 3. Install mode (if it is set to `both`)
@@ -191,7 +190,6 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 ; 4. Custom page to ask user if he wants to reinstall/uninstall
 ;    only if a previous installation was detected
-Var ReinstallPageCheck
 Page custom PageReinstall PageLeaveReinstall
 
 ; Find a previous WiX installation and set $R6 to its uninstall registry key, or to "" if none.
@@ -239,46 +237,19 @@ Function PageReinstall
   ; Compare this installar version with the existing installation
   ; and modify the messages presented to the user accordingly
   compare_version:
-  StrCpy $R4 "$(older)"
   ${If} $WixMode = 1
     ReadRegStr $R0 HKLM "$R6" "DisplayVersion"
   ${Else}
     ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
   ${EndIf}
-  ${IfThen} $R0 == "" ${|} StrCpy $R4 "$(unknown)" ${|}
 
   nsis_tauri_utils::SemverCompare "${VERSION}" $R0
   Pop $R0
 
-  ; Read the install choice header through $R5 so a custom language file that only
-  ; defines the misspelled `choowHowToInstall` still shows its own text
-  ; TODO: remove the `choowHowToInstall` fallback in a future major version
-  StrCpy $R5 "$(chooseHowToInstall)"
-  ${IfThen} $R5 == "" ${|} StrCpy $R5 "$(choowHowToInstall)" ${|}
-
-  ; Reinstalling the same version
-  ${If} $R0 = 0
-    StrCpy $R1 "$(alreadyInstalledLong)"
-    StrCpy $R2 "$(addOrReinstall)"
-    StrCpy $R3 "$(uninstallApp)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(chooseMaintenanceOption)"
-  ; Upgrading
-  ${ElseIf} $R0 = 1
-    StrCpy $R1 "$(olderOrUnknownVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    StrCpy $R3 "$(dontUninstall)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$R5"
-  ; Downgrading
-  ${ElseIf} $R0 = -1
-    StrCpy $R1 "$(newerVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    !if "${ALLOWDOWNGRADES}" == "true"
-      StrCpy $R3 "$(dontUninstall)"
-    !else
-      StrCpy $R3 "$(dontUninstallDowngrade)"
-    !endif
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$R5"
-  ${Else}
+  ; UNIBOX: $R0 = 0 stejná verze, 1 aktualizace, -1 starší verze přes novější
+  ${If} $R0 <> 0
+  ${AndIf} $R0 <> 1
+  ${AndIf} $R0 <> -1
     Abort
   ${EndIf}
 
@@ -291,48 +262,25 @@ Function PageReinstall
   ${If} $PassiveMode = 1
     Call PageLeaveReinstall
   ${Else}
-    nsDialogs::Create 1018
-    Pop $R4
-    ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
-
-    ${NSD_CreateLabel} 0 0 100% 24u $R1
-    Pop $R1
-
-    ${NSD_CreateRadioButton} 30u 50u -30u 8u $R2
-    Pop $R2
-    ${NSD_OnClick} $R2 PageReinstallUpdateSelection
-
-    ${NSD_CreateRadioButton} 30u 70u -30u 8u $R3
-    Pop $R3
-    ; Disable this radio button if downgrading and downgrades are disabled
-    !if "${ALLOWDOWNGRADES}" == "false"
-      ${IfThen} $R0 = -1 ${|} EnableWindow $R3 0 ${|}
-    !endif
-    ${NSD_OnClick} $R3 PageReinstallUpdateSelection
-
-    ; Check the first radio button if this the first time
-    ; we enter this page or if the second button wasn't
-    ; selected the last time we were on this page
-    ${If} $ReinstallPageCheck <> 2
-      SendMessage $R2 ${BM_SETCHECK} ${BST_CHECKED} 0
-    ${Else}
-      SendMessage $R3 ${BM_SETCHECK} ${BST_CHECKED} 0
+    ; UNIBOX: aktualizace se na nic neptá, starší verze se přepíše (nastavení i přihlášení
+    ; zůstanou). Výchozí šablona nabízela odinstalaci. MSI se musí odebrat vždy.
+    ${If} $R0 = 1
+    ${AndIf} $WixMode <> 1
+      Abort
     ${EndIf}
-
-    ${NSD_SetFocus} $R2
-    nsDialogs::Show
-  ${EndIf}
-FunctionEnd
-Function PageReinstallUpdateSelection
-  ${NSD_GetState} $R2 $R1
-  ${If} $R1 == ${BST_CHECKED}
-    StrCpy $ReinstallPageCheck 1
-  ${Else}
-    StrCpy $ReinstallPageCheck 2
+    Call HubGet.ReinstallCreate
   ${EndIf}
 FunctionEnd
 Function PageLeaveReinstall
-  ${NSD_GetState} $R2 $R1
+  ; UNIBOX: volba ze stránky HubGet.ReinstallCreate (1 = hlavní tlačítko, 0 = odkaz). V pasivním
+  ; režimu žádná stránka není a výchozí šablona tu má 0. Když se odinstalace zruší, stránka
+  ; zůstane a hlavní tlačítko musí zase platit.
+  ${If} $PassiveMode = 1
+    StrCpy $R1 0
+  ${Else}
+    StrCpy $R1 $HubGet.Choice
+    StrCpy $HubGet.Choice 1
+  ${EndIf}
 
   ; If migrating from Wix, always uninstall
   ${If} $WixMode = 1
@@ -414,12 +362,17 @@ Function PageLeaveReinstall
       Delete "$4\uninstall.exe"
       RMDir "$4"
     ${EndIf}
+
+    ; UNIBOX: odkaz Odinstalovat HubGet u stejné verze – tím instalátor končí
+    ${If} $R0 = 0
+    ${AndIf} $PassiveMode <> 1
+    ${AndIf} $WixMode <> 1
+      Quit
+    ${EndIf}
   reinst_done:
 FunctionEnd
 
-; 5. Choose install directory page
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-!insertmacro MUI_PAGE_DIRECTORY
+; UNIBOX: 5. výběr složky je odkaz na úvodní stránce
 
 ; 6. Start menu shortcut page
 Var AppStartMenuFolder
@@ -432,90 +385,47 @@ Var AppStartMenuFolder
 !insertmacro MUI_PAGE_STARTMENU Application $AppStartMenuFolder
 
 ; 7. Installation page
+; UNIBOX: vlastní vzhled průběhu
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW HubGet.ProgressShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE HubGet.ProgressDone
+!define MUI_INSTFILESPAGE_ABORTHEADER_TEXT "$(hubgetFailed)"
+!define MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT "$(hubgetFailedText)"
 !insertmacro MUI_PAGE_INSTFILES
+!undef MUI_INSTFILESPAGE_ABORTHEADER_TEXT
+!undef MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT
 
-; 8. Finish page
-;
-; UNIBOX: po instalaci rovnou na závěrečnou obrazovku (výpis průběhu ukáže tlačítko
-; Podrobnosti) – výchozí MUI_FINISHPAGE_NOAUTOCLOSE vynechán
-; Use show readme button in the finish page as a button create a desktop shortcut
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateOrUpdateDesktopShortcut
-; Show run app after installation.
-!define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_FUNCTION RunMainBinary
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-; UNIBOX: ostrý boční panel, větší titulek
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW HubGet.FinishShow
-!insertmacro MUI_PAGE_FINISH
+; UNIBOX: 8. závěrečná stránka – otevřít HubGet, zástupce na ploše
+Page custom HubGet.FinishCreate HubGet.FinishLeave
 
 Function RunMainBinary
   nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
 FunctionEnd
 
 ; Uninstaller Pages
-; 1. Confirm uninstall page
-Var DeleteAppDataCheckbox
+; UNIBOX: 1. potvrzení se smazáním dat jako volbou
 Var DeleteAppDataCheckboxState
-!define /ifndef WS_EX_LAYOUTRTL         0x00400000
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ConfirmShow
-Function un.ConfirmShow ; Add add a `Delete app data` check box
-  ; $1 inner dialog HWND
-  ; $2 window DPI
-  ; $3 style
-  ; $4 x
-  ; $5 y
-  ; $6 width
-  ; $7 height
-  FindWindow $1 "#32770" "" $HWNDPARENT ; Find inner dialog
-  System::Call "user32::GetDpiForWindow(p r1) i .r2"
-  ${If} $(^RTL) = 1
-    StrCpy $3 "${__NSD_CheckBox_EXSTYLE} | ${WS_EX_LAYOUTRTL}"
-    IntOp $4 50 * $2
-  ${Else}
-    StrCpy $3 "${__NSD_CheckBox_EXSTYLE}"
-    IntOp $4 0 * $2
-  ${EndIf}
-  ; UNIBOX: o kus níž (výchozí 100) – s písmem Segoe UI 9 je řádek „Odinstalovat z:“ vyšší
-  IntOp $5 130 * $2
-  IntOp $6 400 * $2
-  IntOp $7 25 * $2
-  IntOp $4 $4 / 96
-  IntOp $5 $5 / 96
-  IntOp $6 $6 / 96
-  IntOp $7 $7 / 96
-  System::Call 'user32::CreateWindowEx(i r3, w "${__NSD_CheckBox_CLASS}", w "$(deleteAppData)", i ${__NSD_CheckBox_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
-  Pop $DeleteAppDataCheckbox
-  SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
-  SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $1 1
-FunctionEnd
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.ConfirmLeave
-Function un.ConfirmLeave
-  SendMessage $DeleteAppDataCheckbox ${BM_GETCHECK} 0 0 $DeleteAppDataCheckboxState
-FunctionEnd
-!define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
-!insertmacro MUI_UNPAGE_CONFIRM
+UninstPage custom un.HubGet.ConfirmCreate un.HubGet.ConfirmLeave
 
 ; 2. Uninstalling Page
+; UNIBOX: vlastní vzhled průběhu a stránka, že je hotovo
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.HubGet.ProgressShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.HubGet.ProgressDone
+!define MUI_INSTFILESPAGE_ABORTHEADER_TEXT "$(hubgetUnFailed)"
+!define MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT "$(hubgetFailedText)"
 !insertmacro MUI_UNPAGE_INSTFILES
+!undef MUI_INSTFILESPAGE_ABORTHEADER_TEXT
+!undef MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT
+UninstPage custom un.HubGet.DoneCreate
 
 ;Languages
-; PageReinstall reads the misspelled `choowHowToInstall` as a fallback, and makensis warns
-; about a language string that is read but never set, so default it to an empty string for
-; every language. This runs before the language files are included, so a custom language
-; file that only defines the old spelling overrides the default and the fallback shows its
-; text. `0` as the language id means the language inserted right above.
-; TODO: remove the `choowHowToInstall` fallback in a future major version
 {{#each languages}}
 !insertmacro MUI_LANGUAGE "{{this}}"
-LangString choowHowToInstall 0 ""
 {{/each}}
 !insertmacro MUI_RESERVEFILE_LANGDLL
 {{#each language_files}}
   !include "{{this}}"
 {{/each}}
-; UNIBOX: funkce vzhledu a texty úvodní a závěrečné obrazovky (po jazycích a stránkách)
+; UNIBOX: stránky, texty a kreslení (po jazycích a stránkách)
 !include "${UNIBOX_NSIS_DIR}\unibox-pages.nsh"
 
 Function .onInit
@@ -963,10 +873,6 @@ FunctionEnd
 Function SkipIfPassive
   ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
 FunctionEnd
-Function un.SkipIfPassive
-  ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
-FunctionEnd
-
 Function CreateOrUpdateStartMenuShortcut
   ; We used to use product name as MAINBINARYNAME
   ; migrate old shortcuts to target the new MAINBINARYNAME

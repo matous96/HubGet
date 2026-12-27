@@ -2,7 +2,7 @@
  * Hooky pro data: katalog, nainstalované balíčky ze všech správců
  * a jejich spojení do jednoho profilu aplikace.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, queryKeys } from "@/app/queryClient";
 import i18n from "@/i18n";
@@ -17,7 +17,8 @@ import { isWebOnly } from "@/lib/webOnly";
 import { wingetBaseId } from "@/lib/wingetVariant";
 import { normalize } from "@/lib/utils";
 import { compareVersions } from "@/lib/version";
-import { loadCatalog, type LoadedCatalog } from "@/services/catalog";
+import { useOnline } from "@/components/layout/OfflineBar";
+import { loadCatalog, STARTER_WAIT, type LoadedCatalog } from "@/services/catalog";
 import { gameStoreOf, getAllInstalled, getOrigin, getSource, isSourceId, sortBySourceOrder, steamAppId } from "@/services/managers";
 import { useJobs } from "@/store/jobs";
 import { usePausedJobs, type PausedJob } from "@/store/pausedJobs";
@@ -37,12 +38,38 @@ export function useCatalog() {
   return useQuery({
     queryKey: queryKeys.catalog,
     // Novější katalog stažený na pozadí po startu z uložené kopie
-    queryFn: () => loadCatalog((fresh) => queryClient.setQueryData(queryKeys.catalog, fresh)),
+    queryFn: async () => {
+      const loaded = await loadCatalog((fresh) => queryClient.setQueryData(queryKeys.catalog, fresh));
+      // Nové načtení z Nastavení bez internetu nenahradí zobrazený celý katalog startovním výběrem
+      const shown = queryClient.getQueryData<LoadedCatalog>(queryKeys.catalog);
+      return loaded.catalog.partial && shown && !shown.catalog.partial ? shown : loaded;
+    },
     staleTime: Infinity,
     // Porovnávání starého a nového katalogu položku po položce (25 000 aplikací) by při
     // každé obnově zablokovalo okno na ~60 ms – nový katalog je vždy celý jiný objekt
     structuralSharing: false,
   });
+}
+
+/** Po prvním spuštění: zobrazený je jen startovní výběr z instalátoru, celý katalog se teprve stahuje. */
+export function useCatalogPartial() {
+  return !!useCatalog().data?.catalog.partial;
+}
+
+/**
+ * Celý katalog je za chvíli tady (první spuštění, online, nejvýš STARTER_WAIT od startu) – co na něm
+ * závisí (odkaz na aplikaci, sdílená sada, `hubget install`), počká místo odpovědi „nenalezeno“.
+ */
+export function useCatalogPending() {
+  const partial = useCatalogPartial();
+  const online = useOnline();
+  const [expired, setExpired] = useState(() => performance.now() >= STARTER_WAIT);
+  useEffect(() => {
+    if (!partial || expired) return;
+    const timer = setTimeout(() => setExpired(true), Math.max(0, STARTER_WAIT - performance.now()));
+    return () => clearTimeout(timer);
+  }, [partial, expired]);
+  return partial && online && !expired;
 }
 
 // Indexy nad katalogem (25 000+ aplikací) a nainstalovanými balíčky se počítají
@@ -561,11 +588,14 @@ const displayScore = (name: string) => Number(/\p{Lu}/u.test(name)) + Number(/\s
  *  - dva různé balíčky se stejným názvem v jednom správci zůstanou zvlášť
  *    (profil může mít z každého správce jen jeden zdroj).
  * Zdroje v profilu jsou seřazené podle pořadí správců (winget → Chocolatey → Scoop…).
+ *
+ * `separate` = každý balíček zvlášť. Se startovním katalogem (první spuštění) nejde poznat, že název
+ * patří známé aplikaci, která v něm chybí – cizí balíček stejného jména by se stal jejím dalším zdrojem.
  */
-export function mergeRepoResults(results: RepoSearchResult[]): CatalogEntry[] {
+export function mergeRepoResults(results: RepoSearchResult[], separate = false): CatalogEntry[] {
   const groups = new Map<string, CatalogEntry[]>();
   for (const r of results) {
-    const key = nameKey(r.name) || r.packageId;
+    const key = separate ? sourceKey(r.source, r.packageId) : nameKey(r.name) || r.packageId;
     const profiles = groups.get(key) ?? [];
     // Stejný balíček podruhé (např. z opakovaného hledání) nepřidávat
     if (profiles.some((e) => e.sources.some((s) => s.source === r.source && s.packageId === r.packageId))) continue;

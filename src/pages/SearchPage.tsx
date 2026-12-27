@@ -8,6 +8,7 @@ import { queryKeys } from "@/app/queryClient";
 import { DevSourceOverview } from "@/components/home/DevSourceOverview";
 import { ArchFilter, ArchHiddenNote } from "@/components/package/ArchFilter";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { useRatingSummaries } from "@/components/package/RatingsSection";
 import { CommandResults } from "@/components/search/CommandResults";
 import { FiltersButton, SearchFilters, useSearchFilters } from "@/components/search/SearchFilters";
@@ -20,6 +21,7 @@ import {
   sourceKey,
   useArchFilter,
   useCatalog,
+  useCatalogPartial,
   useSourceIndex,
 } from "@/hooks/usePackages";
 import { ARCH_LABEL } from "@/lib/arch";
@@ -58,6 +60,7 @@ export function SearchPage() {
   const deferredQuery = useDeferredValue(query);
   const debounced = useDebounce(query, 300);
   const { data: catalogData } = useCatalog();
+  const partial = useCatalogPartial();
   // Zamčený zdroj (levý panel): katalog i živé hledání jen v něm
   const { enabled, preferred, lock } = useSourceScope();
 
@@ -110,7 +113,7 @@ export function SearchPage() {
   const { filter: archFilter, fits } = useArchFilter();
   const { shownCatalog, repoResults, hiddenByArch } = useMemo(() => {
     // Filtr platformy: verze pro jiné procesory (např. „Discord.Discord.arm64“) skrýt, ale spočítat
-    const repoAll = mergeRepoResults(repo.filter((r) => !sourceIndex.has(sourceKey(r.source, r.packageId))));
+    const repoAll = mergeRepoResults(repo.filter((r) => !sourceIndex.has(sourceKey(r.source, r.packageId))), partial);
     const archCatalog = catalogResults.filter(fits);
     const archRepo = repoAll.filter(fits);
     const hiddenByArch = catalogResults.length + repoAll.length - archCatalog.length - archRepo.length;
@@ -118,7 +121,7 @@ export function SearchPage() {
     const shownCatalog = filtering ? archCatalog.filter((p) => matchesFilters(p, filters, ratings)) : archCatalog;
     const repoResults = filtering ? [] : archRepo;
     return { shownCatalog, repoResults, hiddenByArch };
-  }, [repo, sourceIndex, catalogResults, fits, filtering, filters, ratings]);
+  }, [repo, sourceIndex, partial, catalogResults, fits, filtering, filters, ratings]);
 
   if (!query) {
     // Zámek na správce pro vývojáře: místo prázdné stránky jeho přehled a oblíbené balíčky
@@ -175,12 +178,15 @@ export function SearchPage() {
       {/* „.psd“ – aplikace, které soubor otevřou */}
       <OpenWithHint query={query} />
       {failedNote}
+      {!nothing && <PartialCatalogNote />}
       {!nothing && <ArchHiddenNote hidden={hiddenByArch} />}
       {nothing ? (
         <EmptyState
           message={
             filtering
               ? t("searchFilters.empty")
+              : partial
+                ? t("catalog.partial")
               : hiddenByArch > 0 && archFilter !== "all"
                 ? t("filters.emptyForArch", { arch: ARCH_LABEL[archFilter] })
                 : t("search.empty")
@@ -192,7 +198,7 @@ export function SearchPage() {
                 {t("searchFilters.clear")}
               </button>
             ) : (
-              communityAvailable() && (
+              communityAvailable() && !partial && (
               <Link to={`/requests?name=${encodeURIComponent(query)}`} className="text-sm font-semibold text-accent hover:underline">
                 {t("requests.missing")}
               </Link>

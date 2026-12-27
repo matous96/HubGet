@@ -845,6 +845,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "目前仅显示最受欢迎的应用，完整目录下载后会显示其余应用"
+  },
   "search": {
     "placeholder": "搜索应用…",
     "placeholderCount_one": "在 {{formatted}} 个应用中搜索…",

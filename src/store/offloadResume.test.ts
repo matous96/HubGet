@@ -41,7 +41,12 @@ it("po startu počká na seznam i katalog a pak zálohu dokončí", async () => 
   await vi.advanceTimersByTimeAsync(70_000);
   expect(Object.keys(useOffloaded.getState().pending)).toEqual(["x"]);
 
-  usePackageIndex.setState({ installed: new Map([["z", other]]) });
+  // Startovní výběr katalogu nestačí – aplikaci pod jiným id nemusí znát
+  usePackageIndex.setState({ installed: new Map([["z", other]]), partial: true });
+  await vi.advanceTimersByTimeAsync(70_000);
+  expect(Object.keys(useOffloaded.getState().pending)).toEqual(["x"]);
+
+  usePackageIndex.setState({ partial: false });
   await vi.advanceTimersByTimeAsync(20_000);
   expect(finished).toEqual([{ appId: "x", version: "2.0", done: true }]);
   expect(useOffloaded.getState()).toMatchObject({ items: { x: { version: "2.0", backup: true } }, pending: {} });

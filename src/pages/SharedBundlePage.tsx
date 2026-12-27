@@ -10,6 +10,8 @@ import {
   pickSource,
   sourceKey,
   useCatalog,
+  useCatalogPartial,
+  useCatalogPending,
   useCatalogIndex,
   useInstalledIndex,
   useSourceIndex,
@@ -91,6 +93,8 @@ export function SharedBundlePage() {
   const toast = useToasts((s) => s.push);
   const { enabled, preferred } = useSourceScope();
   const { isLoading: catalogLoading } = useCatalog();
+  const catalogPending = useCatalogPending();
+  const partial = useCatalogPartial();
   const trusted = useTrustedPackages();
 
   const { bundle, missing } = useMemo<{ bundle: BundleFile | null; missing: number }>(() => {
@@ -105,8 +109,10 @@ export function SharedBundlePage() {
   }, [params, catalogIndex, sourceIndex, enabled, preferred, trusted]);
 
   // Aplikace z odkazu se párují s katalogem – počkat, než se načte
-  if (catalogLoading) return <CardSkeletons count={4} />;
-  if (!bundle || bundle.packages.length === 0) return <EmptyState icon={Link2} message={t("sharedBundle.invalid")} />;
+  if (catalogLoading || catalogPending) return <CardSkeletons count={4} />;
+  // Bez internetu po prvním spuštění: aplikace můžou jen chybět ve startovním výběru – neúplnou sadu neuložit
+  const incomplete = partial && missing > 0;
+  if (!bundle || bundle.packages.length === 0) return <EmptyState icon={Link2} message={t(incomplete ? "catalog.partial" : "sharedBundle.invalid")} />;
 
   const pending = bundle.packages.filter((p) => !installedIndex.has(p.appId) && !busy.has(p.appId));
 
@@ -128,10 +134,10 @@ export function SharedBundlePage() {
           <p className="text-sm text-muted">{t("sharedBundle.eyebrow")}</p>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{bundle.name || t("sharedBundle.untitled")}</h1>
           <p className="mt-0.5 text-sm text-muted">{t("sharedBundle.subtitle", { count: bundle.packages.length })}</p>
-          {missing > 0 && <p className="mt-1 text-xs text-muted">{t("sharedBundle.missing", { count: missing })}</p>}
+          {missing > 0 && <p className="mt-1 text-xs text-muted">{incomplete ? t("catalog.partial") : t("sharedBundle.missing", { count: missing })}</p>}
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={saveAsMine}>
+          <Button variant="secondary" onClick={saveAsMine} disabled={incomplete}>
             <PackagePlus className="size-4" />
             {t("sharedBundle.save")}
           </Button>

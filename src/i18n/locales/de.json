@@ -848,6 +848,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "Vorerst sind hier nur die beliebtesten Apps, die übrigen erscheinen, sobald der vollständige Katalog geladen ist"
+  },
   "search": {
     "placeholder": "Apps suchen…",
     "placeholderCount_one": "{{formatted}} App durchsuchen…",

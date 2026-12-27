@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
 import { useCatalog, useInstalledIndex } from "@/hooks/usePackages";
 import { appsForExtension, extensionOf } from "@/lib/openWith";
@@ -59,6 +60,7 @@ export function OpenWithPage() {
           />
         </div>
       </form>
+      {ext && <PartialCatalogNote />}
       {!ext ? (
         <EmptyState icon={FileQuestion} message={t("openWith.hint")} />
       ) : isLoading ? (

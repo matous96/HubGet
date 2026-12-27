@@ -9,7 +9,9 @@
  *  2. ve vývoji místní /catalog.json (vygenerovaný příkazem `pnpm pipeline --local`),
  *  3. poslední úspěšně stažená kopie v mezipaměti prohlížeče (Cache Storage –
  *     katalog má přes 10 MB, do localStorage se nevejde; v Tauri později soubor v %APPDATA%),
- *  4. v produkčním sestavení /catalog.json přibalený k aplikaci (z public/ při sestavení),
+ *  4. v produkčním sestavení /catalog.json přibalený k aplikaci (z public/ při sestavení) – ve
+ *     vydané verzi jen startovní výběr (`partial`, scripts/starter-catalog.mjs), aby byl instalátor
+ *     malý; celý katalog se stáhne hned po prvním spuštění,
  *  5. malý ukázkový katalog ze zdrojového kódu – funguje vždy.
  */
 import type { Catalog } from "@/types";
@@ -30,6 +32,10 @@ const CATALOG_FILE = "/catalog.json";
 const REFRESH_INTERVAL = 6 * 3600_000;
 /** Po neúspěchu (offline) dřív. */
 const RETRY_INTERVAL = 30 * 60_000;
+/** Se startovním výběrem z instalátoru se celý katalog zkouší stáhnout dřív – pauza se po každém neúspěchu zdvojnásobí až na RETRY_INTERVAL. */
+const STARTER_RETRY_INTERVAL = 30_000;
+/** Jak dlouho po startu má smysl čekat na celý katalog místo odpovědi „aplikace nenalezena“. */
+export const STARTER_WAIT = 45_000;
 /** Jak často se na pozadí kontroluje, jestli je obnova na řadě (časovače během spánku počítače stojí). */
 const REFRESH_TICK = 15 * 60_000;
 
@@ -58,11 +64,18 @@ const isValid = (data: unknown): data is Catalog =>
 export async function loadCatalog(onFresh?: (fresh: LoadedCatalog) => void): Promise<LoadedCatalog> {
   const cacheFirst = !!onFresh && !loadedOnce;
   loadedOnce = true;
-  const loaded = await loadRawCatalog(cacheFirst);
-  shownAt = loaded.catalog.generatedAt;
+  const { text, ...raw } = await loadRawCatalog(cacheFirst);
+  // Stav a uložená kopie až po zpracování – katalog, který aplikace neumí zpracovat, by rozbil i příští start
+  const loaded = prepare(raw);
+  if (text) void saveToCache(text, raw.catalog.generatedAt);
+  // Zobrazený celý katalog se startovním výběrem nenahradí (useCatalog) – stav podle toho, co je vidět
+  if (!loaded.catalog.partial || shownAt === null || starterShown) {
+    shownAt = loaded.catalog.generatedAt;
+    starterShown = !!loaded.catalog.partial;
+  }
   if (loaded.source === "remote") nextAttempt = Date.now() + REFRESH_INTERVAL;
   if (cacheFirst && REMOTE_URL) watchRemote(REMOTE_URL, onFresh);
-  return prepare(loaded);
+  return loaded;
 }
 
 let loadedOnce = false;
@@ -71,6 +84,11 @@ let loadedOnce = false;
  * celý původní katalog by vedle připraveného (prepare) zbytečně držel v paměti druhou kopii.
  */
 let shownAt: string | null = null;
+/** Zobrazený je jen startovní výběr z instalátoru. */
+let starterShown = false;
+let starterRetry: number | undefined;
+/** Neúspěšné pokusy o celý katalog za sebou. */
+let starterFailures = 0;
 /** Kdy je na řadě další pokus o stažení (0 = hned). */
 let nextAttempt = 0;
 let refreshing = false;
@@ -84,18 +102,38 @@ let storedAt: string | undefined;
  * když okno nemá fokus – nové pořadí a data se tak nepřehodí pod rukama při práci.
  * Nezměněný katalog nechá zobrazená data beze změny (indexy nad 25 000 aplikacemi se
  * nepřepočítávají).
+ *
+ * Se startovním výběrem (první spuštění) se po neúspěchu zkouší znovu od STARTER_RETRY_INTERVAL
+ * a hned po připojení k internetu, i když uživatel s oknem pracuje – chybí mu většina katalogu.
  */
 function watchRemote(url: string, onFresh: (fresh: LoadedCatalog) => void) {
   const refresh = async () => {
     if (refreshing || shownAt === null || Date.now() < nextAttempt) return;
     refreshing = true;
-    const ok = await refreshFromRemote(url, shownAt, (fresh) => {
+    const ok = await refreshFromRemote(url, (fresh) => {
+      const ready = prepare(fresh);
       shownAt = fresh.catalog.generatedAt;
-      onFresh(prepare(fresh));
-    });
-    nextAttempt = Date.now() + (ok ? REFRESH_INTERVAL : RETRY_INTERVAL);
+      starterShown = !!fresh.catalog.partial;
+      onFresh(ready);
+    }).catch(() => false); // katalog s nečekanými daty – zůstane zobrazený
     refreshing = false;
+    window.clearTimeout(starterRetry);
+    if (!ok && starterShown) {
+      const delay = Math.min(STARTER_RETRY_INTERVAL * 2 ** starterFailures++, RETRY_INTERVAL);
+      nextAttempt = Date.now() + delay;
+      starterRetry = window.setTimeout(retryNow, delay);
+    } else nextAttempt = Date.now() + (ok ? REFRESH_INTERVAL : RETRY_INTERVAL);
   };
+  const retryNow = () => {
+    if (!starterShown) return; // celý katalog mezitím načetlo Nastavení
+    nextAttempt = 0;
+    void refresh();
+  };
+  window.addEventListener("online", () => {
+    if (!starterShown) return;
+    starterFailures = 0;
+    retryNow();
+  });
   window.addEventListener("focus", () => void refresh());
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) void refresh();
@@ -129,17 +167,20 @@ function prepare(loaded: LoadedCatalog): LoadedCatalog {
  * Čerstvý katalog na pozadí: uloží ho a předá dál, jen když je jiný než zobrazená kopie.
  * Vrátí, jestli se ho podařilo stáhnout.
  */
-async function refreshFromRemote(url: string, currentAt: string, onFresh: (fresh: LoadedCatalog) => void): Promise<boolean> {
-  // Na pozadí nic nespěchá – delší limit i pro pomalé připojení
-  const text = await fetchText(url, 120_000);
+async function refreshFromRemote(url: string, onFresh: (fresh: LoadedCatalog) => void): Promise<boolean> {
+  // Na pozadí nic nespěchá – delší limit i pro pomalé připojení (první stažení celého katalogu ještě delší)
+  const text = await fetchText(url, starterShown ? 600_000 : 120_000);
   if (text === null) return false; // offline – zůstane uložená kopie
   // Zpracování katalogu (parsování, indexy, překreslení) zablokuje okno na stovky ms –
   // až uživatel chvíli nic nedělá nebo je okno skryté (obnova jde i po návratu k oknu)
-  await whenQuiet();
+  // Místo startovního výběru co nejdřív, nejvýš po pár sekundách práce s oknem.
+  await (starterShown ? Promise.race([whenQuiet(800), new Promise((r) => setTimeout(r, 5000))]) : whenQuiet());
   const data = parseCatalog(text);
   if (!data) return false;
+  // Startovní výběr má datum celého katalogu, ze kterého vznikl – v den vydání stejné
+  if (starterShown || data.generatedAt !== shownAt) onFresh({ catalog: data, source: "remote" });
+  // Až po předání: katalog, který aplikace neumí zpracovat, by jinak rozbil i příští start
   if (data.generatedAt !== storedAt) void saveToCache(text, data.generatedAt);
-  if (data.generatedAt !== currentAt) onFresh({ catalog: data, source: "remote" });
   return true;
 }
 
@@ -194,20 +235,18 @@ async function loadFromCache(): Promise<Catalog | null> {
   }
 }
 
-async function loadRawCatalog(cacheFirst: boolean): Promise<LoadedCatalog> {
+/** `text` = stažený katalog k uložení do mezipaměti. */
+async function loadRawCatalog(cacheFirst: boolean): Promise<LoadedCatalog & { text?: string }> {
   // 1) Vzdálený katalog – při startu s uloženou kopií se stáhne až na pozadí (watchRemote)
   if (REMOTE_URL) {
     const cached = cacheFirst ? await loadFromCache() : null;
     if (cached) return { catalog: cached, source: "cache" };
-    // První spuštění (žádná uložená kopie): katalog přibalený k aplikaci hned (ve vývoji místní
-    // z pipeline), čerstvý se stáhne na pozadí – start nečeká na 4 MB z internetu
+    // První spuštění (žádná uložená kopie): startovní výběr přibalený k aplikaci hned (ve vývoji
+    // místní katalog z pipeline), celý čerstvý se stáhne na pozadí – start nečeká na 4 MB z internetu
     const packaged = cacheFirst ? await fetchCatalog(CATALOG_FILE, 15_000) : null;
     if (packaged) return { catalog: packaged.data, source: "packaged" };
     const remote = await fetchCatalog(REMOTE_URL, 15_000);
-    if (remote) {
-      void saveToCache(remote.text, remote.data.generatedAt);
-      return { catalog: remote.data, source: "remote" };
-    }
+    if (remote) return { catalog: remote.data, source: "remote", text: remote.text };
   }
 
   // 2) Místní katalog z pipeline (jen ve vývoji)

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { PageHeader } from "@/components/ui/States";
 import { useCategoryCounts, useVisibleCategories } from "@/hooks/useCategories";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function CategoriesPage() {
   return (
     <>
       <PageHeader title={t("categories.title")} subtitle={t("categories.subtitle")} />
+      <PartialCatalogNote />
       <div
         className={cn(
           "grid auto-rows-[minmax(9rem,1fr)] grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4",

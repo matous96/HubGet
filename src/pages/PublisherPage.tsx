@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { VerifiedBadge } from "@/components/package/VerifiedBadge";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
@@ -44,6 +45,7 @@ export function PublisherPage() {
         }
         subtitle={t("publisher.subtitle", { count: apps.length })}
       />
+      <PartialCatalogNote />
       {isLoading ? (
         <CardSkeletons count={6} />
       ) : apps.length === 0 ? (

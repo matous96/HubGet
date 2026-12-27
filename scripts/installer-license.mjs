@@ -1,6 +1,7 @@
-// Stránka „Ochrana soukromí a licence“ v instalátoru (NSIS i MSI – bundle.licenseFile):
-// převede src-tauri/installer/license.txt (UTF-8) na license.rtf. RTF kvůli MSI
-// (WiX bere jen RTF) – znaky mimo ASCII jako \uN?, takže čeština projde v obou.
+// Stránka „Ochrana soukromí a licence“ v instalátoru: převede src-tauri/installer/license.txt
+// (UTF-8) na license.rtf s oběma jazyky pro MSI (bundle.licenseFile) a na license-cs.rtf
+// a license-en.rtf pro NSIS, který ukáže jen jazyk instalátoru (src-tauri/nsis/unibox-pages.nsh).
+// RTF kvůli MSI (WiX bere jen RTF) – znaky mimo ASCII jako \uN?, takže čeština projde v obou.
 // Instalátor zásady ukáže před instalací (podmínka SignPath Foundation).
 //   node scripts/installer-license.mjs   (po každé změně license.txt)
 import { readFileSync, writeFileSync } from "node:fs";
@@ -38,8 +39,24 @@ export function toRtf(source) {
   return `{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fswiss\\fcharset0 Segoe UI;}}\n\\viewkind4\\pard\\sa60\\f0\\fs17\n${body}\n}\n`;
 }
 
+/**
+ * Text jen v jednom jazyce, bez hlavního nadpisu (ten má stránka instalátoru vlastní). Oddíly
+ * v license.txt: Ochrana soukromí (česky), Privacy (anglicky), Licence / License (MIT) společná.
+ */
+export function inLanguage(source, language) {
+  const [, czech, english, license, ...rest] = source.replace(/\r\n?/g, "\n").split(/^(?=## )/m);
+  if (!czech?.startsWith("## Ochrana soukromí\n") || !english?.startsWith("## Privacy\n") || !license?.startsWith("## Licence / License (MIT)\n") || rest.length)
+    throw new Error("license.txt má jiné oddíly, než čeká installer-license.mjs");
+  const title = language === "cs" ? "## Licence (MIT)" : "## License (MIT)";
+  // Prázdný řádek za nadpisem oddílu je v malém okně zbytečný
+  return `${language === "cs" ? czech : english}${license.replace(/^.*/, title)}`.replace(/^(## .*)\n\n/gm, "$1\n");
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const rtf = toRtf(readFileSync(join(dir, "license.txt"), "utf8"));
-  writeFileSync(join(dir, "license.rtf"), rtf, "ascii");
-  console.log(`license.rtf: ${rtf.length} znaků`);
+  const source = readFileSync(join(dir, "license.txt"), "utf8");
+  for (const [file, text] of [["license.rtf", source], ["license-cs.rtf", inLanguage(source, "cs")], ["license-en.rtf", inLanguage(source, "en")]]) {
+    const rtf = toRtf(text);
+    writeFileSync(join(dir, file), rtf, "ascii");
+    console.log(`${file}: ${rtf.length} znaků`);
+  }
 }

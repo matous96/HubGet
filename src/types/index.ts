@@ -286,6 +286,11 @@ export interface Catalog {
   generatedAt: string;
   /** Ukázkový katalog pro vývoj – části s vymyšlenými údaji se v UI viditelně označí. */
   sample?: boolean;
+  /**
+   * Startovní výběr přibalený k instalátoru (scripts/starter-catalog.mjs) – než se stáhne celý
+   * katalog, aplikace, která tu není, může v celém katalogu být.
+   */
+  partial?: boolean;
   stats?: CatalogStats;
   packages: CatalogEntry[];
   /**

@@ -42,3 +42,13 @@ it("balíček z katalogu je v seznamu jen jednou", () => {
   const index = installedIndex([{ source: "winget", packageId: "Vendor.FooApp", name: "Foo App", installedVersion: "2.0", availableVersion: null, origin: "winget" }]);
   expect([...index.keys()]).toEqual(["foo-app"]);
 });
+
+it("se startovním katalogem zůstane stejně pojmenovaný balíček jiného správce na vlastní kartě", () => {
+  const results = [
+    { source: "winget", packageId: "Vendor.App", name: "Foo App", version: "2.0" },
+    { source: "chocolatey", packageId: "foo-app", name: "Foo App", version: "2.0" },
+  ] as RepoSearchResult[];
+  expect(mergeRepoResults(results)).toHaveLength(1);
+  const cards = mergeRepoResults(results, true);
+  expect(cards.map((c) => c.sources.map((s) => `${s.source}:${s.packageId}`))).toEqual([["winget:Vendor.App"], ["chocolatey:foo-app"]]);
+});

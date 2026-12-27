@@ -9,10 +9,11 @@ import { CloudDownload, Eye, EyeOff } from "lucide-react";
 import { useCallback, useMemo, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { IconButton } from "@/components/ui/Button";
 import { CollectionToolbar, Segmented } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
-import { useInstalled, useInstalledIndex, useCatalogIndex } from "@/hooks/usePackages";
+import { useInstalled, useInstalledIndex, useCatalogIndex, useCatalogPartial } from "@/hooks/usePackages";
 import { useUrlState } from "@/hooks/useUrlState";
 import { formatRelative } from "@/lib/utils";
 import { useEverInstalled } from "@/store/everInstalled";
@@ -57,6 +58,10 @@ export function PreviousPage() {
       hiddenList: all.filter((e) => isHidden.has(e.id)),
     };
   }, [ids, hidden, elsewhere, installed, catalog, offloaded, language]);
+
+  // Aplikace, které startovní výběr nezná (první spuštění), přibudou s celým katalogem
+  const partial = useCatalogPartial();
+  const incomplete = partial && [...Object.keys(ids), ...Object.keys(elsewhere)].some((id) => !installed.has(id) && !catalog.has(id));
 
   // Prázdný pohled (skryté vše zobrazeno, počítače bez rozdílu) – zpět na Tento počítač
   const shown = view === "devices" && devices.length ? devices : view === "hidden" && hiddenList.length ? hiddenList : here;
@@ -109,9 +114,10 @@ export function PreviousPage() {
       {isLoading ? (
         <CardSkeletons count={6} />
       ) : shown.length === 0 ? (
-        <EmptyState icon={CloudDownload} message={t("previous.empty")} />
+        <EmptyState icon={CloudDownload} message={t(incomplete ? "catalog.partial" : "previous.empty")} />
       ) : (
         <>
+          {incomplete && <PartialCatalogNote />}
           <div className="mb-5 flex items-center justify-between gap-4">
             <p className="text-sm text-muted">{t(`previous.hint.${active}`)}</p>
             <CollectionToolbar hideSort />

@@ -8,16 +8,17 @@ import { resolveInstallOptions } from "@/lib/installArgs";
 import { belongsToEntry, trustedRef, trustedRefs } from "@/lib/packageTrust";
 import type { BundleItem } from "@/store/bundle";
 import type { EnqueueRequest } from "@/store/jobs";
-import { fallbackEntry, useCatalogIndex, useSourceIndex } from "./usePackages";
+import { fallbackEntry, useCatalogIndex, useCatalogPending, useSourceIndex } from "./usePackages";
 
 export function useTrustedPackages() {
   const catalog = useCatalogIndex();
   const bySource = useSourceIndex();
+  const pending = useCatalogPending();
   return useMemo(() => {
     const one = (item: BundleItem) => (catalog.size ? trustedRef(item, catalog, bySource) : item);
     return {
       /** Katalog je načtený – bez něj nejde poznat, kam balíček patří. */
-      ready: catalog.size > 0,
+      ready: catalog.size > 0 && !pending,
       one,
       all: (items: BundleItem[]) => (catalog.size ? trustedRefs(items, catalog, bySource) : items),
       /** Profil aplikace k zobrazení; balíček mimo katalog jen s id a zdrojem. */
@@ -32,5 +33,5 @@ export function useTrustedPackages() {
         return { appId, appName: name, source, packageId, kind: "install", version, options: entry && pkg ? resolveInstallOptions(entry, pkg, options) : options };
       },
     };
-  }, [catalog, bySource]);
+  }, [catalog, bySource, pending]);
 }

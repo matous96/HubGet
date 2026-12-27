@@ -863,6 +863,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "Pour l’instant, seules les applications les plus populaires sont ici, les autres apparaîtront une fois le catalogue complet téléchargé"
+  },
   "search": {
     "placeholder": "Rechercher des applications…",
     "placeholderCount_one": "Chercher parmi {{formatted}} appli…",

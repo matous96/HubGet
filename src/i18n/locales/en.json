@@ -848,6 +848,9 @@
       }
     }
   },
+  "catalog": {
+    "partial": "Only the most popular apps are here for now, the rest will appear once the full catalog downloads"
+  },
   "search": {
     "placeholder": "Search apps…",
     "placeholderCount_one": "Search {{formatted}} app…",

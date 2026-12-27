@@ -530,9 +530,9 @@ function watchOffload(appId: string, ended = false) {
 export function resumeOffloads() {
   for (const appId of Object.keys(useOffloaded.getState().pending)) watchOffload(appId);
 }
-// Až je načtený seznam i katalog – bez karet by aplikace pod jiným id vypadala jako odinstalovaná
-const stopWaiting = usePackageIndex.subscribe(({ catalog, installed }) => {
-  if (!catalog.size || !installed.size) return;
+// Až je načtený seznam i celý katalog – bez karet by aplikace pod jiným id vypadala jako odinstalovaná
+const stopWaiting = usePackageIndex.subscribe(({ catalog, installed, partial }) => {
+  if (!catalog.size || partial || !installed.size) return;
   stopWaiting();
   resumeOffloads();
 });

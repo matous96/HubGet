@@ -10,11 +10,12 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ArchFilter } from "@/components/package/ArchFilter";
 import { PackageCollection } from "@/components/package/PackageCollection";
+import { PartialCatalogNote } from "@/components/package/PartialCatalogNote";
 import { CollectionToolbar, Segmented } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
 import { useToday } from "@/hooks/useToday";
 import { useUrlState } from "@/hooks/useUrlState";
-import { useArchFilter, useCatalog, useModeFilter } from "@/hooks/usePackages";
+import { useArchFilter, useCatalog, useCatalogPartial, useModeFilter } from "@/hooks/usePackages";
 import { byDayAdded, newInCatalog } from "@/lib/newApps";
 import { dayLabel } from "@/lib/recentUpdates";
 import { useSettings } from "@/store/settings";
@@ -56,7 +57,9 @@ export function NewPage() {
     for (const p of all ?? []) if (p.addedAt) first = Math.min(first, Date.parse(p.addedAt));
     return Number.isFinite(first) ? first : null;
   }, [all]);
-  const partial = trackedSince !== null && trackedSince > Date.now() - Number(period) * DAY_MS;
+  // Startovní výběr (první spuštění) začátek sledování nezná
+  const starter = useCatalogPartial();
+  const partial = !starter && trackedSince !== null && trackedSince > Date.now() - Number(period) * DAY_MS;
 
   return (
     <>
@@ -76,6 +79,7 @@ export function NewPage() {
           {t("newApps.trackedSince", { date: new Date(trackedSince!).toLocaleDateString(language, { day: "numeric", month: "numeric", year: "numeric" }) })}
         </p>
       )}
+      <PartialCatalogNote />
       {isLoading ? (
         <CardSkeletons count={6} />
       ) : packages.length === 0 ? (
