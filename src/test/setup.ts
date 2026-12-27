@@ -24,3 +24,7 @@ class MemoryStorage implements Storage {
 
 Object.defineProperty(globalThis, "localStorage", { value: new MemoryStorage(), configurable: true });
 Object.defineProperty(globalThis, "sessionStorage", { value: new MemoryStorage(), configurable: true });
+
+// Jazyk testů napevno: jinak se vezme z počítače a testy, které hledají české texty hlášek,
+// na anglickém (GitHub Actions) neprojdou
+Object.defineProperty(globalThis.navigator, "language", { value: "cs-CZ", configurable: true });
