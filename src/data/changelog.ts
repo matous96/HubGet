@@ -36,8 +36,8 @@ export const CHANGELOG: Release[] = [
         en: "Descriptions of 300 popular apps are now in the language you use HubGet in. Most of them used to be in English only.",
       },
       {
-        cs: "Nový instalátor: vypadá jako stránka aplikace, má méně kroků a zhruba poloviční velikost. Celý katalog se stáhne po prvním spuštění.",
-        en: "A new installer: it looks like an app page, has fewer steps and is about half the size. The full catalog downloads after the first start.",
+        cs: "Nový instalátor: vypadá jako stránka aplikace, má méně kroků a je o 40 % menší. Celý katalog se stáhne po prvním spuštění.",
+        en: "A new installer: it looks like an app page, has fewer steps and is 40% smaller. The full catalog downloads after the first start.",
       },
       {
         cs: "Klidnější detail aplikace: vpravo nahoře zůstaly Oblíbené a Sdílet, méně časté akce jsou v nabídce ⋯.",
@@ -75,8 +75,8 @@ export const CHANGELOG: Release[] = [
       {
         title: { cs: "Menší instalátor", en: "A smaller installer" },
         text: {
-          cs: "Poloviční velikost, méně kroků a vzhled jako stránka aplikace.",
-          en: "Half the size, fewer steps and the look of an app page.",
+          cs: "O 40 % menší soubor, méně kroků a vzhled jako stránka aplikace.",
+          en: "A 40% smaller file, fewer steps and the look of an app page.",
         },
         href: "#stahnout",
       },
