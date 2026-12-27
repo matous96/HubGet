@@ -14,11 +14,11 @@ public/catalog.json
 .claude/
 # Místní stav nástrojů (ve složce website/ by se jinak zveřejnil s webem)
 .omc/
-# Certifikáty pro podpis kódu a klíče nikdy do repozitáře (README.cs.md → Podpis kódu)
+# Certifikáty pro podpis kódu a klíče nikdy do repozitáře (docs/vyvoj.md → Podpis kódu)
 *.pfx
 *.p12
 *.key
-# Stažené a rozšifrované zálohy Supabase obsahují data uživatelů (README.cs.md → Údržba a zálohy)
+# Stažené a rozšifrované zálohy Supabase obsahují data uživatelů (docs/vyvoj.md → Údržba a zálohy)
 unibox-supabase-*
 /roles.sql
 /schema.sql

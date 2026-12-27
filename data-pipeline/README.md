@@ -185,7 +185,7 @@ největší s aspoň 48 px (aplikace ji nezvětší víc než 2×, v detailu je 
 o kousek menší, ale ostrá). Menší ikony (favicony 16–32 px) by byly rozmazané
 všude – aplikace bez použitelné ikony nemá `iconUrl` a Unibox vykreslí avatar
 s iniciálami (v desktopové aplikaci má přednost skutečná ikona nainstalovaného
-programu – viz README.cs.md). Stejnou mez hlídá i aplikace u ikon, které se
+programu – viz [docs/vyvoj.md](../docs/vyvoj.md)). Stejnou mez hlídá i aplikace u ikon, které se
 změnily po sestavení katalogu. Ikonu, kterou kvůli výpadku serveru nešlo změřit,
 pipeline nezahodí (zkusí ji znovu příští den) a dříve ověřený rozměr výpadek
 nepřepíše. Výjimkou je galerie Chocolatey: nezměřený obrázek z ní může být obecná
@@ -310,7 +310,7 @@ Workflow `.github/workflows/catalog.yml` spouští pipeline každý den na GitHu
 (mezipaměť `.cache` se přenáší mezi běhy přes mezipaměť Actions) a katalog po kontrole
 (`scripts/check-catalog.mjs`) zveřejní na GitHub Pages – výchozí adresa katalogu
 v sestavené aplikaci. Aplikace si poslední staženou kopii drží v mezipaměti a funguje
-i offline. Podrobnosti v README.cs.md (Vzdálený katalog).
+i offline. Podrobnosti v [docs/vyvoj.md](../docs/vyvoj.md) (Vzdálený katalog).
 
 Kontrola porovná nový katalog se zveřejněným: pokles aplikací (celkem i z wingetu,
 Chocolatey a Scoopu) nebo aplikací s ikonou o 10 % a víc katalog nezveřejní – běh skončí

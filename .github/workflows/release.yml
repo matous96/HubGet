@@ -19,7 +19,7 @@
 # (Settings → Environments): tam patří tajné údaje, povinné schválení a omezení na značky v* a resign-v*
 # (ruční spuštění pak jen ze značky). SIGNPATH_API_TOKEN zůstává v repozitáři – „build“ prostředí nemá.
 #
-# Nastavení (README.cs.md → Podpis kódu → SignPath Foundation):
+# Nastavení (docs/vyvoj.md → Podpis kódu → SignPath Foundation):
 #   tajné údaje: SIGNPATH_API_TOKEN (Settings → Secrets), TAURI_SIGNING_PRIVATE_KEY a
 #     TAURI_SIGNING_PRIVATE_KEY_PASSWORD (nejlépe jen v prostředí release)
 #   proměnné (Settings → Variables): SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,

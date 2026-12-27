@@ -10,7 +10,7 @@
 //     scripts/website-content.mjs),
 //  4. vytvoří latest.json – soubor, podle kterého nainstalované HubGet
 //     poznají novou verzi. Nahrajte ho spolu s instalátorem do GitHub Release
-//     se značkou v<verze> (viz README.cs.md → Aktualizace HubGetu).
+//     se značkou v<verze> (viz docs/vyvoj.md → Aktualizace HubGetu).
 //
 //   pnpm release                     → další číslo verze
 //   pnpm release 0.2.0               → konkrétní verze
@@ -59,7 +59,7 @@ if (identity) {
 } else {
   console.warn(
     "\n! Certifikát pro podpis kódu není nastavený (UNIBOX_SIGN_PFX nebo UNIBOX_SIGN_THUMBPRINT) – instalátor\n" +
-      "  nebude podepsaný a Windows SmartScreen ho označí jako neznámý. Viz README.cs.md → Podpis kódu.\n",
+      "  nebude podepsaný a Windows SmartScreen ho označí jako neznámý. Viz docs/vyvoj.md → Podpis kódu.\n",
   );
 }
 const bundleConfig = {};
