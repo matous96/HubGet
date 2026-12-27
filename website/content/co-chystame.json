@@ -1,7 +1,7 @@
 {
   "lead": {
-    "cs": "Teď čekáme hlavně na digitální podpis instalátoru.",
-    "en": "Right now we’re mainly waiting for the installer’s digital signature."
+    "cs": "Co v HubGetu už funguje a co ještě chybí k digitálnímu podpisu instalátoru.",
+    "en": "What already works in HubGet and what’s still missing for a digitally signed installer."
   },
   "items": [
     {
@@ -14,14 +14,14 @@
           "en": "The build with signing is ready"
         },
         {
-          "done": true,
-          "cs": "Zásady podepisování jsou zveřejněné",
-          "en": "The code signing policy is published"
+          "done": false,
+          "cs": "HubGet používá víc lidí",
+          "en": "More people use HubGet"
         },
         {
           "done": false,
-          "cs": "Certifikát od SignPath Foundation",
-          "en": "A certificate from SignPath Foundation"
+          "cs": "Nová žádost o bezplatný podpis",
+          "en": "A new application for free signing"
         },
         {
           "done": false,
@@ -31,13 +31,13 @@
       ],
       "cs": {
         "title": "Digitálně podepsaný instalátor",
-        "text": "Windows ukáže, kdo instalátor vydal, a nikdo ho nebude moct cestou změnit. Varování při prvním spuštění má postupně zmizet, jak si podpis získá důvěru. [Jak podepisujeme](podpis-kodu.html)",
-        "label": "Čeká na certifikát"
+        "text": "S podpisem Windows ukážou, kdo instalátor vydal, a poznají, kdyby ho cestou někdo změnil. Zdarma ho dostávají až známější open source projekty, takže požádáme znovu, až bude HubGet používat víc lidí. [Jak si instalátor ověřit už teď](podpis-kodu.html)",
+        "label": "Zatím bez termínu"
       },
       "en": {
         "title": "Digitally signed installer",
-        "text": "Windows will show who published the installer, and nobody will be able to tamper with it along the way. The first-launch warning should fade as the signature earns trust. [How we sign](code-signing.html)",
-        "label": "Waiting for the certificate"
+        "text": "With a signature, Windows shows who published the installer and can tell if anyone changed it along the way. Free signing goes to better-known open source projects, so we’ll apply again once more people use HubGet. [How to verify the installer now](code-signing.html)",
+        "label": "No date yet"
       }
     },
     {

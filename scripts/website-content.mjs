@@ -45,7 +45,7 @@ const PAGES = {
       all: (n) => `Zobrazit všech ${n} změn`,
     },
     steps: { done: "Hotovo", now: "Teď čekáme", next: "Pak" },
-    publisher: { today: "Dnes", signed: "S podpisem", label: "Vydavatel", unknown: "Neznámý", file: "Instalátor HubGetu" },
+    publisher: { today: "Dnes", signed: "S podpisem", label: "Vydavatel", unknown: "Neznámý", known: "Ověřený", file: "Instalátor HubGetu" },
     words: czechNumber,
   },
   en: {
@@ -62,7 +62,7 @@ const PAGES = {
       all: (n) => `See all ${n} changes`,
     },
     steps: { done: "Done", now: "Waiting now", next: "Next" },
-    publisher: { today: "Today", signed: "Signed", label: "Publisher", unknown: "Unknown", file: "HubGet installer" },
+    publisher: { today: "Today", signed: "Signed", label: "Publisher", unknown: "Unknown", known: "Verified", file: "HubGet installer" },
     words: englishNumber,
   },
 };
@@ -349,7 +349,7 @@ function changelogValues(releases, lang, current, dates) {
 /** Ukázka k připravované věci (podle její ikony): co Windows řeknou o vydavateli dnes a s podpisem. */
 function planVisual(name, lang) {
   if (name !== "signature") return [];
-  const { today, signed, label, unknown, file } = PAGES[lang].publisher;
+  const { today, signed, label, unknown, known, file } = PAGES[lang].publisher;
   const card = (state, title, shield, value) => [
     `    <div class="publisher publisher--${state}">`,
     `      <b class="publisher__when">${title}</b>`,
@@ -357,7 +357,7 @@ function planVisual(name, lang) {
     `      <span class="publisher__text"><b>${file}</b><span>${label}: <strong>${value}</strong></span></span>`,
     `    </div>`,
   ];
-  return [`  <div class="publishers">`, ...card("unknown", today, "alert", unknown), ...card("signed", signed, "shield", "SignPath Foundation"), `  </div>`];
+  return [`  <div class="publishers">`, ...card("unknown", today, "alert", unknown), ...card("signed", signed, "shield", known), `  </div>`];
 }
 
 /** Obrázek na kartě hotové věci podle její ikony; bez vlastního obrázku velká ikona. */

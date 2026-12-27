@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hmusE2/q4F+IQErAtFuCSUDEBk0OPMnEh7lfyHwLQjE=' 'sha256-ZQ97gdnejo/+7BZvwx88uSstSoFAfo8VVRK1KC+dvgA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zásady podepisování kódu – HubGet</title>
-  <meta name="description" content="Jak a kdo podepisuje HubGet: bezplatný podpis kódu SignPath.io s certifikátem SignPath Foundation, sestavení z veřejného repozitáře a schvalování každého vydání.">
+  <title>Podpis a ověření instalátoru – HubGet</title>
+  <meta name="description" content="HubGet zatím nemá digitální podpis. Jak si ověříte stažený instalátor, jak vzniká každé vydání a kdo za ním stojí.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -57,8 +57,8 @@
     <section class="page-head">
       <div class="wrap">
         <div class="page-head__inner">
-          <h1 data-t="t2">Podepsaný HubGet</h1>
-          <p class="lead" data-t="t3">Digitální podpis potvrzuje, že instalátor pochází z&nbsp;projektu HubGet a&nbsp;nikdo ho cestou nezměnil.</p>
+          <h1 data-t="t2">Jak poznáte pravý HubGet</h1>
+          <p class="lead" data-t="t3">Instalátor zatím nemá digitální podpis. Že ho cestou nikdo nezměnil, si ale můžete ověřit sami.</p>
         </div>
       </div>
     </section>
@@ -67,19 +67,18 @@
       <div class="wrap">
         <div class="plan panel--brand">
           <div class="plan__copy">
-            <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></svg></span>
-            <p class="data__short" data-t="t4"><strong>Free code signing provided by <a href="https://signpath.io" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</strong><br>Bezplatný podpis kódu poskytuje SignPath.io, certifikát vydala SignPath Foundation.</p>
+            <span class="plan__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <p class="data__short" data-t="t4">Každé vydání vzniká automaticky z&nbsp;veřejného zdrojového kódu a&nbsp;zveřejňuje se až po ruční kontrole.</p>
           </div>
           <div class="sheet sheet--wait">
-            <b class="sheet__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span data-t="t32">Zatím čekáme na certifikát</span></b>
-            <p data-t="t33">Dnešní instalátory ještě podepsané nejsou. Zásady na této stránce platí od první podepsané verze. Do té doby stahujte HubGet jen z&nbsp;tohoto webu nebo z&nbsp;<a data-link="releases" href="#">GitHubu</a>.</p>
-            <p><a href="co-chystame.html" data-t="t34">Jak jsme daleko</a></p>
+            <b class="sheet__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg><span data-t="t32">Digitální podpis zatím nemáme</span></b>
+            <p data-t="t33">Bezplatný podpis pro open source dostávají až známější projekty. Požádáme znovu, až bude HubGet používat víc lidí. Edge a&nbsp;SmartScreen před ním zatím varují.</p>
+            <p><a href="co-chystame.html" data-t="t34">Co k&nbsp;podpisu ještě chybí</a></p>
           </div>
           <ol class="route">
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span><b data-t="t35">Veřejný zdrojový kód</b></li>
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg></span><b data-t="t36">Automatické sestavení</b></li>
-            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><b data-t="t37">Ruční schválení</b></li>
-            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284"/><path d="M3 21h18"/></svg></span><b data-t="t38">Podpis SignPath</b></li>
+            <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><b data-t="t37">Ruční kontrola</b></li>
             <li><span class="done__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span><b data-t="t39">Vydání na GitHubu</b></li>
           </ol>
         </div>
@@ -88,23 +87,23 @@
 
     <section class="section">
       <div class="wrap">
-        <h2 data-t="t5">Co se podepisuje</h2>
+        <h2 data-t="t5">Co platí u&nbsp;každého vydání</h2>
         <div class="extras extras--two extras--gap">
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
-            <p class="extra__plain" data-t="t6">Program <strong>unibox.exe</strong> a&nbsp;instalátory <strong>EXE (NSIS)</strong> a&nbsp;<strong>MSI</strong> z&nbsp;oficiálních vydání na <a data-link="releases" href="#">GitHubu</a>.</p>
+            <p class="extra__plain" data-t="t6">Instalátory <strong>EXE</strong> a&nbsp;<strong>MSI</strong> vydáváme jen na <a data-link="releases" href="#">GitHubu</a>. Vede tam i&nbsp;tlačítko Stáhnout na tomto webu.</p>
           </article>
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg></span>
-            <p class="extra__plain" data-t="t7">Každý podepsaný soubor vzniká automatickým sestavením (GitHub Actions) ze zdrojového kódu ve veřejném <a data-link="github" href="#">repozitáři HubGetu</a> – nikdy z&nbsp;počítače vývojáře.</p>
+            <p class="extra__plain" data-t="t7">Každý instalátor vzniká automatickým sestavením (GitHub Actions) ze zdrojového kódu ve veřejném <a data-link="github" href="#">repozitáři HubGetu</a> – nikdy na počítači vývojáře.</p>
           </article>
           <article class="extra">
-            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
-            <p class="extra__plain" data-t="t8">Podepisujeme jen soubory sestavené z&nbsp;vlastního kódu projektu. Nástroje a&nbsp;knihovny třetích stran podepisují jejich autoři.</p>
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+            <p class="extra__plain" data-t="t8">Vlastní aktualizace si HubGet ověřuje sám. Každá musí mít podpis naším klíčem, jinak ji odmítne.</p>
           </article>
           <article class="extra">
-            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12"/></svg></span>
-            <p class="extra__plain" data-t="t9">Vydavatelem v&nbsp;podpisu je <strong>SignPath Foundation</strong>, název produktu je <strong>HubGet</strong>.</p>
+            <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+            <p class="extra__plain" data-t="t9">Windows u&nbsp;instalátoru ukážou <strong>neznámého vydavatele</strong>. Bez digitálního podpisu je to tak u&nbsp;každého programu a&nbsp;samo o&nbsp;sobě to neznamená, že je v&nbsp;něm virus.</p>
           </article>
         </div>
       </div>
@@ -114,13 +113,13 @@
       <div class="wrap">
         <div class="plan panel--teal">
           <div class="plan__copy">
-            <h2 data-t="t26">Jak podpis ověřit</h2>
-            <p data-t="t29">Instalátor stažený odjinud než z&nbsp;oficiálních vydání, bez podpisu nebo s&nbsp;jiným vydavatelem nespouštějte.</p>
-            <span class="badge" data-t="t40">Platí od první podepsané verze.</span>
+            <h2 data-t="t26">Jak si soubor ověřit</h2>
+            <p data-t="t29">Porovnejte otisk staženého souboru s&nbsp;otiskem na GitHubu. Když se liší, soubor nespouštějte.</p>
+            <span class="badge" data-t="t40">Otisk SHA-256</span>
           </div>
           <div class="sheet">
-            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg><p data-t="t27">Pravým tlačítkem na instalátor → <strong>Vlastnosti → Digitální podpisy</strong>: podepsal „SignPath Foundation“.</p></div>
-            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg><p data-t="t28">V&nbsp;PowerShellu: <code>Get-AuthenticodeSignature .\HubGet_*_x64-setup.exe</code> – stav <code>Valid</code>.</p></div>
+            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg><p data-t="t27">Na <a data-link="releases" href="#">GitHubu</a> najděte svou verzi a&nbsp;u&nbsp;staženého souboru zkopírujte otisk, který začíná <strong>sha256</strong>.</p></div>
+            <div class="sheet__row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg><p data-t="t28">Ve složce se staženým souborem spusťte v&nbsp;PowerShellu<br><code>Get-FileHash .\HubGet_*</code><br>Znaky za <strong>sha256:</strong> se musí shodovat, na velikosti písmen nezáleží.</p></div>
           </div>
         </div>
       </div>
@@ -129,12 +128,12 @@
     <section class="section">
       <div class="wrap">
         <div class="extras">
-          <!-- Při změně týmu upravit i v en/code-signing.html a v SignPath -->
+          <!-- Při změně týmu upravit i v en/code-signing.html -->
           <article class="extra">
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
             <div>
-              <h2 data-t="t41">Tým</h2>
-              <p data-t="t42">Autorem, revizorem i&nbsp;schvalovatelem podpisů je <a href="https://github.com/matous96" rel="noopener">matous96</a>. Příspěvky zvenku před sloučením kontroluje a&nbsp;každý podpis schvaluje ručně. Na GitHubu i&nbsp;v&nbsp;SignPath používá dvoufázové ověření.</p>
+              <h2 data-t="t41">Kdo HubGet vydává</h2>
+              <p data-t="t42">Kód píše a&nbsp;vydání kontroluje a&nbsp;zveřejňuje <a href="https://github.com/matous96" rel="noopener">matous96</a>. Příspěvky zvenku před přidáním do HubGetu kontroluje také.</p>
             </div>
           </article>
           <article class="extra">
@@ -148,7 +147,7 @@
             <span class="extra__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg></span>
             <div>
               <h2 data-t="t30">Nahlášení problému</h2>
-              <p data-t="t31">Podezřelý podepsaný soubor nebo zneužití podpisu nahlaste přes <a href="kontakt.html">kontaktní formulář</a> a&nbsp;také <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</p>
+              <p data-t="t31">Podezřelý soubor, který se za HubGet jen vydává, nahlaste přes <a href="kontakt.html">kontaktní formulář</a>.</p>
             </div>
           </article>
         </div>
@@ -181,7 +180,7 @@
         <ul>
           <li><a href="soukromi.html" data-t="s15">Ochrana soukromí</a></li>
           <li><a href="podminky.html" data-t="s19">Podmínky použití</a></li>
-          <li><a href="podpis-kodu.html" aria-current="page" data-t="s16">Podepisování kódu</a></li>
+          <li><a href="podpis-kodu.html" aria-current="page" data-t="s16">Ověření instalátoru</a></li>
           <li><a href="en/code-signing.html" hreflang="en" lang="en" data-lang-switch data-t="s17">English</a></li>
         </ul>
       </nav>
