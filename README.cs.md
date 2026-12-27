@@ -878,7 +878,8 @@ jejich součty a připraví složku `packaging/`:
 
 Po zveřejnění vydání workflow **Správci balíčků** (`.github/workflows/packages.yml`) na čistých
 Windows vyzkouší instalaci, spuštění a odinstalaci všemi třemi správci. `pnpm packages:winget`
-bez úspěšné zkoušky nic neodešle. Token pro WinGet v GitHub Actions záměrně není: uměl by
+bez úspěšné zkoušky nic neodešle. Když zkouška po zveřejnění spadne, stačí workflow po opravě
+spustit ručně se zaškrtnutým „Odeslat do Chocolatey“. Token pro WinGet v GitHub Actions záměrně není: uměl by
 zapisovat i do tohoto repozitáře.
 
 HubGet sám sebe přes správce neinstaluje ani neaktualizuje (`src/lib/ownPackage.ts`) – instalátor

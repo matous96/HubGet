@@ -37,8 +37,13 @@ if (!valid.ok) throw new Error(`Manifest neprošel kontrolou:\n${valid.text}`);
 
 // Bez zkoušky instalace na čistých Windows se nic neposílá (workflow Správci balíčků u vydání).
 // Rozhoduje jen zkouška – odeslání do Chocolatey v témže běhu s WinGetem nesouvisí.
-const tested = get(`repos/matous96/HubGet/actions/workflows/packages.yml/runs?branch=v${version}&event=release`).workflow_runs.find((r) =>
-  get(`repos/matous96/HubGet/actions/runs/${r.id}/jobs`).jobs.some((job) => job.name === "Zkouška na čistých Windows" && job.conclusion === "success"),
+const repo = "repos/matous96/HubGet";
+const runs = (query) => get(`${repo}/actions/workflows/packages.yml/runs?${query}`).workflow_runs;
+// Ruční běh z main zkouší poslední vydání: platí, jen když je to tahle verze a běžel až po zveřejnění
+const latest = get(`${repo}/releases/latest`);
+const manual = latest.tag_name === `v${version}` ? runs("branch=main&event=workflow_dispatch").filter((r) => r.created_at > latest.published_at) : [];
+const tested = [...runs(`branch=v${version}&event=release`), ...manual].find((r) =>
+  get(`${repo}/actions/runs/${r.id}/jobs`).jobs.some((job) => job.name === "Zkouška na čistých Windows" && job.conclusion === "success"),
 );
 if (!tested) throw new Error(`Zkouška balíčků HubGetu ${version} na GitHubu neproběhla nebo neprošla`);
 

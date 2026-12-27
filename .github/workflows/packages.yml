@@ -5,7 +5,8 @@
 #      release → Secrets). Balíček sestaví znovu na čistém stroji: ve zkoušce běží i cizí
 #      instalační skript (Scoop), který by jinak mohl odesílaný soubor vyměnit.
 # Do WinGetu ho odešle `pnpm packages:winget` (vyžaduje úspěšnou zkoušku), bucket Scoopu
-# matous96/scoop-hubget si novou verzi vezme sám. Ručně (Run workflow) jen vyzkouší poslední vydání.
+# matous96/scoop-hubget si novou verzi vezme sám. Ručně (Run workflow) jen vyzkouší poslední vydání;
+# se zaškrtnutým „Odeslat do Chocolatey“ ho po úspěšné zkoušce i odešle (když zkouška po zveřejnění spadla).
 
 name: Správci balíčků
 run-name: "Balíčky ${{ github.event.release.tag_name || '– zkouška posledního vydání' }}"
@@ -14,6 +15,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      chocolatey:
+        description: Odeslat do Chocolatey po úspěšné zkoušce
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -89,7 +95,10 @@ jobs:
             Repair-WinGetPackageManager -Latest
           }
           Invoke-Checked { winget settings --enable LocalManifestFiles }
-          Invoke-Checked { winget validate --manifest packaging/winget }
+          "WinGet $(winget --version)"
+          # 0x8A150028 = v pořádku s varováním: starší WinGet nezná nejnovější verzi manifestu (hlavička $schema)
+          winget validate --manifest packaging/winget
+          if ($LASTEXITCODE -notin 0, -1978335192) { throw "Manifest pro WinGet neprošel (kód $LASTEXITCODE)" }
           foreach ($target in @("user", "$env:LOCALAPPDATA\HubGet\unibox.exe"), @("machine", "$env:ProgramFiles\HubGet\unibox.exe")) {
             $scope, $path = $target
             Invoke-Checked { winget install --manifest packaging/winget --scope $scope --silent --accept-package-agreements --accept-source-agreements --disable-interactivity }
@@ -117,7 +126,7 @@ jobs:
   chocolatey:
     name: Odeslání do Chocolatey
     needs: test
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.chocolatey
     runs-on: windows-2025
     timeout-minutes: 10
     environment: release
