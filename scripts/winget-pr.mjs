@@ -85,7 +85,7 @@ HubGet ${version} – a free and open-source app store for Windows on top of Win
 - [x] Checked that there aren't other open [pull requests](https://github.com/microsoft/winget-pkgs/pulls) for the same manifest update/change
 - [x] This PR only modifies one (1) manifest
 - [x] Validated manifest locally with \`winget validate --manifest <path>\`
-- [x] Tested manifest with \`winget install --manifest <path>\` on a clean Windows machine: ${tested.html_url}
+- [x] Tested on a clean Windows machine: the MSI with \`winget install --manifest <path>\`, the EXE from the manifest URL with its SHA-256 checked and the same \`/S\` switch (SmartScreen stops an unsigned EXE from a local manifest): ${tested.html_url}
 - [x] Manifest conforms to the [1.28 schema](https://github.com/microsoft/winget-pkgs/tree/master/doc/manifest/schema/1.28.0)
 `,
 });
