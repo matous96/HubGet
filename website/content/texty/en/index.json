@@ -128,6 +128,7 @@
     "t55": "{auto:exe-size}, no admin rights needed. HubGet speaks 7 languages, the installer English and Czech.",
     "t56": "MSI installer",
     "t57": "{auto:msi-size}, for company-wide deployment",
+    "t214": "Have Chocolatey or Scoop? [Install HubGet with a command](faq.html#faq-spravci)",
     "t58": "You need 64-bit Windows 10 or 11. The installer isn’t digitally signed yet, so [Edge](faq.html#faq-edge) and [SmartScreen](faq.html#faq-smartscreen) will warn you when you download and run it. The FAQ explains what to do."
   },
   "obrazky": {

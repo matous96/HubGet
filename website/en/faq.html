@@ -194,6 +194,14 @@
             <summary data-t="t19">What’s the difference between the EXE and MSI installers?</summary>
             <p data-t="t20">The EXE is recommended for most people: it installs without administrator rights and offers English and Czech. The MSI is meant for deploying across a company.</p>
           </details>
+          <details id="faq-spravci">
+            <summary data-t="t83">Can I install HubGet with Chocolatey or Scoop?</summary>
+            <p data-t="t84">Yes, if you already have them on your computer. For Chocolatey, open a terminal as administrator and type:</p>
+            <p class="faq__run"><code data-t="t85">choco install hubget</code></p>
+            <p data-t="t86">For Scoop, a regular terminal and two commands are enough:</p>
+            <p class="faq__run"><code data-t="t87">scoop bucket add hubget https://github.com/matous96/scoop-hubget</code><br><code data-t="t88">scoop install hubget</code></p>
+            <p data-t="t89">HubGet from Chocolatey then keeps itself up to date. With Scoop, it tells you about a new version; close it and type <code>scoop update hubget</code>.</p>
+          </details>
         </div>
       </div>
     </section>

@@ -362,6 +362,7 @@ a.is-placeholder { cursor: not-allowed; }
 .dl__meta { font-size: 0.95rem; }
 .dl__file { font-size: 0.85rem; overflow-wrap: anywhere; }
 .dl:not(.dl--main) :is(.dl__meta, .dl__file) { color: var(--muted); }
+.download__alt { color: var(--muted); }
 .download__req { max-width: 50em; color: var(--muted); font-size: 0.92rem; }
 
 /* ---------- Podstránky: úvod ---------- */
@@ -750,6 +751,11 @@ a.is-placeholder { cursor: not-allowed; }
 .faq summary::after { transform: rotate(90deg); transition: transform 0.2s; }
 .faq details[open] summary::after { transform: none; }
 .faq details p { max-width: 44em; padding-bottom: 26px; color: var(--muted); }
+.faq details p:has(+ .faq__run) { padding-bottom: 12px; }
+/* Příkazy do terminálu: kliknutím se vybere celý příkaz */
+.faq details .faq__run { max-width: none; margin-bottom: 20px; padding: 14px 18px; border-radius: 14px; background: var(--raised); color: var(--ink); font: 0.92rem/1.75 var(--code); overflow-wrap: anywhere; }
+.faq__run code { display: inline-block; font: inherit; user-select: all; }
+.faq__run br + code { margin-top: 6px; }
 /* Varování nanečisto: vlevo kroky, vpravo okno, kterým se dá proklikat */
 .guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .panel.guide:nth-child(even) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

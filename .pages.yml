@@ -1,7 +1,7 @@
 # Pages CMS (https://pagescms.org, open source, zdarma) – texty webu upravené v prohlížeči:
 # Novinky, Co chystáme a všechny texty stránek (Texty webu – česky / anglicky). Uložení je
 # commit do main; workflow Katalog z dat ve website/content/ vygeneruje stránky
-# (scripts/website-texts.mjs, scripts/website-content.mjs) a web zveřejní. Viz README.cs.md → Web.
+# (scripts/website-texts.mjs, scripts/website-content.mjs) a web zveřejní. Viz docs/vyvoj.md → Web.
 #
 # Texty jsou prosté s malým Markdownem: **tučně**, [odkaz](adresa), `kód` – adresa „@github“
 # nebo „@releases“ je odkaz na repozitář / všechna vydání. Nezlomitelné mezery za
@@ -767,6 +767,9 @@ content:
               - name: t57
                 label: "Text · Stáhněte si HubGet"
                 type: string
+              - name: t214
+                label: "Odstavec · Stáhněte si HubGet"
+                type: text
               - name: t58
                 label: "Odstavec · Stáhněte si HubGet"
                 type: text
@@ -2773,6 +2776,27 @@ content:
                 label: "Otázka · Trochu podrobněji"
                 type: string
               - name: t20
+                label: "Odstavec · Trochu podrobněji"
+                type: text
+              - name: t83
+                label: "Otázka · Trochu podrobněji"
+                type: string
+              - name: t84
+                label: "Odstavec · Trochu podrobněji"
+                type: text
+              - name: t85
+                label: "Text · Trochu podrobněji"
+                type: string
+              - name: t86
+                label: "Odstavec · Trochu podrobněji"
+                type: string
+              - name: t87
+                label: "Text · Trochu podrobněji"
+                type: string
+              - name: t88
+                label: "Text · Trochu podrobněji"
+                type: string
+              - name: t89
                 label: "Odstavec · Trochu podrobněji"
                 type: text
               - name: t79
@@ -5704,6 +5728,9 @@ content:
               - name: t57
                 label: "Text · Download HubGet"
                 type: string
+              - name: t214
+                label: "Odstavec · Download HubGet"
+                type: text
               - name: t58
                 label: "Odstavec · Download HubGet"
                 type: text
@@ -8675,6 +8702,27 @@ content:
                 label: "Otázka · In more detail"
                 type: string
               - name: t20
+                label: "Odstavec · In more detail"
+                type: text
+              - name: t83
+                label: "Otázka · In more detail"
+                type: string
+              - name: t84
+                label: "Odstavec · In more detail"
+                type: text
+              - name: t85
+                label: "Text · In more detail"
+                type: string
+              - name: t86
+                label: "Odstavec · In more detail"
+                type: string
+              - name: t87
+                label: "Text · In more detail"
+                type: string
+              - name: t88
+                label: "Text · In more detail"
+                type: string
+              - name: t89
                 label: "Odstavec · In more detail"
                 type: text
               - name: t79
