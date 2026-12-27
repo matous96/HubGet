@@ -3,6 +3,7 @@
  * Sdílí je tlačítko Instalovat, nabídka u tlačítka i kontextová nabídka karty.
  */
 import { resolveInstallOptions } from "@/lib/installArgs";
+import { isOwnApp } from "@/lib/ownPackage";
 import { canRepair } from "@/lib/repair";
 import { isWebOnly } from "@/lib/webOnly";
 import { getSource } from "@/services/managers";
@@ -22,6 +23,7 @@ export function useInstallActions(entry: CatalogEntry, chosen?: SourceId) {
   // Uložená verze platí jen pro uložený zdroj
   const version = saved?.version && (!saved.source || saved.source === source?.source) ? saved.version : undefined;
   const flags = installFlags(saved);
+  const own = isOwnApp(entry);
 
   // Uložená varianta balíčku (jazyk, typ instalátoru) jen pro instalaci – aktualizace jde na nainstalovaný balíček
   const base = () => source && { appId: entry.id, appName: entry.name, source: source.source, packageId: source.packageId };
@@ -29,6 +31,10 @@ export function useInstallActions(entry: CatalogEntry, chosen?: SourceId) {
 
   return {
     ...state,
+    // HubGet sám sebe přes správce neinstaluje ani neaktualizuje (store/jobs) – ať je nainstalovaný odkudkoli
+    status: own ? ("installed" as const) : state.status,
+    /** Karta samotného HubGetu. */
+    own,
     source,
     saved,
     /** Podporované volby zvoleného zdroje. */
@@ -48,7 +54,7 @@ export function useInstallActions(entry: CatalogEntry, chosen?: SourceId) {
       if (job) enqueue({ ...job, kind: "update", options: updateOptionsFor(entry.id, job, entry) });
     },
     /** Aplikaci jde opravit (lib/repair.ts). */
-    canRepair: canRepair(state.installed),
+    canRepair: !own && canRepair(state.installed),
     /** Oprava nainstalované aplikace (winget repair) – na nainstalovaný balíček, ne na zdroj z katalogu. */
     repair: () => {
       const pkg = state.installed;
@@ -60,7 +66,7 @@ export function useInstallActions(entry: CatalogEntry, chosen?: SourceId) {
      * mimo správce nebo na disku, aplikace jen z webu výrobce).
      */
     canOffload:
-      !!state.installed && entry.sources.length > 0 && !isWebOnly(entry) && !isUnmanagedOrigin(state.installed.origin) && !state.installed.diskLocation,
+      !own && !!state.installed && entry.sources.length > 0 && !isWebOnly(entry) && !isUnmanagedOrigin(state.installed.origin) && !state.installed.diskLocation,
     offload: () => {
       const pkg = state.installed;
       if (pkg) enqueue({ appId: entry.id, appName: entry.name, source: pkg.source, packageId: pkg.packageId, kind: "uninstall", offload: true });

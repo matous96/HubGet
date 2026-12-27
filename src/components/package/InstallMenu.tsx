@@ -101,7 +101,8 @@ export function InstallMenuItems({ entry, source, showDetails = true, onClose }:
   const { status, job, support } = actions;
   const busy = !!job || !actions.source;
   const notInstalled = status === "available";
-  const pin = useUpdatePin(actions.installed, entry.name);
+  // Samotný HubGet správce neaktualizuje – není co zamykat ani přeskakovat
+  const pin = useUpdatePin(actions.own ? undefined : actions.installed, entry.name);
   const trackAll = useSettings((s) => s.trackInstalls);
   // Poslední aktualizace se nepovedla – vrátit předchozí verzi (RollbackDialog)
   const rollback = useRollback(entry.id, actions.installed);
@@ -113,8 +114,9 @@ export function InstallMenuItems({ entry, source, showDetails = true, onClose }:
   // Naplánovaná instalace této aplikace (Nainstalovat později…)
   const scheduled = useScheduled((s) => s.items.find((i) => i.request.appId === entry.id));
   const otherDevices = useOtherDeviceCount();
-  // Balíček z repozitáře správce (ne program jen v registru, na disku nebo hra z herního obchodu)
-  const repoPackage = !!actions.source && !/^(ARP|MSIX|DISK|EPIC)\\/i.test(actions.source.packageId);
+  // Balíček z repozitáře správce (ne program jen v registru, na disku nebo hra z herního obchodu), který jde
+  // nainstalovat – samotný HubGet ne
+  const repoPackage = !!actions.source && !actions.own && !/^(ARP|MSIX|DISK|EPIC)\\/i.test(actions.source.packageId);
   // Je nad Podrobnostmi aspoň jedna akce (jinak by nabídka začínala oddělovačem – hra ze Steamu)
   const hasActions =
     notInstalled || status === "updatable" || actions.canRepair || actions.canOffload || settingsWaiting || pin.canPin || (!!rollback && !!actions.installed) || repoPackage;

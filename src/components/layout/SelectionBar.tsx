@@ -15,6 +15,7 @@ import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
 import { pickSource, useInstalledIndex } from "@/hooks/usePackages";
 import { isWebOnly } from "@/lib/webOnly";
 import { COMPARE_MAX } from "@/lib/compare";
+import { isOwnApp } from "@/lib/ownPackage";
 import { useBundle } from "@/store/bundle";
 import { useCompare } from "@/store/compare";
 import { updateOptionsFor } from "@/store/installOptions";
@@ -38,7 +39,7 @@ export function SelectionBar() {
   const selected = Object.values(items);
   const free = selected.filter((e) => !busy.has(e.id));
   // Co se s výběrem dá udělat: nainstalovat chybějící, aktualizovat zastaralé
-  const toInstall = free.filter((e) => !installedIndex.has(e.id) && pickSource(e, enabled, preferred));
+  const toInstall = free.filter((e) => !installedIndex.has(e.id) && !isOwnApp(e) && pickSource(e, enabled, preferred));
   // Aplikaci jen z webu výrobce HubGet neaktualizuje (ani do sady nepatří – nemá zdroj)
   const toUpdate = free.filter((e) => !isWebOnly(e) && installedIndex.get(e.id)?.availableVersion);
   // Odinstalovat jde jen to, co HubGet spravuje (ne hry ze Steamu, programy mimo správce)

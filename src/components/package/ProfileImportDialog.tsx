@@ -17,9 +17,10 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useInstalledIndex } from "@/hooks/usePackages";
 import { useTrustedPackages } from "@/hooks/useTrustedPackages";
+import { isOwnPackage } from "@/lib/ownPackage";
 import { cn } from "@/lib/utils";
 import { getSource } from "@/services/managers";
-import { useBundle } from "@/store/bundle";
+import { useBundle, type BundleItem } from "@/store/bundle";
 import { useDevices } from "@/store/devices";
 import { useJobs } from "@/store/jobs";
 import { applyProfileConfig, useProfileImport } from "@/store/profileImport";
@@ -39,7 +40,8 @@ export function ProfileImportDialog() {
   if (!pending) return null;
 
   const packages = trusted.all(pending.packages);
-  const missing = packages.filter((p) => !installedIndex.has(p.appId));
+  const present = (p: BundleItem) => installedIndex.has(p.appId) || isOwnPackage(p);
+  const missing = packages.filter((p) => !present(p));
   // Aplikace, které by se podle profilu přestaly aktualizovat – vypsat, ne jen spočítat
   const pinned = Object.keys(pending.config?.pins ?? {}).map((key) => packages.find((p) => `${p.source}:${p.packageId}`.toLowerCase() === key.toLowerCase())?.name ?? key);
   const settingsCount = Object.keys(pending.config?.pins ?? {}).length + (pending.config?.autoUpdate?.length ?? 0);
@@ -114,7 +116,7 @@ export function ProfileImportDialog() {
         {packages.map((p) => {
           const entry = trusted.entry(p);
           const details = [getSource(p.source).label, p.packageId, p.version, p.options?.asAdmin && t("profileImport.asAdmin"), p.options?.location].filter(Boolean);
-          const installed = installedIndex.has(p.appId);
+          const installed = present(p);
           return (
             <li key={p.appId} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2/60">
               <PackageIcon id={entry.id} name={entry.name} iconUrl={entry.iconUrl} size={32} />
@@ -126,7 +128,7 @@ export function ProfileImportDialog() {
               </div>
               <span className={cn("shrink-0 text-xs", installed ? "inline-flex items-center gap-1 font-semibold text-success" : "text-muted")}>
                 {installed && <Check className="size-3.5" />}
-                {installed ? t("package.installed") : t("profileImport.willInstall")}
+                {installed ? t(isOwnPackage(p) ? "package.own" : "package.installed") : t("profileImport.willInstall")}
               </span>
             </li>
           );

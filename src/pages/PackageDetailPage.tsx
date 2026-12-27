@@ -196,6 +196,9 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
   const actions = useInstallActions(entry, effective?.source);
   const openOptions = useInstallUi((s) => s.openOptions);
   const canInstall = actions.status === "available" && !job && !!effective;
+  // Karta samotného HubGetu nenabízí instalaci ani volby kolem ní – jen „Už máte“
+  const { own } = actions;
+  const missing = !installed && !own;
   // Technické údaje jsou sbalené – že aplikace na tomto počítači nepoběží, musí být vidět u tlačítka
   const { device, system, requiredBuild, osOk, wontRun } = useRequirements(entry, shownSource);
   // Tlačítko s průběhem v hlavičce – po posunu dolů průběh ukáže plovoucí pilulka
@@ -309,7 +312,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
             {actions.status === "updatable" && !job && !web && <LaunchButton entry={entry} installed={installed} size="lg" />}
             {/* Možnosti instalace: jako správce, interaktivně, ruční instalace…; u nainstalované aplikace
                 stejná nabídka jako pravým tlačítkem na kartě (Opravit, zámek verze, stažení instalátoru…) */}
-            {(canInstall || (!!installed && !job && !web && !lockedOut)) && <InstallSplitMenu entry={entry} source={effective?.source} />}
+            {(canInstall || (!!installed && !job && !web && !own && !lockedOut)) && <InstallSplitMenu entry={entry} source={effective?.source} />}
             {/* Poslední aktualizace se nepovedla – zpět na verzi před ní */}
             {!web && !job && <RollbackButton entry={entry} installed={installed} />}
             <UninstallButton entry={entry} variant="full" />
@@ -317,46 +320,48 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
 
           {/* Tichý řádek: odkud je nainstalovaná a pravidla aktualizací, nebo ujištění o bezpečné
               instalaci; pod ním se rozbalí jiný zdroj, starší verze a volby instalace */}
-          <InstallChoices
-            entry={entry}
-            pkg={effective}
-            installed={installed}
-            canInstall={canInstall}
-            // Správce bez výběru verze (vcpkg) nabízí jen aktuální verzi
-            versions={!!effective && !!getSource(effective.source).supportsVersions && !unmanaged && !web && !job}
-            channels={inCatalog}
-            busy={!!job}
-            onSource={setChosen}
-          >
-            {installed && (
-              <span className="flex items-center gap-2">
-                {t("package.installedVia")}
-                <OriginBadge origin={installed.origin} />
-                {web && <WebBadge />}
-              </span>
-            )}
-            {/* Ne u programů mimo správce a her ze Steamu; u nainstalované jen varování o vypnuté kontrole */}
-            {!unmanaged && !web && effective && (!installed || savedSkipHash) && <SafeInstallNote pkg={effective} skipHash={savedSkipHash} />}
-            {/* Všechny její správce má uživatel vypnuté – proč je tlačítko Instalovat neaktivní */}
-            {!installed && !web && !effective && <span>{t("installOptions.noSource")}</span>}
-            {/* Přeskočit nabízenou verzi / zamknout verzi; automatická aktualizace této aplikace */}
-            {installed && !web && <UpdatePinBar installed={installed} appName={entry.name} />}
-            {installed && !web && <AutoUpdateToggle installed={installed} />}
-            {/* Kdy naposledy použila kameru, mikrofon nebo polohu – jen u programu mimo správce, ostatní to mají u Soukromí aplikací */}
-            {unmanaged && <SensorAccessNote appId={entry.id} icon />}
-          </InstallChoices>
+          {(installed || !own) && (
+            <InstallChoices
+              entry={entry}
+              pkg={effective}
+              installed={installed}
+              canInstall={canInstall}
+              // Správce bez výběru verze (vcpkg) nabízí jen aktuální verzi
+              versions={!!effective && !!getSource(effective.source).supportsVersions && !unmanaged && !web && !own && !job}
+              channels={inCatalog}
+              busy={!!job}
+              onSource={setChosen}
+            >
+              {installed && (
+                <span className="flex items-center gap-2">
+                  {t("package.installedVia")}
+                  <OriginBadge origin={installed.origin} />
+                  {web && <WebBadge />}
+                </span>
+              )}
+              {/* Ne u programů mimo správce a her ze Steamu; u nainstalované jen varování o vypnuté kontrole */}
+              {!unmanaged && !web && effective && (!installed || savedSkipHash) && <SafeInstallNote pkg={effective} skipHash={savedSkipHash} />}
+              {/* Všechny její správce má uživatel vypnuté – proč je tlačítko Instalovat neaktivní */}
+              {!installed && !web && !effective && <span>{t("installOptions.noSource")}</span>}
+              {/* Přeskočit nabízenou verzi / zamknout verzi; automatická aktualizace této aplikace */}
+              {installed && !web && !own && <UpdatePinBar installed={installed} appName={entry.name} />}
+              {installed && !web && !own && <AutoUpdateToggle installed={installed} />}
+              {/* Kdy naposledy použila kameru, mikrofon nebo polohu – jen u programu mimo správce, ostatní to mají u Soukromí aplikací */}
+              {unmanaged && <SensorAccessNote appId={entry.id} icon />}
+            </InstallChoices>
+          )}
 
           {installed && <InstalledNotes installed={installed} entry={entry} web={web} onTrust={actions.update} />}
 
           {/* Aplikace na tomto počítači nepoběží (starší Windows, jiný procesor) */}
-          {!installed && shownSource && wontRun && (
+          {missing && shownSource && wontRun && (
             <Notice icon={CircleAlert} className="max-w-2xl">
               {osOk ? t("tech.compat_unsupported", { arch: ARCH_LABEL[device!] }) : t("tech.osTooOld", { os: [system?.osName, system?.osDisplayVersion].filter(Boolean).join(" "), build: requiredBuild })}
             </Notice>
           )}
 
           {/* Zvolený (nebo jediný zapnutý) zdroj, u kterého nic nedokládá stejného vydavatele */}
-          {!installed && effective?.unconfirmed && (
+          {missing && effective?.unconfirmed && (
             <Notice icon={CircleAlert} className="max-w-2xl">
               {t("package.unconfirmed", { source: getSource(effective.source).label })}
             </Notice>

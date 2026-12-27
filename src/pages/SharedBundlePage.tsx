@@ -18,6 +18,7 @@ import {
 } from "@/hooks/usePackages";
 import { useTrustedPackages } from "@/hooks/useTrustedPackages";
 import { decodeBundle } from "@/lib/bundleShare";
+import { isOwnPackage } from "@/lib/ownPackage";
 import { anotherSource, cleanName, validPackage } from "@/lib/packageTrust";
 import { getSource } from "@/services/managers";
 import { useBundle } from "@/store/bundle";
@@ -114,7 +115,7 @@ export function SharedBundlePage() {
   const incomplete = partial && missing > 0;
   if (!bundle || bundle.packages.length === 0) return <EmptyState icon={Link2} message={t(incomplete ? "catalog.partial" : "sharedBundle.invalid")} />;
 
-  const pending = bundle.packages.filter((p) => !installedIndex.has(p.appId) && !busy.has(p.appId));
+  const pending = bundle.packages.filter((p) => !installedIndex.has(p.appId) && !isOwnPackage(p) && !busy.has(p.appId));
 
   const installAll = () => {
     for (const p of pending) enqueue(trusted.request(p));

@@ -22,6 +22,7 @@ import {
   useCatalogIndex,
   useSourceIndex,
 } from "@/hooks/usePackages";
+import { isOwnApp } from "@/lib/ownPackage";
 import { validPackage } from "@/lib/packageTrust";
 import { isTauri } from "@/lib/tauri";
 import { getSource } from "@/services/managers";
@@ -140,7 +141,7 @@ function CliRunner({ command, onDone }: { command: CliCommand; onDone: () => voi
             continue;
           }
           // Podle nainstalovaných z tohoto vykreslení (index pro karty se po startu doplní až o chvíli později)
-          if (items.some((i) => i.entry.id === entry.id)) {
+          if (isOwnApp(entry) || items.some((i) => i.entry.id === entry.id)) {
             already.push(entry.name);
             continue;
           }

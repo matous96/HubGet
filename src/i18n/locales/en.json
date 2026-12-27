@@ -955,6 +955,7 @@
     "update": "Update",
     "uninstall": "Uninstall",
     "installed": "Installed",
+    "own": "You have it",
     "open": "Open",
     "openFolder": "Open folder",
     "webDownload": "Get from website",

@@ -28,6 +28,7 @@ interface PackageActionProps {
  *  - existuje novější verze → Aktualizovat (přes zdroj, ze kterého je nainstalovaná),
  *  - nainstalováno a jde spustit → Otevřít (nabídka Start, EXE, Steam – lib/launch.ts),
  *    jde otevřít jen složka programu → Otevřít složku,
+ *  - samotný HubGet → informace „Už máte“ (lib/ownPackage.ts),
  *  - jinak → informace „Nainstalováno“.
  * Plnou barvu má jen v detailu (size lg). Na kartách je tlačítek desítky vedle sebe – tam tiché.
  */
@@ -101,7 +102,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
     );
   }
 
-  if (canLaunch) {
+  if (canLaunch && !actions.own) {
     // V detailu hlavní akce, na kartě decentně (Instalovat / Aktualizovat mají vyniknout)
     return <LaunchButton entry={entry} installed={actions.installed} size={size} variant={size === "lg" ? "primary" : "secondary"} className={className} />;
   }
@@ -111,7 +112,7 @@ export function PackageAction({ entry, source, size = "sm", className }: Package
       className={`inline-flex items-center gap-1.5 font-semibold text-success ${size === "sm" ? "text-xs" : "text-sm"} ${className ?? ""}`}
     >
       <Check className={iconSize} />
-      {t("package.installed")}
+      {t(actions.own ? "package.own" : "package.installed")}
     </span>
   );
 }

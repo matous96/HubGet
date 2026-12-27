@@ -955,6 +955,7 @@
     "update": "Aktualisieren",
     "uninstall": "Deinstallieren",
     "installed": "Installiert",
+    "own": "Bereits vorhanden",
     "open": "Öffnen",
     "openFolder": "Ordner öffnen",
     "webDownload": "Von Website laden",

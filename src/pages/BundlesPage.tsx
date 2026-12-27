@@ -28,6 +28,7 @@ import { bundleShareLink } from "@/config";
 import { buildBundleScript, bundleCommands } from "@/lib/bundleScript";
 import { buildWingetConfiguration } from "@/lib/profile";
 import { cancelOffline, offlineCandidates, prepareOffline, useOfflineBundle } from "@/lib/offlineBundle";
+import { isOwnPackage } from "@/lib/ownPackage";
 import { isTauri } from "@/lib/tauri";
 import { encodeBundle } from "@/lib/bundleShare";
 import { useSaveFile } from "@/hooks/useSaveFile";
@@ -70,7 +71,7 @@ export function BundlesPage() {
   const install = (list: BundleItem[]) => {
     // Fronta až v okamžiku kliknutí – stránka se nemusí překreslovat při každé změně průběhu
     const { jobs } = useJobs.getState();
-    const todo = list.map(trusted.request).filter((r) => !installedIndex.has(r.appId) && !jobs[r.appId]);
+    const todo = list.map(trusted.request).filter((r) => !installedIndex.has(r.appId) && !isOwnPackage(r) && !jobs[r.appId]);
     for (const request of todo) enqueue(request);
     toast(todo.length ? "success" : "info", todo.length ? t("bundles.queued", { count: todo.length }) : t("bundles.nothingToInstall"));
   };
@@ -311,10 +312,10 @@ function BundleRow({ item }: { item: BundleItem }) {
       <div className="w-44">
         {job ? (
           <JobProgress job={job} />
-        ) : installed ? (
+        ) : installed || isOwnPackage(item) ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
             <Check className="size-3.5" />
-            {t("package.installed")}
+            {t(isOwnPackage(item) ? "package.own" : "package.installed")}
           </span>
         ) : (
           <span className="text-xs text-muted">{t("bundles.notInstalled")}</span>

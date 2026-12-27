@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { isUnmanagedOrigin, useInstalledItems, useUpdates } from "@/hooks/useInstalledItems";
 import { useSystemInfo } from "@/hooks/useSystemInfo";
+import { isOwnApp, isOwnPackage } from "@/lib/ownPackage";
 import { belongsToEntry, trustedRefs, trustedSource, validPackage } from "@/lib/packageTrust";
 import { formatRelative } from "@/lib/utils";
 import { useAuth } from "@/store/auth";
@@ -110,7 +111,7 @@ export function DeviceAutoInstaller() {
       remember(from, [key]);
       const [source, packageId] = apps.get(key)!;
       const entry = sourceIndex.get(sourceKey(source, packageId));
-      if (!entry || installed.has(entry.id) || jobs[entry.id] || entry.id in ever) continue;
+      if (!entry || isOwnApp(entry) || installed.has(entry.id) || jobs[entry.id] || entry.id in ever) continue;
       const pkg = trustedSource(entry, source, packageId, enabledSources);
       if (!pkg) continue;
       writeLog(pkg.source, "info", i18n.t("devices.autoInstall", { name: entry.name, device: devices[from]?.name ?? "" }));
@@ -177,8 +178,9 @@ export function DeviceCommandRunner() {
       const claimed = catalog.get(app.appId);
       const entry = claimed && belongsToEntry(claimed, app.source, app.packageId) ? claimed : sourceIndex.get(sourceKey(app.source, app.packageId));
       const pkg = entry && trustedSource(entry, app.source, app.packageId, enabledSources);
-      if (!entry || !pkg || installed.has(entry.id) || jobs[entry.id]) {
-        const key = entry && (installed.has(entry.id) || jobs[entry.id]) ? "devices.remoteInstallPresent" : "devices.remoteInstallUnavailable";
+      const present = !!entry && (installed.has(entry.id) || !!jobs[entry.id] || isOwnApp(entry));
+      if (!entry || !pkg || present) {
+        const key = present ? "devices.remoteInstallPresent" : "devices.remoteInstallUnavailable";
         markHandled(command.id);
         writeLog(app.source, "info", t(key, { name: entry?.name ?? app.packageId, device: device.name }));
         continue;
@@ -205,7 +207,7 @@ export function DeviceCommandRunner() {
   return null;
 }
 
-/** Aplikace z přehledu jiného počítače, které tady chybí (podle profilu v katalogu, jinak podle id balíčku). */
+/** Aplikace z přehledu jiného počítače, které tady chybí (podle profilu v katalogu, jinak podle id balíčku); HubGet tu je vždycky. */
 export function deviceMissingApps(
   device: DeviceRecord,
   installed: ReadonlyMap<string, unknown>,
@@ -215,7 +217,7 @@ export function deviceMissingApps(
   const apps = device.apps
     .filter(([source, packageId]) => validPackage(source, packageId))
     .map(([source, packageId, name]) => ({ appId: `${source}:${packageId}`, name, source, packageId }));
-  return trustedRefs(apps, catalog, sourceIndex).filter((app) => !installed.has(app.appId));
+  return trustedRefs(apps, catalog, sourceIndex).filter((app) => !installed.has(app.appId) && !isOwnPackage(app));
 }
 
 /** Sekce Nastavení → Moje počítače. */

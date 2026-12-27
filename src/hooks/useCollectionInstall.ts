@@ -4,6 +4,7 @@
  * nainstalované ani ve frontě a jde je nainstalovat ze zapnutého správce.
  */
 import { pickSource, useInstalledIndex } from "@/hooks/usePackages";
+import { isOwnApp } from "@/lib/ownPackage";
 import { useBusyAppIds, useJobs } from "@/store/jobs";
 import { useSourceScope } from "@/store/sourceLock";
 import type { CatalogEntry } from "@/types";
@@ -15,7 +16,7 @@ export function useCollectionInstall(entries: CatalogEntry[]) {
   const busy = useBusyAppIds();
   const enqueue = useJobs((s) => s.enqueue);
 
-  const pending = entries.filter((e) => !installedIndex.has(e.id) && !busy.has(e.id) && pickSource(e, enabled, preferred));
+  const pending = entries.filter((e) => !installedIndex.has(e.id) && !isOwnApp(e) && !busy.has(e.id) && pickSource(e, enabled, preferred));
 
   const installAll = () => {
     for (const e of pending) {

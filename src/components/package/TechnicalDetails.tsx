@@ -25,6 +25,7 @@ import { Fold } from "@/components/ui/Fold";
 import { useCatalog, useInstalledIndex } from "@/hooks/usePackages";
 import { useRequirements } from "@/hooks/useRequirements";
 import { ARCH_LABEL, ARCHES } from "@/lib/arch";
+import { isOwnApp } from "@/lib/ownPackage";
 import { cn, formatSizeText } from "@/lib/utils";
 import { windowsRequirement } from "@/lib/windows";
 import { getSource, managers, sourceCommand } from "@/services/managers";
@@ -232,7 +233,7 @@ function Scope({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource }) {
           </p>
           {both && <p className="mt-1 text-sm text-muted">{t(machine ? "tech.scopeAlsoUser" : "tech.scopeAlsoMachine")}</p>}
           {location && <p className="mt-1 truncate font-mono text-xs text-muted">{location}\…</p>}
-          {both && scopeConfigurable(pkg) && (
+          {both && scopeConfigurable(pkg) && !isOwnApp(entry) && (
             <button
               type="button"
               onClick={() => openOptions(entry, pkg.source)}

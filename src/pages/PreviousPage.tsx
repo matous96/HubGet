@@ -15,6 +15,7 @@ import { CollectionToolbar, Segmented } from "@/components/ui/CollectionToolbar"
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
 import { useInstalled, useInstalledIndex, useCatalogIndex, useCatalogPartial } from "@/hooks/usePackages";
 import { useUrlState } from "@/hooks/useUrlState";
+import { isOwnApp } from "@/lib/ownPackage";
 import { formatRelative } from "@/lib/utils";
 import { useEverInstalled } from "@/store/everInstalled";
 import { useOffloaded } from "@/store/offloaded";
@@ -40,7 +41,11 @@ export function PreviousPage() {
 
   const { here, devices, hiddenList } = useMemo(() => {
     const isHidden = new Set(hidden);
-    const absent = (id: string) => !installed.has(id) && catalog.has(id);
+    // Samotný HubGet tu nechybí, i když ho správce nevidí
+    const absent = (id: string) => {
+      const entry = catalog.get(id);
+      return !!entry && !installed.has(id) && !isOwnApp(entry);
+    };
     // Tento počítač: od naposledy zaznamenané; uvolněné aplikace první (čekají na návrat)
     const hereAll = Object.entries(ids)
       .filter(([id]) => absent(id))

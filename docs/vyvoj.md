@@ -608,7 +608,8 @@ spustit ručně se zaškrtnutým „Odeslat do Chocolatey“. Token pro WinGet v
 zapisovat i do tohoto repozitáře.
 
 HubGet sám sebe přes správce neinstaluje ani neaktualizuje (`src/lib/ownPackage.ts`) – instalátor
-by ho ukončil uprostřed fronty nebo založil druhou kopii.
+by ho ukončil uprostřed fronty nebo založil druhou kopii. Na jeho kartě je proto místo Instalovat
+jen „Už máte“.
 
 MSI jde vždy do Program Files (`src-tauri/wix/install-dir.wxs`), i když je v profilu HubGet z EXE.
 Balíček Chocolatey počítá s tím, že se HubGet aktualizuje sám: novější verzi nepřepíše starší
