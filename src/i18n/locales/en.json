@@ -2822,7 +2822,6 @@
     "subtitle_other": "Apps added to the HubGet catalog in the last {{count}} days",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "added": "Added: {{when}}",
     "trackedSince": "The catalog has tracked new apps since {{date}} – there's no data for a longer period yet",
     "empty_one": "Nothing was added to the catalog in the last {{count}} day",
     "empty_other": "Nothing was added to the catalog in the last {{count}} days",

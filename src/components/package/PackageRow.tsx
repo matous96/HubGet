@@ -42,7 +42,7 @@ interface PackageRowProps {
  * Řádek balíčku pro zobrazení „seznam“. Memo: stránka se stovkami řádků
  * (Nainstalované) překreslí jen řádky, kterých se změna týká.
  */
-export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideDescription, compact, note, noteTone = "warning", extra }: PackageRowProps) {
+export const PackageRow = memo(function PackageRow({ entry, showUninstall, hideDescription, compact, note, noteTone = "info", extra }: PackageRowProps) {
   const { t } = useTranslation();
   const { installed, job, paused } = usePackageState(entry.id);
   // Pozastavené stahování zabírá místo jako běžící úloha (pruh s Pokračovat)

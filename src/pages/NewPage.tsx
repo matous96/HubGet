@@ -1,9 +1,9 @@
 /**
  * Nově v katalogu (/new): aplikace, které do katalogu HubGetu přibyly za posledních 7, 30
- * nebo 90 dní (addedAt – data pipeline ho zapisuje při prvním výskytu balíčku), od nejnovější,
- * u každé den přidání. Bez balíčků jen pro vývojáře u běžného uživatele, s filtrem platformy
- * a zamčeným zdrojem. Katalog nové aplikace sleduje od určitého dne – dřívější zmizí z výběru,
- * na což stránka upozorní.
+ * nebo 90 dní (addedAt – data pipeline ho zapisuje při prvním výskytu balíčku), od nejnovější.
+ * Den přidání je nadpis skupiny, karty ukazují běžný popis aplikace. Bez balíčků jen pro
+ * vývojáře u běžného uživatele, s filtrem platformy a zamčeným zdrojem. Katalog nové aplikace
+ * sleduje od určitého dne – dřívější zmizí z výběru, na což stránka upozorní.
  */
 import { BadgePlus, Info } from "lucide-react";
 import { useMemo } from "react";
@@ -12,9 +12,10 @@ import { ArchFilter } from "@/components/package/ArchFilter";
 import { PackageCollection } from "@/components/package/PackageCollection";
 import { CollectionToolbar, Segmented } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, EmptyState, PageHeader } from "@/components/ui/States";
+import { useToday } from "@/hooks/useToday";
 import { useUrlState } from "@/hooks/useUrlState";
 import { useArchFilter, useCatalog, useModeFilter } from "@/hooks/usePackages";
-import { newInCatalog } from "@/lib/newApps";
+import { byDayAdded, newInCatalog } from "@/lib/newApps";
 import { dayLabel } from "@/lib/recentUpdates";
 import { useSettings } from "@/store/settings";
 
@@ -36,8 +37,19 @@ export function NewPage() {
     () => modeFilter(newInCatalog(all ?? [], Number(period)).filter((p) => fits(p))),
     [all, period, modeFilter, fits],
   );
-  // Den přidání pod každou aplikací („Dnes“, „Včera“, „Před 3 dny“, pak datum)
-  const notes = useMemo(() => new Map(packages.map((p) => [p.id, t("newApps.added", { when: dayLabel(p.addedAt!, language) })])), [packages, t, language]);
+  // Den přidání jednou nad skupinou („Dnes“, „Včera“, „Před 3 dny“, pak datum); počet jen když je dnů víc –
+  // jediný den by opakoval celkový počet nad seznamem
+  const today = useToday();
+  const headings = useMemo(() => {
+    const days = byDayAdded(packages);
+    const now = new Date(today);
+    return new Map(
+      days.map((d) => [
+        d[0].id,
+        { title: dayLabel(d[0].addedAt!, language, now, "long"), detail: days.length > 1 ? t("newApps.count", { count: d.length }) : undefined },
+      ]),
+    );
+  }, [packages, t, language, today]);
   // Od kdy katalog nové aplikace sleduje – starší přidání nezná
   const trackedSince = useMemo(() => {
     let first = Infinity;
@@ -74,7 +86,7 @@ export function NewPage() {
             <p className="text-sm text-muted">{t("newApps.count", { count: packages.length })}</p>
             <CollectionToolbar hideSort />
           </div>
-          <PackageCollection packages={packages} notes={notes} />
+          <PackageCollection packages={packages} headings={headings} />
         </>
       )}
     </>

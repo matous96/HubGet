@@ -36,9 +36,9 @@ export function visibleRecentUpdates(
 
 /**
  * Den aktualizace jako v App Storu: „Dnes“, „Včera“, „Předevčírem“ / „před 3 dny“ (do týdne),
- * pak datum. Podle kalendářních dnů, ne po 24 hodinách.
+ * pak datum. Podle kalendářních dnů, ne po 24 hodinách. `month: "long"` = datum v nadpisu („13. prosince“).
  */
-export function dayLabel(iso: string, locale: string, now = new Date()): string {
+export function dayLabel(iso: string, locale: string, now = new Date(), month: "numeric" | "long" = "numeric"): string {
   const date = new Date(iso);
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((start(now) - start(date)) / DAY_MS);
@@ -46,5 +46,5 @@ export function dayLabel(iso: string, locale: string, now = new Date()): string 
     const text = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   }
-  return date.toLocaleDateString(locale, { day: "numeric", month: "numeric", ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  return date.toLocaleDateString(locale, { day: "numeric", month, ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
 }

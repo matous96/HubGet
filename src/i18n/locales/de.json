@@ -2822,7 +2822,6 @@
     "subtitle_other": "Apps, die in den letzten {{count}} Tagen in den HubGet-Katalog kamen",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
-    "added": "Hinzugefügt: {{when}}",
     "trackedSince": "Der Katalog erfasst neue Apps seit dem {{date}} – für einen längeren Zeitraum gibt es noch keine Daten",
     "empty_one": "Am letzten {{count}} Tag kam nichts in den Katalog",
     "empty_other": "In den letzten {{count}} Tagen kam nichts in den Katalog",

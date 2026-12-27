@@ -276,6 +276,9 @@ describe("nedávno aktualizováno", async () => {
     expect(dayLabel(new Date(2026, 10, 16).toISOString(), "cs", today)).toBe("Před 4 dny");
     expect(dayLabel(new Date(2026, 10, 1).toISOString(), "cs", today)).toBe("1. 11.");
     expect(dayLabel(new Date(2026, 10, 20).toISOString(), "en", today)).toBe("Today");
+    // Datum v nadpisu slovy
+    expect(dayLabel(new Date(2026, 10, 1).toISOString(), "cs", today, "long")).toBe("1. listopadu");
+    expect(dayLabel(new Date(2025, 11, 30).toISOString(), "cs", today, "long")).toBe("30. prosince 2025");
   });
 });
 
@@ -406,7 +409,8 @@ describe("převzít do správy", async () => {
 });
 
 describe("nově v katalogu", async () => {
-  const { newInCatalog } = await import("./newApps");
+  const { byDayAdded, newInCatalog } = await import("./newApps");
+  const { collectionRows } = await import("./collectionRows");
   it("za období, od nejnovější, bez data se vynechá", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
     const apps = [
@@ -418,6 +422,24 @@ describe("nově v katalogu", async () => {
     ];
     expect(newInCatalog(apps, 7, now).map((a) => a.id)).toEqual(["c", "a"]);
     expect(newInCatalog(apps, 30, now).map((a) => a.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("po dnech přidání v místním čase (půlnoc dělí skupiny)", () => {
+    const app = (id: string, ...at: [number, number, number, number, number]) => ({ id, addedAt: new Date(...at).toISOString() });
+    const apps = [app("a", 2026, 10, 21, 0, 5), app("b", 2026, 10, 20, 23, 55), app("c", 2026, 10, 20, 0, 1), app("d", 2026, 10, 3, 12, 0)];
+    expect(byDayAdded(apps).map((d) => d.map((a) => a.id))).toEqual([["a"], ["b", "c"], ["d"]]);
+    expect(byDayAdded([])).toEqual([]);
+  });
+
+  it("řádky seznamu: nadpis má vlastní řádek a skupina začíná na novém", () => {
+    const apps = ["a", "b", "c", "d", "e"].map((id) => ({ id }));
+    expect(collectionRows(apps, 2)).toEqual([{ from: 0, to: 2 }, { from: 2, to: 4 }, { from: 4, to: 5 }]);
+    expect(collectionRows(apps, 2, new Map([["a", 1], ["d", 1]]))).toEqual([
+      { heading: "a" }, { from: 0, to: 2 }, { from: 2, to: 3 }, { heading: "d" }, { from: 3, to: 5 },
+    ]);
+    // Zobrazení seznam: každá aplikace na svém řádku
+    expect(collectionRows(apps.slice(0, 2), 1, new Map([["b", 1]]))).toEqual([{ from: 0, to: 1 }, { heading: "b" }, { from: 1, to: 2 }]);
+    expect(collectionRows([], 3, new Map([["a", 1]]))).toEqual([]);
   });
 });
 

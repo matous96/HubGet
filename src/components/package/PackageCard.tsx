@@ -56,7 +56,7 @@ export const noteToneClass = (tone: NoteTone) =>
  * zkrátí, tlačítka ne. Memo: při překreslení mřížky se překreslí jen karty,
  * kterých se změna týká (vlastní stav si každá karta sleduje sama).
  */
-export const PackageCard = memo(function PackageCard({ entry, showUninstall, hideDescription, className, note, noteTone = "warning", extra }: PackageCardProps) {
+export const PackageCard = memo(function PackageCard({ entry, showUninstall, hideDescription, className, note, noteTone = "info", extra }: PackageCardProps) {
   const { t } = useTranslation();
   const { status, installed, job, paused } = usePackageState(entry.id);
   const hostChange = useInstallerHostChange(installed);

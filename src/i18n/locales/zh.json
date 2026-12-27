@@ -2749,7 +2749,6 @@
     "title": "目录新增",
     "subtitle_other": "过去 {{count}} 天内加入 HubGet 目录的应用",
     "days_other": "{{count}} 天",
-    "added": "加入时间：{{when}}",
     "trackedSince": "目录自 {{date}} 起记录新增应用——暂无更长时间段的数据",
     "empty_other": "过去 {{count}} 天内目录中没有新增应用",
     "count_other": "{{count}} 个应用"

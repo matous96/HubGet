@@ -2952,7 +2952,6 @@
     "days_one": "{{count}} jour",
     "days_many": "{{count}} jours",
     "days_other": "{{count}} jours",
-    "added": "Ajoutée : {{when}}",
     "trackedSince": "Le catalogue suit les nouvelles applications depuis le {{date}} – pas encore de données sur une période plus longue",
     "empty_one": "Rien n’a été ajouté au catalogue au cours du dernier {{count}} jour",
     "empty_many": "Rien n’a été ajouté au catalogue au cours des {{count}} derniers jours",

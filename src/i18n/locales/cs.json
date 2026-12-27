@@ -3082,7 +3082,6 @@
     "days_few": "{{count}} dny",
     "days_many": "{{count}} dne",
     "days_other": "{{count}} dní",
-    "added": "Přidáno: {{when}}",
     "trackedSince": "Katalog sleduje nové aplikace od {{date}} – za delší období zatím údaje nemá",
     "empty_one": "Za poslední {{count}} den do katalogu nic nepřibylo",
     "empty_few": "Za poslední {{count}} dny do katalogu nic nepřibylo",

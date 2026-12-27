@@ -2952,7 +2952,6 @@
     "days_one": "{{count}} dia",
     "days_many": "{{count}} dias",
     "days_other": "{{count}} dias",
-    "added": "Adicionado: {{when}}",
     "trackedSince": "O catálogo acompanha os aplicativos novos desde {{date}} – ainda não há dados de um período maior",
     "empty_one": "Nada foi adicionado ao catálogo no último {{count}} dia",
     "empty_many": "Nada foi adicionado ao catálogo nos últimos {{count}} dias",

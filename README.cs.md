@@ -1505,8 +1505,8 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   by program nenašel); odinstalace a oprava jdou přes původní záznam ve Windows. V počítači
   převzetí nic nemění; zrušit jde v detailu aplikace.
 - **Nově v katalogu** (`pages/NewPage.tsx` na `/new`, levý panel → Objevovat): aplikace podle
-  `addedAt` z data pipeline za 7, 30 nebo 90 dní, s dnem přidání; upozorní, od kdy katalog
-  nové aplikace sleduje. Záložka Nové na Domů odkazuje sem.
+  `addedAt` z data pipeline za 7, 30 nebo 90 dní, po dnech s nadpisem („Včera“); upozorní,
+  od kdy katalog nové aplikace sleduje. Záložka Nové na Domů odkazuje sem.
 - **Aplikace, které se aktualizují samy** (`data/selfUpdating.ts`, pravidlo v
   `store/updateRules.ts`, Nastavení → Aktualizace balíčků): známé aplikace s vlastním
   aktualizátorem (prohlížeče, komunikátory, herní obchody…) i nainstalované přes jiného
