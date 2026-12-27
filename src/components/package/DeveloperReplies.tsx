@@ -145,7 +145,7 @@ export function MaintainerLink({ entry }: { entry: CatalogEntry }) {
 
   return (
     <>
-      <button type="button" onClick={() => requireAuth(() => setOpen(true), "review")} className="cursor-pointer text-xs font-medium text-accent hover:underline">
+      <button type="button" onClick={() => requireAuth(() => setOpen(true), "review")} className="cursor-pointer text-xs text-muted transition-colors hover:text-fg hover:underline">
         {t("devReplies.claim")}
       </button>
       <Modal

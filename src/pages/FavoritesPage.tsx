@@ -35,7 +35,7 @@ export function FavoritesPage() {
     [items, catalogIndex, lock],
   );
 
-  // Hlídané aplikace (zvonek v detailu) – jen ty, které katalog zná
+  // Hlídané aplikace (nabídka ⋯ v detailu) – jen ty, které katalog zná
   const watchedIds = useWatchlist((s) => s.items);
   const watched = useMemo(
     () => Object.keys(watchedIds).map((id) => catalogIndex.get(id)).filter((e): e is CatalogEntry => !!e && inLockedSource(e, lock)),

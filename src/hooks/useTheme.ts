@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { accentColors, accentVariables } from "@/lib/color";
+import { syncWindowIcon } from "@/lib/windowIcon";
 import { useSettings } from "@/store/settings";
 
 /**
@@ -9,8 +10,9 @@ import { useSettings } from "@/store/settings";
  * Vlastní barva zvýraznění (Nastavení → Vzhled) přepíše proměnné --accent,
  * --accent-fill a --accent-fg – přebarví se všechna tlačítka, odznaky a aktivní
  * stavy (Tailwind bg-accent, text-accent…) hned, bez restartu. S nimi i logo
- * (--logo-fill a --logo-fg, components/ui/Logo). Když by na ní nebo
- * na kartách nebyl text čitelný, mírně se ztmaví nebo zesvětlí (lib/color).
+ * (--logo-fill a --logo-fg, components/ui/Logo) a ikona na hlavním panelu
+ * (lib/windowIcon). Když by na ní nebo na kartách nebyl text čitelný, mírně se
+ * ztmaví nebo zesvětlí (lib/color).
  *
  * Změna za běhu se ukáže jedním plynulým prolnutím celého okna (View
  * Transitions). Bez něj by se každá část přebarvovala jinou rychlostí –
@@ -37,6 +39,7 @@ export function useTheme() {
         if (value) root.style.setProperty(name, value);
         else root.style.removeProperty(name);
       }
+      syncWindowIcon(colors);
     };
     const apply = () => {
       const look = `${isDark()}|${accent ?? ""}`;

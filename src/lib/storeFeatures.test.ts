@@ -1,12 +1,10 @@
-// Funkce jako v obchodech s aplikacemi: vývojář, oprava překlepů, filtry hledání, řazení recenzí,
-// Výběr redakce a automatické uvolňování nepoužívaných aplikací
+// Funkce jako v obchodech s aplikacemi: vývojář, oprava překlepů, filtry hledání, řazení recenzí
+// a automatické uvolňování nepoužívaných aplikací
 import { describe, expect, it } from "vitest";
 import { canAutoOffload, confirmedBySignals, offloadLimit } from "@/components/home/AutoOffload";
-import { EDITORS_CHOICE } from "@/data/editorial";
 import type { InstalledItem } from "@/hooks/useInstalledItems";
 import type { RatingSummary, Review } from "@/services/reviews";
 import type { CatalogEntry, InstalledPackage } from "@/types";
-import { editorsChoiceWhy, isEditorsChoice } from "./editorsChoice";
 import { appsByPublisher, publisherKey, publisherUrl } from "./publisher";
 import { sortReviews } from "./reviewSort";
 import { NO_FILTERS, filterCount, filtersActive, matchesFilters } from "./searchFilters";
@@ -119,21 +117,6 @@ describe("řazení recenzí", () => {
     expect(sortReviews(list, "recent", 2)).toEqual([]);
     sortReviews(list, "critical", null);
     expect(list[0].id).toBe("mine");
-  });
-});
-
-describe("Výběr redakce", () => {
-  it("bez duplicit a s českým i anglickým zdůvodněním", () => {
-    const ids = EDITORS_CHOICE.map((p) => p.appId);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const pick of EDITORS_CHOICE) {
-      expect(pick.why.cs.length).toBeGreaterThan(10);
-      expect(pick.why.en?.length).toBeGreaterThan(10);
-    }
-    expect(isEditorsChoice("videolan-vlc")).toBe(true);
-    expect(isEditorsChoice("neexistuje")).toBe(false);
-    expect(editorsChoiceWhy("videolan-vlc", "de")).toBe(EDITORS_CHOICE.find((p) => p.appId === "videolan-vlc")!.why.en);
-    expect(editorsChoiceWhy("neexistuje", "cs")).toBeNull();
   });
 });
 

@@ -121,7 +121,6 @@ retries it with administrator rights by itself.
 - 📥 **Manage with WinGet** – a program installed from the developer’s website that WinGet also has
   gets HubGet updates after one click; the program stays where it is.
 - ✨ **New in catalog** – apps added to the catalog in the last 7, 30 or 90 days.
-- 🏅 **Editors’ Choice** – apps we recommend, each with a short reason; they get a badge on their page.
 - 👤 **Developer page** – every app from the same publisher, plus a “More apps by…” shelf on app pages.
 - 🔁 **Self-updating apps** (Chrome, Steam, Discord…) – their updates aren’t counted; HubGet only
   offers them when the app doesn’t update itself.

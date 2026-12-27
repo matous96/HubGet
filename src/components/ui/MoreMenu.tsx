@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 
 const CloseMenu = createContext<() => void>(() => undefined);
 
-export function MoreMenu({ children, label }: { children: ReactNode; label?: string }) {
+/** `solid` = větší tlačítko s podkladem do řady s ostatními v záhlaví detailu aplikace. */
+export function MoreMenu({ children, label, solid }: { children: ReactNode; label?: string; solid?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -26,14 +27,22 @@ export function MoreMenu({ children, label }: { children: ReactNode; label?: str
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors",
-          open ? "bg-surface-2 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg",
+          "flex cursor-pointer items-center justify-center rounded-full transition-colors",
+          solid ? "size-11 text-fg" : "size-9",
+          solid ? (open ? "bg-surface-3" : "bg-surface-2 hover:bg-surface-3") : open ? "bg-surface-2 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg",
         )}
       >
         <Ellipsis className="size-5" />
       </button>
       {open && (
-        <div role="menu" className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 shadow-card-hover">
+        <div
+          role="menu"
+          className={cn(
+            "absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 shadow-card-hover",
+            // V úzkém detailu jsou tlačítka vlevo – nabídka se otevře doprava, ať nezajede mimo stránku
+            solid && "@max-2xl:right-auto @max-2xl:left-0",
+          )}
+        >
           <CloseMenu.Provider value={() => setOpen(false)}>{children}</CloseMenu.Provider>
         </div>
       )}

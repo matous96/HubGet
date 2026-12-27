@@ -4,7 +4,6 @@
  * v názvu akce v jazyce aplikace i v angličtině (zkratky fungují v obou).
  */
 import {
-  Award,
   MessageSquareText,
   Bell,
   Gauge,
@@ -90,7 +89,6 @@ export function CommandResults({ query }: { query: string }) {
       { id: "recent", key: "nav.recent", icon: History, run: go("/recent"), label: "" },
       { id: "categories", key: "nav.categories", icon: LayoutGrid, run: go("/categories"), label: "" },
       { id: "top", key: "nav.top", icon: TrendingUp, run: go("/top"), label: "" },
-      { id: "editors-choice", key: "nav.editorsChoice", icon: Award, run: go("/editors-choice"), label: "" },
       // Jen se skutečnými hodnoceními (Supabase) – bez nich by stránka ukazovala ukázková data
       ...(ratingsEnabled ? [{ id: "my-reviews", key: "myReviews.title", icon: MessageSquareText, run: go("/my-reviews"), label: "" }] : []),
       ...(isTauri() ? [{ id: "startup", key: "nav.startup", icon: Power, run: go("/startup"), label: "" }] : []),

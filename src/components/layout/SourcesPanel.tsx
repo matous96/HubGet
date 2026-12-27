@@ -1,4 +1,4 @@
-import { Boxes, ChevronDown, Code, ExternalLink, Plus, Settings2 } from "lucide-react";
+import { ChevronDown, Code, ExternalLink, Plus, Settings2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import { getSource, SOURCES, type SourceMeta } from "@/services/managers";
 import { useSettings } from "@/store/settings";
 import { isDevLock, useSourceLock, useSourceScope } from "@/store/sourceLock";
 import { useToasts } from "@/store/toasts";
+import { SIDEBAR_HEADING, SIDEBAR_NUMBER, SIDEBAR_ROW } from "./sidebarRow";
 
 /** Správci balíčků, o kterých se uvažuje jako o dalších zdrojích (jen ukázka v nabídce). */
 const SOURCE_IDEAS = ["WSL", "Conda", "Go", "RubyGems", "Flatpak (WSL)"];
@@ -25,10 +26,10 @@ const OPEN_KEY = "unibox-sources-open";
 const DEV_OPEN_KEY = "unibox-sources-dev-open";
 
 /**
- * Sekce „Zdroje balíčků“ v levém panelu pod Knihovnou, rozbalená, když je na ni místo (`fits`),
- * nebo podle volby uživatele: řádek pro každého
- * správce aplikací (tečka, název, počet / vypnuto), pod nimi sbalitelná
- * skupina správců pro vývojáře a „+ Přidat zdroj“.
+ * Třetí sekce levého panelu „Zdroje balíčků“ (nadpis jako Objevovat a Knihovna, jen jde sbalit).
+ * Rozbalená je, když je na ni místo (`fits`), nebo podle volby uživatele: řádek pro každého správce
+ * aplikací (tečka, název, počet / vypnuto), pod nimi sbalitelná skupina správců pro vývojáře
+ * a „Přidat zdroj“.
  */
 export function SourcesPanel({ fits = false, bodyRef }: { fits?: boolean; bodyRef: Ref<HTMLDivElement> }) {
   const { t } = useTranslation();
@@ -54,19 +55,19 @@ export function SourcesPanel({ fits = false, bodyRef }: { fits?: boolean; bodyRe
   };
 
   return (
-    <div className="shrink-0 px-3 pb-2">
+    // Mezera nad nadpisem je tady, ne v seznamu nad ním – ten se v nízkém okně posouvá až k ní
+    <div className="shrink-0 px-3 pt-3 pb-2">
       <button
         type="button"
         aria-expanded={open}
         onClick={toggle}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-[calc(0.375rem+var(--row-pad,0px))] text-sm font-medium text-fg/85 transition-colors hover:bg-surface/60 hover:text-fg"
+        className={cn(SIDEBAR_HEADING, "flex w-full cursor-pointer items-center gap-1 pt-1 transition-colors hover:text-fg")}
       >
-        <Boxes className="size-[18px] shrink-0 text-muted" />
-        <span className="min-w-0 flex-1 truncate text-left">
+        <span className="min-w-0 truncate text-left">
           {t("community.sources")}
           {lock && !open && <span className="text-accent"> · {getSource(lock).label}</span>}
         </span>
-        <ChevronDown className={cn("size-3.5 text-muted transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
       {/* Sbalené má nulovou výšku (ne display: none), ať jde změřit, kolik místa by zabralo */}
       <div className={cn(!open && "invisible h-0 overflow-hidden")}>
@@ -87,19 +88,22 @@ export function SourcesPanel({ fits = false, bodyRef }: { fits?: boolean; bodyRe
             aria-expanded={devOpen}
             onClick={toggleDev}
             className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-[calc(5px+var(--row-pad,0px))] text-sm transition-colors hover:bg-surface/60",
-              devLocked && !devOpen ? "font-semibold text-accent" : "text-fg/85",
+              SIDEBAR_ROW,
+              "cursor-pointer border-transparent hover:bg-surface/60",
+              devLocked && !devOpen ? "text-accent" : "text-fg/85 hover:text-fg",
             )}
           >
-            <Code className={cn("size-3.5 shrink-0", devLocked && !devOpen ? "text-accent" : "text-muted")} />
-            <span className="flex-1 truncate text-left">
-              {t("sources.group.dev")}
-              {devLocked && !devOpen && <span className="font-normal"> · {getSource(lock).label}</span>}
+            <Code className={cn("size-[18px] shrink-0", devLocked && !devOpen ? "text-accent" : "text-muted")} />
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="truncate text-left">
+                {t("sources.group.dev")}
+                {devLocked && !devOpen && <span className="font-normal"> · {getSource(lock).label}</span>}
+              </span>
+              <ChevronDown className={cn("size-3.5 shrink-0 text-muted transition-transform", devOpen && "rotate-180")} />
             </span>
-            <span className="text-[11px] text-muted tabular-nums">
+            <span className={cn(SIDEBAR_NUMBER, "text-muted")}>
               {devEnabled}/{devSources.length}
             </span>
-            <ChevronDown className={cn("size-3.5 text-muted transition-transform", devOpen && "rotate-180")} />
           </button>
           <AnimatePresence initial={false}>
             {devOpen && (
@@ -149,18 +153,20 @@ function SourceRow({ source: s }: { source: SourceMeta }) {
 
   const content = (
     <>
-      <span className={cn("size-2 shrink-0 rounded-full", s.dot, !on && "opacity-40")} />
+      {/* Tečka uprostřed sloupce ikon */}
+      <span className="flex w-[18px] shrink-0 justify-center">
+        <span className={cn("size-2 rounded-full", s.dot, !on && "opacity-40")} />
+      </span>
       <span className="flex-1 truncate text-left">{s.label}</span>
-      <span className={cn("text-[11px] tabular-nums", locked ? "text-accent" : "text-muted")}>
+      <span className={cn(SIDEBAR_NUMBER, locked ? "text-accent" : "text-muted")}>
         {on ? (count !== undefined ? formatCompactCount(count, language) : "") : t("community.off")}
       </span>
     </>
   );
-  const rowClass = "flex items-center gap-3 rounded-xl px-3 py-[calc(5px+var(--row-pad,0px))] text-sm transition-colors";
 
   if (!lockable) {
     return (
-      <Link data-row to="/settings" title={t("community.sourcesTitle")} className={cn(rowClass, "hover:bg-surface/60", on ? "text-fg/85" : "text-muted")}>
+      <Link data-row to="/settings" title={t("community.sourcesTitle")} className={cn(SIDEBAR_ROW, "border-transparent text-muted hover:bg-surface/60")}>
         {content}
       </Link>
     );
@@ -182,9 +188,9 @@ function SourceRow({ source: s }: { source: SourceMeta }) {
         select(s.id);
       }}
       className={cn(
-        rowClass,
+        SIDEBAR_ROW,
         "cursor-pointer",
-        locked ? "bg-accent/12 font-semibold text-accent" : "text-fg/85 hover:bg-surface/60",
+        locked ? "border-accent/25 bg-accent/12 text-accent" : "border-transparent text-fg/85 hover:bg-surface/60 hover:text-fg",
       )}
     >
       {content}
@@ -207,11 +213,12 @@ function AddSourceButton() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-3 rounded-xl border border-dashed px-3 py-[calc(5px+var(--row-pad,0px))] text-sm font-medium transition-colors",
-          open ? "border-line bg-surface text-fg" : "border-line text-muted hover:bg-surface/60 hover:text-fg",
+          SIDEBAR_ROW,
+          "w-full cursor-pointer border-transparent",
+          open ? "bg-surface text-fg" : "text-muted hover:bg-surface/60 hover:text-fg",
         )}
       >
-        <Plus className="size-3.5 shrink-0" />
+        <Plus className="size-[18px] shrink-0" />
         {t("community.addSource")}
       </button>
 

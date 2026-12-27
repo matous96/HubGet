@@ -105,7 +105,6 @@
     "new": "New in catalog",
     "newPc": "New PC",
     "previous": "Previously installed",
-    "editorsChoice": "Editors’ Choice",
     "more": "More",
     "less": "Less"
   },
@@ -506,7 +505,7 @@
     "linkCopied_other": "Link to the bundle ({{count}} apps) copied – send it to your friends",
     "removeSelected": "Remove selected",
     "info": "How bundles work",
-    "infoText": "Add an app to the bundle with the plus icon on its card, in a list or on its profile. Then install the whole bundle at once, save it as a .ubundle file (and open it on another PC), or turn it into a PowerShell script. “Copy commands” copies the selected apps (or all of them if none are selected). The commands accept license agreements, so installation runs without prompts; Chocolatey needs PowerShell running as administrator.",
+    "infoText": "Add an app to the bundle with the plus icon on its card or in a list, or from the ⋯ menu on its page. Then install the whole bundle at once, save it as a .ubundle file (and open it on another PC), or turn it into a PowerShell script. “Copy commands” copies the selected apps (or all of them if none are selected). The commands accept license agreements, so installation runs without prompts; Chocolatey needs PowerShell running as administrator.",
     "emptyTitle": "The bundle is empty",
     "emptyText": "While browsing the store, hover over an app and click the plus icon. Or open a bundle you saved earlier.",
     "browse": "Browse apps",
@@ -989,6 +988,8 @@
     "statPublisher": "Publisher",
     "statVersion": "Version",
     "statYouHave": "You have {{version}}",
+    "statInstalled": "Installed",
+    "statVerified": "Verified",
     "statSources": "Sources",
     "statLicense": "License",
     "licenseOpen": "Open source",
@@ -1010,7 +1011,7 @@
     "similar": "You might also like",
     "alternatives": "Alternatives to {{name}}",
     "installerType": "Installer type",
-    "statSizeDisk": "{{unit}} · {{disk}} on disk",
+    "statSizeDisk": "{{disk}} on disk",
     "screenshotOf": "Screenshot {{index}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
@@ -1209,7 +1210,7 @@
       "point1": "The star average and the most helpful reviews in one place",
       "point2": "Edit or delete your own review any time, report inappropriate ones",
       "point3": "Signing in is optional – everything else works without an account",
-      "where": "You'll find them on every app's page, below the screenshots."
+      "where": "You'll find them on every app's page, below the details and links."
     },
     "filter": {
       "title": "Filter by source",
@@ -1377,7 +1378,6 @@
     "starLabel_other": "{{count}} stars",
     "write": "Write a Review",
     "edit": "Edit Review",
-    "support": "Support",
     "you": "You",
     "formTitle": "Title",
     "formBody": "Your review (optional)",
@@ -1465,7 +1465,6 @@
     "reported": "Reported",
     "reportThanks": "Thanks, the screenshot has been reported. It's hidden after three reports.",
     "reportFailed": "Couldn't report the screenshot. Please try again.",
-    "empty": "No screenshots yet. Help others by adding a current screenshot of the app.",
     "loadFailed": "Screenshots couldn’t be loaded right now. Check your internet connection.",
     "sample": "Sample – screenshots aren't saved anywhere"
   },
@@ -2431,6 +2430,8 @@
     "start": "Notify me about new versions",
     "startWeb": "Notify me when HubGet can install it",
     "stop": "Stop notifying",
+    "added": "Now watching: {{name}}",
+    "removed": "No longer watching: {{name}}",
     "title": "Watched apps",
     "subtitle": "HubGet lets you know when a new version comes out or when an app from the developer’s website can be installed through HubGet",
     "newVersion": "Version {{version}} is out",
@@ -3321,14 +3322,6 @@
     "empty": "No catalog apps match these filters",
     "repoHidden": "Packages straight from package managers aren’t in the catalog (they have no category or license), so they’re hidden while a filter is on",
     "button": "Filters"
-  },
-  "editorsChoice": {
-    "title": "Editors’ Choice",
-    "badge": "Editors’ Choice",
-    "subtitle": "Apps we recommend – reliable, ad-free and well maintained",
-    "empty": "Editors’ Choice can’t be shown right now – the catalog is still loading or filtered",
-    "count_one": "{{count}} app",
-    "count_other": "{{count}} apps"
   },
   "searchSuggest": {
     "label": "Search suggestions",

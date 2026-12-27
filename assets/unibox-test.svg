@@ -1,7 +1,7 @@
 <!--
   Ikona okna testovací verze HubGetu (hlavní panel, Alt+Tab): oranžový podklad a bílé H místo
   tmavého – aby nešla zaměnit s nainstalovaným HubGetem, ani když někdo barvy nerozezná.
-  Okno ji dostane za běhu (tray::test_window_icon), instalátor a .exe mají ikonu z icon.ico.
+  Okno ji dostane za běhu (src-tauri/src/window_icon.rs), instalátor a .exe mají ikonu z icon.ico.
   PNG (src-tauri/icons/window-test.png) vytvoří:  node scripts/build-icons.mjs
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">

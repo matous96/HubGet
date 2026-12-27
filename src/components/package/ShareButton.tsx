@@ -101,7 +101,7 @@ export function ShareButton({ entry, pkg }: ShareButtonProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full right-0 z-30 mt-2 w-80 origin-top-right overflow-hidden rounded-2xl border border-line bg-surface shadow-card-hover"
+            className="absolute top-full right-0 z-30 mt-2 w-80 origin-top-right @max-2xl:right-auto @max-2xl:left-0 @max-2xl:origin-top-left overflow-hidden rounded-2xl border border-line bg-surface shadow-card-hover"
           >
             {/* Náhled toho, co se sdílí */}
             <div className="flex items-center gap-3 border-b border-line p-4">

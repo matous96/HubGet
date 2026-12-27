@@ -25,10 +25,9 @@ export function initialOf(name: string): string {
 }
 
 /**
- * Velikost souboru rozdělená na číslo a jednotku pro pruh s údaji
- * („182,9“ + „MB“). Používá binární násobky jako Windows (1 MB = 1024 KB).
+ * Velikost souboru rozdělená na číslo a jednotku („182,9“ + „MB“). Používá binární násobky jako Windows (1 MB = 1024 KB).
  */
-export function formatSize(bytes: number, locale: string): { value: string; unit: string } {
+function formatSize(bytes: number, locale: string): { value: string; unit: string } {
   const units = ["B", "KB", "MB", "GB"];
   let value = bytes;
   let i = 0;

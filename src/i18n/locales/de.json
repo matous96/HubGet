@@ -105,7 +105,6 @@
     "new": "Neu im Katalog",
     "newPc": "Neuer PC",
     "previous": "Früher installiert",
-    "editorsChoice": "Empfehlungen der Redaktion",
     "more": "Mehr",
     "less": "Weniger"
   },
@@ -506,7 +505,7 @@
     "linkCopied_other": "Link zur Sammlung ({{count}} Apps) kopiert – senden Sie ihn Ihren Freunden",
     "removeSelected": "Auswahl entfernen",
     "info": "So funktionieren Sammlungen",
-    "infoText": "Fügen Sie eine App mit dem Plus-Symbol auf ihrer Karte, in einer Liste oder auf ihrer Seite zur Sammlung hinzu. Dann installieren Sie die ganze Sammlung auf einmal, speichern sie als .ubundle-Datei (und öffnen sie auf einem anderen PC) oder machen daraus ein PowerShell-Skript. „Befehle kopieren“ kopiert die ausgewählten Apps (oder alle, wenn keine ausgewählt ist). Die Befehle akzeptieren Lizenzvereinbarungen, die Installation läuft also ohne Rückfragen; Chocolatey benötigt PowerShell als Administrator.",
+    "infoText": "Fügen Sie eine App mit dem Plus-Symbol auf ihrer Karte oder in einer Liste oder über das Menü ⋯ auf ihrer Seite zur Sammlung hinzu. Dann installieren Sie die ganze Sammlung auf einmal, speichern sie als .ubundle-Datei (und öffnen sie auf einem anderen PC) oder machen daraus ein PowerShell-Skript. „Befehle kopieren“ kopiert die ausgewählten Apps (oder alle, wenn keine ausgewählt ist). Die Befehle akzeptieren Lizenzvereinbarungen, die Installation läuft also ohne Rückfragen; Chocolatey benötigt PowerShell als Administrator.",
     "emptyTitle": "Die Sammlung ist leer",
     "emptyText": "Fahren Sie beim Stöbern im Store mit der Maus über eine App und klicken Sie auf das Plus-Symbol. Oder öffnen Sie eine früher gespeicherte Sammlung.",
     "browse": "Apps durchsuchen",
@@ -989,6 +988,8 @@
     "statPublisher": "Herausgeber",
     "statVersion": "Version",
     "statYouHave": "Sie haben {{version}}",
+    "statInstalled": "Installiert",
+    "statVerified": "Verifiziert",
     "statSources": "Quellen",
     "statLicense": "Lizenz",
     "licenseOpen": "Open Source",
@@ -1010,7 +1011,7 @@
     "similar": "Das könnte Ihnen auch gefallen",
     "alternatives": "Alternativen zu {{name}}",
     "installerType": "Typ des Installationsprogramms",
-    "statSizeDisk": "{{unit}} · {{disk}} auf dem Datenträger",
+    "statSizeDisk": "{{disk}} auf dem Datenträger",
     "screenshotOf": "Screenshot {{index}} von {{total}}",
     "previous": "Zurück",
     "next": "Weiter",
@@ -1209,7 +1210,7 @@
       "point1": "Sterne-Durchschnitt und die hilfreichsten Rezensionen an einem Ort",
       "point2": "Eigene Rezension jederzeit bearbeiten oder löschen, unangemessene melden",
       "point3": "Die Anmeldung ist freiwillig – alles andere funktioniert ohne Konto",
-      "where": "Sie finden sie auf der Seite jeder App, unter den Screenshots."
+      "where": "Sie finden sie auf der Seite jeder App, unter den Angaben und Links."
     },
     "filter": {
       "title": "Nach Quelle filtern",
@@ -1377,7 +1378,6 @@
     "starLabel_other": "{{count}} Sterne",
     "write": "Rezension schreiben",
     "edit": "Rezension bearbeiten",
-    "support": "Support",
     "you": "Sie",
     "formTitle": "Titel",
     "formBody": "Ihre Rezension (optional)",
@@ -1465,7 +1465,6 @@
     "reported": "Gemeldet",
     "reportThanks": "Danke, der Screenshot wurde gemeldet. Nach drei Meldungen wird er ausgeblendet.",
     "reportFailed": "Der Screenshot konnte nicht gemeldet werden. Bitte versuchen Sie es erneut.",
-    "empty": "Noch keine Screenshots. Helfen Sie anderen mit einem aktuellen Screenshot der App.",
     "loadFailed": "Screenshots konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.",
     "sample": "Beispiel – Screenshots werden nirgends gespeichert"
   },
@@ -2431,6 +2430,8 @@
     "start": "Über neue Versionen benachrichtigen",
     "startWeb": "Benachrichtigen, sobald HubGet sie installieren kann",
     "stop": "Nicht mehr benachrichtigen",
+    "added": "Wird beobachtet: {{name}}",
+    "removed": "Wird nicht mehr beobachtet: {{name}}",
     "title": "Beobachtete Apps",
     "subtitle": "HubGet meldet sich, wenn eine neue Version erscheint oder eine App von der Website des Herstellers über HubGet installiert werden kann",
     "newVersion": "Version {{version}} ist erschienen",
@@ -3321,14 +3322,6 @@
     "empty": "Keine App aus dem Katalog passt zu diesen Filtern",
     "repoHidden": "Pakete direkt aus den Paketmanagern stehen nicht im Katalog (ohne Kategorie und Lizenz) und werden bei aktivem Filter ausgeblendet",
     "button": "Filter"
-  },
-  "editorsChoice": {
-    "title": "Empfehlungen der Redaktion",
-    "badge": "Empfehlung der Redaktion",
-    "subtitle": "Apps, die wir empfehlen – zuverlässig, werbefrei und gut gepflegt",
-    "empty": "Die Empfehlungen können gerade nicht angezeigt werden – der Katalog lädt noch oder ist gefiltert",
-    "count_one": "{{count}} App",
-    "count_other": "{{count}} Apps"
   },
   "searchSuggest": {
     "label": "Suchvorschläge",

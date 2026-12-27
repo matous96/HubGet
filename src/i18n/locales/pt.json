@@ -105,7 +105,6 @@
     "new": "Novos no catálogo",
     "newPc": "PC novo",
     "previous": "Instalados antes",
-    "editorsChoice": "Escolha da equipe",
     "more": "Mais",
     "less": "Menos"
   },
@@ -514,7 +513,7 @@
     "linkCopied_many": "Link do pacote ({{count}} apps) copiado – envie aos seus amigos",
     "removeSelected": "Remover selecionados",
     "info": "Como funcionam os pacotes",
-    "infoText": "Adicione um app ao pacote com o ícone de mais no cartão, em uma lista ou na página dele. Depois instale o pacote inteiro de uma vez, salve-o como arquivo .ubundle (e abra-o em outro PC) ou transforme-o em um script do PowerShell. “Copiar comandos” copia os apps selecionados (ou todos, se nenhum estiver selecionado). Os comandos aceitam os contratos de licença, então a instalação ocorre sem perguntas; o Chocolatey precisa do PowerShell como administrador.",
+    "infoText": "Adicione um app ao pacote com o ícone de mais no cartão ou em uma lista, ou pelo menu ⋯ na página dele. Depois instale o pacote inteiro de uma vez, salve-o como arquivo .ubundle (e abra-o em outro PC) ou transforme-o em um script do PowerShell. “Copiar comandos” copia os apps selecionados (ou todos, se nenhum estiver selecionado). Os comandos aceitam os contratos de licença, então a instalação ocorre sem perguntas; o Chocolatey precisa do PowerShell como administrador.",
     "emptyTitle": "O pacote está vazio",
     "emptyText": "Ao navegar pela loja, passe o mouse sobre um app e clique no ícone de mais. Ou abra um pacote salvo antes.",
     "browse": "Explorar apps",
@@ -1007,6 +1006,8 @@
     "statPublisher": "Publicador",
     "statVersion": "Versão",
     "statYouHave": "Você tem a {{version}}",
+    "statInstalled": "Instalada",
+    "statVerified": "Verificado",
     "statSources": "Fontes",
     "statLicense": "Licença",
     "licenseOpen": "Código aberto",
@@ -1028,7 +1029,7 @@
     "similar": "Você também pode gostar",
     "alternatives": "Alternativas ao {{name}}",
     "installerType": "Tipo de instalador",
-    "statSizeDisk": "{{unit}} · {{disk}} no disco",
+    "statSizeDisk": "{{disk}} no disco",
     "screenshotOf": "Captura {{index}} de {{total}}",
     "previous": "Anterior",
     "next": "Próxima",
@@ -1231,7 +1232,7 @@
       "point1": "A média de estrelas e as avaliações mais úteis em um só lugar",
       "point2": "Edite ou exclua sua avaliação quando quiser e denuncie as impróprias",
       "point3": "Entrar é opcional – todo o resto funciona sem conta",
-      "where": "Você as encontra na página de cada aplicativo, abaixo das capturas de tela."
+      "where": "Você as encontra na página de cada aplicativo, abaixo dos dados e links."
     },
     "filter": {
       "title": "Filtre por fonte",
@@ -1402,7 +1403,6 @@
     "starLabel_many": "{{count}} estrelas",
     "write": "Escrever uma avaliação",
     "edit": "Editar a avaliação",
-    "support": "Suporte",
     "you": "Você",
     "formTitle": "Título",
     "formBody": "Sua avaliação (opcional)",
@@ -1497,7 +1497,6 @@
     "reported": "Denunciada",
     "reportThanks": "Obrigado, a captura foi denunciada. Ela fica oculta após três denúncias.",
     "reportFailed": "Não foi possível denunciar a captura. Tente novamente.",
-    "empty": "Ainda não há capturas. Ajude os outros adicionando uma captura atual do aplicativo.",
     "loadFailed": "Não foi possível carregar as capturas de tela agora. Verifique sua conexão com a internet.",
     "sample": "Exemplo – as capturas não são salvas em lugar nenhum"
   },
@@ -2515,6 +2514,8 @@
     "start": "Avisar sobre novas versões",
     "startWeb": "Avisar quando o HubGet puder instalá-lo",
     "stop": "Parar de avisar",
+    "added": "Acompanhando: {{name}}",
+    "removed": "Não acompanha mais: {{name}}",
     "title": "Aplicativos acompanhados",
     "subtitle": "O HubGet avisa quando sair uma nova versão ou quando um aplicativo do site do desenvolvedor puder ser instalado pelo HubGet",
     "newVersion": "Saiu a versão {{version}}",
@@ -3481,15 +3482,6 @@
     "empty": "Nenhum aplicativo do catálogo corresponde a esses filtros",
     "repoHidden": "Pacotes vindos direto dos gerenciadores não estão no catálogo (sem categoria nem licença), por isso ficam ocultos com um filtro ativo",
     "button": "Filtros"
-  },
-  "editorsChoice": {
-    "title": "Escolha da equipe",
-    "badge": "Escolha da equipe",
-    "subtitle": "Aplicativos que recomendamos: confiáveis, sem anúncios e bem mantidos",
-    "empty": "A escolha da equipe não pode ser exibida agora: o catálogo ainda está carregando ou está filtrado",
-    "count_one": "{{count}} aplicativo",
-    "count_many": "{{count}} aplicativos",
-    "count_other": "{{count}} aplicativos"
   },
   "searchSuggest": {
     "label": "Sugestões de pesquisa",

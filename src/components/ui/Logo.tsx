@@ -16,7 +16,8 @@ interface HubGetLogoProps {
  * stejně jako ikona okna (assets/unibox-test.svg).
  *
  * S vlastní barvou zvýraznění se přebarví i logo: useTheme nastaví --logo-fill a --logo-fg,
- * bez ní platí barvy z kresby (i v testovací verzi). Ikona okna, u hodin a na ploše je součástí programu a zůstává.
+ * bez ní platí barvy z kresby (i v testovací verzi). Stejně se přebarví ikona na hlavním panelu (lib/windowIcon);
+ * ikona u hodin zůstává jednobarevná a ikona zástupce na ploše je součástí programu.
  */
 export function HubGetLogo({ size = 36, className, title }: HubGetLogoProps) {
   const { background, glyph } = isTestBuild() ? LOGO_TEST_COLORS : LOGO_COLORS;

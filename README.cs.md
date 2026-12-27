@@ -145,7 +145,6 @@ s právy správce.
 - 📥 **Převzít do správy** – program nainstalovaný z webu výrobce, který je i ve WinGetu,
   převezmete jedním kliknutím a HubGet mu začne nabízet aktualizace; program zůstane, kde je.
 - ✨ **Nově v katalogu** – aplikace, které do katalogu přibyly za posledních 7, 30 nebo 90 dní.
-- 🏅 **Výběr redakce** – aplikace, které doporučujeme, s krátkým zdůvodněním; v detailu mají odznak.
 - 👤 **Stránka vývojáře** – všechny aplikace od stejného vydavatele a v detailu police „Další aplikace od…“.
 - 🔁 **Aplikace, které se aktualizují samy** (Chrome, Steam, Discord…) – jejich aktualizace se
   nepočítají; HubGet je nabídne, jen když se aplikace sama neaktualizuje.
@@ -497,6 +496,7 @@ uživatel dostane srozumitelnou hlášku s doporučením jiného zdroje.
 | `files.rs` | Uložení exportu přes dialog „Uložit jako“ |
 | `apps.rs` | Položky nabídky Start (spuštění aplikace, ikona z EXE), ověření, že spouštěcí soubor existuje |
 | `tray.rs` | Ikona v oznamovací oblasti s tečkou stavu operací, zavření okna = běh na pozadí |
+| `window_icon.rs` | Ikona na hlavním panelu a v Alt+Tab v barvě rozhraní |
 
 - **Předstažení instalátoru:** winget stahuje přes Delivery Optimization, která soubor
   zapisuje až na konci (průběh nejde sledovat) a umí se i na minutu zastavit. HubGet
@@ -531,10 +531,10 @@ uživatel dostane srozumitelnou hlášku s doporučením jiného zdroje.
 
 #### Okno a běh na pozadí
 
-- Okno nemá systémové dekorace (`decorations: false`); vlastní titulková lišta
-  (`src/components/layout/TitleBar.tsx`) má zónu pro přetahování
-  (`data-tauri-drag-region`, dvojklik = maximalizovat) a tlačítka minimalizace,
-  maximalizace a zavření ve stylu Windows 11.
+- Okno nemá systémové dekorace (`decorations: false`). Logo, vyhledávání a tlačítka
+  minimalizace, maximalizace a zavření ve stylu Windows 11
+  (`src/components/layout/WindowButtons.tsx`) jsou v jedné řadě u horního okraje;
+  prázdná místa v ní okno přetahují (`data-tauri-drag-region`, dvojklik = maximalizovat).
 - **Spouštění při startu Windows** (Nastavení → Desktopová aplikace, výchozí vypnuto):
   tauri-plugin-autostart zapíše HubGet do `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
   s příznakem `--autostart` – po přihlášení se okno neotevře, HubGet běží jen jako ikona
@@ -1178,7 +1178,8 @@ nahlášení (ne vlastní, ne za jiného, jednou) a skrytí po 3 nahlášeních.
 
 Snímky v katalogu pocházejí z komunitních databází a často jsou staré. Přihlášený
 uživatel proto může v detailu aplikace přidat aktuální snímky (**Přidat snímek** –
-výběr souborů, přetažení nebo Ctrl+V; `components/package/AppScreenshots.tsx`):
+nad galerií, u aplikace bez snímků v řádku s odkazy; výběr souborů, přetažení nebo Ctrl+V;
+`components/package/AppScreenshots.tsx`):
 
 - **v aplikaci** se obrázek zmenší (delší strana nejvýš 1 920 px) a zakóduje do WebP
   s náhledem 480 px (`lib/screenshotImage.ts`) – nové zakódování zahodí metadata
@@ -1320,7 +1321,7 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   úspěšném vrácení (`skipVersion`) vadnou verzi přeskočí připnutí „skip“ (nabídne se až
   novější) a nehlídá se jako „aplikace se vrátila sama“.
 - **Hlídané aplikace** (`store/watchlist.ts`, `components/package/WatchlistWatcher.tsx`):
-  zvonek v detailu nenainstalované aplikace; po načtení katalogu HubGet oznámí novou
+  nabídka ⋯ v detailu nenainstalované aplikace (`DetailMenu.tsx`); po načtení katalogu HubGet oznámí novou
   verzi, nebo že aplikace z webu výrobce (web-only) jde nainstalovat přes správce.
   Seznam je v Oblíbených; nainstalovaná aplikace se přestane hlídat.
 - **Nepoužívané aplikace** (Nainstalované → Nepoužívané, `src-tauri/src/usage.rs`,
@@ -1601,7 +1602,7 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
 - **Limit rychlosti stahování** (Nastavení → Aktualizace balíčků; `downloadLimit` v
   `store/autoUpdates.ts`, `DownloadLimitSync` → `set_download_limit`): curl předstažení dostane
   `--limit-rate`; instalátory, které stahuje správce sám, omezení nemají.
-- **Podpořit vývojáře** (`components/package/FundingButton.tsx`, `lib/funding.ts`,
+- **Podpořit vývojáře** (nabídka ⋯ v detailu, `components/package/FundingDialog.tsx`, `lib/funding.ts`,
   `services/funding.ts`): odkazy z katalogu (data pipeline – GraphQL `fundingLinks`, pole `funding`),
   jinak živě z FUNDING.yml na raw.githubusercontent.com (`.github/FUNDING.yml`, `FUNDING.yml`,
   repozitář `.github` vlastníka); vlastní adresy jen http(s).
@@ -1925,7 +1926,10 @@ z deps.dev (Google Open Source Insights, čísla pár dní stará), s proměnnou
   a příkazů z importované sady. Backend je hlídá znovu (`security.rs`). Delegování
   na Devolutions Agent HubGet zatím neumí – přepínač je vypnutý, kontrola ukáže stav agenta.
 - **Barva zvýraznění** (Nastavení → Vzhled): předvolby nebo vlastní HEX – proměnná
-  `--accent` (useTheme), uloží se do nastavení.
+  `--accent` (useTheme), uloží se do nastavení. Stejně se přebarví ikona na hlavním panelu
+  a v Alt+Tab (`lib/windowIcon.ts` → `window_icon.rs`); barvy se pamatují ve `window-icon.json`,
+  aby seděla hned po spuštění. Ikona u hodin zůstává jednobarevná. Zástupce (plocha, Start,
+  připnutý HubGet, který neběží) má vždy výchozí ikonu programu.
 - **Centrum oznámení** (zvoneček v horní liště): historie posledních událostí a chyb –
   výsledek každé instalace, aktualizace, odinstalace a stažení (i kroky záložního
   zdroje) s názvem aplikace, hláškou s kódem chyby a časem, plus chybová hlášení odjinud

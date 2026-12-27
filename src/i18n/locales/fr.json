@@ -105,7 +105,6 @@
     "new": "Nouveautés du catalogue",
     "newPc": "Nouveau PC",
     "previous": "Déjà installées",
-    "editorsChoice": "Choix de la rédaction",
     "more": "Plus",
     "less": "Moins"
   },
@@ -514,7 +513,7 @@
     "linkCopied_many": "Lien vers le lot ({{count}} applications) copié – envoyez-le à vos amis",
     "removeSelected": "Retirer la sélection",
     "info": "Comment fonctionnent les lots",
-    "infoText": "Ajoutez une application au lot avec l’icône plus sur sa carte, dans une liste ou sur sa page. Installez ensuite tout le lot en une fois, enregistrez-le en fichier .ubundle (et ouvrez-le sur un autre PC) ou transformez-le en script PowerShell. « Copier les commandes » copie les applications sélectionnées (ou toutes si aucune n’est sélectionnée). Les commandes acceptent les contrats de licence, l’installation se fait donc sans questions ; Chocolatey nécessite PowerShell en administrateur.",
+    "infoText": "Ajoutez une application au lot avec l’icône plus sur sa carte ou dans une liste, ou depuis le menu ⋯ de sa page. Installez ensuite tout le lot en une fois, enregistrez-le en fichier .ubundle (et ouvrez-le sur un autre PC) ou transformez-le en script PowerShell. « Copier les commandes » copie les applications sélectionnées (ou toutes si aucune n’est sélectionnée). Les commandes acceptent les contrats de licence, l’installation se fait donc sans questions ; Chocolatey nécessite PowerShell en administrateur.",
     "emptyTitle": "Le lot est vide",
     "emptyText": "En parcourant la boutique, survolez une application et cliquez sur l’icône plus. Ou ouvrez un lot enregistré auparavant.",
     "browse": "Parcourir les applications",
@@ -1007,6 +1006,8 @@
     "statPublisher": "Éditeur",
     "statVersion": "Version",
     "statYouHave": "Vous avez la {{version}}",
+    "statInstalled": "Installée",
+    "statVerified": "Vérifié",
     "statSources": "Sources",
     "statLicense": "Licence",
     "licenseOpen": "Open source",
@@ -1028,7 +1029,7 @@
     "similar": "Vous aimerez peut-être aussi",
     "alternatives": "Alternatives à {{name}}",
     "installerType": "Type de programme d’installation",
-    "statSizeDisk": "{{unit}} · {{disk}} sur le disque",
+    "statSizeDisk": "{{disk}} sur le disque",
     "screenshotOf": "Capture {{index}} sur {{total}}",
     "previous": "Précédente",
     "next": "Suivante",
@@ -1231,7 +1232,7 @@
       "point1": "La moyenne des étoiles et les avis les plus utiles au même endroit",
       "point2": "Modifiez ou supprimez votre avis à tout moment, signalez les avis inappropriés",
       "point3": "La connexion est facultative – tout le reste fonctionne sans compte",
-      "where": "Vous les trouverez sur la page de chaque application, sous les captures d’écran."
+      "where": "Vous les trouverez sur la page de chaque application, sous les informations et les liens."
     },
     "filter": {
       "title": "Filtrer par source",
@@ -1402,7 +1403,6 @@
     "starLabel_many": "{{count}} étoiles",
     "write": "Rédiger un avis",
     "edit": "Modifier l’avis",
-    "support": "Assistance",
     "you": "Vous",
     "formTitle": "Titre",
     "formBody": "Votre avis (facultatif)",
@@ -1497,7 +1497,6 @@
     "reported": "Signalée",
     "reportThanks": "Merci, la capture a été signalée. Elle est masquée après trois signalements.",
     "reportFailed": "Impossible de signaler la capture. Veuillez réessayer.",
-    "empty": "Aucune capture pour l’instant. Aidez les autres en ajoutant une capture récente de l’application.",
     "loadFailed": "Impossible de charger les captures d’écran pour le moment. Vérifiez votre connexion Internet.",
     "sample": "Exemple – les captures ne sont enregistrées nulle part"
   },
@@ -2515,6 +2514,8 @@
     "start": "M’avertir des nouvelles versions",
     "startWeb": "M’avertir quand HubGet pourra l’installer",
     "stop": "Ne plus m’avertir",
+    "added": "Application suivie : {{name}}",
+    "removed": "Suivi arrêté : {{name}}",
     "title": "Applications suivies",
     "subtitle": "HubGet vous prévient quand une nouvelle version sort ou quand une application du site de l’éditeur peut être installée avec HubGet",
     "newVersion": "La version {{version}} est sortie",
@@ -3481,15 +3482,6 @@
     "empty": "Aucune application du catalogue ne correspond à ces filtres",
     "repoHidden": "Les paquets venant directement des gestionnaires ne sont pas dans le catalogue (ni catégorie ni licence) : ils sont masqués quand un filtre est actif",
     "button": "Filtres"
-  },
-  "editorsChoice": {
-    "title": "Choix de la rédaction",
-    "badge": "Choix de la rédaction",
-    "subtitle": "Des applications que nous recommandons : fiables, sans publicité et bien entretenues",
-    "empty": "Le choix de la rédaction ne peut pas être affiché pour l’instant : le catalogue se charge encore ou est filtré",
-    "count_one": "{{count}} application",
-    "count_many": "{{count}} applications",
-    "count_other": "{{count}} applications"
   },
   "searchSuggest": {
     "label": "Suggestions de recherche",

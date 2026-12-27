@@ -180,33 +180,6 @@ fn apply_icon<R: Runtime>(tray: &TrayIcon<R>) {
     }
 }
 
-/// Ikona okna testovací verze (hlavní panel, Alt+Tab): oranžové logo s bílým H
-/// (zdroj `assets/unibox-test.svg`), ať nejde zaměnit s nainstalovaným HubGetem.
-const WINDOW_ICON_TEST: &[u8] = include_bytes!("../icons/window-test.png");
-
-/// Ikona okna testovací verze zmenšená na velké ikony Windows (32 px × měřítko) –
-/// hlavní panel ji pak už neškáluje z 256 px.
-pub fn test_window_icon() -> Option<Image<'static>> {
-    let master = image::load_from_memory(WINDOW_ICON_TEST).ok()?.to_rgba8();
-    let size = window_icon_size();
-    let icon = imageops::resize(&master, size, size, imageops::FilterType::Lanczos3);
-    Some(Image::new_owned(icon.into_raw(), size, size))
-}
-
-/// Velikost velkých ikon (okno, hlavní panel) v pixelech.
-#[cfg(windows)]
-fn window_icon_size() -> u32 {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXICON};
-    // SAFETY: GetSystemMetrics jen čte systémovou hodnotu
-    let size = unsafe { GetSystemMetrics(SM_CXICON) };
-    if (16..=256).contains(&size) { size as u32 } else { 48 }
-}
-
-#[cfg(not(windows))]
-fn window_icon_size() -> u32 {
-    48
-}
-
 /// Velikost ikon v oznamovací oblasti v pixelech (16 × měřítko Windows).
 #[cfg(windows)]
 fn tray_icon_size() -> u32 {

@@ -59,8 +59,8 @@ describe("volné místo v postranním panelu", () => {
   const fitGroups = (free: number, list: SidebarGroup[]) => fitAll(free, list).fits;
   const library = { id: "library", need: 114 };
   const sources = { id: "sources", need: 170 };
-  const discover = { id: "discover", need: 38 };
-  const groups = (shown: string[] = [], pinned: string[] = [], order = [library, sources, discover]) =>
+  const extra = { id: "extra", need: 38 };
+  const groups = (shown: string[] = [], pinned: string[] = [], order = [library, sources, extra]) =>
     order.map((g) => ({
       ...g,
       used: shown.includes(g.id) ? g.need : 0,
@@ -68,10 +68,10 @@ describe("volné místo v postranním panelu", () => {
     }));
 
   it("rozbalí, co se vejde, v daném pořadí", () => {
-    expect(fitGroups(400, groups())).toEqual({ library: true, sources: true, discover: true });
-    expect(fitGroups(295, groups())).toEqual({ library: true, sources: true, discover: false });
-    expect(fitGroups(160, groups())).toEqual({ library: true, sources: false, discover: true });
-    expect(fitGroups(20, groups())).toEqual({ library: false, sources: false, discover: false });
+    expect(fitGroups(400, groups())).toEqual({ library: true, sources: true, extra: true });
+    expect(fitGroups(295, groups())).toEqual({ library: true, sources: true, extra: false });
+    expect(fitGroups(160, groups())).toEqual({ library: true, sources: false, extra: true });
+    expect(fitGroups(20, groups())).toEqual({ library: false, sources: false, extra: false });
   });
 
   it("po rozbalení vyjde totéž – panel se nepřeklápí", () => {
@@ -84,13 +84,13 @@ describe("volné místo v postranním panelu", () => {
   });
 
   it("ručně otevřené zdroje mají přednost před ostatními", () => {
-    const order = [sources, library, discover];
-    expect(fitGroups(200, groups([], ["sources"], order))).toEqual({ library: false, sources: true, discover: false });
-    expect(fitGroups(100, groups([], ["sources"], order))).toEqual({ library: false, sources: false, discover: false });
+    const order = [sources, library, extra];
+    expect(fitGroups(200, groups([], ["sources"], order))).toEqual({ library: false, sources: true, extra: false });
+    expect(fitGroups(100, groups([], ["sources"], order))).toEqual({ library: false, sources: false, extra: false });
   });
 
-  it("otevření Objevovat → Další nesbalí Knihovnu", () => {
-    expect(fitGroups(120, groups([], ["discover"]))).toEqual({ library: true, sources: false, discover: false });
+  it("otevření pozdější skupiny nesbalí dřívější", () => {
+    expect(fitGroups(120, groups([], ["extra"]))).toEqual({ library: true, sources: false, extra: false });
   });
 });
 

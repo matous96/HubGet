@@ -17,7 +17,6 @@ import { Shelf, ShelfItem } from "@/components/ui/Shelf";
 import { PackageCollection } from "@/components/package/PackageCollection";
 import { CollectionToolbar } from "@/components/ui/CollectionToolbar";
 import { CardSkeletons, ErrorState } from "@/components/ui/States";
-import { useEditorsChoice } from "@/hooks/useEditorsChoice";
 import { isDevOnly, useCatalog, useCatalogIndex, useModeFilter } from "@/hooks/usePackages";
 import { scrollRestore } from "@/hooks/useScrollContainer";
 import { SETTLE } from "@/lib/motion";
@@ -140,9 +139,6 @@ export function HomePage() {
     return topN(visible, TAB_SIZE, score[tab]);
   }, [all, tab, modeFilter, boost]);
 
-  // Výběr redakce – police pod doporučeními, celý výběr na /editors-choice
-  const editorsChoice = useEditorsChoice();
-
   // Režim Vývojář: nástroje pro vývojáře hned v prvním řádku
   const devTools = useMemo(
     () => (developer ? topN(all.filter((p) => isDevOnly(p) || p.categories.includes("development")), 14, (p) => p.popularity) : []),
@@ -224,24 +220,6 @@ export function HomePage() {
 
           {/* Doporučeno pro vás: „Protože máte …“ podle nainstalovaných aplikací (jen místně) */}
           <ForYou />
-
-          {/* Výběr redakce (jako Editors' Choice) – odkaz na celý výběr */}
-          {editorsChoice.length > 0 && (
-            <Shelf
-              title={t("editorsChoice.title")}
-              action={
-                <Link to="/editors-choice" className="text-sm font-semibold text-accent hover:underline">
-                  {t("common.seeAll")}
-                </Link>
-              }
-            >
-              {editorsChoice.map((p) => (
-                <ShelfItem key={p.id}>
-                  <PackageCard entry={p} />
-                </ShelfItem>
-              ))}
-            </Shelf>
-          )}
 
           {/* Celoobrazovkový detail kolekce – otevírají ho karty kolekcí výše */}
           <CollectionModal />

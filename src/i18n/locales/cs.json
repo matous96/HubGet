@@ -105,7 +105,6 @@
     "new": "Nově v katalogu",
     "newPc": "Nový počítač",
     "previous": "Dříve nainstalované",
-    "editorsChoice": "Výběr redakce",
     "more": "Další",
     "less": "Méně"
   },
@@ -522,7 +521,7 @@
     "linkCopied_other": "Odkaz na sadu ({{count}} aplikací) zkopírován – pošlete ho přátelům",
     "removeSelected": "Odebrat vybrané",
     "info": "Jak sady fungují",
-    "infoText": "Aplikaci do sady přidáte ikonou s plusem na kartě, v seznamu nebo v profilu aplikace. Sadu pak nainstalujete najednou, uložíte do souboru .ubundle (a otevřete třeba na jiném počítači), nebo z ní vytvoříte PowerShell skript. „Kopírovat příkazy“ zkopíruje vybrané aplikace (bez výběru všechny). Příkazy obsahují souhlas s licencemi, instalace tedy proběhne bez dotazů; Chocolatey potřebuje PowerShell spuštěný jako správce.",
+    "infoText": "Aplikaci do sady přidáte ikonou s plusem na kartě nebo v seznamu, v profilu aplikace přes nabídku ⋯. Sadu pak nainstalujete najednou, uložíte do souboru .ubundle (a otevřete třeba na jiném počítači), nebo z ní vytvoříte PowerShell skript. „Kopírovat příkazy“ zkopíruje vybrané aplikace (bez výběru všechny). Příkazy obsahují souhlas s licencemi, instalace tedy proběhne bez dotazů; Chocolatey potřebuje PowerShell spuštěný jako správce.",
     "emptyTitle": "Sada je zatím prázdná",
     "emptyText": "Při procházení obchodu najeďte myší na aplikaci a klikněte na ikonu s plusem. Nebo otevřete dříve uloženou sadu.",
     "browse": "Procházet aplikace",
@@ -1025,6 +1024,8 @@
     "statPublisher": "Vydavatel",
     "statVersion": "Verze",
     "statYouHave": "Máte {{version}}",
+    "statInstalled": "Nainstalovaná",
+    "statVerified": "Ověřený",
     "statSources": "Zdroje",
     "statLicense": "Licence",
     "licenseOpen": "Open source",
@@ -1046,7 +1047,7 @@
     "similar": "Mohlo by se vám také líbit",
     "alternatives": "Alternativy k aplikaci {{name}}",
     "installerType": "Typ instalátoru",
-    "statSizeDisk": "{{unit}} · na disku {{disk}}",
+    "statSizeDisk": "Na disku {{disk}}",
     "screenshotOf": "Snímek {{index}} z {{total}}",
     "previous": "Předchozí",
     "next": "Další",
@@ -1253,7 +1254,7 @@
       "point1": "Průměr hvězdiček a nejužitečnější recenze na jednom místě",
       "point2": "Vlastní recenzi kdykoli upravíte nebo smažete, nevhodnou nahlásíte",
       "point3": "Přihlášení je dobrovolné – bez účtu funguje všechno ostatní",
-      "where": "Najdete v detailu každé aplikace pod snímky obrazovky."
+      "where": "Najdete v detailu každé aplikace pod údaji a odkazy."
     },
     "filter": {
       "title": "Filtrování podle zdroje",
@@ -1427,7 +1428,6 @@
     "starLabel_other": "{{count}} hvězdiček",
     "write": "Napsat recenzi",
     "edit": "Upravit recenzi",
-    "support": "Podpora",
     "you": "Vy",
     "formTitle": "Nadpis",
     "formBody": "Vaše recenze (nepovinné)",
@@ -1529,7 +1529,6 @@
     "reported": "Nahlášeno",
     "reportThanks": "Díky, snímek je nahlášený. Po třech nahlášeních se skryje.",
     "reportFailed": "Snímek se nepodařilo nahlásit. Zkuste to znovu.",
-    "empty": "Zatím tu nejsou žádné snímky. Pomozte ostatním a přidejte aktuální snímek aplikace.",
     "loadFailed": "Snímky se teď nepodařilo načíst. Zkontrolujte připojení k internetu.",
     "sample": "Ukázka – snímky se nikam neukládají"
   },
@@ -2599,6 +2598,8 @@
     "start": "Hlídat novou verzi",
     "startWeb": "Dát vědět, až půjde nainstalovat přes HubGet",
     "stop": "Přestat hlídat",
+    "added": "Budeme hlídat: {{name}}",
+    "removed": "Už nehlídáme: {{name}}",
     "title": "Hlídané aplikace",
     "subtitle": "HubGet dá vědět, až vyjde nová verze nebo až aplikaci z webu výrobce půjde nainstalovat přes HubGet",
     "newVersion": "Vyšla nová verze {{version}}",
@@ -3641,16 +3642,6 @@
     "empty": "Filtrům neodpovídá žádná aplikace z katalogu",
     "repoHidden": "Balíčky přímo od správců katalog nezná (nemají kategorii ani licenci), proto se při zapnutém filtru nezobrazují",
     "button": "Filtry"
-  },
-  "editorsChoice": {
-    "title": "Výběr redakce",
-    "badge": "Výběr redakce",
-    "subtitle": "Aplikace, které doporučujeme – spolehlivé, bez reklam a dobře udržované",
-    "empty": "Výběr redakce teď nejde zobrazit – katalog se ještě načítá nebo je filtrovaný",
-    "count_one": "{{count}} aplikace",
-    "count_few": "{{count}} aplikace",
-    "count_many": "{{count}} aplikace",
-    "count_other": "{{count}} aplikací"
   },
   "searchSuggest": {
     "label": "Návrhy hledání",

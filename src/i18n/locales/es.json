@@ -105,7 +105,6 @@
     "new": "Novedades del catálogo",
     "newPc": "Equipo nuevo",
     "previous": "Instaladas antes",
-    "editorsChoice": "Selección del equipo",
     "more": "Más",
     "less": "Menos"
   },
@@ -514,7 +513,7 @@
     "linkCopied_many": "Enlace al paquete ({{count}} apps) copiado: envíalo a tus amigos",
     "removeSelected": "Quitar seleccionadas",
     "info": "Cómo funcionan los paquetes",
-    "infoText": "Añade una app al paquete con el icono de más en su tarjeta, en una lista o en su página. Después instala todo el paquete a la vez, guárdalo como archivo .ubundle (y ábrelo en otro PC) o conviértelo en un script de PowerShell. “Copiar comandos” copia las apps seleccionadas (o todas si no hay ninguna seleccionada). Los comandos aceptan los acuerdos de licencia, así que la instalación se ejecuta sin preguntas; Chocolatey necesita PowerShell como administrador.",
+    "infoText": "Añade una app al paquete con el icono de más en su tarjeta o en una lista, o desde el menú ⋯ de su página. Después instala todo el paquete a la vez, guárdalo como archivo .ubundle (y ábrelo en otro PC) o conviértelo en un script de PowerShell. “Copiar comandos” copia las apps seleccionadas (o todas si no hay ninguna seleccionada). Los comandos aceptan los acuerdos de licencia, así que la instalación se ejecuta sin preguntas; Chocolatey necesita PowerShell como administrador.",
     "emptyTitle": "El paquete está vacío",
     "emptyText": "Mientras exploras la tienda, pasa el ratón sobre una app y haz clic en el icono de más. O abre un paquete que hayas guardado antes.",
     "browse": "Explorar apps",
@@ -1007,6 +1006,8 @@
     "statPublisher": "Editor",
     "statVersion": "Versión",
     "statYouHave": "Tienes la {{version}}",
+    "statInstalled": "Instalada",
+    "statVerified": "Verificado",
     "statSources": "Fuentes",
     "statLicense": "Licencia",
     "licenseOpen": "Código abierto",
@@ -1028,7 +1029,7 @@
     "similar": "También te puede gustar",
     "alternatives": "Alternativas a {{name}}",
     "installerType": "Tipo de instalador",
-    "statSizeDisk": "{{unit}} · {{disk}} en disco",
+    "statSizeDisk": "{{disk}} en disco",
     "screenshotOf": "Captura {{index}} de {{total}}",
     "previous": "Anterior",
     "next": "Siguiente",
@@ -1231,7 +1232,7 @@
       "point1": "La media de estrellas y las reseñas más útiles en un solo lugar",
       "point2": "Edita o elimina tu reseña cuando quieras y denuncia las inapropiadas",
       "point3": "Iniciar sesión es opcional: todo lo demás funciona sin cuenta",
-      "where": "Las encontrarás en la página de cada aplicación, debajo de las capturas."
+      "where": "Las encontrarás en la página de cada aplicación, debajo de los datos y enlaces."
     },
     "filter": {
       "title": "Filtra por fuente",
@@ -1402,7 +1403,6 @@
     "starLabel_many": "{{count}} estrellas",
     "write": "Escribir una reseña",
     "edit": "Editar la reseña",
-    "support": "Soporte",
     "you": "Tú",
     "formTitle": "Título",
     "formBody": "Tu reseña (opcional)",
@@ -1497,7 +1497,6 @@
     "reported": "Denunciada",
     "reportThanks": "Gracias, la captura se ha denunciado. Se oculta tras tres denuncias.",
     "reportFailed": "No se pudo denunciar la captura. Inténtalo de nuevo.",
-    "empty": "Aún no hay capturas. Ayuda a los demás añadiendo una captura actual de la aplicación.",
     "loadFailed": "No se pudieron cargar las capturas de pantalla. Comprueba tu conexión a internet.",
     "sample": "Ejemplo: las capturas no se guardan en ningún sitio"
   },
@@ -2515,6 +2514,8 @@
     "start": "Avisarme de nuevas versiones",
     "startWeb": "Avisarme cuando HubGet pueda instalarla",
     "stop": "Dejar de avisar",
+    "added": "Ahora se vigila: {{name}}",
+    "removed": "Ya no se vigila: {{name}}",
     "title": "Aplicaciones vigiladas",
     "subtitle": "HubGet te avisa cuando salga una nueva versión o cuando una aplicación de la web del desarrollador se pueda instalar con HubGet",
     "newVersion": "Ya está disponible la versión {{version}}",
@@ -3481,15 +3482,6 @@
     "empty": "Ninguna aplicación del catálogo coincide con estos filtros",
     "repoHidden": "Los paquetes que vienen directamente de los gestores no están en el catálogo (no tienen categoría ni licencia), así que se ocultan con un filtro activo",
     "button": "Filtros"
-  },
-  "editorsChoice": {
-    "title": "Selección del equipo",
-    "badge": "Selección del equipo",
-    "subtitle": "Aplicaciones que recomendamos: fiables, sin anuncios y bien mantenidas",
-    "empty": "La selección no se puede mostrar ahora: el catálogo aún se está cargando o está filtrado",
-    "count_one": "{{count}} aplicación",
-    "count_many": "{{count}} aplicaciones",
-    "count_other": "{{count}} aplicaciones"
   },
   "searchSuggest": {
     "label": "Sugerencias de búsqueda",

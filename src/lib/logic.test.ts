@@ -10,7 +10,7 @@ import { deepLinkToPath } from "./deepLink";
 import { estimatePercent, overallPercent } from "./phaseEstimate";
 import { buildWingetConfiguration, isStoreId } from "./profile";
 import { dueTime, nextTime } from "./schedule";
-import { compareVersions } from "./version";
+import { compareVersions, sameVersion } from "./version";
 
 const entry = (id: string, over: Partial<CatalogEntry> = {}): CatalogEntry =>
   ({ id, name: id, publisher: "", description: "", categories: ["productivity"], tags: [], iconUrl: null, homepage: null, license: "MIT", latestVersion: "1.0", popularity: 0, addedAt: "2026-01-01", sources: [], ...over }) as CatalogEntry;
@@ -82,6 +82,17 @@ describe("verze, odkazy, sdílení", () => {
     expect(compareVersions("0.1.11", "0.1.9")).toBeGreaterThan(0);
     expect(compareVersions("2.0", "2.0.0")).toBe(0);
     expect(compareVersions("1.2-beta", "1.3")).toBeLessThan(0);
+  });
+
+  it("stejná verze jinak zapsaná se pozná, různé předběžné verze nesplynou", () => {
+    expect(sameVersion("3.0.24.0", "3.0.24")).toBe(true);
+    expect(sameVersion("v2.1", "2.1.0.0")).toBe(true);
+    expect(sameVersion("10.0", "10")).toBe(true);
+    expect(sameVersion("1.10", "1.1")).toBe(false);
+    expect(sameVersion("4.3.462", "4.3.326")).toBe(false);
+    // compareVersions by je považoval za stejné
+    expect(sameVersion("1.2-beta1", "1.2-beta2")).toBe(false);
+    expect(sameVersion("r1234", "r1300")).toBe(false);
   });
 
   it("odkazy unibox:// a hubget://", () => {

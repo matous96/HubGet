@@ -20,6 +20,7 @@ import {
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { SensorAccessNote } from "@/components/home/SensorAccessPanel";
 import { Fold } from "@/components/ui/Fold";
 import { useCatalog } from "@/hooks/usePackages";
 import type { CatalogEntry, PrivacyCategory } from "@/types";
@@ -42,9 +43,10 @@ const CATEGORY_ICON: Record<PrivacyCategory, LucideIcon> = {
 /**
  * „Ochrana soukromí v aplikaci“ ve stylu App Store: karty se štítky soukromí,
  * které uvádí vývojář (sledování / spojené s vámi / nespojené s vámi),
- * odkaz na zásady ochrany osobních údajů z manifestu.
+ * odkaz na zásady ochrany osobních údajů z manifestu. U nainstalované aplikace i to, kdy
+ * naposledy použila kameru, mikrofon nebo polohu – je vidět i ve sbaleném řádku.
  */
-export function PrivacySection({ entry }: { entry: CatalogEntry }) {
+export function PrivacySection({ entry, installed }: { entry: CatalogEntry; installed: boolean }) {
   const { t } = useTranslation();
   const { data } = useCatalog();
   const privacy = entry.privacy;
@@ -61,7 +63,12 @@ export function PrivacySection({ entry }: { entry: CatalogEntry }) {
     );
 
   return (
-    <Fold icon={ShieldCheck} title={t("privacy.title")}>
+    <Fold icon={ShieldCheck} title={t("privacy.title")} summary={installed && <SensorAccessNote appId={entry.id} />}>
+      {installed && (
+        <p className="mb-3 text-sm empty:hidden">
+          <SensorAccessNote appId={entry.id} />
+        </p>
+      )}
       {isSample && (
         <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
           <FlaskConical className="size-3" />

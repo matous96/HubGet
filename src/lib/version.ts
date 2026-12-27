@@ -11,3 +11,10 @@ export function compareVersions(a: string, b: string): number {
   }
   return 0;
 }
+
+/**
+ * Totéž číslo verze jen jinak zapsané („3.0.24“ a „3.0.24.0“, „v2.1“ a „2.1“)? Na rozdíl od
+ * compareVersions přesně – „1.2-beta1“ a „1.2-beta2“ stejné nejsou.
+ */
+export const sameVersion = (a: string, b: string): boolean => plain(a) === plain(b);
+const plain = (version: string) => version.trim().replace(/^v(?=\d)/i, "").replace(/(\.0+)+$/, "");

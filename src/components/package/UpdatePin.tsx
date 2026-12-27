@@ -270,7 +270,7 @@ function RulesMenu({ children }: { children: (close: () => void) => ReactNode })
   const ref = useRef<HTMLSpanElement>(null);
   useMenu(ref, open, () => setOpen(false));
   return (
-    <span ref={ref} className="relative self-start text-xs">
+    <span ref={ref} className="relative flex text-xs">
       <button type="button" onClick={() => setOpen((o) => !o)} className={link} aria-haspopup="menu" aria-expanded={open}>
         <AlarmClock className="size-3.5" />
         {t("pins.rules")}

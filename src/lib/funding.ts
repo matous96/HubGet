@@ -1,5 +1,5 @@
 /**
- * Podpořit vývojáře (components/package/FundingButton): odkazy z FUNDING.yml repozitáře na
+ * Podpořit vývojáře (components/package/FundingDialog): odkazy z FUNDING.yml repozitáře na
  * GitHubu – v katalogu z data pipeline (GraphQL fundingLinks), jinak je detail načte živě
  * (services/funding.ts). HubGet z darů nic nebere – odkazy vedou přímo k vývojářům.
  *

@@ -8,7 +8,7 @@
  * uživatel si vybere, odkud instalovat.
  */
 import { useQuery } from "@tanstack/react-query";
-import { Award, CircleAlert, ExternalLink, Info, UserSquare2 } from "lucide-react";
+import { CircleAlert, ExternalLink, Info } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
@@ -23,9 +23,8 @@ import { PrivacySection } from "@/components/package/PrivacySection";
 import { ChannelNotice } from "@/components/package/ChannelLinks";
 import { appDescription } from "@/lib/appDescription";
 import { appsByPublisher, publisherKey, publisherUrl } from "@/lib/publisher";
-import { editorsChoiceWhy } from "@/lib/editorsChoice";
 import { FloatingJobProgress } from "@/components/package/FloatingJobProgress";
-import { FundingButton } from "@/components/package/FundingButton";
+import { DetailMenu } from "@/components/package/DetailMenu";
 import { PrivacySwitch } from "@/components/home/PrivacyPanel";
 import { SensorAccessNote } from "@/components/home/SensorAccessPanel";
 import { privacyIdFor } from "@/lib/privacy";
@@ -33,18 +32,16 @@ import { InstallSplitMenu } from "@/components/package/InstallMenu";
 import { AdoptNote } from "@/components/package/AdoptPanel";
 import { AbandonedNote } from "@/components/package/AbandonedNotice";
 import { RollbackButton } from "@/components/package/RollbackDialog";
-import { WatchButton } from "@/components/package/WatchlistWatcher";
 import { EndOfLifeNote } from "@/components/package/InstalledNotices";
 import { InstallChoices } from "@/components/package/InstallChoices";
 import { QuickLinks } from "@/components/package/QuickLinks";
 import { RatingsSection, ratingsEnabled, useRatingFormat, useRatingSummary } from "@/components/package/RatingsSection";
-import { AppScreenshots } from "@/components/package/AppScreenshots";
+import { AddScreenshotButton, AppScreenshots, useHasScreenshots } from "@/components/package/AppScreenshots";
 import { Dependencies, TechnicalDetails } from "@/components/package/TechnicalDetails";
 import { WhatsNew } from "@/components/package/WhatsNew";
 import { ReleaseHistory } from "@/components/package/ReleaseHistory";
-import { DetailLibraryButtons } from "@/components/package/QuickActions";
+import { DetailFavoriteButton } from "@/components/package/QuickActions";
 import { SafeInstallNote } from "@/components/package/SafeInstallNote";
-import { ReportButton } from "@/components/package/ReportButton";
 import { ShareButton } from "@/components/package/ShareButton";
 import { OriginBadge, useOriginLabel, WebBadge } from "@/components/package/SourceBadge";
 import { UninstallButton } from "@/components/package/UninstallButton";
@@ -74,7 +71,8 @@ import { useRequirements } from "@/hooks/useRequirements";
 import { isUnmanagedOrigin } from "@/hooks/useInstalledItems";
 import { overlayOpen } from "@/hooks/useOverlay";
 import { allArchitectures, ARCH_LABEL } from "@/lib/arch";
-import { cn, formatRelative, formatSize, formatSizeText } from "@/lib/utils";
+import { cn, formatRelative, formatSizeText } from "@/lib/utils";
+import { sameVersion } from "@/lib/version";
 import { isWebOnly } from "@/lib/webOnly";
 import { useGithubStars } from "@/services/github";
 import { getOrigin, getSource, isGameStore, searchAll, sourcePackageUrl, steamAppId } from "@/services/managers";
@@ -166,6 +164,8 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
     [fullEntry, lockedSources],
   );
   const [chosen, setChosen] = useState<SourceId | undefined>();
+  const [addingShots, setAddingShots] = useState(false);
+  const hasScreenshots = useHasScreenshots(entry);
   const originLabel = useOriginLabel();
   // Hra ze Steamu / program mimo správce, který není v katalogu
   const unmanaged = !!installed && !inCatalog && isUnmanagedOrigin(installed.origin);
@@ -230,7 +230,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
   }, [catalogData, catalogIndex, entry, inCatalog, modeFilter]);
 
   const mainCategory = entry.categories[0];
-  const editorsWhy = editorsChoiceWhy(entry.id, language);
+  const version = shownSource?.version || entry.latestVersion;
   const license = licenseKind(entry.license);
   const { data: ratingSummary } = useRatingSummary(entry);
   const ratingFormat = useRatingFormat();
@@ -245,18 +245,18 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
       <FloatingJobProgress entry={entry} job={job} paused={paused} anchor={actionRef} />
 
       {/* ── Hlavička ─────────────────────────────────────────────── */}
-      {/* Mřížka: ikona přes obě řádky (přesahuje do banneru), vedle ní název s popisem a pod nimi akce,
-          vpravo nahoře oblíbené a sdílení. Velmi úzký detail (container query na <article> – malé okno
+      {/* Mřížka: ikona přes obě řádky, vedle ní název s popisem a pod nimi akce, vpravo nahoře
+          oblíbené, sdílení a nabídka dalších akcí. Velmi úzký detail (container query na <article> – malé okno
           s velkým písmem): menší ikona vedle názvu, ikonová tlačítka a akce pod nimi přes celou šířku. */}
-      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-5 pb-8 @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-5">
+      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-8 pt-8 pb-8 @max-2xl:grid-cols-[auto_minmax(0,1fr)] @max-2xl:gap-x-5">
         <PackageIcon
           id={entry.id}
           name={entry.name}
           iconUrl={entry.iconUrl}
           size={150}
-          className="icon-lifted relative z-10 -mt-20 row-span-2 ml-6 @max-2xl:row-span-1 @max-2xl:[zoom:0.6]"
+          className="icon-lifted row-span-2 @max-2xl:row-span-1 @max-2xl:[zoom:0.6]"
         />
-        <div className="col-start-2 row-start-1 min-w-0">
+        <div className="col-start-2 row-start-1 min-w-0 pt-3 @max-2xl:pt-0">
           {/* Název a popis jdou označit a zkopírovat (jinak má okno výběr textu vypnutý) */}
           <h1
             className={cn(
@@ -272,18 +272,6 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           <p className="mt-1 line-clamp-2 max-w-4xl cursor-text text-xl text-muted select-text @max-4xl:line-clamp-3 @max-4xl:text-lg">
             {inCatalog ? appDescription(entry) : entry.publisher}
           </p>
-          {/* Výběr redakce (jako Editors' Choice v App Storu) – odkaz na celý výběr */}
-          {inCatalog && editorsWhy && (
-            <Link
-              to="/editors-choice"
-              title={editorsWhy}
-              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm transition-colors hover:bg-surface-3"
-            >
-              <Award className="size-4 shrink-0 text-warning" />
-              <span className="shrink-0 font-semibold">{t("editorsChoice.badge")}</span>
-              <span className="hidden truncate text-muted @3xl:inline">· {editorsWhy}</span>
-            </Link>
-          )}
           {lockedOut && lock && (
             <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
               <span className={cn("size-2 shrink-0 rounded-full", getSource(lock).dot)} />
@@ -339,8 +327,8 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
             {/* Přeskočit nabízenou verzi / zamknout verzi; automatická aktualizace této aplikace */}
             {installed && !web && <UpdatePinBar installed={installed} appName={entry.name} />}
             {installed && !web && <AutoUpdateToggle installed={installed} />}
-            {/* Kdy naposledy použila kameru, mikrofon nebo polohu (Přehled počítače → Kamera, mikrofon a poloha) */}
-            {installed && <SensorAccessNote appId={entry.id} />}
+            {/* Kdy naposledy použila kameru, mikrofon nebo polohu – jen u programu mimo správce, ostatní to mají u Soukromí aplikací */}
+            {unmanaged && <SensorAccessNote appId={entry.id} icon />}
           </InstallChoices>
 
           {installed && <InstalledNotes installed={installed} entry={entry} web={web} onTrust={actions.update} />}
@@ -375,118 +363,108 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
           )}
         </div>
 
-        {/* Oblíbené, sada balíčků, nahlášení problému a sdílení vpravo nahoře (jako v App Store) */}
+        {/* Oblíbené a sdílení vpravo nahoře (jako v App Store), méně časté akce v nabídce */}
         <div className="col-start-3 row-start-1 flex justify-end gap-2 @max-2xl:col-span-2 @max-2xl:col-start-1 @max-2xl:row-start-2 @max-2xl:justify-start @max-2xl:pt-5">
-          <DetailLibraryButtons entry={entry} pkg={shownSource} />
-          <WatchButton entry={entry} />
-          <ReportButton entry={entry} pkg={shownSource} installedVersion={installed?.installedVersion} />
+          <DetailFavoriteButton entry={entry} />
           <ShareButton entry={entry} pkg={shownSource} />
-          {/* Podpořit vývojáře (FUNDING.yml na GitHubu) – jen když nějaké odkazy jsou */}
-          {inCatalog && <FundingButton entry={entry} />}
+          <DetailMenu entry={entry} pkg={shownSource} installedVersion={installed?.installedVersion} />
         </div>
       </header>
 
       {/* ── Screenshoty (od uživatelů HubGetu, z databáze UniGetUI a popisů balíčků v Chocolatey) ── */}
-      <AppScreenshots entry={entry} />
+      <AppScreenshots entry={entry} adding={addingShots} onAdding={setAddingShots} />
 
-      {/* ── Pruh s údaji ─────────────────────────────────────────── */}
-      <section className="no-scrollbar flex overflow-x-auto border-y border-line py-5">
-        {/* Hodnocení uživatelů (Supabase) – jen u aplikací z katalogu, které už někdo hodnotil */}
-        {ratingsEnabled && inCatalog && ratingSummary && ratingSummary.count > 0 && (
-          <Stat
-            label={t("package.statRating")}
-            sub={<Stars value={ratingSummary.average} size={12} className="text-fg/70" />}
-          >
-            {ratingFormat.average(ratingSummary.average)}
-          </Stat>
-        )}
-        {rank && mainCategory && (
-          <Stat label={t("package.statRank")} sub={t(`categories.${mainCategory}`)}>
-            {t("package.statRankValue", { rank })}
-          </Stat>
-        )}
-        <Stat
-          label={t("package.statPublisher")}
-          sub={
-            <>
-              {inCatalog && publisherKey(entry.publisher) ? (
-                <Link to={publisherUrl(entry.publisher)} className="min-w-0 truncate hover:text-accent hover:underline" title={t("publisher.open", { name: entry.publisher })}>
-                  {entry.publisher}
-                </Link>
-              ) : (
-                <span className="min-w-0 truncate" title={entry.publisher}>
-                  {entry.publisher}
-                </span>
-              )}
-              {isVerified(entry) && <VerifiedBadge size={13} />}
-            </>
-          }
-        >
-          <UserSquare2 className="mx-auto size-7" strokeWidth={1.75} />
-        </Stat>
-        <Stat
-          label={t("package.statVersion")}
-          // Pod verzí: nainstalovaná verze, jinak kdy vyšla poslední aktualizace
-          sub={
-            installed?.installedVersion
-              ? t("package.statYouHave", { version: installed.installedVersion })
-              : installed
-                ? originLabel(installed.origin)
-                : entry.releaseDate
-                  ? t("package.statReleased", { when: formatRelative(entry.releaseDate, language) })
-                  : shownSource
-                    ? getSource(shownSource.source).label
-                    : t("package.webSource")
-          }
-        >
-          {shownSource?.version || entry.latestVersion || "—"}
-        </Stat>
-        {/* U her ze Steamu a lokálních programů winget jen „vidí“ instalaci – zdroj ke stažení to není */}
-        {!unmanaged && entry.sources.length > 0 && (
-          <Stat label={t("package.statSources")} sub={entry.sources.map((s) => getSource(s.source).label).join(" · ")}>
-            {entry.sources.length}
-          </Stat>
-        )}
-        {entry.license && (
-          <Stat label={t("package.statLicense")} sub={license ? t(`package.${license}`) : ""}>
-            {entry.license}
-          </Stat>
-        )}
-        {/* Hvězdičky repozitáře na GitHubu (open source) – aktuální číslo z GitHub API */}
-        {github.repo && github.stars !== null && (
-          <Stat label={t("github.statLabel")} sub={t("github.statSub", { count: github.stars })}>
-            <a
-              href={`https://github.com/${github.repo}/stargazers`}
-              target="_blank"
-              rel="noreferrer"
-              title={t("github.stars", { formatted: ratingFormat.count(github.stars) })}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+      {/* ── Pruh s údaji a pod ním rychlé odkazy: web, GitHub, hlášení chyb, dokumentace ── */}
+      <section className="border-y border-line py-5">
+        <div className="no-scrollbar flex overflow-x-auto">
+          {/* Hodnocení uživatelů (Supabase) – jen u aplikací z katalogu, které už někdo hodnotil */}
+          {ratingsEnabled && inCatalog && ratingSummary && ratingSummary.count > 0 && (
+            <Stat
+              label={t("package.statRating")}
+              sub={<Stars value={ratingSummary.average} size={12} className="text-fg/70" />}
             >
-              <GitHubIcon className="size-5" />
-              {ratingFormat.count(github.stars)}
-            </a>
-          </Stat>
-        )}
-        {/* Velikost ke stažení ze zvoleného zdroje („182,9“ / „MB“), pod ní místo na disku */}
-        {shownSource?.size ? (
+              {ratingFormat.average(ratingSummary.average)}
+            </Stat>
+          )}
+          {rank && mainCategory && (
+            <Stat label={t("package.statRank")} sub={t(`categories.${mainCategory}`)}>
+              {t("package.statRankValue", { rank })}
+            </Stat>
+          )}
+          {entry.publisher && (
+            <Stat
+              label={t("package.statPublisher")}
+              to={inCatalog && publisherKey(entry.publisher) ? publisherUrl(entry.publisher) : undefined}
+              title={inCatalog && publisherKey(entry.publisher) ? t("publisher.open", { name: entry.publisher }) : undefined}
+              sub={
+                isVerified(entry) && (
+                  <>
+                    <VerifiedBadge size={13} />
+                    {t("package.statVerified")}
+                  </>
+                )
+              }
+            >
+              {entry.publisher}
+            </Stat>
+          )}
           <Stat
-            label={t("package.statSize")}
+            label={t("package.statVersion")}
+            // Pod verzí: nainstalovaná verze (stejná se neopakuje číslem), jinak kdy vyšla poslední aktualizace
             sub={
-              shownSource.installedSize
-                ? t("package.statSizeDisk", {
-                    unit: formatSize(shownSource.size, language).unit,
-                    disk: formatSizeText(shownSource.installedSize, language),
-                  })
-                : formatSize(shownSource.size, language).unit
+              installed?.installedVersion
+                ? sameVersion(installed.installedVersion, version)
+                  ? t("package.statInstalled")
+                  : t("package.statYouHave", { version: installed.installedVersion })
+                : installed
+                  ? originLabel(installed.origin)
+                  : entry.releaseDate
+                    ? t("package.statReleased", { when: formatRelative(entry.releaseDate, language) })
+                    : shownSource
+                      ? getSource(shownSource.source).label
+                      : t("package.webSource")
             }
           >
-            {formatSize(shownSource.size, language).value}
+            {version || "—"}
           </Stat>
-        ) : null}
+          {/* U her ze Steamu a lokálních programů winget jen „vidí“ instalaci – zdroj ke stažení to není */}
+          {!unmanaged && entry.sources.length > 0 && (
+            <Stat label={t("package.statSources")} sub={entry.sources.map((s) => getSource(s.source).label).join(" · ")}>
+              {entry.sources.length}
+            </Stat>
+          )}
+          {entry.license && (
+            <Stat label={t("package.statLicense")} sub={license ? t(`package.${license}`) : ""}>
+              {entry.license}
+            </Stat>
+          )}
+          {/* Hvězdičky repozitáře na GitHubu (open source) – aktuální číslo z GitHub API */}
+          {github.repo && github.stars !== null && (
+            <Stat label={t("github.statLabel")} sub={t("github.statSub", { count: github.stars })}>
+              <a
+                href={`https://github.com/${github.repo}/stargazers`}
+                target="_blank"
+                rel="noreferrer"
+                title={t("github.stars", { formatted: ratingFormat.count(github.stars) })}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+              >
+                <GitHubIcon className="size-5" />
+                {ratingFormat.count(github.stars)}
+              </a>
+            </Stat>
+          )}
+          {/* Velikost ke stažení ze zvoleného zdroje („182,9 MB“), pod ní místo na disku */}
+          {shownSource?.size ? (
+            <Stat
+              label={t("package.statSize")}
+              sub={shownSource.installedSize ? t("package.statSizeDisk", { disk: formatSizeText(shownSource.installedSize, language) }) : ""}
+            >
+              {formatSizeText(shownSource.size, language)}
+            </Stat>
+          ) : null}
+        </div>
+        <QuickLinks entry={entry}>{!hasScreenshots && ratingsEnabled && <AddScreenshotButton onClick={() => setAddingShots(true)} />}</QuickLinks>
       </section>
-
-      {/* ── Rychlé odkazy: web, GitHub, hlášení chyb, dokumentace ── */}
-      <QuickLinks entry={entry} />
 
       {/* ── Co je nového v aktuální verzi ────────────────────────── */}
       {inCatalog && <WhatsNew entry={entry} />}
@@ -517,7 +495,7 @@ function PackageDetailView({ entry: fullEntry, inCatalog }: { entry: CatalogEntr
             <Dependencies entry={entry} pkg={shownSource} />
           </>
         )}
-        {!unmanaged && <PrivacySection entry={entry} />}
+        {!unmanaged && <PrivacySection entry={entry} installed={!!installed} />}
         <Fold icon={Info} title={t("package.information")}>
           <dl className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-10 gap-y-6">
             <InfoItem label={t("package.publisher")}>{entry.publisher}</InfoItem>
@@ -719,31 +697,38 @@ function InstalledNotes({ installed, entry, web, onTrust }: { installed: Install
 }
 
 /**
- * Písmo hodnoty podle délky textu: dlouhá verze nebo licence se zmenší, nejdelší
+ * Písmo hodnoty podle délky textu: dlouhá verze, licence nebo vydavatel se zmenší,
+ * od 12 znaků v úzkém sloupci ještě víc („Notepad++ Team“ by se jinak zkrátil), nejdelší
  * text se zalomí nejvýš na dva řádky (výška pruhu zůstane stejná) a pak zkrátí výpustkou.
  */
 const statText = (text: string) =>
   text.length <= 9
     ? "text-2xl truncate py-0.5"
-    : text.length <= 14
+    : text.length <= 11
       ? "text-xl truncate py-0.5"
-      : "text-sm leading-4 line-clamp-2 break-words whitespace-normal";
+      : text.length <= 14
+        ? "text-[15px]/5 @min-[10rem]/stat:text-xl truncate py-0.5"
+        : "text-sm leading-4 line-clamp-2 break-words whitespace-normal";
 
 /**
  * Jeden sloupec pruhu s údaji (popisek / hodnota / podpopisek). Dlouhý text
  * (verze „4.0.1.262721353“, licence „GPL-3.0 or Bitwarden-1.0“) se zmenší
  * a případně zkrátí výpustkou – celý je v bublině – a nikdy nepřeteče do
- * vedlejšího sloupce. Podpopisek je řádek flexboxu: ikona (fajfka ověření)
+ * vedlejšího sloupce. `to` = z hodnoty je odkaz (stránka vydavatele). Podpopisek je řádek flexboxu: ikona (fajfka ověření)
  * u textu zůstane svisle na středu.
  */
-function Stat({ label, sub, children }: { label: string; sub: ReactNode; children: ReactNode }) {
+function Stat({ label, sub, to, title, children }: { label: string; sub: ReactNode; to?: string; title?: string; children: ReactNode }) {
   const text = typeof children === "string" ? children : null;
   return (
-    <div className="flex min-w-40 flex-1 flex-col items-center justify-start gap-1.5 overflow-hidden border-l border-line px-4 text-center first:border-l-0">
+    <div className="@container/stat flex min-w-40 flex-1 flex-col items-center justify-start gap-1.5 overflow-hidden border-l border-line px-4 text-center first:border-l-0">
       <span className="text-xs font-medium text-muted">{label}</span>
       <span className="flex h-8 max-w-full items-center justify-center font-display text-2xl leading-none font-semibold text-fg/75">
-        {text ? (
-          <span className={cn("min-w-0", statText(text))} title={text}>
+        {text && to ? (
+          <Link to={to} className={cn("min-w-0 transition-colors hover:text-accent hover:underline", statText(text))} title={title ?? text}>
+            {text}
+          </Link>
+        ) : text ? (
+          <span className={cn("min-w-0", statText(text))} title={title ?? text}>
             {text}
           </span>
         ) : (

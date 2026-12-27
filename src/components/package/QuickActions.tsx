@@ -88,37 +88,24 @@ export function QuickActions({ entry, className }: { entry: CatalogEntry; classN
   );
 }
 
-/** Kulatá tlačítka Oblíbené a Přidat do sady v záhlaví profilu aplikace (vedle Sdílet). */
-export function DetailLibraryButtons({ entry, pkg }: { entry: CatalogEntry; pkg: PackageSource | undefined }) {
+/** Kulaté tlačítko Oblíbené v záhlaví profilu aplikace (vedle Sdílet; sada balíčků je v nabídce – DetailMenu). */
+export function DetailFavoriteButton({ entry }: { entry: CatalogEntry }) {
   const favorite = useFavoriteToggle(entry);
-  const bundle = useBundleToggle(entry, pkg);
-  const round = "flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface-2 transition-colors hover:bg-surface-3";
 
   return (
-    <>
-      <button
-        type="button"
-        aria-label={favorite.label}
-        title={favorite.label}
-        aria-pressed={favorite.active}
-        onClick={favorite.toggle}
-        className={cn(round, favorite.active ? "text-rose-500" : "text-fg")}
-      >
-        <Heart className={cn("size-5", favorite.active && "fill-current")} />
-      </button>
-      {pkg && (
-        <button
-          type="button"
-          aria-label={bundle.label}
-          title={bundle.label}
-          aria-pressed={bundle.active}
-          onClick={bundle.toggle}
-          className={cn(round, bundle.active ? "text-accent" : "text-fg")}
-        >
-          {bundle.active ? <Check className="size-5" /> : <PackagePlus className="size-5" />}
-        </button>
+    <button
+      type="button"
+      aria-label={favorite.label}
+      title={favorite.label}
+      aria-pressed={favorite.active}
+      onClick={favorite.toggle}
+      className={cn(
+        "flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface-2 transition-colors hover:bg-surface-3",
+        favorite.active ? "text-rose-500" : "text-fg",
       )}
-    </>
+    >
+      <Heart className={cn("size-5", favorite.active && "fill-current")} />
+    </button>
   );
 }
 

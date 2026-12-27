@@ -105,7 +105,6 @@
     "new": "目录新增",
     "newPc": "新电脑",
     "previous": "以前安装过",
-    "editorsChoice": "编辑精选",
     "more": "更多",
     "less": "收起"
   },
@@ -503,7 +502,7 @@
     "linkCopied_other": "已复制合集链接（{{count}} 个应用）——发送给您的朋友吧",
     "removeSelected": "移除所选",
     "info": "合集的工作方式",
-    "infoText": "使用应用卡片、列表或应用页面上的加号图标将应用添加到合集。然后一次安装整个合集，将其保存为 .ubundle 文件（并在另一台电脑上打开），或转换为 PowerShell 脚本。“复制命令”会复制所选应用（未选择时复制全部）。命令会接受许可协议，因此安装过程无需确认；Chocolatey 需要以管理员身份运行 PowerShell。",
+    "infoText": "使用应用卡片或列表中的加号图标，或应用页面上的 ⋯ 菜单，将应用添加到合集。然后一次安装整个合集，将其保存为 .ubundle 文件（并在另一台电脑上打开），或转换为 PowerShell 脚本。“复制命令”会复制所选应用（未选择时复制全部）。命令会接受许可协议，因此安装过程无需确认；Chocolatey 需要以管理员身份运行 PowerShell。",
     "emptyTitle": "合集为空",
     "emptyText": "浏览商店时，将鼠标悬停在应用上并点击加号图标。或者打开您之前保存的合集。",
     "browse": "浏览应用",
@@ -986,6 +985,8 @@
     "statPublisher": "发布者",
     "statVersion": "版本",
     "statYouHave": "你的版本是 {{version}}",
+    "statInstalled": "已安装",
+    "statVerified": "已验证",
     "statSources": "来源",
     "statLicense": "许可证",
     "licenseOpen": "开源",
@@ -1007,7 +1008,7 @@
     "similar": "你可能还喜欢",
     "alternatives": "{{name}} 的替代品",
     "installerType": "安装程序类型",
-    "statSizeDisk": "{{unit}} · 磁盘占用 {{disk}}",
+    "statSizeDisk": "磁盘占用 {{disk}}",
     "screenshotOf": "第 {{index}} 张，共 {{total}} 张",
     "previous": "上一张",
     "next": "下一张",
@@ -1203,7 +1204,7 @@
       "point1": "星级平均分和最有帮助的评价集中展示",
       "point2": "随时编辑或删除自己的评价，举报不当评价",
       "point3": "登录是可选的——其他功能无需账户即可使用",
-      "where": "它们位于每个应用页面的截图下方。"
+      "where": "它们位于每个应用页面的信息和链接下方。"
     },
     "filter": {
       "title": "按来源筛选",
@@ -1370,7 +1371,6 @@
     "starLabel_other": "{{count}} 星",
     "write": "撰写评价",
     "edit": "编辑评价",
-    "support": "支持",
     "you": "你",
     "formTitle": "标题",
     "formBody": "你的评价（可选）",
@@ -1452,7 +1452,6 @@
     "reported": "已举报",
     "reportThanks": "谢谢，该截图已被举报。被举报三次后会隐藏。",
     "reportFailed": "无法举报该截图，请重试。",
-    "empty": "还没有截图。添加一张应用的最新截图来帮助他人吧。",
     "loadFailed": "暂时无法加载截图。请检查网络连接。",
     "sample": "示例——截图不会保存到任何地方"
   },
@@ -2404,6 +2403,8 @@
     "start": "有新版本时通知我",
     "startWeb": "HubGet 可以安装时通知我",
     "stop": "停止通知",
+    "added": "已开始关注：{{name}}",
+    "removed": "已取消关注：{{name}}",
     "title": "关注的应用",
     "subtitle": "有新版本发布，或开发者网站上的应用可以通过 HubGet 安装时，HubGet 会通知你",
     "newVersion": "{{version}} 版本已发布",
@@ -3218,13 +3219,6 @@
     "empty": "目录中没有符合这些筛选条件的应用",
     "repoHidden": "直接来自包管理器的软件包不在目录中（没有类别和许可证），因此开启筛选时会隐藏",
     "button": "筛选"
-  },
-  "editorsChoice": {
-    "title": "编辑精选",
-    "badge": "编辑精选",
-    "subtitle": "我们推荐的应用：可靠、无广告、维护良好",
-    "empty": "暂时无法显示编辑精选：目录仍在加载或已被筛选",
-    "count_other": "{{count}} 个应用"
   },
   "searchSuggest": {
     "label": "搜索建议",

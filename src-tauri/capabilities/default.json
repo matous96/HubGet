@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Oprávnění hlavního okna Uniboxu (vlastní titulková lišta: přetahování, minimalizace, maximalizace, zavření)",
+  "description": "Oprávnění hlavního okna Uniboxu (vlastní tlačítka okna a přetahování: minimalizace, maximalizace, zavření)",
   "windows": ["main"],
   "permissions": [
     "core:app:default",

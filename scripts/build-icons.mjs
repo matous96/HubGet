@@ -27,7 +27,7 @@ const ICO = [
   [64, "logo"],
   [256, "logo"],
 ];
-/** Ikony mimo sadu `tauri icon`: soubor → předloha a velikost (zmenšuje je až tray.rs). */
+/** Ikony mimo sadu `tauri icon`: soubor → předloha a velikost (zmenšují je až tray.rs a window_icon.rs). */
 const EXTRA = {
   "tray.png": ["assets/tray-icon.svg", 64],
   "tray-dark.png": ["assets/tray-icon-dark.svg", 64],

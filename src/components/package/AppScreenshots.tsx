@@ -4,6 +4,8 @@
  * aktuální snímky – vybere, přetáhne nebo vloží ze schránky; aplikace je zmenší
  * do WebP bez metadat a nahraje. Ostatní je uvidí po schválení správcem, autor
  * hned (se štítkem „Čeká na schválení“). Cizí snímek jde nahlásit, vlastní smazat.
+ * Bez snímků se sekce nezobrazí a tlačítko Přidat snímek (AddScreenshotButton) je v řádku
+ * s odkazy; dialog je pořád tady, ať ho změna místa tlačítka nezavře uprostřed nahrávání.
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Clock, Flag, FlaskConical, ImagePlus, Trash2, Users, X } from "lucide-react";
@@ -33,24 +35,54 @@ import type { CatalogEntry } from "@/types";
 const REPORT_REASONS: ReportReason[] = ["spam", "offensive", "offtopic", "other"];
 const PROVIDER_LABEL = { github: "GitHub", microsoft: "Microsoft", google: "Google" } as const;
 
-export function AppScreenshots({ entry }: { entry: CatalogEntry }) {
-  const { t } = useTranslation();
-  const language = useSettings((s) => s.language);
-  const toast = useToasts((s) => s.push);
-  const requireAuth = useAuth((s) => s.requireAuth);
-  const user = useAuth((s) => s.user);
-  const [adding, setAdding] = useState(false);
-  // Snímky od uživatelů jen se skutečným přihlášením (Supabase), stejně jako hodnocení
-  const enabled = ratingsEnabled;
-  const listKey = queryKeys.appScreenshots(entry.id, user?.id);
+// Snímky od uživatelů jen se skutečným přihlášením (Supabase), stejně jako hodnocení
+const enabled = ratingsEnabled;
+const NONE: CommunityScreenshot[] = [];
 
-  const { data: community = [] } = useQuery({
-    queryKey: listKey,
+function useCommunityScreenshots(entry: CatalogEntry) {
+  const userId = useAuth((s) => s.user?.id);
+  const { data } = useQuery({
+    queryKey: queryKeys.appScreenshots(entry.id, userId),
     queryFn: () => appScreenshots.list(entry.id),
     enabled,
     // Podepsané adresy platí hodinu
     staleTime: 30 * 60_000,
   });
+  return data ?? NONE;
+}
+
+/** Má aplikace aspoň jeden snímek (z katalogu nebo od uživatelů)? */
+export function useHasScreenshots(entry: CatalogEntry): boolean {
+  return useCommunityScreenshots(entry).length > 0 || !!entry.screenshots?.length;
+}
+
+/** Přidat snímek – nad galerií, u aplikace bez snímků v řádku s odkazy. */
+export function AddScreenshotButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  const requireAuth = useAuth((s) => s.requireAuth);
+  if (!enabled) return null;
+  return (
+    <Button variant="secondary" size="sm" onClick={() => requireAuth(onClick, "screenshot")}>
+      <ImagePlus className="size-4" />
+      {t("appScreenshots.add")}
+    </Button>
+  );
+}
+
+interface AppScreenshotsProps {
+  entry: CatalogEntry;
+  /** Je otevřený dialog Přidat snímky? (otevírá ho i tlačítko u odkazů) */
+  adding: boolean;
+  onAdding: (open: boolean) => void;
+}
+
+export function AppScreenshots({ entry, adding, onAdding }: AppScreenshotsProps) {
+  const { t } = useTranslation();
+  const language = useSettings((s) => s.language);
+  const toast = useToasts((s) => s.push);
+  const requireAuth = useAuth((s) => s.requireAuth);
+  const user = useAuth((s) => s.user);
+  const community = useCommunityScreenshots(entry);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["app-screenshots", entry.id] });
 
   const remove = useMutation({
@@ -109,15 +141,7 @@ export function AppScreenshots({ entry }: { entry: CatalogEntry }) {
         items={items}
         name={entry.name}
         sources={entry.screenshotSources}
-        action={
-          enabled && (
-            <Button variant="secondary" size="sm" onClick={() => requireAuth(() => setAdding(true), "screenshot")}>
-              <ImagePlus className="size-4" />
-              {t("appScreenshots.add")}
-            </Button>
-          )
-        }
-        empty={t("appScreenshots.empty")}
+        action={<AddScreenshotButton onClick={() => onAdding(true)} />}
         unavailable={t("appScreenshots.loadFailed")}
       />
       {enabled && (
@@ -126,7 +150,7 @@ export function AppScreenshots({ entry }: { entry: CatalogEntry }) {
           appId={entry.id}
           appName={entry.name}
           ownCount={ownCount}
-          onClose={() => setAdding(false)}
+          onClose={() => onAdding(false)}
           onUploaded={refresh}
         />
       )}

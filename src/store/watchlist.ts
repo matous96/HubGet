@@ -1,5 +1,5 @@
 /**
- * Hlídané aplikace (zvonek v detailu nenainstalované aplikace): HubGet dá vědět,
+ * Hlídané aplikace (nabídka ⋯ v detailu nenainstalované aplikace): HubGet dá vědět,
  * až aplikace z webu výrobce půjde nainstalovat přes správce balíčků (QR Generator
  * po schválení ve WinGetu), nebo až vyjde nová verze. Kontrola po každém načtení
  * katalogu (components/package/WatchlistWatcher.tsx); nainstalovaná aplikace se

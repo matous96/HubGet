@@ -8,7 +8,8 @@ import { SearchSuggestions, useSearchSuggestions, type Suggestion } from "./Sear
 import { overlayOpen } from "@/hooks/useOverlay";
 import { catalogSearchIndex, useCatalog, useInstallableStats } from "@/hooks/usePackages";
 import { getSource } from "@/services/managers";
-import { formatAppCount, formatCompactCount } from "@/lib/utils";
+import { isTauri } from "@/lib/tauri";
+import { cn, formatAppCount, formatCompactCount } from "@/lib/utils";
 import { useSearchHistory } from "@/store/searchHistory";
 import { useSettings } from "@/store/settings";
 import { useSourceScope } from "@/store/sourceLock";
@@ -151,7 +152,14 @@ export function TopBar() {
   };
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 px-6">
+    <header
+      data-tauri-drag-region
+      className={cn(
+        "flex h-14 shrink-0 items-center gap-3 px-6",
+        // Místo pro tlačítka okna (WindowButtons, 3 × 46 px); v úzkém okně (velké písmo) jsou nad lištou
+        isTauri() && "pr-[150px] max-[900px]:h-22 max-[900px]:pt-8 max-[900px]:pr-6",
+      )}
+    >
       <div className="flex gap-1">
         <IconButton aria-label={t("common.back")} title={t("common.back")} onClick={() => navigate(-1)}>
           <ChevronLeft className="size-5" />
@@ -223,7 +231,11 @@ export function TopBar() {
         )}
       </div>
 
-      {/* Open source, komunita a zdroje balíčků */}
+      {/* Vždy volný kus řady, za který jde okno chytit – v užším okně pole jinak zabere celou šířku
+          (v úzkém je volný pruh nad ním) */}
+      {isTauri() && <div data-tauri-drag-region className="w-7 shrink-0 self-stretch max-[900px]:hidden" />}
+
+      {/* Oznámení, tmavý / světlý režim a účet */}
       <CommunityBar />
     </header>
   );

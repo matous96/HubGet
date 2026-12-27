@@ -28,8 +28,6 @@ interface ScreenshotGalleryProps {
   sources?: ScreenshotSource[];
   /** Tlačítko v záhlaví (Přidat snímek). */
   action?: ReactNode;
-  /** Text místo galerie, když snímky nejsou – tichý řádek s `action`, bez ní se nezobrazí nic. */
-  empty?: string;
   /** Text místo galerie, když snímky jsou, ale žádný se nenačetl (bez internetu) – ne „žádné snímky“. */
   unavailable?: string;
 }
@@ -44,7 +42,7 @@ const SOURCE_LABEL: Record<ScreenshotSource, string> = { unigetui: "UniGetUI", c
  * v jednotném rámu, za nimi rozmazaná kopie. Obrázky, které se nepodaří
  * načíst, se z galerie tiše vyřadí.
  */
-export function ScreenshotGallery({ items, name, sources, action, empty, unavailable }: ScreenshotGalleryProps) {
+export function ScreenshotGallery({ items, name, sources, action, unavailable }: ScreenshotGalleryProps) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState<Set<string>>(new Set());
@@ -99,11 +97,11 @@ export function ScreenshotGallery({ items, name, sources, action, empty, unavail
   if (openIndex !== null && openIndex >= count) setOpenIndex(count > 0 ? count - 1 : null);
 
   if (count === 0) {
-    if (!action) return null;
-    // Bez snímků jen tichý řádek – většina aplikací je nemá a velký prázdný rám by začínal stránku
+    // Většina aplikací snímky nemá – galerie se vynechá celá (Přidat snímek je u odkazů, viz AppScreenshots)
+    if (items.length === 0 || !unavailable) return null;
     return (
       <section aria-label={t("package.screenshots")} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4">
-        <p className="min-w-0 text-sm text-muted">{items.length > 0 ? (unavailable ?? empty) : empty}</p>
+        <p className="min-w-0 text-sm text-muted">{unavailable}</p>
         {action}
       </section>
     );

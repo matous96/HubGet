@@ -78,6 +78,7 @@ mod tracker;
 mod tray;
 mod usage;
 mod version_info;
+mod window_icon;
 mod winget;
 
 pub use admin_task::{helper_main as admin_helper_main, manage_main as admin_task_main, ADMIN_HELPER_FLAG, ADMIN_TASK_FLAG};
@@ -153,15 +154,13 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol(icons::SCHEME, icons::handle)
         .setup(|app| {
             tray::setup(app.handle())?;
-            // Testovací verze: „HubGet (test)“ a oranžová ikona s nápisem „test“ na hlavním panelu
-            // (popisek a ikonu u hodin nastaví tray)
+            // Ikona na hlavním panelu v barvě rozhraní (u testovací verze oranžová nebo s oranžovým rámečkem)
+            window_icon::setup(app.handle());
+            // Testovací verze: „HubGet (test)“ v titulku okna (popisek a ikonu u hodin nastaví tray)
             if tray::is_test_build(app.handle()) {
                 use tauri::Manager;
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.set_title(&tray::display_name(app.handle(), "HubGet"));
-                    if let Some(icon) = tray::test_window_icon() {
-                        let _ = window.set_icon(icon);
-                    }
                 }
             }
             // Obsluha odkazů hubget:// a unibox:// (dřívější název) pro tento HubGet (HKCU, bez práv správce). Instalátor ji
@@ -194,6 +193,7 @@ pub fn run() {
             tray::set_tray_labels,
             tray::set_tray_status,
             tray::show_window,
+            window_icon::set_window_icon,
             operations::cancel_operation,
             operations::pause_operation,
             download::set_download_limit,

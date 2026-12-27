@@ -11,7 +11,7 @@ import { SelectionBar } from "@/components/layout/SelectionBar";
 import { CompareBar } from "@/components/layout/CompareBar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SourceLockBar } from "@/components/layout/SourceLockBar";
-import { TitleBar } from "@/components/layout/TitleBar";
+import { WindowButtons } from "@/components/layout/WindowButtons";
 import { Toasts } from "@/components/layout/Toasts";
 import { TopBar } from "@/components/layout/TopBar";
 import { UpdateDialog } from "@/components/layout/UpdateDialog";
@@ -92,7 +92,7 @@ function PageContent({ pathname }: { pathname: string }) {
   return isDevLock(lock) && DEV_OVERVIEW_PAGES.test(pathname) ? <DevSourceOverview source={lock} /> : <Outlet />;
 }
 
-/** Hlavní rozvržení okna: (titulková lišta) + postranní panel + horní lišta + obsah stránky. */
+/** Hlavní rozvržení okna: postranní panel + horní lišta (vpravo nahoře tlačítka okna) + obsah stránky. */
 export function Layout() {
   const { t } = useTranslation();
   useTheme();
@@ -163,7 +163,7 @@ export function Layout() {
   return (
     // Animace motion: „Podle Windows“ = Efekty animace (prefers-reduced-motion), jinak vždy omezit
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="relative flex h-full flex-col overflow-hidden">
       {/* Klávesnice: první Tab nabídne skok rovnou na obsah stránky (bez postranního panelu a lišty) */}
       <a
         href="#content"
@@ -184,8 +184,8 @@ export function Layout() {
         {/* Tlačítka v oznámeních Windows (Aktualizovat vše, Otevřít…) */}
         <NotificationActions />
       </Isolated>
-      {/* Desktop: okno bez systémových dekorací má vlastní titulkovou lištu */}
-      {desktop && <TitleBar />}
+      {/* Desktop: okno bez systémových dekorací má vlastní tlačítka – v řadě s logem a vyhledáváním */}
+      {desktop && <WindowButtons />}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">

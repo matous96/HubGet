@@ -1,5 +1,4 @@
 import {
-  Award,
   BadgePlus,
   ChevronDown,
   CloudDownload,
@@ -22,7 +21,9 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { HubGetLogo } from "@/components/ui/Logo";
 import { AppMenu } from "./AppMenu";
+import { SIDEBAR_HEADING, SIDEBAR_ROW } from "./sidebarRow";
 import { SourcesPanel } from "./SourcesPanel";
+import { TestBuildBadge } from "./TestBuildBadge";
 import { useInstalledItems } from "@/hooks/useInstalledItems";
 import { isTauri, isTestBuild } from "@/lib/tauri";
 import { fitGroups, rowPadding } from "@/lib/sidebarFit";
@@ -44,30 +45,27 @@ export function Sidebar() {
 
   return (
     <aside ref={refs.panel} style={{ "--row-pad": `${pad}px` } as CSSProperties} className="theme-transition flex w-64 shrink-0 flex-col border-r border-line bg-sidebar">
-      {/* Logo – stejná výška (h-16) a svislý střed jako horní lišta, ať leží v jedné rovině s vyhledáváním */}
-      <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
+      {/* Logo u horního okraje okna – stejná výška (h-14) jako horní lišta, ať leží v jedné řadě s vyhledáváním
+          a tlačítky okna; levá hrana pod nadpisy a ikonami. Prázdné místo okno přetahuje. */}
+      <div data-tauri-drag-region className="flex h-14 shrink-0 items-center gap-2.5 px-6">
         <Link
           to="/"
           aria-label={t("nav.home")}
-          className={cn("shrink-0 rounded-[9px]", isTestBuild() && "ring-2 ring-orange-500/70")}
+          className={cn("shrink-0 rounded-lg", isTestBuild() && "ring-2 ring-orange-500/70")}
         >
-          <HubGetLogo size={38} />
+          <HubGetLogo size={32} />
         </Link>
-        <div className="leading-tight">
-          <span className="block font-display text-lg font-semibold tracking-tight">{t("app.name")}</span>
-        </div>
+        <span className="pointer-events-none font-display text-lg leading-tight font-semibold tracking-tight">{t("app.name")}</span>
+        <TestBuildBadge short />
       </div>
 
-      <nav ref={refs.nav} className="min-h-0 shrink overflow-y-auto px-3 pb-3">
+      <nav ref={refs.nav} className="min-h-0 shrink overflow-y-auto px-3 pt-2 pb-1">
         <Section title={t("nav.discover")}>
           <NavItem to="/" icon={Home} label={t("nav.home")} exact />
           <NavItem to="/categories" icon={LayoutGrid} label={t("nav.categories")} />
           <NavItem to="/top" icon={TrendingUp} label={t("nav.top")} />
           <NavItem to="/new" icon={BadgePlus} label={t("nav.new")} />
-          <MoreItems id="discover" fits={fits.discover} paths={["/editors-choice", "/recent"]}>
-            <NavItem to="/editors-choice" icon={Award} label={t("nav.editorsChoice")} />
-            <NavItem to="/recent" icon={History} label={t("nav.recent")} />
-          </MoreItems>
+          <NavItem to="/recent" icon={History} label={t("nav.recent")} />
         </Section>
 
         <Section title={t("nav.library")}>
@@ -115,8 +113,8 @@ export function Sidebar() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-4 first:mt-0">
-      <p className="px-3 pb-2 text-xs font-medium text-muted">{title}</p>
+    <div className="mt-5 first:mt-0">
+      <p className={SIDEBAR_HEADING}>{title}</p>
       <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
@@ -160,17 +158,16 @@ function useSidebarFit() {
       const height = heightOf(body) - stretch * bodyRows;
       const open = body.dataset.open === "true";
       const library = more("library");
-      const discover = more("discover");
       // Zdroje, které uživatel sám otevřel, mají přednost; které sám sbalil, se nerozbalují
       const list = { id: "sources", need: choice === "closed" ? Infinity : height, used: open ? height : 0, pinned: choice === "open" };
-      const stretched = stretch * (navRows + 1 + (open ? bodyRows : 0));
+      const stretched = stretch * (navRows + (open ? bodyRows : 0));
       const next = fitGroups(
         heightOf(spacer.current) + navEl.clientHeight - navEl.scrollHeight + stretched,
-        choice === "open" ? [list, library, discover] : [library, list, discover],
+        choice === "open" ? [list, library] : [library, list],
       );
-      // Řádky po rozbalení všeho, co se vejde (+ 1 = nadpis Zdroje balíčků)
-      const grown = [library, discover].reduce((sum, g) => sum - g.shown + (next.fits[g.id] ? g.extra : 0), 0);
-      const rows = navRows + grown + 1 + (choice === "open" || next.fits.sources ? bodyRows : 0);
+      // Řádky po rozbalení všeho, co se vejde (nadpisy sekcí se neroztahují)
+      const grown = (next.fits.library ? library.extra : 0) - library.shown;
+      const rows = navRows + grown + (choice === "open" || next.fits.sources ? bodyRows : 0);
       const nextPad = rowPadding(next.left, rows);
       setLayout((current) =>
         current.pad === nextPad && Object.keys(next.fits).every((id) => next.fits[id] === current.fits[id]) ? current : { fits: next.fits, pad: nextPad },
@@ -211,7 +208,7 @@ function MoreItems({ id, fits = false, paths, children }: { id: string; fits?: b
             setOpen(!open);
             writeFlag(key, !open);
           }}
-          className="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-[calc(0.375rem+var(--row-pad,0px))] text-sm font-medium text-muted transition-colors hover:bg-surface/60 hover:text-fg"
+          className={cn(SIDEBAR_ROW, "cursor-pointer border-transparent text-muted hover:bg-surface/60 hover:text-fg")}
         >
           <ChevronDown className={cn("size-[18px] shrink-0 transition-transform", shown && "rotate-180")} />
           {t(shown ? "nav.less" : "nav.more")}
@@ -248,7 +245,7 @@ function NavItem({ to, icon: Icon, label, badge, exact }: NavItemProps) {
       to={to}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-xl border px-3 py-[calc(0.375rem+var(--row-pad,0px))] text-sm font-medium transition-colors",
+        SIDEBAR_ROW,
         active
           ? "border-accent/25 bg-accent/12 text-accent"
           : "border-transparent text-fg/85 hover:bg-surface/60 hover:text-fg",

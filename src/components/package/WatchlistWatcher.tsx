@@ -1,48 +1,34 @@
 /**
- * Hlídané aplikace (store/watchlist.ts): tlačítko se zvonkem v detailu a kontrola
+ * Hlídané aplikace (store/watchlist.ts): přepínač v nabídce detailu a kontrola
  * po každém načtení katalogu – oznámí, že aplikace z webu jde nainstalovat přes
  * HubGet, nebo že vyšla nová verze.
  */
-import { BellRing, BellPlus } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalogIndex, useInstalledIndex } from "@/hooks/usePackages";
 import i18n from "@/i18n";
-import { cn } from "@/lib/utils";
 import { compareVersions } from "@/lib/version";
 import { isWebOnly } from "@/lib/webOnly";
 import { notifyEvent } from "@/services/notify";
+import { useToasts } from "@/store/toasts";
 import { useWatchlist } from "@/store/watchlist";
 import type { CatalogEntry } from "@/types";
 
-/** Zvonek v detailu nenainstalované aplikace: hlídat / nehlídat. */
-export function WatchButton({ entry }: { entry: CatalogEntry }) {
+/** Hlídat / nehlídat novou verzi (nabídka v detailu aplikace); nainstalovanou aplikaci hlídat netřeba. */
+export function useWatchToggle(entry: CatalogEntry) {
   const { t } = useTranslation();
   const watched = useWatchlist((s) => !!s.items[entry.id]);
   const installed = useInstalledIndex().has(entry.id);
-  if (installed && !watched) return null;
   const web = isWebOnly(entry);
-  const label = watched ? t("watch.stop") : t(web ? "watch.startWeb" : "watch.start");
+  const toast = useToasts((s) => s.push);
   const toggle = () => {
     const { watch, remove } = useWatchlist.getState();
     if (watched) remove(entry.id);
     else watch(entry.id, { name: entry.name, version: entry.latestVersion, webOnly: web });
+    // Nabídka se po kliknutí zavře – bez oznámení by nebylo poznat, že se něco stalo
+    toast(watched ? "info" : "success", t(watched ? "watch.removed" : "watch.added", { name: entry.name }));
   };
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={watched}
-      onClick={toggle}
-      className={cn(
-        "flex size-11 cursor-pointer items-center justify-center rounded-full bg-surface-2 transition-colors hover:bg-surface-3",
-        watched ? "text-accent" : "text-fg",
-      )}
-    >
-      {watched ? <BellRing className="size-5" /> : <BellPlus className="size-5" />}
-    </button>
-  );
+  return { available: watched || !installed, watched, toggle, label: watched ? t("watch.stop") : t(web ? "watch.startWeb" : "watch.start") };
 }
 
 /** Kontrola hlídaných aplikací po načtení katalogu (bez vlastního vzhledu – v Layoutu). */

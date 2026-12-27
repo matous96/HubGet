@@ -4,10 +4,10 @@
  * (nejnovější – vlastní první, nejužitečnější, nejpříznivější, nejkritičtější – lib/reviewSort),
  * hlas „Užitečná recenze“ (jen s migrací review_helpful – bez ní se hlasování neukáže),
  * hodnocení kliknutím, napsání / úprava / smazání vlastní recenze,
- * nahlášení cizí recenze a odkaz na podporu.
+ * nahlášení cizí recenze. Bez hodnocení jen hvězdičky k ohodnocení s výzvou.
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleHelp, Flag, FlaskConical, SquarePen, Star, ThumbsUp, Trash2 } from "lucide-react";
+import { Flag, FlaskConical, SquarePen, Star, ThumbsUp, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -198,6 +198,8 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
     },
   });
 
+  const rated = !!summary && summary.count > 0;
+
   return (
     <section ref={section} className="scroll-mt-6 pt-6">
       <div className="flex items-center gap-3">
@@ -210,41 +212,31 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
         )}
       </div>
 
-      {/* Průměr a histogram */}
-      <div className="mt-3 mb-8 flex flex-wrap items-end justify-between gap-8">
-        {!summary && summaryFailed ? (
-          // Bez internetu nebo výpadek služby – ne věčné načítání ani „zatím bez hodnocení“
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-muted">{t("reviews.loadFailed")}</span>
-            <Button variant="secondary" size="sm" disabled={retrying} onClick={() => void retrySummary()}>
-              {t("reviews.retry")}
-            </Button>
-          </div>
-        ) : !summary ? (
-          // Načítání – místo velkého čísla jen obrys, ať se sekce neposkočí
-          <span className="h-[75px] w-40 animate-pulse rounded-2xl bg-surface-2" />
-        ) : summary.count > 0 ? (
+      {!summary && summaryFailed && (
+        // Bez internetu nebo výpadek služby – ne „zatím bez hodnocení“
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-muted">{t("reviews.loadFailed")}</span>
+          <Button variant="secondary" size="sm" disabled={retrying} onClick={() => void retrySummary()}>
+            {t("reviews.retry")}
+          </Button>
+        </div>
+      )}
+      {/* Průměr a histogram – jen když už někdo hodnotil (většina aplikací hodnocení nemá, proto ani obrys při načítání) */}
+      {rated && (
+        <div className="mt-3 mb-8 flex flex-wrap items-end justify-between gap-8">
           <div className="flex items-end gap-4">
             <span className="font-display text-[88px] leading-[0.85] font-semibold tracking-tight">{fmt.average(summary.average)}</span>
             <span className="pb-1 text-lg text-muted">{t("reviews.ratingsCount", { formatted: fmt.count(summary.count) })}</span>
           </div>
-        ) : (
-          // Bez hodnocení prázdné hvězdičky – pomlčka v písmu 88 px vypadala jako bílý obdélník
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Stars value={0} size={30} className="gap-1 text-fg" />
-            <span className="text-lg text-muted">{t("reviews.noRatings")}</span>
-          </div>
-        )}
-        {summary && summary.count > 0 && (
           <Histogram
             summary={summary}
             selected={withText && list && list.length > 0 ? stars : null}
             onSelect={withText && list && list.length > 0 ? (n) => setStars(stars === n ? null : n) : undefined}
           />
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Nejužitečnější recenze; bez hodnocení stačí výzva výše, druhé „buďte první“ by se opakovalo */}
+      {/* Nejužitečnější recenze; bez hodnocení stačí výzva u hvězdiček, druhé „buďte první“ by se opakovalo */}
       {withText &&
         (list && list.length > 0 ? (
           <Shelf
@@ -290,36 +282,29 @@ export function RatingsSection({ entry }: { entry: CatalogEntry }) {
         ))}
 
       {/* Hodnocení kliknutím + akce */}
-      <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <div className="flex items-center gap-4">
+      <div className="mt-3 mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* Po hlasování „Vaše hodnocení“ – kliknutím jde hlas změnit */}
-          <span className="text-sm font-semibold">{mine ? t("reviews.yourRating") : t("reviews.rateByClick")}</span>
+          {mine ? (
+            <span className="text-sm font-semibold">{t("reviews.yourRating")}</span>
+          ) : (
+            (rated || (!summary && summaryFailed)) && <span className="text-sm font-semibold">{t("reviews.rateByClick")}</span>
+          )}
           <StarInput
             value={mine?.rating ?? 0}
             // Hodnotit mohou jen přihlášení – po přihlášení se hodnocení rovnou uloží
             onChange={(n) => requireAuth(() => rate.mutate(n), "review")}
             label={(n) => t("reviews.starLabel", { count: n })}
           />
+          {/* Zatím nikdo nehodnotil: výzva vedle hvězdiček, na které se dá rovnou kliknout */}
+          {summary && !rated && !mine && <span className="text-sm text-muted">{t("reviews.noRatings")}</span>}
         </div>
-        <div className="ml-auto flex flex-wrap justify-end gap-3">
-          {withText && (
-            <Button variant="secondary" size="lg" className="min-w-52" onClick={startWriting}>
-              <SquarePen className="size-4" />
-              {mine?.title ? t("reviews.edit") : t("reviews.write")}
-            </Button>
-          )}
-          {entry.supportUrl && (
-            <a
-              href={entry.supportUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-11 min-w-52 items-center justify-center gap-2 rounded-full border border-line bg-surface-2 px-6 text-sm font-semibold transition-colors hover:bg-surface-3"
-            >
-              <CircleHelp className="size-4" />
-              {t("reviews.support")}
-            </a>
-          )}
-        </div>
+        {withText && (
+          <Button variant="secondary" className="ml-auto" onClick={startWriting}>
+            <SquarePen className="size-4" />
+            {mine?.title ? t("reviews.edit") : t("reviews.write")}
+          </Button>
+        )}
         {/* Vývojář aplikace může po schválení odpovídat na recenze */}
         {withText && !reviews.isSample && (
           <div className="w-full">

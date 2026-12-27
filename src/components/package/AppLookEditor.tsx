@@ -35,9 +35,10 @@ const PICKER_DEFAULT = "#2563eb";
 /** Obrázky, které jde vybrat jako ikonu (WebView2 je umí načíst). */
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/x-icon,.ico,.svg";
 
-const glass = (ink: string, percent: number) => `color-mix(in srgb, ${ink} ${percent}%, transparent)`;
+const glass = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
-export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string }) {
+/** `ink` = barva ikony tlačítka, `base` = jeho podklad (proti barvě ikony, ať nezanikne ve vzorku banneru). */
+export function AppLookEditor({ entry, ink, base = "var(--surface)" }: { entry: CatalogEntry; ink: string; base?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // Proč vybraný soubor nejde použít – přímo pod výběrem ikony (chyba souboru, ne aplikace: do zvonečku nepatří)
@@ -80,7 +81,7 @@ export function AppLookEditor({ entry, ink }: { entry: CatalogEntry; ink: string
           setIconError(null);
         }}
         className="flex size-10 cursor-pointer items-center justify-center rounded-full backdrop-blur-md transition-[background-color,opacity,scale] hover:opacity-80 active:scale-95"
-        style={{ background: glass(ink, open ? 28 : 16), color: ink }}
+        style={{ background: glass(base, open ? 65 : 45), color: ink }}
       >
         <Palette className="size-5" />
         {/* Tečka: aplikace má vlastní vzhled */}

@@ -10,7 +10,9 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, on
     const onDown = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) onClose();
     };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    // Zachytávací fáze: kliknutí na prázdné místo v horní řadě okna si pak nechá přetahování okna
+    // (Tauri událost zastaví) a nabídka by zůstala otevřená
+    document.addEventListener("mousedown", onDown, true);
+    return () => document.removeEventListener("mousedown", onDown, true);
   }, [ref, open, onClose]);
 }

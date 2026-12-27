@@ -3,13 +3,13 @@
  * soukromí“ v Androidu) – backend sensor_access.rs čte záznamy, které si Windows vede samo:
  *  - SensorAccessPanel – Přehled počítače: které aplikace schopnost naposledy použily,
  *    odkaz do Nastavení Windows, kde jde přístup odebrat,
- *  - SensorAccessNote – řádek v detailu nainstalované aplikace.
+ *  - SensorAccessNote – věta v detailu nainstalované aplikace (Soukromí aplikací).
  * Jen čtení v tomto počítači, nic se neodesílá.
  */
 import { invoke } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, MapPin, Mic, ScanEye, type LucideIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type InstalledItem, useInstalledItems } from "@/hooks/useInstalledItems";
@@ -192,8 +192,11 @@ export function SensorAccessPanel() {
   );
 }
 
-/** Detail nainstalované aplikace: kdy naposledy použila kameru, mikrofon nebo polohu. */
-export function SensorAccessNote({ appId }: { appId: string }) {
+/**
+ * Detail nainstalované aplikace: kdy naposledy použila kameru, mikrofon nebo polohu. Jen text
+ * v řádku (vedle sbaleného „Soukromí aplikací“ se zkrátí výpustkou); `icon` = i s ikonou.
+ */
+export function SensorAccessNote({ appId, icon }: { appId: string; icon?: boolean }) {
   const { t } = useTranslation();
   const { rows } = useSensorAccess();
   const when = useWhen();
@@ -202,15 +205,17 @@ export function SensorAccessNote({ appId }: { appId: string }) {
   const mine = SENSOR_CAPABILITIES.map((c) => rows.find((r) => r.capability === c && !r.system && r.item?.entry.id === appId)).filter((r) => r !== undefined);
   if (!mine.length) return null;
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-      <ScanEye className="size-3.5" aria-hidden />
-      {t("sensors.lastUsed")}
+    <span>
+      {icon && <ScanEye className="mr-1.5 inline size-3.5 align-[-0.2em]" aria-hidden />}
+      {t("sensors.lastUsed")}{" "}
       {mine.map((row, i) => (
-        <span key={row.capability} className={cn(row.lastStop === null && "font-semibold text-success")}>
-          {t(`sensors.capShort.${row.capability}`)} {when(row)}
-          {i < mine.length - 1 && " ·"}
-        </span>
+        <Fragment key={row.capability}>
+          {i > 0 && " · "}
+          <span className={cn(row.lastStop === null && "font-semibold text-success")}>
+            {t(`sensors.capShort.${row.capability}`)} {when(row)}
+          </span>
+        </Fragment>
       ))}
-    </p>
+    </span>
   );
 }

@@ -9,7 +9,6 @@ import {
   CategoryPage,
   CommandsPage,
   ComparePage,
-  EditorsChoicePage,
   FavoritesPage,
   HelpPage,
   HomePage,
@@ -64,7 +63,6 @@ export function App() {
             <Route path="new" element={<NewPage />} />
             <Route path="previous" element={<PreviousPage />} />
             <Route path="publisher/:name" element={<PublisherPage />} />
-            <Route path="editors-choice" element={<EditorsChoicePage />} />
             <Route path="my-reviews" element={<MyReviewsPage />} />
             <Route path="new-pc" element={<NewPcPage />} />
             <Route path="year" element={<YearPage />} />
@@ -92,7 +90,7 @@ export function App() {
             <Route path="help" element={<HelpPage />} />
             <Route path="commands" element={<CommandsPage />} />
             {/* Neznámá adresa (zastaralý odkaz, odkaz z novější verze) – bez ní by okno zůstalo
-                prázdné i bez titulkové lišty a postranního panelu */}
+                prázdné i bez horní lišty a postranního panelu */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

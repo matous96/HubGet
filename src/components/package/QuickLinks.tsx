@@ -1,5 +1,5 @@
-import { BookOpen, Bug, Code, ExternalLink, Globe, LifeBuoy, type LucideIcon } from "lucide-react";
-import type { ComponentType } from "react";
+import { BookOpen, Bug, Code, Globe, LifeBuoy, type LucideIcon } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
 import type { CatalogEntry } from "@/types";
@@ -12,9 +12,10 @@ interface QuickLink {
 
 /**
  * Rychlé odkazy vývojáře aplikace: web, zdrojový kód (GitHub…), hlášení chyb,
- * dokumentace a podpora. Odkazy, které aplikace nemá, se nezobrazí.
+ * dokumentace a podpora. Odkazy, které aplikace nemá, se nezobrazí. `children` = akce
+ * na pravém konci řádku (Přidat snímek u aplikace bez snímků).
  */
-export function QuickLinks({ entry }: { entry: CatalogEntry }) {
+export function QuickLinks({ entry, children }: { entry: CatalogEntry; children?: ReactNode }) {
   const { t } = useTranslation();
   const isGitHub = entry.repositoryUrl?.startsWith("https://github.com/");
 
@@ -30,23 +31,27 @@ export function QuickLinks({ entry }: { entry: CatalogEntry }) {
     links.push({ label: t("links.support"), href: entry.supportUrl, Icon: LifeBuoy });
   }
 
-  if (links.length === 0) return null;
+  if (links.length === 0 && !children) return null;
 
   return (
-    <nav aria-label={t("links.title")} className="flex flex-wrap items-center gap-2 border-b border-line py-4">
-      {links.map(({ label, href, Icon }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="group inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-surface-2"
-        >
-          <Icon className="size-4" />
-          {label}
-          <ExternalLink className="size-3 text-muted opacity-0 transition-opacity group-hover:opacity-100" />
-        </a>
-      ))}
-    </nav>
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      {links.length > 0 && (
+        <nav aria-label={t("links.title")} className="contents">
+          {links.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-surface-2"
+            >
+              <Icon className="size-4" />
+              {label}
+            </a>
+          ))}
+        </nav>
+      )}
+      {children && <div className="ml-auto">{children}</div>}
+    </div>
   );
 }

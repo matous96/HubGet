@@ -45,7 +45,6 @@ export const TopChartsPage = page("TopChartsPage", () => import("@/pages/TopChar
 export const NewPage = page("NewPage", () => import("@/pages/NewPage"));
 export const PreviousPage = page("PreviousPage", () => import("@/pages/PreviousPage"));
 export const PublisherPage = page("PublisherPage", () => import("@/pages/PublisherPage"));
-export const EditorsChoicePage = page("EditorsChoicePage", () => import("@/pages/EditorsChoicePage"));
 export const MyReviewsPage = page("MyReviewsPage", () => import("@/pages/MyReviewsPage"));
 export const NewPcPage = page("NewPcPage", () => import("@/pages/NewPcPage"));
 export const YearPage = page("YearPage", () => import("@/pages/YearPage"));
