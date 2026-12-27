@@ -2,13 +2,13 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>hubget</id>
-    <version>0.3.8</version>
+    <version>0.3.9</version>
     <packageSourceUrl>https://github.com/matous96/HubGet/tree/main/packaging/chocolatey</packageSourceUrl>
     <owners>matous96</owners>
     <title>HubGet</title>
     <authors>HubGet</authors>
     <projectUrl>https://hubget.eu/en/</projectUrl>
-    <iconUrl>https://cdn.jsdelivr.net/gh/matous96/HubGet@v0.3.8/src-tauri/icons/128x128%402x.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/matous96/HubGet@v0.3.9/src-tauri/icons/128x128%402x.png</iconUrl>
     <copyright>© 2026 HubGet</copyright>
     <licenseUrl>https://github.com/matous96/HubGet/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
@@ -24,7 +24,7 @@ Features include one-click installation, updating all apps at once, automatic up
 HubGet has no ads and is available in English, Czech, German, Spanish, French, Portuguese and Chinese.
 
 The package installs HubGet for all users of the computer. HubGet then keeps itself up to date.</description>
-    <releaseNotes>https://github.com/matous96/HubGet/releases/tag/v0.3.8</releaseNotes>
+    <releaseNotes>https://github.com/matous96/HubGet/releases/tag/v0.3.9</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

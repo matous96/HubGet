@@ -1,12 +1,12 @@
 {
-    "version": "0.3.8",
+    "version": "0.3.9",
     "description": "One store for every app on Windows – WinGet, Chocolatey and Scoop in one place.",
     "homepage": "https://hubget.eu/en/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/matous96/HubGet/releases/download/v0.3.8/HubGet_0.3.8_x64_en-US.msi",
-            "hash": "7a2598fa391652c3c87f8afe4e10a7f075eee7dfff2a0d592b4fa8da89bc4356"
+            "url": "https://github.com/matous96/HubGet/releases/download/v0.3.9/HubGet_0.3.9_x64_en-US.msi",
+            "hash": "74517e8b1db5fdaca8bb41cdc39c47283afd6b3a47e24ba4a0f82912294b08a6"
         }
     },
     "extract_dir": "PFiles\\HubGet",
