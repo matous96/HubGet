@@ -28,6 +28,61 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.3.9",
+    date: "2026-12-27",
+    highlights: [
+      {
+        cs: "Popisy 300 oblíbených aplikací jsou v jazyce, ve kterém HubGet používáte. Dřív byly většinou anglicky.",
+        en: "Descriptions of 300 popular apps are now in the language you use HubGet in. Most of them used to be in English only.",
+      },
+      {
+        cs: "Nový instalátor: vypadá jako stránka aplikace, má méně kroků a zhruba poloviční velikost. Celý katalog se stáhne po prvním spuštění.",
+        en: "A new installer: it looks like an app page, has fewer steps and is about half the size. The full catalog downloads after the first start.",
+      },
+      {
+        cs: "Klidnější detail aplikace: vpravo nahoře zůstaly Oblíbené a Sdílet, méně časté akce jsou v nabídce ⋯.",
+        en: "A calmer app page: Favorites and Share stay at the top right, less common actions moved to the ⋯ menu.",
+      },
+      {
+        cs: "Rychlejší start. Logo, vyhledávání a tlačítka okna jsou v jedné řadě nahoře a ikona na hlavním panelu má stejnou barvu jako rozhraní.",
+        en: "Faster startup. The logo, search and window buttons share one row at the top, and the taskbar icon matches the color of the interface.",
+      },
+      {
+        cs: "Bezpečnější instalace: správci balíčků pracují s právy správce v chráněné dočasné složce. Když zdroj nejde ověřit, HubGet na něj sám nepřejde a v detailu aplikace na to upozorní.",
+        en: "Safer installs: package managers with administrator rights work in a protected temporary folder. HubGet no longer switches to a source it can’t verify on its own and warns you on the app page.",
+      },
+      {
+        cs: "Uvolněné aplikace: starší záloha nepřepíše novější nastavení, přerušené uvolnění se po startu dokončí a když se záloha nepovede, aplikace zůstane nainstalovaná.",
+        en: "Offloaded apps: an older backup no longer overwrites newer settings, an interrupted offload finishes after the next start, and if the backup fails, the app stays installed.",
+      },
+      {
+        cs: "Přesnější hledání a Nově v katalogu rozdělené po dnech. Aplikace z Chocolatey nezmizí ze seznamu, když winget neodpoví.",
+        en: "More accurate search, and New in the catalog is grouped by day. Chocolatey apps no longer disappear from the list when winget doesn’t respond.",
+      },
+      {
+        cs: "Stránku Výběr redakce jsme odebrali.",
+        en: "The Editors’ choice page is gone.",
+      },
+    ],
+    featured: [
+      {
+        title: { cs: "Popisy ve vašem jazyce", en: "Descriptions in your language" },
+        text: {
+          cs: "U 300 oblíbených aplikací si přečtete česky, k čemu jsou.",
+          en: "300 popular apps are described in the language you use HubGet in.",
+        },
+      },
+      {
+        title: { cs: "Menší instalátor", en: "A smaller installer" },
+        text: {
+          cs: "Poloviční velikost, méně kroků a vzhled jako stránka aplikace.",
+          en: "Half the size, fewer steps and the look of an app page.",
+        },
+        href: "#stahnout",
+      },
+    ],
+  },
+  {
     version: "0.3.8",
     date: "2026-12-25",
     highlights: [

@@ -1,8 +1,9 @@
 # Vydání HubGetu: sestavení na GitHub Actions, digitální podpis přes SignPath
 # (zdarma pro open source – SignPath Foundation) a koncept GitHub Release.
 #
-# Spuštění: značka v<verze> (git tag v0.1.14 && git push --tags), nebo ručně
-# (Actions → Vydání → Run workflow). Verze se bere z src-tauri/tauri.conf.json.
+# Spuštění: značka v<verze> (git tag v0.1.14 && git push --tags). Ručně (Actions → Vydání →
+# Run workflow) z větve jen sestaví a vyzkouší instalátory, nic nevydá.
+# Verze se bere z src-tauri/tauri.conf.json.
 #
 # Podpis je ve dvou krocích, protože instalátor obsahuje unibox.exe:
 #   1. unibox.exe (tauri build --no-bundle) → SignPath → podepsaný zpět,
@@ -11,8 +12,9 @@
 # Foundation) – workflow na schválení čeká. Podpis aktualizací (.sig, latest.json)
 # se počítá až z podepsaného instalátoru.
 #
-# Dvě úlohy kvůli bezpečnosti: „build“ spouští cizí kód (závislosti, sestavení), proto nemá klíč
-# aktualizací ani právo zapisovat do repozitáře. „publish“ hotové instalátory jen podepíše a nahraje –
+# Tři úlohy kvůli bezpečnosti a spolehlivosti: „build“ spouští cizí kód (závislosti, sestavení), proto nemá klíč
+# aktualizací ani právo zapisovat do repozitáře. „test“ na čistých Windows vyzkouší aktualizaci z předchozího
+# vydání, instalaci a odinstalaci (scripts/test-installers.ps1). „publish“ pak stejné instalátory jen podepíše a nahraje –
 # závislosti se tam nainstalují bez skriptů a klíč dostane jediný krok. Běží v prostředí „release“
 # (Settings → Environments): tam patří tajné údaje, povinné schválení a omezení na značky v* a resign-v*
 # (ruční spuštění pak jen ze značky). SIGNPATH_API_TOKEN zůstává v repozitáři – „build“ prostředí nemá.
@@ -215,10 +217,42 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # ── 3. Aktualizace a vydání ──────────────────────────────────────────
+  # ── 3. Zkouška ───────────────────────────────────────────────────────
+  test:
+    name: Zkouška na čistých Windows
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: hubget-installers
+          path: installers
+
+      - name: Předchozí vydání
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download --dir previous --pattern "HubGet_*_x64-setup.exe" --pattern "HubGet_*_x64_en-US.msi"
+          if ($LASTEXITCODE -ne 0) { throw "Předchozí vydání se nepodařilo stáhnout" }
+
+      - name: Aktualizace, instalace a odinstalace
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: ./scripts/test-installers.ps1 -Version $env:VERSION -Bundle installers -Previous previous
+
+  # ── 4. Aktualizace a vydání ──────────────────────────────────────────
   publish:
     name: Podpis a vydání
-    needs: build
+    needs: [build, test]
+    if: github.ref_type == 'tag'
     runs-on: windows-latest
     timeout-minutes: 30
     environment: release

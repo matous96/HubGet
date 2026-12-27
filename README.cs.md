@@ -1001,9 +1001,13 @@ a podpis obstará workflow `.github/workflows/release.yml`:
 1. `tauri build --no-bundle` → `unibox.exe` → SignPath (konfigurace artefaktu `app`),
 2. instalátory NSIS a MSI z podepsaného `unibox.exe` (`tauri bundle`) → SignPath
    (konfigurace `installers`),
-3. podpis aktualizací (`tauri signer sign --app-version`) z podepsaného instalátoru
+3. zkouška hotových instalátorů na čistých Windows (`scripts/test-installers.ps1`): aktualizace
+   z předchozího vydání stejně, jako ji spouští HubGet, nová instalace proklikaná oknem
+   instalátoru a odinstalace. Když neprojde, vydání nevznikne,
+4. podpis aktualizací (`tauri signer sign --app-version`) z podepsaného instalátoru
    a `latest.json` (`scripts/updater-manifest.mjs`), kontrola podpisů a **koncept**
-   GitHub Release.
+   GitHub Release (jen ze značky `v<verze>`; ruční spuštění z větve instalátory jen sestaví
+   a vyzkouší).
 
 Verze v podpisu aktualizace je povinná: aplikace má `requireSignedVersion` a podpis
 bez ní odmítne (`scripts/check-updater-signature.mjs` to hlídá už při sestavení).
@@ -1022,7 +1026,7 @@ Podmínky SignPath Foundation (signpath.org/terms) a co je v projektu připraven
 | Licence schválená OSI, jen open-source součásti | MIT ✓ |
 | Veřejný repozitář, sestavení z něj automaticky v CI | [github.com/matous96/HubGet](https://github.com/matous96/HubGet), workflow Vydání ✓ |
 | Dostatečná veřejná známost projektu (na webu bez konkrétní hranice) | zatím ne – důvod zamítnutí |
-| Projekt už vydaný a udržovaný | vydání na GitHubu od 0.1.14, naposledy 0.3.8 ✓ |
+| Projekt už vydaný a udržovaný | vydání na GitHubu od 0.1.14, naposledy 0.3.9 ✓ |
 | Stránka „Code signing policy“ s poděkováním SignPath, rolemi a odkazem na zásady soukromí, odkaz z úvodní stránky a ze stahování | [hubget.eu/podpis-kodu.html](https://hubget.eu/podpis-kodu.html), [en/code-signing.html](https://hubget.eu/en/code-signing.html) – teď vysvětlují ověření bez podpisu; před novou žádostí na ně vrátit zásady podepisování s poděkováním a rolemi (znění v historii gitu) |
 | Zásady ochrany soukromí; software, který kontaktuje servery, je ukáže při instalaci a umožní funkce vypnout | `website/soukromi.html`, `website/en/privacy.html` ✓; instalátor NSIS i MSI ukáže před instalací stránku se zásadami soukromí a licencí ✓; kontrolu aktualizací, synchronizaci a přihlášení jde vypnout ✓ |
 | Název a verze produktu v souborech (kontrola v konfiguraci artefaktů) | `HubGet` + verze z `tauri.conf.json` ✓ |
