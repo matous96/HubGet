@@ -510,6 +510,11 @@ každé změně vzhledu aplikace.
 `assets/social-preview.png` se ukazuje u odkazu na repozitář na sociálních sítích. Nahrává se
 ručně: GitHub → Settings → General → Social preview.
 
+Náhled odkazu na web (zprávy, sociální sítě) je ve `website/img/share/<cs|en>.png`, ikona pro plochu
+iPhonu ve `website/apple-touch-icon.png`. Vytvoří je `pnpm readme:images nahled` a `pnpm readme:images
+ikona`. Každá stránka na ně odkazuje v hlavičce (`og:image`, `apple-touch-icon`), jinak si aplikace
+vyberou první ikonu ze stránky; hlídá to `scripts/website-share.test.mjs`.
+
 ### Vzhled instalátoru (NSIS)
 
 Instalátor `.exe` staví Tauri přes NSIS (Modern UI 2) z vlastní šablony

@@ -1,9 +1,10 @@
-// Obrázky pro README a náhled odkazu na GitHubu, česky i anglicky, pro světlý i tmavý motiv.
+// Obrázky pro README a náhled odkazu na GitHub i na web, česky i anglicky, pro světlý i tmavý motiv.
 // Snímky jsou ze skutečného rozhraní: webová verze s ukázkovými daty (jako `pnpm dev`) a aktuální
 // katalog z hubget.eu. Běží v odděleném profilu Edge, nainstalovaného HubGetu ani účtu se netýkají.
 //
-//   pnpm readme:images             – všechno do assets/readme/ a assets/social-preview.png
-//   pnpm readme:images zdroje      – jen jeden obrázek (titul, zdroje, dnes, aktualizace, novy-pocitac, tlacitko, nahled)
+//   pnpm readme:images             – všechno do assets/readme/, assets/social-preview.png a náhledy webu
+//   pnpm readme:images zdroje      – jen jeden obrázek (titul, zdroje, dnes, aktualizace, novy-pocitac, tlacitko,
+//                                    nahled – GitHub i web, ikona – web na ploše iPhonu)
 //
 // Spouštějte po každé změně vzhledu aplikace, ať snímky nezastarají.
 import { spawn } from "node:child_process";
@@ -162,6 +163,9 @@ const button = (lang, theme) => page(`
   div { display: inline-flex; align-items: center; gap: 11px; height: 48px; padding: 0 26px; border-radius: 24px; background: ${COLORS[theme].ink}; color: ${COLORS[theme].on}; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
 `, `<div><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.3 6.6 1.4v6.2H0zM7.4 1.3 16 0v7.6H7.4zM0 8.4h6.6v6.2L0 13.7zM7.4 8.4H16V16l-8.6-1.3z"/></svg>${TEXTS[lang].download}</div>`);
 
+/** Ikona webu na ploše iPhonu a v náhledech Applu: přes celou plochu, rohy zaoblí systém. */
+const appleIcon = () => page(`svg { display: block; }`, `<svg viewBox="0 0 64 64" width="180" height="180"><rect width="64" height="64" fill="#0a0a0a"/><path fill="#ffffff" transform="translate(32 32) scale(.9) translate(-32 -32)" d="${MARK}"/></svg>`);
+
 const framed = (image, radius, line) => page(`
   div { position: relative; overflow: hidden; border-radius: ${radius}px; } img { display: block; width: 100%; }
   div::after { content: ""; position: absolute; inset: 0; border: 1px solid ${line}; border-radius: inherit; }
@@ -314,12 +318,20 @@ try {
       save(`${TEXTS[lang].folder}/tlacitko-${THEMES[theme]}.webp`, await browser.shot("webp", { x: 0, y: 0, width, height: 48 }));
     }
   }
+  /** PNG v přesné velikosti (ostatní obrázky jsou dvojnásobné pro jemné displeje). */
+  const exact = async (path, markup, width, height) => {
+    await html(markup, width, height);
+    await browser.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    save(path, await browser.shot("png"));
+  };
   if (wanted("nahled")) {
     // GitHub bere obrázek náhledu do 1 MB, doporučuje 1280 × 640. Nahrává se ručně v nastavení repozitáře.
-    await html(banner("en", "dark", { width: 1280, height: 640, headline: 78, tile: 150, radius: 0, wallFrom: 55 }), 1280, 640);
-    await browser.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
-    save("assets/social-preview.png", await browser.shot("png"));
+    await exact("assets/social-preview.png", banner("en", "dark", { width: 1280, height: 640, headline: 78, tile: 150, radius: 0, wallFrom: 55 }), 1280, 640);
+    // Web: og:image ve stránkách website/. Bez něj si aplikace na zprávy vezmou první ikonu ze stránky (Firefox).
+    mkdirSync(join(ROOT, "website/img/share"), { recursive: true });
+    for (const lang of Object.keys(TEXTS)) await exact(`website/img/share/${lang}.png`, banner(lang, "dark", { width: 1200, height: 630, headline: 74, tile: 146, radius: 0, wallFrom: 55 }), 1200, 630);
   }
+  if (wanted("ikona")) await exact("website/apple-touch-icon.png", appleIcon(), 180, 180);
 } finally {
   await browser?.close();
   await server?.close();
