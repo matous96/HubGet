@@ -2781,9 +2781,15 @@ content:
               - name: t83
                 label: "Otázka · Trochu podrobněji"
                 type: string
-              - name: t84
+              - name: t90
                 label: "Odstavec · Trochu podrobněji"
                 type: text
+              - name: t91
+                label: "Text · Trochu podrobněji"
+                type: string
+              - name: t84
+                label: "Odstavec · Trochu podrobněji"
+                type: string
               - name: t85
                 label: "Text · Trochu podrobněji"
                 type: string
@@ -8707,9 +8713,15 @@ content:
               - name: t83
                 label: "Otázka · In more detail"
                 type: string
-              - name: t84
+              - name: t90
                 label: "Odstavec · In more detail"
                 type: text
+              - name: t91
+                label: "Text · In more detail"
+                type: string
+              - name: t84
+                label: "Odstavec · In more detail"
+                type: string
               - name: t85
                 label: "Text · In more detail"
                 type: string

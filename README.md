@@ -86,6 +86,12 @@ HubGet then keeps itself up to date.
 > **… → Keep → Show more → Keep anyway**, and in the SmartScreen window
 > **More info → Run anyway**.
 
+With WinGet, which is part of Windows:
+
+```powershell
+winget install HubGet.HubGet
+```
+
 With Chocolatey, in a terminal running as administrator:
 
 ```powershell

@@ -128,7 +128,7 @@
     "t55": "{auto:exe-size}, bez práv správce. HubGet mluví sedmi jazyky, instalátor česky a anglicky.",
     "t56": "Instalátor MSI",
     "t57": "{auto:msi-size}, pro nasazení ve firmách",
-    "t214": "Máte Chocolatey nebo Scoop? [Nainstalujte HubGet příkazem](otazky.html#faq-spravci)",
+    "t214": "HubGet je i ve WinGetu, Chocolatey a Scoopu. [Ukázat příkazy](otazky.html#faq-spravci)",
     "t58": "Potřebujete 64bitové Windows 10 nebo 11. Instalátor zatím není digitálně podepsaný, takže se při stahování a spuštění ozve [Edge](otazky.html#faq-edge) a [SmartScreen](otazky.html#faq-smartscreen). V otázkách najdete, co s tím."
   },
   "obrazky": {

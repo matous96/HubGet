@@ -85,6 +85,12 @@ Nejnovější verzi stáhnete z [vydání](https://github.com/matous96/HubGet/re
 > **… → Ponechat → Zobrazit další → Přesto ponechat**, v okně SmartScreen
 > **Další informace → Přesto spustit**.
 
+Přes WinGet, který je součástí Windows:
+
+```powershell
+winget install HubGet.HubGet
+```
+
 Přes Chocolatey, v terminálu spuštěném jako správce:
 
 ```powershell
